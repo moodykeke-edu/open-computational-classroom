@@ -14,7 +14,7 @@ OCC 的出发点是一个备课问题。老师能把一段漂亮的演示放给�
 
 ## 谁在做，怎样核对
 
-人发起并维护 OCC。维护者与 ChatGPT（含 Codex）、DeepSeek 等一起推敲教学问题、编写程序、反复审校。一个说法听起来很顺，仍要拿具体条件去算。比如，上面两次换搭档的结果可以从[实验模型](convention.js)重算，也可以照[试教单](PILOT.md)用四张纸条核对末代读数。哪些问题值得拿进课堂、哪些改动可以发布，由人决定和负责。
+OCC 由 moodykeke 发起和维护。维护者与 ChatGPT（含 Codex）、DeepSeek 等一起推敲教学问题、编写程序、反复审校。一个说法听起来很顺，仍要拿具体条件去算。比如，上面两次换搭档的结果可以从[实验模型](convention.js)重算，也可以照[试教单](PILOT.md)用四张纸条核对末代读数。哪些问题值得拿进课堂、哪些改动可以发布，由人决定和负责。
 
 模型只给了四个方向和有限的符号。它能让我们看清两套约定在什么地方对不上，真实语言怎样形成还需要别的证据。程序能重算读数，第一次带课的老师会在哪一步停下来、学生能否把理由用到新问题上，要到课堂里观察。
 
@@ -38,7 +38,7 @@ That’s also why the whole classroom fits in a folder. A teacher can prepare on
 
 ### Who makes OCC?
 
-People started OCC and maintain it. The maintainers have worked closely with ChatGPT, including Codex, and DeepSeek on lesson design, programming and review. A plausible explanation still needs a check. You can rerun the two swaps with the [model](convention.js) or use four paper cards from the [trial sheet](PILOT.md#english) to check the final readings. People decide what to teach and what to release, and take responsibility for those decisions.
+moodykeke started OCC and maintains it. The maintainers have worked closely with ChatGPT, including Codex, and DeepSeek on lesson design, programming and review. A plausible explanation still needs a check. You can rerun the two swaps with the [model](convention.js) or use four paper cards from the [trial sheet](PILOT.md#english) to check the final readings. People decide what to teach and what to release, and take responsibility for those decisions.
 
 Four directions and a handful of symbols let us see exactly where two codes disagree. Explaining how human languages develop takes other evidence. And a program can verify a number, but it takes a classroom to find out where a first-time teacher gets stuck or whether students can use their reasoning in a new situation.
 

@@ -19,7 +19,7 @@ const serialNo = n => String(n).padStart(2,"0");
 const editLink = (kind, id, label=say("编辑与分享","Edit & share")) =>
   `<a class="edit-link noprint" href="editor.html${en?"?lang=en":""}#${kind}/${id}" target="_blank" rel="noopener">${label} ↗</a>`;
 const labUrl = (id, ring = false, demo = false) => {
-  if (id === "universe") return "universe.html" + (en ? "?lang=en" : "");
+  if (["universe","expedition","territory","channels","harbor","tidal-duel","shipyard","oracle","cargo"].includes(id)) return id + ".html" + (en ? "?lang=en" : "");
   const query = new URLSearchParams();
   if (ring) query.set("lesson","2");
   if (en) query.set("lang","en");
@@ -191,12 +191,24 @@ function cards(ids){
       <h3>${t(lab.title)}</h3><p>${t(lab.lead)}</p></a>`;
   }).join("");
 }
+function gameLinks(){
+  return `<a class="textlink" href="${labUrl("harbor")}">${say("双港塔防 · 六波攻守","Twin Harbors · Six waves")}</a>
+    <a class="textlink" href="${labUrl("territory")}">${say("算法占岛 · 用搜索占地盘","Island Race · Claim territory")}</a>
+    <a class="textlink" href="${labUrl("channels")}">${say("航道争夺战","Channel Race")}</a>
+    <a class="textlink" href="${labUrl("shipyard")}">${say("算法工坊","Fleet Workshop")}</a>
+    <a class="textlink" href="${labUrl("oracle")}">${say("黑箱研究所","Black Box Lab")}</a>
+    <a class="textlink" href="${labUrl("cargo")}">${say("货运排序赛","Cargo Sort")}</a>
+    <a class="textlink" href="${labUrl("tidal-duel")}">${say("潮汐对决","Tidal Duel")}</a>
+    <a class="textlink" href="${labUrl("tidal-duel")}#league">${say("小组循环赛","Team round robin")}</a>
+    <a class="textlink" href="${labUrl("tidal-duel")}#strategy">${say("对照两种策略","Compare two strategies")}</a>`;
+}
 function home(){
   const group=paths.materials.steps;
   content.innerHTML=`<div class="first-labs">
     <a href="#convention"><svg viewBox="0 0 50 24" width="50" height="24" aria-hidden="true"><circle cx="8" cy="12" r="6" fill="#82d6c5"/><path d="M18 12h14m-5-5 5 5-5 5" stroke="currentColor" stroke-width="2" fill="none"/><path d="m42 4 8 15H34Z" fill="#ffce75"/></svg>
       ${say("没有词典，能沟通吗？","Can a code evolve?")}</a>
     <a href="#evidence">${say("旗升了，灯就会亮吗？","Does the flag switch on the lamp?")}</a>
+    <a class="challenge-link" href="${labUrl("expedition")}">${say("知识闯关","Challenges")} ↗</a>
     <a href="universe.html?model=custom&panel=info${en?"&lang=en":""}">${say("传一幅图","Send a picture")}</a>
     <a href="universe.html?model=custom&panel=code&practice=population${en?"&lang=en":""}">${say("演化一条规则","Evolve a rule")}</a>
     <a href="#concepts">${say("按概念练习","Practise a concept")}</a>
@@ -219,6 +231,7 @@ function home(){
       <div class="buttons"><button id="less" aria-label="${woodFeature?say("减少 30 度","Decrease by 30 degrees"):say("减少一层","Previous level")}">−</button>
       <button id="more" aria-label="${woodFeature?say("增加 30 度","Increase by 30 degrees"):say("增加一层","Next level")}">+</button></div></figcaption></figure>
     </section>
+    <div class="transfer-launch"><b>${say("单人、双人或小组","Solo, pairs or teams")}</b>${gameLinks()}</div>
     <div class="transfer-launch"><b>${say("换个条件，再试一次","Try a new condition")}</b>
       ${transferKeys.map(key=>`<a class="textlink" href="#transfer/${key}">${t(lesson(transfers[key].lesson).title)} →</a>`).join("")}</div>
     <div class="transfer-launch"><b>${say("从图案反推规则","Inferring a rule from its pattern")}</b>
@@ -428,11 +441,14 @@ function demonstrations(){
     ["sierpinski","center","改变比例，中心还空吗？","Will the center stay empty?"]
   ];
   content.innerHTML=`<div class="head"><h1>${t(sections.demo)}</h1>
+    <a class="pattern-open" href="${labUrl("expedition")}">${say("知识闯关","Challenges")} ↗</a>
     <a class="pattern-open" href="universe.html${en?"?lang=en":""}">${say("多维场与着色器","Universe & shaders")} ↗</a>
     <a class="pattern-open" href="biosphere.html${en?"?lang=en":""}">${say("生态演化工作台","Living worlds")} ↗</a>
     <a class="pattern-open" href="biosphere.html?panel=watch${en?"&lang=en":""}">${say("研究台 · 找到反转","Investigate · Find a reversal")} ↗</a>
     <a class="pattern-open" href="#demo/patterns">${say("构型库","Pattern library")} <span>${patternTotal}</span> →</a>
-    <div class="bench-tasks"><b>${say("挑战","Challenges")}</b>${challenges.map(([id,name,zh,en])=>
+    <div class="bench-tasks"><b>${say("策略游戏","Strategy games")}</b>${gameLinks()}</div>
+    <div class="bench-tasks"><b>${say("实验挑战","Lab puzzles")}</b>
+      ${challenges.map(([id,name,zh,en])=>
       `<a href="${labUrl(id,false,true)}&challenge=${name}">${say(zh,en)}</a>`).join("")}</div></div>
     <div class="cards demos">${[...lessonIds,...Object.keys(standalone)].map((id,index)=>`<a class="cover" href="${labUrl(id==="ring"?"maze":id,id==="ring",true)}${id==="rules"?"#live":""}">
       ${artwork(id,serialNo(index+1))}<h3>${t(standalone[id]??lesson(id).field)}</h3></a>`).join("")}</div>`;
@@ -450,13 +466,55 @@ function studyOrder(target) {
   return [...seen];
 }
 
+const islandQuestions={
+  grid:["greedy","按横竖距离最近的灯塔，会被礁石挡住吗？","Can a reef block the beacon with the shortest grid distance?"],
+  graph:["bfs","哪些岛相邻？先画出起点能走的边。","Which islands are neighbours? Draw the edges from your starting point."],
+  frontier:["bfs","占下一座岛，哪些岛刚刚进入搜索边界？","Which islands join the frontier when you claim one more island?"],
+  bfs:["bfs","离起点两步的岛，最早什么时候可选？","When can you first claim an island two steps from home?"],
+  dfs:["dfs","走到死路，下一步从哪个岔口继续？","At a dead end, which fork do you return to next?"]
+};
+const channelQuestions={
+  grid:["从 A4 到 F4，横竖距离给出的步数够用吗？","From A4 to F4, can you get there in exactly the Manhattan distance?"],
+  frontier:["目标相同，Dijkstra 和 A* 各展开多少格？","How many cells do Dijkstra and A* expand for the same destination?"],
+  bfs:["BFS 找到的最少步路线也最省能量吗？","Does the fewest-step route found by BFS use the least energy?"]
+};
+const harborQuestions={
+  local:["选一座炮塔，圈出它能打到的格子。哪些船会从它身边溜走？","Mark the cells one tower can reach. Which ships could slip past?"],
+  change:["这一波派船、建塔后，下一波能用多少能量？","After you send ships and build a tower, how much energy will you have next wave?"],
+  experiment:["敌船和炮塔都不变，只换瞄准顺序，还会漏掉同一艘船吗？","Keep the ships and towers. Change only target priority. Does the same ship get through?"],
+  symmetry:["把两边的船队和炮塔左右对调，受损的一方也会交换吗？","Mirror the fleets and towers. Does the damage switch sides too?"]
+};
+const duelQuestions={
+  state:["puzzle","只知道比分，能判断下一轮可以用哪些战术吗？","Can the score alone tell you which tactics are available next round?"],
+  change:["puzzle","第四轮花掉三点电，末轮还能增援吗？","If you spend three energy in round four, can you still rush in the final round?"],
+  example:["puzzle","找一局，眼前多赢一分，最后却少赢几分。","Can gaining a point now cost you more points later?"],
+  seed:["strategy","保持策略和种子不变，再跑一遍，结果一样吗？","Run the same strategies with the same seed. Do the results match?"],
+  sample:["strategy","只看第一场和看完整组比赛，结论一样吗？","Does the first match tell the same story as the full series?"],
+  experiment:["strategy","只改分兵方式，比较两组比赛的结果。","Change only how you split your fleet. Compare the two series."],
+  expectation:["strategy","平均净胜分较高的策略，每场都赢吗？","Does the strategy with the higher average margin win every match?"]
+};
 function conceptDrill(id){
   const {lab,steps}=conceptDrills[id];
+  const island=islandQuestions[id];
+  const channel=channelQuestions[id];
+  const harbor=harborQuestions[id];
+  const duel=duelQuestions[id];
+  const topic=({point:"range",metric:"range",truthTable:"signal",xor:"signal",local:"life",neighborhood:"life",inverse:"signal",model:"life"})[id];
+  const nextLab=topic?["oracle",(en?"&amp;":"?")+"lab="+topic,"黑箱研究所","Black Box Lab"]:
+    ["lower","parity","induction","recursion","change"].includes(id)?["cargo","","货运排序赛","Cargo Sort"]:
+    ["example","all","cases","proof"].includes(id)?["shipyard","#test","找一个反例","Find a counterexample"]:
+    ["experiment","expectation","seed","sample","state","frontier","symmetry"].includes(id)?["shipyard","","算法工坊","Fleet Workshop"]:null;
   return `<section class="concept-drill" aria-labelledby="drill-title">
     <div class="drill-guide">
       <h2 id="drill-title">${say("五步演练","Five-step practice")}</h2>
       <p>${say("先写下预测，再另开实验对照。用纸笔补画实验中没有的情况。","Predict before opening the lab. Sketch extra cases on paper.")}</p>
       <a class="primary" href="${lessonUrl(lab)}" target="_blank" rel="noopener">${t(lesson(lab).field)} ↗</a>
+      <p><a class="textlink" href="${labUrl("expedition")}#${id}" target="_blank" rel="noopener">${say("知识闯关 · ","Challenges · ")}${t(concepts[id])} ↗</a></p>
+      ${nextLab?`<p><a class="textlink" href="${labUrl(nextLab[0])}${nextLab[1]}" target="_blank" rel="noopener">${say(nextLab[2],nextLab[3])} ↗</a></p>`:""}
+      ${island?`<p><a class="textlink" href="${labUrl("territory")}${en?"&amp;":"?"}strategy=${island[0]}" target="_blank" rel="noopener">${say("算法占岛","Island Race")} ↗</a><br>${say(island[1],island[2])}</p>`:""}
+      ${channel?`<p><a class="textlink" href="${labUrl("channels")}" target="_blank" rel="noopener">${say("航道争夺战","Channel Race")} ↗</a><br>${t(channel)}</p>`:""}
+      ${harbor?`<p><a class="textlink" href="${labUrl("harbor")}" target="_blank" rel="noopener">${say("双港塔防","Twin Harbors")} ↗</a><br>${t(harbor)}</p>`:""}
+      ${duel?`<p><a class="textlink" href="${labUrl("tidal-duel")}#${duel[0]}" target="_blank" rel="noopener">${say("潮汐对决","Tidal Duel")} ↗</a><br>${say(duel[1],duel[2])}</p>`:""}
       <p>${editLink("concept",id,say("编辑空白演练稿","Edit a blank copy"))}</p>
     </div>
     <div class="inquiry" data-inquiry="concept-${id}" data-concept-practice="${id}">

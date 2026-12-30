@@ -254,6 +254,15 @@ for (const english of [false, true]) {
     assert.match(student('#evidence').html,/id="ev-try"/);
     for (const show of [open,student]) {
       const homeLinks=show('#labs').links;
+      const game=name=>new URL(name+'.html'+(english?'?lang=en':''),root).href;
+      const duel=game('tidal-duel');
+      for(const [target,ids] of [['#puzzle',['state','change','example']],['#strategy',['seed','sample','experiment','expectation']]]){
+        for(const id of ids){
+          const drill=show('#study/'+id);
+          assert.ok(drill.links.some(link=>link.href===duel+target),id);
+          assert.ok(drill.html.includes(english?'Tidal Duel':'潮汐对决'),id);
+        }
+      }
       const homeUniverse=homeLinks.filter(link=>link.pathname.endsWith('/universe.html'));
       assert.ok(homeUniverse.length>=8,'home links to Universe & shaders');
       assert.ok(homeUniverse.every(link=>link.searchParams.get('lang')===(english?'en':null)));
@@ -267,6 +276,10 @@ for (const english of [false, true]) {
       assert.deepEqual(launches.map(link=>link.searchParams.get('preset')),[null,'primer','river','basin','estuary','seedling','meadow','woodland','hops','ford','trail','knots','strait','beacons','slate','courtyard','hilltown','tideway','doorstep','switchback','inlet','artery','recede','cascade','causeway','levee','ditch','embank','ridge','refuge','crossing','junction','terrace','lagoon','queue','portfolio','lights','drift','harbor','terraces','crossroads','triangle']);
       assert.ok(launches.every(link=>link.searchParams.get('mode')==='demo'&&link.searchParams.get('lang')===(english?'en':null)));
       const stage = show('#demo');
+      for(const target of [game('expedition'),game('harbor'),game('territory'),game('channels'),game('shipyard'),game('cargo'),game('oracle'),duel,duel+'#league',duel+'#strategy']){
+        assert.ok(homeLinks.some(link=>link.href===target),target);
+        assert.ok(stage.links.some(link=>link.href===target),target);
+      }
       assert.ok(stage.html.includes(english?'Workbench':'实验台'));
       assert.ok(stage.html.includes(english?'World growth':'世界生成'));
       assert.deepEqual(Array.from(stage.html.matchAll(/class="serial">([^<]+)/g),m=>m[1]),
@@ -383,6 +396,25 @@ for (const english of [false, true]) {
         assert.ok(links.some(link=>link.hash==='#study/'+id));
       }
       if (route === '#study') {
+        const suffix=english?'?lang=en':'';
+        for(const page of [{links},student(hash)]){
+          const target=new URL('expedition.html'+suffix+'#'+id,root);
+          assert.ok(page.links.some(link=>link.href===target.href),hash);
+          if(['grid','frontier','bfs'].includes(id)){
+            const channel=new URL('channels.html'+suffix,root);
+            assert.ok(page.links.some(link=>link.href===channel.href),hash);
+          }
+          if(['local','change','experiment','symmetry'].includes(id)){
+            const harbor=new URL('harbor.html'+suffix,root);
+            assert.ok(page.links.some(link=>link.href===harbor.href),hash);
+          }
+          const strategy={grid:'greedy',graph:'bfs',frontier:'bfs',bfs:'bfs',dfs:'dfs'}[id];
+          if(strategy){
+            const board=new URL('territory.html'+suffix,root);
+            board.searchParams.set('strategy',strategy);
+            assert.ok(page.links.some(link=>link.href===board.href),hash);
+          }
+        }
         const order = [...html.matchAll(/data-concept="([^"]+)"/g)].map(m=>m[1]);
         assert.equal(order.at(-1),id);
         assert.equal(new Set(order).size,order.length);
@@ -431,6 +463,25 @@ for (const english of [false, true]) {
     assert.equal([...materials].filter(k=>k.startsWith('#task/')).length,258);
   });
 }
+
+test('challenge pages load offline scripts in dependency order',()=>{
+  for(const [path,names] of [
+    ['expedition.html',['catalog','concept-examples','expedition-cards','expedition-puzzles','expedition']],
+    ['territory.html',['territory','territory-ui']],
+    ['channels.html',['territory','world-grid','world-route','channel-map','channels','channels-ui']],
+    ['harbor.html',['territory','world-grid','world-route','tidal-league','harbor-map','harbor','harbor-blocks','harbor-program','harbor-evolution','harbor-view','harbor-studio','harbor-ui']],
+    ['shipyard.html',['territory','world-grid','world-route','channel-map','channels','tidal-league','shipyard','shipyard-ui']],
+    ['oracle.html',['world-grid','coordinates','oracle','oracle-ui']],
+    ['cargo.html',['world-grid','cargo','cargo-ui']],
+    ['tidal-duel.html',['world-grid','tidal-engine','tidal-horizon','tidal-sea','tidal-workshop','tidal-league','tidal-strategy','tidal-app']]
+  ]){
+    const html=read(path);
+    const scripts=scriptTags(html);
+    assert.deepEqual(scripts.map(([,attrs])=>attrs.trim()),names.map(name=>'src="'+name+'.js"'),path);
+    new Script(names.map(name=>read(name+'.js')).join('\n'),{filename:path});
+    localLinks(html,path);
+  }
+});
 
 test('labs have classic scripts, one shared toolbar and valid links', () => {
   for (const path of experiments) {

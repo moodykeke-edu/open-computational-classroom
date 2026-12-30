@@ -29,6 +29,11 @@ class Site(unittest.TestCase):
         home = site.Page(files["index.html"].decode())
         self.assertTrue({"style.css", "mark.svg"} <= set(home.resources))
         self.assertTrue(any(link.startswith("classroom/") for link in home.links))
+        self.assertIn("classroom/expedition.html", home.links)
+        self.assertIn(b'data-en="Challenges"', files["index.html"])
+        for game in ("territory.html", "channels.html", "harbor.html", "tidal-duel.html",
+                     "shipyard.html", "cargo.html", "oracle.html"):
+            self.assertIn(f"classroom/{game}", files)
 
     def test_reject_wrong_archive_and_broken_local_navigation(self):
         with patch.object(package, "build", return_value=package.build(False)):

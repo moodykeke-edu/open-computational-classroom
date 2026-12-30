@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>货运排序赛 · Cargo Sort</title>
+<style>
+:root{--ink:#0b2d41;--muted:#486375;--teal:#076961;--amber:#ffd569;--line:#c7d9dd;--fog:#edf5f5;--rust:#a63217}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fog);color:var(--ink);font:16px/1.48 "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(22px,2.1vw,31px)}h2{font-size:21px;line-height:1.36}h3{font-size:17px}
+button,input,select{font:inherit;font-weight:600;color:var(--ink);background:white;border:1px solid #b3cbd0;border-radius:9px;padding:7px 13px;min-width:0;min-height:40px}
+button,select,summary{cursor:pointer;touch-action:manipulation}
+button:disabled{opacity:.48;cursor:default}
+button:enabled:hover{border-color:var(--teal);background:#e9f9f5}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #ec7924;outline-offset:3px}
+button[aria-pressed=true],button.primary{background:var(--teal);color:white;border-color:var(--teal)}
+button[aria-pressed=true]:hover,button.primary:enabled:hover{background:#054c47;color:white}
+main,header{width:min(95%,1280px);margin:auto}main{padding-bottom:32px}
+header,nav,.row,.modes,.actions,form,.brand{display:flex;flex-wrap:wrap;align-items:center;gap:9px}
+header,.row{justify-content:space-between}header{padding:16px 0}.brand svg{width:42px;height:42px}
+nav button,form,.actions button{font-size:14px}
+form{gap:7px}form input{width:77px}form button,form input,form select{padding:6px 10px}
+.modes{padding:4px;background:#d9e9e9;border-radius:13px;gap:3px}
+.modes button{background:transparent;border-color:transparent;flex:auto;padding:7px 17px;white-space:nowrap}
+.modes button[aria-pressed=true]{background:var(--teal);border-color:var(--teal)}
+.layout{display:grid;grid-template-columns:minmax(0,1.88fr) minmax(344px,1fr);align-items:start;gap:16px;margin-top:15px}
+section,aside,dialog{min-width:0;background:white;border:1px solid var(--line);border-radius:17px;overflow:hidden}
+aside{padding:17px 19px;display:grid;gap:12px}
+aside p,#question,small{color:var(--muted);font-size:14px}
+#brief{margin-top:6px}
+aside hr{border:0;border-top:1px solid var(--line);margin:0}
+#yard{background:var(--ink);color:white;border:none}
+#yard>.row{padding:13px 21px;background:#0b2d41;color:#cbe6ee}
+#yard .row strong{font-size:18px;color:var(--amber)}
+#sky{background:#aedcd9;position:relative}
+#scene{display:block;width:100%;height:auto}
+#crane{transition:transform .32s ease-in-out}
+#freight{position:absolute;inset:auto 2% 0;height:51%;display:grid;grid-template-columns:repeat(6,1fr);gap:1%}
+.box{align-self:end;position:relative;border:3px solid var(--metal);border-radius:6px 6px 0 0;padding:0 0 7px;min-height:0;box-shadow:inset 0 4px #ffffff69,inset 0 -6px #00121c4a;background:repeating-linear-gradient(90deg,transparent 0 9%,#00000020 9% 13%,#ffffff25 13% 16%),var(--paint);color:white;display:flex;align-items:center;justify-content:center}
+.box:disabled{opacity:1}
+.box:enabled:hover,.box.on{background:var(--paint);border-color:var(--ink);box-shadow:0 0 0 3px var(--amber),inset 0 0 0 3px #ffffff50}
+.box.sel{outline:4px solid white;outline-offset:-7px}
+.box b{display:grid;place-items:center;width:48%;aspect-ratio:1.16;background:#fff8dc;color:var(--ink);border:2px solid var(--metal);border-radius:5px;font:800 clamp(20px,3.15vw,41px)/1 "Segoe UI",sans-serif}
+#track{height:16px;border-block:3px solid #031b28;background:repeating-linear-gradient(130deg,#0a2637 0 10px,var(--amber) 10px 20px)}
+#gaps{display:grid;grid-template-columns:repeat(5,1fr);margin:10px 10% 0;gap:2%}
+#gaps button{white-space:nowrap;min-height:41px;padding:4px 0;color:#fff;background:#244a5d;border-color:#80a7b6;font-weight:700}
+#gaps button[aria-pressed=true],#gaps button:enabled:hover{background:var(--amber);border-color:#ffde92;color:var(--ink)}
+#cue{font-size:15px;padding:12px 21px 16px;color:#d0e4ea}
+#resources{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+#resources strong{font-size:21px;display:block;line-height:1.27}
+#resources .bad{color:var(--rust)}
+progress{display:block;appearance:none;border:none;width:100%;height:7px;border-radius:9px;overflow:hidden;margin-top:5px;background:#e5eff2}
+progress::-webkit-progress-bar{background:#e5eff2}progress::-webkit-progress-value{background:var(--teal)}.bad progress::-webkit-progress-value{background:var(--rust)}
+#estimate{font-size:15px;margin:6px 0 10px}#costs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#costs button{padding:9px 6px;font-weight:700;font-size:16px}
+#costs button span{display:block;font-size:13px;font-weight:500;margin-top:3px}
+#costs .boost{background:#fff5d6;border-color:#e3bf61}#costs .boost:hover:enabled{background:#ffdf80}
+#feedback{font-size:15px;color:var(--teal);overflow-wrap:anywhere}
+.actions button{flex:auto}
+#steps{background:var(--fog);padding:10px 12px;border-radius:10px}
+#scrub{width:100%;padding:0;min-height:28px;accent-color:var(--teal)}
+#score{color:var(--teal);font-size:17px;font-weight:700}
+#compare{margin-top:16px;padding:15px 20px}
+#compare .row{margin-bottom:8px}
+#compare select{font-size:14px}
+table{width:100%;border-collapse:collapse;text-align:right}
+th,td{padding:6px 10px;border-bottom:1px solid #e2ecee}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+th{font-size:14px;color:var(--muted);font-weight:600}td button{font-size:14px;padding:4px 10px;min-height:33px}
+tr.active{background:#e6f6f2}
+td:last-child,th:last-child{padding-right:0}#compare p{margin-top:9px}
+details{font-size:15px;padding:12px 1px}summary{font-weight:650;color:var(--teal)}details p{margin-top:8px}
+dialog{max-width:min(92vw,440px);padding:25px;color:var(--ink)}dialog p{margin:14px 0}dialog::backdrop{background:#092636}
+#paper{display:none}
+@media(prefers-reduced-motion:reduce){#crane{transition:none}}
+@media(max-width:920px){
+ .layout{grid-template-columns:minmax(0,1fr);gap:10px}
+ header,main{max-width:740px}form{margin-left:auto}aside{padding:14px;gap:9px}
+ .modes{flex:auto}.modes button{padding-inline:8px}
+}
+@media(max-width:580px){
+ body{font-size:15px}header{padding:9px 0}.brand{gap:5px}.brand svg{width:32px;height:32px}
+ form{flex:auto;justify-content:flex-end}form input{width:65px}form button,form input,form select,nav button{padding:5px 7px;font-size:13px;min-height:36px}
+ nav,form{gap:6px}.modes{width:100%;font-size:14px}.modes button{padding-inline:4px;min-height:36px}
+ .layout{margin-top:9px}#yard>.row{padding:9px 12px;font-size:14px}#yard .row strong{font-size:16px}
+ #gaps button{min-height:36px;font-size:13px}#cue{padding:8px 12px 11px;font-size:14px}
+ .box{padding-bottom:3px;border-width:2px}.box b{width:69%;border-width:1px}
+ #compare{padding:13px 10px}th,td{font-size:13px;padding:6px 3px}td button{padding:4px 7px;font-size:13px}
+ #resources strong,h2{font-size:18px}#costs button{font-size:15px}
+ .actions{gap:6px}.actions button{padding:5px 7px}
+}
+@media(max-width:400px){.modes,.modes button{font-size:13px}.box b{font-size:18px}form{font-size:13px}form button,form input,form select{padding-inline:4px}}
+@media print{
+ @page{size:A4 portrait;margin:12mm}
+ body{background:white;color:#111;font:10.5pt/1.4 "Segoe UI","Microsoft YaHei",sans-serif}
+ header,main,dialog{display:none!important}
+ #paper{display:block}#paper h2{font-size:16pt}#paper h3{margin:3mm 0 1.5mm;font-size:12pt}
+ #paper p{margin:1.8mm 0}#paper table{table-layout:fixed}
+ #paper tr>*{font-size:10pt;text-align:center;padding:0 2px;border:1px solid #444;height:8mm;color:black}
+ #paper .pieces td{height:18mm;border:2px dashed #444;font-size:23pt;font-weight:800}
+ #paper .record th:first-child{width:6%}#paper .record th:nth-child(2){width:33%}
+}
+</style>
+</head>
+<body>
+<header>
+<div class="brand">
+<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 43V6H40M8 20 28 6M29 6V19" fill="none" stroke="#0b2d41" stroke-width="4" stroke-linejoin="round"/><path d="M18 25 29 17 40 25" stroke="#0b2d41" stroke-width="2" fill="none"/><rect x="15" y="25" width="28" height="18" rx="2" fill="#d8542f"/><path d="M20 28v12m6-12v12m6-12v12m6-12v12" opacity=".35" stroke="white" stroke-width="2"/></svg>
+<h1 id="title"></h1></div>
+<nav><button id="print"></button><button id="lang"></button></nav>
+</header>
+<main>
+<div class="row">
+<div class="modes" id="modes"></div>
+<form id="setup">
+<label for="level" id="levelText"></label><select id="level"></select>
+<label for="seed" id="seedText"></label><input id="seed" type="number" min="0" max="9999" required step="1" inputmode="numeric">
+<button id="load"></button><button type="button" id="next"></button>
+</form>
+</div>
+<div class="layout" id="game">
+<section id="yard">
+<div class="row"><strong id="shift"></strong><b id="remaining"></b></div>
+<div id="sky">
+<svg id="scene" viewBox="0 0 840 315" aria-hidden="true">
+<defs>
+<linearGradient id="dawn" x2="0" y2="1"><stop stop-color="#8dd6e1"/><stop offset="1" stop-color="#fff5ca"/></linearGradient>
+<pattern id="truss" width="48" height="21" patternUnits="userSpaceOnUse"><path d="M0 0 24 21 48 0" stroke="#ffc253" stroke-width="5" fill="none"/></pattern>
+<g id="derrick"><path d="M0 0V-76H94M-36-76H0L38-100 91-76M-22 0 0-60 25 0M75-76V-44" fill="none" stroke="#448594" stroke-width="6"/><path d="M65-44h20v15H65M-23-66H4v21h-27" fill="#448594"/></g>
+</defs>
+<path fill="url(#dawn)" d="M0 0H840V315H0Z"/>
+<circle cx="641" cy="121" r="52" fill="#fff3bd"/>
+<path d="M0 185 105 117 184 165 220 144 345 202 460 143 530 178 607 147 733 190 840 112V315H0Z" fill="#7ab2b4"/>
+<path d="M0 196 210 154 300 190 470 173 690 191 840 160V315H0Z" fill="#57989f"/>
+<use href="#derrick" transform="translate(755 209) scale(-1 1)"/><use href="#derrick" transform="translate(113 210) scale(.73)"/>
+<path d="M0 209H840V315H0Z" fill="#368795"/>
+<path d="M0 226h90m12 0h74m74-6h142m-74 17h48m105-12h29m6 0h60m45 13h155" fill="none" stroke="#a2d8d3" stroke-width="3"/>
+<path d="M0 19H840V45H0Z" fill="#294e5e"/><path d="M0 21H840V42H0Z" fill="url(#truss)"/>
+<g id="crane">
+<rect x="-43" y="10" width="86" height="43" rx="6" fill="#fdac39" stroke="#132e43" stroke-width="4"/>
+<path d="M-23 51V85L0 98 23 85V51M0 93V109a13 13 0 1 0 13 13" stroke="#193c4f" stroke-width="6" fill="none"/>
+<rect x="-33" y="17" width="66" height="27" rx="3" fill="#102f43"/><text id="hook" text-anchor="middle" y="37" font-size="20" font-weight="700" fill="#fff4cb"></text>
+<path d="M-24 133 0 151 24 133Z" fill="#e55e3c" stroke="#fff" stroke-width="3"/>
+</g>
+</svg>
+<div id="freight"></div>
+</div>
+<div id="track"></div><div id="gaps"></div>
+<p id="cue"></p>
+</section>
+<aside>
+<div><h2 id="mission"></h2><p id="brief"></p></div>
+<div id="resources"></div>
+<hr>
+<div id="selectPair"><h3 id="selected"></h3><p id="estimate"></p><div id="costs"></div></div>
+<div id="steps" hidden>
+<div class="row"><strong id="reviewTitle"></strong><b id="stepNumber"></b></div>
+<input type="range" id="scrub" min="0" step="1">
+<div class="actions"><button id="play"></button><button id="advance"></button><button id="close"></button></div>
+</div>
+<div id="score" hidden></div>
+<p id="feedback" aria-live="polite"></p>
+<div class="actions" id="buttons"><button id="undo"></button><button id="hint"></button><button id="reset"></button></div>
+</aside>
+</div>
+<section id="compare">
+<div class="row"><h2 id="compareTitle"></h2><button id="all"></button></div>
+<table><thead id="head"></thead><tbody id="algos"></tbody></table>
+<p id="question"></p>
+</section>
+<details><summary id="how"></summary><div id="rules"></div></details>
+</main>
+<dialog id="pass" aria-labelledby="passTitle"><h2 id="passTitle"></h2><p id="passText"></p><button id="handoff" class="primary"></button></dialog>
+<div id="paper"></div>
+<script src="world-grid.js"></script>
+<script src="cargo.js"></script>
+<script src="cargo-ui.js"></script>
+</body></html>

@@ -47,8 +47,9 @@ class PublicSource(unittest.TestCase):
                 self.assertEqual(item.date_time, (1980, 1, 1, 0, 0, 0))
                 self.assertEqual(archive.read(item), expected[item.filename])
 
-    def test_gallery_exports_only_the_reviewed_png_at_each_exact_path(self):
-        names = {"gallery/bay.png", "gallery/signals.png", "gallery/world.png", "gallery/lab.png"}
+    def test_gallery_exports_only_the_reviewed_image_at_each_exact_path(self):
+        names = {"gallery/bay.png", "gallery/signals.png", "gallery/world.png", "gallery/lab.png",
+                 "gallery/fog.gif", "gallery/fog.png"}
         self.assertEqual(set(source.GALLERY_SHA256), names)
         images = {name: (source.ROOT / name).read_bytes() for name in names}
         files = {**example(), **images}
@@ -57,7 +58,8 @@ class PublicSource(unittest.TestCase):
             for name, payload in images.items():
                 self.assertEqual(archive.read(name), payload)
         image = images["gallery/signals.png"]
-        for name, payload in (("gallery/signals.png", image + b"changed"),
+        for name, payload in (("gallery/fog.gif", images["gallery/fog.gif"] + b"changed"),
+                              ("gallery/signals.png", image + b"changed"),
                               ("gallery/signals.png", b"replacement text"),
                               ("gallery/world.png", image), ("gallery/renamed.png", image),
                               ("gallery/Signals.png", image), ("gallery/signals.md", image)):

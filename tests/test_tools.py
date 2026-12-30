@@ -11,6 +11,43 @@ from tools import bookshelf, package
 
 
 class LocalAssets(unittest.TestCase):
+    def test_teacher_room_keeps_only_the_shared_engine_and_explicit_runtime(self):
+        with ZipFile(BytesIO(package.room_bundle())) as archive:
+            core = set(package.CHALLENGE_SCRIPTS["channels.html"][:-1])
+            core.update({"harbor-map.js", "harbor.js", "harbor-program.js", "harbor-view.js",
+                         "tools/channel_room.mjs", "tools/harbor_room.mjs"})
+            self.assertEqual(set(archive.namelist()), core | {"Start.cmd", "LICENSE", "CONTENT-LICENSE.txt"})
+            self.assertIsNone(archive.testzip())
+            for name in core:
+                self.assertEqual(archive.read(name), package.reviewed_file(name))
+            self.assertIn(b"--menu", archive.read("Start.cmd"))
+            self.assertNotIn(b"--lan", archive.read("Start.cmd"))
+        with TemporaryDirectory() as folder:
+            node = Path(folder)
+            (node / "node.exe").write_bytes(b"runtime")
+            with self.assertRaises(FileNotFoundError):
+                package.room_bundle(node)
+            (node / "LICENSE").write_bytes(b"license")
+            with ZipFile(BytesIO(package.room_bundle(node))) as archive:
+                self.assertEqual(archive.read("runtime/LICENSE.txt"), b"license")
+                self.assertEqual(archive.read("runtime/node.exe"), b"runtime")
+                self.assertIn(b"runtime\\node.exe", archive.read("Start.cmd"))
+
+    def assert_challenge_pages(self, archive):
+        pages = {"expedition.html", "territory.html", "channels.html", "harbor.html", "tidal-duel.html",
+                 "shipyard.html", "cargo.html", "oracle.html"}
+        self.assertEqual({name for name in archive.namelist()
+                          if name.startswith(("expedition", "territory", "channel", "harbor", "tidal-",
+                                              "shipyard", "oracle", "cargo"))}, pages)
+        self.assertFalse(any(name.startswith("tools/") for name in archive.namelist()))
+        for path in pages:
+            page = archive.read(path).decode()
+            self.assertFalse(package.PageResources(page).resources, path)
+            offset = 0
+            for name in package.CHALLENGE_SCRIPTS[path]:
+                script = (package.ROOT / name).read_bytes().decode("utf-8-sig")
+                offset = page.index(script, offset) + len(script)
+
     def test_complete_editor_library_has_two_portable_copies_and_no_orphan_topics(self):
         with ZipFile(BytesIO(package.knowledge_bundle())) as archive:
             self.assertIsNone(archive.testzip())
@@ -92,6 +129,7 @@ class LocalAssets(unittest.TestCase):
             self.assertIn("ZOME.md", archive.namelist())
             self.assertIn("MANUAL.md", archive.namelist())
             self.assertIn("evidence.js", archive.namelist())
+            self.assert_challenge_pages(archive)
             for script in ("world-grid.js", "convention.js", "convention-lab.js"):
                 self.assertIn(script, archive.namelist())
             for script in ("zome.js", "zome-extensions.js", "zome-guides.js", "zome-reader.js",
@@ -119,6 +157,7 @@ class LocalAssets(unittest.TestCase):
             self.assertIn(b"SIL OPEN FONT LICENSE", archive.read("vendor/NOTICE.txt").upper())
             self.assertIn(b"vendor/editor.js", archive.read("editor.html"))
             self.assertNotIn("teacher.js", archive.namelist())
+            self.assert_challenge_pages(archive)
             self.assertIn(b"occ-evidence-1", archive.read("evidence.js"))
             self.assertIn(b"occ-convention-1", archive.read("convention-lab.js"))
             for script in ("world-grid.js", "convention.js", "convention-lab.js"):
@@ -171,11 +210,12 @@ class LocalAssets(unittest.TestCase):
             ("editor.js", 'fetch("https://example.invalid")'),
             ("life-rules.js", 'new WebSocket("wss://example.invalid")'),
             ("life-rules.js", 'lib.src="missing.js"'),
+            ("tidal-strategy.js", 'fetch("https://example.invalid")'),
             ("vendor/editor.js", 'window.fetch("https://example.invalid")'),
             ("vendor/editor.js", 'new XMLHttpRequest()'),
             ("vendor/editor.js", 'const css="@import url(//example.invalid/style.css)"'),
         ]:
-            page = "life-lab.html" if file == "life-rules.js" else file
+            page = {"life-rules.js": "life-lab.html", "tidal-strategy.js": "tidal-duel.html"}.get(file, file)
             files = (page, "vendor/editor.js") if page.endswith(".html") else (page,)
             payload = (b"" if file == "editor.html" else original(file)) + extra.encode()
 
@@ -189,10 +229,10 @@ class LocalAssets(unittest.TestCase):
                 package.build(False)
 
     def test_reordered_lab_scripts_are_rejected_before_inlining(self):
-        for page in ("world-lab.html", "biosphere.html", "universe.html"):
+        for page in ("world-lab.html", "biosphere.html", "universe.html", *package.CHALLENGE_SCRIPTS):
             text = package.reviewed_file(page)
-            reordered = text.replace(b'coordinates.js', b'swap.js').replace(
-                b'rule-graph.js', b'coordinates.js').replace(b'swap.js', b'rule-graph.js')
+            first, second = (name.encode() for name in package.PageResources(text.decode()).scripts[:2])
+            reordered = text.replace(first, b'swap.js').replace(second, first).replace(b'swap.js', second)
             with (self.subTest(page=page), patch.object(package, "FILES", (page,)),
                   patch.object(package, "reviewed_file", return_value=reordered),
                   self.assertRaisesRegex(ValueError, "offline script order")):

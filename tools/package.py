@@ -18,6 +18,30 @@ LESSONS = 12
 NOTEBOOKS = ("ant", "sierpinski", "texture", "noise", "timber", "rules", "polyhedra", "golden", "life")
 EDITOR = ("editor.html", "editor.js", "editor-material.js", "editor-runner.js",
           "vendor/editor.js", "vendor/NOTICE.txt")
+CHALLENGE_SCRIPTS = {
+    "expedition.html": (
+        "catalog.js", "concept-examples.js", "expedition-cards.js", "expedition-puzzles.js", "expedition.js",
+    ),
+    "territory.html": ("territory.js", "territory-ui.js"),
+    "channels.html": (
+        "territory.js", "world-grid.js", "world-route.js", "channel-map.js", "channels.js", "channels-ui.js",
+    ),
+    "harbor.html": (
+        "territory.js", "world-grid.js", "world-route.js", "tidal-league.js",
+        "harbor-map.js", "harbor.js", "harbor-blocks.js", "harbor-program.js",
+        "harbor-evolution.js", "harbor-view.js", "harbor-studio.js", "harbor-ui.js",
+    ),
+    "shipyard.html": (
+        "territory.js", "world-grid.js", "world-route.js", "channel-map.js", "channels.js",
+        "tidal-league.js", "shipyard.js", "shipyard-ui.js",
+    ),
+    "cargo.html": ("world-grid.js", "cargo.js", "cargo-ui.js"),
+    "oracle.html": ("world-grid.js", "coordinates.js", "oracle.js", "oracle-ui.js"),
+    "tidal-duel.html": (
+        "world-grid.js", "tidal-engine.js", "tidal-horizon.js", "tidal-sea.js",
+        "tidal-workshop.js", "tidal-league.js", "tidal-strategy.js", "tidal-app.js",
+    ),
+}
 STUDENT_FILES = (
     "LICENSE", "CONTENT-LICENSE.txt",
     *EDITOR,
@@ -26,7 +50,7 @@ STUDENT_FILES = (
     "concept-examples.js", "methods-core.js", "methods-lab.js", "methods-teaching.js", "methods.js",
     "reference.js", "growth.js", "evidence.js", "world-grid.js", "convention.js", "convention-lab.js",
     "transfer.js", "transfer-view.js",
-    "maze-lab.html", "world-lab.html", "biosphere.html", "universe.html",
+    "maze-lab.html", "world-lab.html", "biosphere.html", "universe.html", *CHALLENGE_SCRIPTS,
     "zome-guides.js", "zome-figures-a.js", "zome-figures-b.js", "zome-reader.js",
     "proof-lab.html", "Ant.lean", "THIRD-PARTY-ANT.txt", "THIRD-PARTY-LIFE.txt",
     *(f"{lab}-lab.html" for lab in NOTEBOOKS),
@@ -285,6 +309,25 @@ def knowledge_bundle() -> bytes:
     return output.getvalue()
 
 
+def room_bundle(runtime: Path | None = None) -> bytes:
+    """Package only the host and the same rule scripts used in the offline game."""
+    output = BytesIO()
+    engine = (*CHALLENGE_SCRIPTS["channels.html"][:-1],
+              "harbor-map.js", "harbor.js", "harbor-program.js", "harbor-view.js")
+    with ZipFile(output, "w") as archive:
+        for name in ("LICENSE", "CONTENT-LICENSE.txt", "tools/channel_room.mjs", "tools/harbor_room.mjs", *engine):
+            archive.writestr(ZipInfo(name), reviewed_file(name), compress_type=ZIP_DEFLATED)
+        if runtime is not None:
+            for source, target in (("node.exe", "node.exe"), ("LICENSE", "LICENSE.txt")):
+                archive.writestr(ZipInfo("runtime/"+target), (runtime/source).read_bytes(), compress_type=ZIP_DEFLATED)
+        exe = "runtime\\node.exe" if runtime is not None else "node"
+        launch = ("@echo off\r\nchcp 65001 >nul\r\npushd \"%~dp0\" || exit /b 1\r\n"
+                  f'\"{exe}\" tools\\channel_room.mjs --menu --open --port 0\r\n'
+                  "if errorlevel 1 pause\r\npopd\r\n")
+        archive.writestr(ZipInfo("Start.cmd"), launch.encode("ascii"))
+    return output.getvalue()
+
+
 def build(with_pdf: bool, *, student: bool = False) -> bytes:
     files = STUDENT_FILES if student else FILES
     if with_pdf:
@@ -302,10 +345,12 @@ def build(with_pdf: bool, *, student: bool = False) -> bytes:
                     if text.count(guide) != 1:
                         raise ValueError("Check teacher guide in index.html")
                     text = text.replace(guide, "")
-                if name.endswith("-lab.html") or name in ("biosphere.html", "universe.html"):
+                if name.endswith("-lab.html") or name in ("biosphere.html", "universe.html", *CHALLENGE_SCRIPTS):
                     lab = name.removesuffix("-lab.html")
                     audience = " data-student" if student else ""
                     scripts = [("records.js", f' data-lab="{lab}"', audience)]
+                    if name in CHALLENGE_SCRIPTS:
+                        scripts = [(file, "", "") for file in CHALLENGE_SCRIPTS[name]]
                     if name == "biosphere.html":
                         scripts = [(file, "", "") for file in (
                             "coordinates.js", "rule-graph.js", "records.js", "world-grid.js", "world-space.js",
@@ -364,10 +409,15 @@ if __name__ == "__main__":
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--print-only", action="store_true", help="Split the A4 handouts by language")
     group.add_argument("--knowledge-only", action="store_true", help="Export all bilingual editor templates")
+    group.add_argument("--room", action="store_true", help="Separate classroom host for Node.js 24")
+    group.add_argument("--room-win", type=Path, metavar="NODE_DIR",
+                       help="Include a reviewed Windows node.exe and its LICENSE in the separate host")
     options = parser.parse_args()
-    if (options.print_only or options.knowledge_only) and (options.student or options.with_pdf):
+    if (options.print_only or options.knowledge_only or options.room or options.room_win) and (options.student or options.with_pdf):
         parser.error("Separate collections cannot be combined with --student or --with-pdf")
-    if options.knowledge_only:
+    if options.room or options.room_win:
+        payload, audience = room_bundle(options.room_win), "Room-Windows" if options.room_win else "Room"
+    elif options.knowledge_only:
         payload, audience = knowledge_bundle(), "Knowledge"
     elif options.print_only:
         payload, audience = print_bundle(), "Print"

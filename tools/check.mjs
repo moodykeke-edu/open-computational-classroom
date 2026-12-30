@@ -44,7 +44,8 @@ if (!pkgVer) throw new Error("Missing VERSION in tools/package.py");
 for (const file of ["README.md", "README.en.md", "site/index.html"]) {
   const doc = readFileSync(join(root, file), "utf8");
   for (const edition of ["Classroom", "Student", "Print", "Knowledge"]) {
-    const asset = `/releases/download/v${pkgVer}/OCC-${edition}-${pkgVer}.zip`;
+    const tag = ["Classroom", "Student"].includes(edition) ? "web-v1.1.0" : `v${pkgVer}`;
+    const asset = `/releases/download/${tag}/OCC-${edition}-${pkgVer}.zip`;
     if (!doc.includes(asset)) throw new Error(`Missing download in ${file}: ${asset}`);
   }
 }

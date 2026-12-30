@@ -37,13 +37,25 @@
         <p data-en="Pick a route for a family on the island. Follow the next round and see where the neighbours end up.">先在岛上挑一条路，再放行一户人家。<br>下一轮，邻居还能走同一条路吗？</p>
         <div class="actions">
           <a class="go" href="classroom/world-lab.html?mode=demo&amp;preset=lights"><svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><path d="M3 1 19 10 3 19Z" fill="currentColor"/></svg><span data-en="Explore the bay">进入海湾实验</span></a>
-          <a class="plain" href="classroom/index.html" data-en="Browse 12 lessons">浏览 12 节课</a>
+          <a class="plain" href="classroom/harbor.html?mode=fog" data-en="Play Fog Harbor">玩雾港</a>
+          <a class="plain" href="classroom/expedition.html" data-en="Challenges">知识闯关</a>
         </div>
       </div>
       <a class="credit" href="classroom/world-lab.html?mode=demo&amp;preset=lights" data-en="World growth · Bay lights">世界生成 · 海湾灯影</a>
     </div>
   </section>
   <div class="wrap">
+    <section class="lesson">
+      <div class="question">
+        <h2 data-en="Coral saw you coming.">第三波，还走上路吗？</h2>
+        <p data-en="Coral remembers your last three moves. Spend one energy to see the towers, or sail blind and save it for a bigger ship.">赤港记得你最近三波走过的路。花一点能量看看对岸的炮塔，还是省下来换艘大船？</p>
+        <div class="actions">
+          <a class="go" href="classroom/harbor.html?mode=fog" data-en="Play Fog Harbor">开一局雾港</a>
+          <a class="text" href="https://github.com/moodykeke-edu/open-computational-classroom/releases/download/web-v1.1.0/OCC-Games.zip" data-en="Offline games">离线游戏包</a>
+        </div>
+      </div>
+      <a href="classroom/harbor.html?mode=fog"><picture><source media="(prefers-reduced-motion: reduce)" srcset="gallery/fog.png"><img width="960" height="556" style="width:100%;height:auto;border-radius:14px" src="gallery/fog.gif" alt="雾港 · Fog Harbor"></picture></a>
+    </section>
     <section id="signal" class="lesson">
       <div class="question">
         <h2 data-en="Which way does ▲ point?">这个 ▲ 指哪边？</h2>
@@ -89,8 +101,8 @@
         <a class="text" href="https://github.com/moodykeke-edu/open-computational-classroom/blob/main/PILOT.md" data-en="Try a 15-minute lesson">照着试教单带一次，15 分钟</a>
       </div>
       <div class="downloads">
-        <a href="https://github.com/moodykeke-edu/open-computational-classroom/releases/download/v0.30.0/OCC-Classroom-0.30.0.zip"><b data-en="Teacher kit">教师包</b><span data-en="Notes, examples and 7 booklets">追问、示范记录和 7 册讲义</span></a>
-        <a href="https://github.com/moodykeke-edu/open-computational-classroom/releases/download/v0.30.0/OCC-Student-0.30.0.zip"><b data-en="Student kit">学生包</b><span data-en="14 labs and blank worksheets">14 个实验页及空白记录单</span></a>
+        <a href="https://github.com/moodykeke-edu/open-computational-classroom/releases/download/web-v1.1.0/OCC-Classroom-0.30.0.zip"><b data-en="Teacher kit">教师包</b><span data-en="Notes, examples and 7 booklets">追问、示范记录和 7 册讲义</span></a>
+        <a href="https://github.com/moodykeke-edu/open-computational-classroom/releases/download/web-v1.1.0/OCC-Student-0.30.0.zip"><b data-en="Student kit">学生包</b><span data-en="14 labs and blank worksheets">14 个实验页及空白记录单</span></a>
         <a href="https://github.com/moodykeke-edu/open-computational-classroom/releases/download/v0.30.0/OCC-Print-0.30.0.zip"><b data-en="Print pack">打印包</b><span data-en="Separate English and Chinese PDFs">中英文分册，含教师参考</span></a>
         <a href="https://github.com/moodykeke-edu/open-computational-classroom/releases/download/v0.30.0/OCC-Knowledge-0.30.0.zip"><b data-en="Source texts">讲义源稿</b><span data-en="442 editable items per language">每种语言 442 份可编辑素材</span></a>
       </div>
@@ -98,7 +110,7 @@
   </section>
   <section id="story" class="wrap">
     <h2 data-en="What happens after the demonstration?">老师演示完了，然后呢？</h2>
-    <p data-en="OCC gives the controls to the class. Change one rule, share a trial and look for the case that makes you change your mind. People maintain OCC and have worked closely with ChatGPT, Codex and DeepSeek. The classroom runs without AI.">把鼠标交给学生。改一条规则，把实验交给同桌复算，再找一个能让自己改口的反例。OCC 由人发起和维护，ChatGPT、Codex、DeepSeek 等深度参与了设计、实现和审校。上课时无需接入 AI。</p>
+    <p data-en="moodykeke started OCC and maintains it. The maintainer worked closely with ChatGPT (including Codex), DeepSeek and other tools on lesson design, programming and repeated reviews. People decide what goes into the classroom and what gets released. Students can use OCC without connecting to any AI service.">OCC 由 moodykeke 发起和维护。教学设计、程序实现和反复审校的过程中，项目维护者与 ChatGPT（含 Codex）、DeepSeek 等都深度参与。课堂取舍与发布由人负责。学生使用时无需接入任何 AI 服务。</p>
     <div class="actions">
       <a class="text" href="https://github.com/moodykeke-edu/open-computational-classroom/blob/main/STORY.md" data-en="Read our story">项目缘起</a>
       <a class="text" href="https://github.com/moodykeke-edu/open-computational-classroom/issues/new?template=pilot.md" data-en="Share public feedback">提交公开试教反馈</a>
@@ -110,7 +122,7 @@
 <footer>
   <div class="wrap bar">
     <a class="brand" href="#main"><img src="mark.svg" alt="" width="34" height="34">OCC</a>
-    <a href="https://github.com/moodykeke-edu/open-computational-classroom/releases/tag/v0.30.0" data-en="Classroom preview v0.30.0">课堂试教版 v0.30.0</a>
+    <a href="https://github.com/moodykeke-edu/open-computational-classroom/releases/tag/web-v1.1.0" data-en="Web 1.1 · Fog Harbor">Web 1.1 · 雾港</a>
     <a href="https://github.com/moodykeke-edu/open-computational-classroom/blob/main/LICENSE" data-en="Code · MIT">代码 · MIT</a>
     <a href="https://github.com/moodykeke-edu/open-computational-classroom/blob/main/CONTENT-LICENSE.txt" data-en="Lessons · CC BY 4.0">教学资源 · CC BY 4.0</a>
   </div>

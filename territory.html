@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>算法占岛 · Island Race</title>
+<style>
+:root{color-scheme:dark;--sea:#0b3045;--a:#63e5c6;--b:#ff987d;--gold:#ffda8e;--ink:#f1fafc;--soft:#b4ced8;--line:#345668}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 8% 12%,#143e52,transparent 66%),#071926;color:var(--ink);font:16px/1.52 "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums;min-height:100vh}
+button,input,select{font:inherit;color:inherit;background:#123347;border:1px solid #487181;border-radius:8px;padding:7px 13px;min-width:0}
+button,select{cursor:pointer}button:disabled{opacity:.58;cursor:default}
+button:enabled:hover,select:hover{border-color:#a6e3dd;background:#19475b}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.primary,button.primary:hover:enabled{background:var(--a);border-color:var(--a);color:#072c35;font-weight:750}
+button[aria-pressed=true]{color:var(--a);background:#154947;border-color:var(--a)}
+[hidden]{display:none!important}h1,h2,h3,p{margin:0}h1{font-size:clamp(23px,2.2vw,32px);letter-spacing:.04em}
+h2{font-size:20px;line-height:1.4}h3{font-size:16px}small,.hint{font-size:14px;color:var(--soft)}
+header,main,#paper{width:min(95%,1370px);margin:auto}
+header,nav,.bar,.actions,.modes,.legend,.readings,.track,.keys{display:flex;align-items:center;gap:10px}
+header{padding:16px 0;flex-wrap:wrap}header svg{width:39px;height:39px}nav{margin-left:auto;flex-wrap:wrap}
+nav button{background:transparent}main{padding-bottom:25px}
+nav a{color:var(--gold);text-underline-offset:4px;padding:7px 2px}
+.modes{margin-bottom:15px;flex-wrap:wrap}.modes button{flex:1;white-space:nowrap;min-height:43px}
+.layout{display:grid;grid-template-columns:minmax(0,1.86fr) minmax(360px,1fr);align-items:start;gap:18px}
+.chart,aside{border:1px solid var(--line);border-radius:16px;background:#0c2739;overflow:hidden}
+.bar{justify-content:space-between;flex-wrap:wrap;padding:13px 19px}
+.bar b{color:var(--gold);font-size:18px}.bar strong{color:var(--a)}
+.ocean{position:relative;background:radial-gradient(ellipse at 50% 40%,#175268,transparent 85%),linear-gradient(120deg,#0a3b51,#082336)}
+.ocean:before{position:absolute;inset:0;content:"";background:repeating-radial-gradient(ellipse at 22% 35%,transparent 0 23px,#bdefee0c 24px 25px,transparent 26px 34px);pointer-events:none}
+#board{position:relative;display:grid;grid-template-columns:.46fr repeat(11,1fr);grid-template-rows:.43fr repeat(7,1fr);gap:clamp(3px,.5vw,8px);width:min(100%,790px);margin:auto;aspect-ratio:1.68;padding:7px 20px 19px 6px;container-type:inline-size}
+.axis{color:#c1dce1;font-size:14px;display:grid;place-items:center;line-height:1}
+.isle,.reef{position:relative;padding:0;display:grid;place-items:center;font-weight:750;line-height:1;font-size:clamp(12px,3cqw,23px)}
+.isle,.isle:disabled{opacity:1;color:#123543;background:linear-gradient(157deg,#5c9396,#427e86);border:1px solid #83b5ae;border-bottom:4px solid #26586c;border-radius:43% 29% 40% 32% / 42% 42% 36% 37%}
+.isle:nth-child(3n){border-radius:26% 46% 38% 41% / 46% 38% 48% 30%}
+.isle:nth-child(4n){border-radius:46% 29% 36% 40% / 31% 45% 37% 46%}
+.isle.a{background:var(--a);border-color:#aefee9 #54c6ae #278474}
+.isle.b{background:var(--b);border-color:#ffd1bb #ec8d76 #b65648}
+.isle.both{background:linear-gradient(128deg,var(--a) 50%,var(--b) 51%);border-color:#c4ece9}
+.isle.goal{background:#ffdd90;border-color:#ffeecc #ffda8e #bc8045;color:#734000}
+.isle em{font-style:normal;position:absolute;top:-.18em;right:-.12em;font-size:.67em;text-shadow:0 1px 3px #001f2b;color:#fff0b4}
+.isle.last{box-shadow:0 0 0 2px white inset}
+.isle.edge{outline:2px dashed #b2ffeb;outline-offset:-3px}
+#board.coral .isle.edge{outline-color:#ffbeab}
+.isle:enabled,.isle:enabled:hover{background:#11505a;color:#fff;border:2px solid #a2ffed;box-shadow:0 0 11px #6afed899,inset 0 0 0 2px #14565a;outline:none}
+#board.coral .isle:enabled{background:#683c39;border-color:#ffc0a8;box-shadow:0 0 9px #fa8f7e88}
+.isle:enabled:hover,.isle:focus-visible{outline:3px solid white;z-index:2}
+.isle.goal:enabled{color:var(--gold)}
+.isle.chosen{outline:3px solid var(--a);outline-offset:-1px}
+.reef{color:#79a0b3}.reef svg{width:85%;height:84%;position:absolute}
+.legend{flex-wrap:wrap;gap:6px 16px;padding:10px 17px;font-size:14px;color:var(--soft)}
+.legend b,.gold{color:var(--gold)}
+.actions{padding:0 16px 15px;flex-wrap:wrap}.actions button{flex:1;white-space:nowrap}.actions .primary{flex:1.4}
+#cue{font-weight:600;min-height:1.6em;padding:1px 17px 13px}
+aside{padding:18px 21px}
+#mission{color:var(--soft);margin-top:7px}
+#summary{color:var(--gold);margin-top:8px}
+.readings{gap:15px;margin-top:12px;flex-wrap:wrap}
+.reading{flex:1;min-width:108px}.reading strong{font-size:23px}
+.teal{color:var(--a)}.coral{color:var(--b)}
+.separator{margin:15px 0;border:0;border-top:1px solid var(--line)}
+label{font-weight:600}.keys{display:grid;grid-template-columns:auto minmax(0,1fr);margin:8px 0}.keys select{width:100%}
+.track{align-items:baseline;gap:7px;flex-wrap:wrap;margin-top:10px}.track b{font-size:15px}
+#front{font-variant-numeric:tabular-nums;color:var(--gold);overflow-wrap:anywhere;line-height:1.55}
+.seed{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.seed input{width:6em;flex:1}
+#issue{margin-top:6px;color:var(--gold)}
+.route{font-size:14px;color:var(--soft);margin-top:5px;overflow-wrap:anywhere}
+details{margin:12px 0}summary{cursor:pointer;color:var(--a);font-weight:600}
+dialog{background:#0d3043;color:var(--ink);border-radius:17px;max-width:min(92%,410px);border:1px solid var(--line);padding:24px}
+dialog::backdrop{background:#061a28}dialog p{margin:12px 0 22px}dialog button{width:100%}
+#paper{display:none;background:#fff;color:#132738;padding:18px;max-width:860px;border-radius:12px}
+body.paper #paper{display:block}body.paper header,body.paper main{display:none}
+#paper .actions{padding:0 0 14px}#paper button{color:white}#paper h2{margin-bottom:6px}
+#paper table{border-collapse:collapse;width:100%;text-align:center;margin:10px 0}
+#paper th,#paper td{border:1px solid #344a55;width:8.33%;height:clamp(21px,5vw,48px);font-size:18px}#paper th{height:auto;font-size:14px}
+#paper p{margin:6px 0}#paper .blank{margin-top:18px;border-bottom:1px solid #596870;padding-bottom:9px}
+@media(max-width:1000px){.layout{grid-template-columns:minmax(0,1.55fr) minmax(310px,1fr);gap:10px}aside{padding:14px}.actions,.legend{gap:7px}.actions button{padding:7px 10px}}
+@media(max-width:830px){.layout{display:block}aside{margin-top:12px}.modes{display:grid;grid-template-columns:1fr 1fr;gap:6px}header{gap:6px;padding:10px 0}header svg{width:30px;height:30px}nav{gap:6px}button{padding:7px 10px}.legend{font-size:13px}.bar{padding:10px 12px}.bar b{font-size:16px}}
+@media(max-width:560px){body{font-size:15px}main,header{width:97%}header{padding:10px 5px}.bar{font-size:14px;gap:6px}.modes{margin-bottom:8px}.modes button{min-height:38px;padding:6px 2px;font-size:14px}.actions{padding:0 8px 11px;gap:5px}.actions button{padding:7px 5px;font-size:14px}.legend{padding:9px 10px;gap:2px 10px}#cue{padding:3px 10px 9px}#board{aspect-ratio:1.36;padding:3px 7px 9px 1px;gap:3px}.axis{font-size:11px}.isle,.isle:disabled{border-bottom-width:2px}.isle:enabled{padding:0;border-width:2px;box-shadow:0 0 5px #afffe7}.isle.edge{outline-width:1px}nav{font-size:13px}nav button{padding:7px}h1{font-size:20px}#paper{padding:10px}#paper td,#paper th{font-size:12px}}
+#race{width:min(96%,1180px);max-width:96%;padding:22px;max-height:95dvh}
+#race button{width:auto}
+#race .bar{padding:0;background:transparent;flex-wrap:wrap}
+#race .actions{padding:0}
+#race .criteria{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+#race .criteria button{font-size:14px;flex:auto}
+.micro span.checkpoint{outline:2px dotted var(--gold);outline-offset:-4px}
+#race p{margin:9px 0}
+#race input{accent-color:var(--gold);padding:0;display:block;margin:13px 0;width:100%;height:28px}
+#tracks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px;margin:16px 0 10px}
+#tracks figure{margin:0;min-width:0}
+#tracks figcaption{margin:5px 0}
+.micro{display:grid;grid-template-columns:repeat(11,1fr);gap:3px}
+.micro span{aspect-ratio:1;display:grid;place-items:center;background:#25536b;color:white;border-radius:15%;font-size:clamp(10px,1.1vw,15px);line-height:1}
+.micro .rock{color:#7c9aad;background:#071b2b}.micro .occupied{background:#58d6be;color:#012e35}
+.micro .target{background:#ffda8e;color:#522700}.micro .lit{box-shadow:inset 0 0 0 2px #ffda8e}
+.micro .next{box-shadow:inset 0 0 0 2px white}.micro .latest{background:#f99a7b;color:#331500}
+@media(max-width:790px){
+ #race{padding:12px}#tracks{grid-template-columns:1fr;gap:10px}
+ #tracks figure{display:grid;grid-template-columns:1fr 57%;gap:6px;align-items:center}
+ #race h2{font-size:16px}#race p,#race small,#race button{font-size:13px}
+ #race button{padding:7px}#race .actions{gap:5px}
+ .micro{gap:2px;max-width:278px}.micro span{font-size:10px}
+}
+@media print{
+  @page{size:A4 portrait;margin:12mm}
+  :root{color-scheme:light}body{background:white;color:black;font:11pt/1.48 "Segoe UI","Microsoft YaHei",sans-serif;min-height:auto}
+  header,main,dialog,#paper .actions{display:none!important}
+  #paper{display:block!important;width:100%;padding:0;border-radius:0;color:black}
+  #paper td{height:13mm}#paper h2{font-size:16pt}#paper th{height:7mm}
+}
+</style>
+</head>
+<body>
+<header>
+  <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="18" stroke="#9ddad9" stroke-width="2" fill="none"/><path d="M39 7 29 29 9 41 19 19Z" fill="#ff9c7e"/><path d="M39 7 29 29 19 19Z" fill="#63e5c6"/><circle cx="24" cy="24" r="3" fill="#0d3946"/></svg>
+  <h1 id="title"></h1>
+  <nav><a id="channels" target="_blank" rel="noopener"></a><button id="compare"></button><button id="printView"></button><button id="lang"></button></nav>
+</header>
+<main>
+  <div class="modes" id="modes"></div>
+  <div class="layout">
+    <section class="chart">
+      <div class="bar"><strong id="target"></strong><b id="turn"></b></div>
+      <div class="ocean"><div id="board" role="group"></div></div>
+      <div class="legend" id="legend"></div>
+      <p id="cue" aria-live="polite"></p>
+      <div class="actions">
+        <button class="primary" id="step"></button><button id="auto"></button><button id="back"></button><button id="reset"></button>
+      </div>
+    </section>
+    <aside>
+      <h2 id="missionTitle"></h2>
+      <p id="mission"></p><p id="summary"></p>
+      <div id="readings" class="readings"></div>
+      <hr class="separator">
+      <div class="keys"><label id="leftLabel" class="teal" for="left"></label><select id="left"></select></div>
+      <div class="keys" id="rightRow"><label id="rightLabel" class="coral" for="right"></label><select id="right"></select></div>
+      <p id="restartHint" class="hint"></p>
+      <div class="track"><b id="trackLabel"></b><span id="front"></span></div>
+      <p class="hint" id="reason"></p>
+      <details><summary id="trailLabel"></summary><div id="trail"></div></details>
+      <hr class="separator">
+      <form class="seed" id="setup">
+        <label for="seed" id="seedLabel"></label>
+        <input type="number" id="seed" min="0" max="9999" value="13" step="1" required inputmode="numeric">
+        <button id="apply" type="submit"></button><button id="another" type="button"></button>
+      </form>
+      <div id="issue" role="status"></div>
+    </aside>
+  </div>
+</main>
+<dialog id="race" aria-labelledby="raceTitle">
+  <div class="bar"><h2 id="raceTitle"></h2><button id="leaveRace"></button></div>
+  <div class="criteria"><button id="beacons"></button><button id="survey"></button><button id="east"></button></div>
+  <p id="racePrompt"></p><div id="tracks"></div>
+  <small id="raceKey"></small>
+  <div class="bar"><b id="raceTick" class="gold"></b><span id="raceFocus"></span></div>
+  <input type="range" min="0" value="0" id="raceTime">
+  <div class="actions"><button id="raceRun" class="primary"></button><button id="raceStep"></button><button id="raceFork"></button><button id="raceEnd"></button></div>
+</dialog>
+<dialog id="pass"><h2 id="passTitle"></h2><p id="passHint"></p><button class="primary" id="handoff"></button></dialog>
+<section id="paper">
+  <div class="actions"><button id="closePaper"></button><button id="print"></button></div>
+  <div id="sheet"></div>
+</section>
+<script src="territory.js"></script>
+<script src="territory-ui.js"></script>
+</body></html>

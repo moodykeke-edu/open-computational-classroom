@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>算法工坊 · Fleet Workshop</title>
+<style>
+:root{--ink:#123448;--mint:#007468;--hot:#bf4a2f;--line:#c3d7d7;--soft:#526d77;--gold:#ffd06e}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:linear-gradient(160deg,#d7edef,#f5f5ed 71%);min-height:100vh;font:16px/1.5 "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(22px,2.3vw,31px);letter-spacing:.02em}h2{font-size:21px}h3{font-size:17px}
+header,main{margin:auto;width:min(96%,1400px)}main{padding-bottom:24px}
+header,.line,nav,.row,.actions,form,.crew,.brushes,.pair,.tools{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+header,.line,.crew,.pair{justify-content:space-between}
+header{padding:15px 0}.mark{width:44px;height:44px}.row{gap:10px}a{color:var(--mint);font-weight:650;text-underline-offset:4px}
+button,select,input,textarea{font:inherit;color:inherit;border:1px solid #afc9cb;background:white;min-width:0;border-radius:8px;padding:7px 11px}
+button,select,summary{cursor:pointer}button,summary{font-weight:600}
+button:enabled:hover,select:hover{border-color:var(--mint);box-shadow:0 0 0 1px var(--mint)}
+button[aria-pressed=true],.go{background:var(--mint);border-color:var(--mint);color:white}
+button:disabled{opacity:.5;cursor:default}button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible,select:focus-visible{outline:3px solid #df8129;outline-offset:2px}
+[hidden]{display:none!important}small,.quiet,details p{color:var(--soft);font-size:14px}
+nav{flex-wrap:nowrap;background:#c9e0e1;border-radius:11px;padding:4px;gap:4px}
+nav button{background:none;flex:1;border:0;padding:8px 7px;white-space:nowrap}
+.layout{display:grid;grid-template-columns:minmax(0,1.36fr) minmax(430px,1fr);align-items:start;gap:18px}
+aside,section{min-width:0}.box,.dashboard{border:1px solid var(--line);background:#fff;border-radius:17px;overflow:hidden}
+.box{padding:17px 20px;display:grid;gap:12px;margin-top:12px;overflow-wrap:anywhere}
+.dashboard{background:#0b3247;color:#fff;border-color:#1c4554}
+.crew{background:#0b293c;padding:12px 18px}
+.flag{display:flex;gap:10px;align-items:center;font-weight:700;color:#79efd5}.flag b{font-size:26px}.flag.coral{color:#ffab90}
+#tick{color:#ffd67d;font-weight:700}
+#sea{background:radial-gradient(ellipse at 47% 50%,#226278,#0b3d56 90%);position:relative}
+#chart{width:100%;display:block;max-height:min(52vh,480px);min-height:205px;touch-action:manipulation}
+#chart text{font-weight:650;pointer-events:none}#chart g[role]{cursor:pointer;outline:none}
+#chart g[role]:is(:focus-visible,:hover) rect{stroke:white;stroke-width:3}
+.deck{padding:11px 16px 13px}.deck button{background:#184559;color:white;border-color:#527280;padding:6px 11px}
+.deck .primary{background:var(--gold);color:#153748;border-color:transparent}
+#timeline{padding:0;margin:8px 0 6px;width:100%;accent-color:#72ead6;cursor:pointer}#calls{color:#d1e8ed;font-size:14px}
+#turns button{font-size:14px}.deck button[aria-pressed=true]{color:#ffe3a4;border-color:#ffcf72}
+#seed{width:84px}form,header button,.actions button,.brushes button,.mini,.tools button{font-size:14px}
+form button,form input{padding:6px 9px}
+#paint{margin-top:11px;padding:12px 16px;gap:8px}
+.brushes{gap:6px}.brushes button{flex:auto;padding:6px 8px}
+#paint small{display:block;margin-top:6px}
+#teams{display:grid;gap:6px;grid-template-columns:repeat(3,1fr)}
+#teams button{padding:7px 8px;font-size:14px}
+#teams .red[aria-pressed=true]{background:#ad402b;border-color:#ad402b}
+#panel{min-width:0}.box>*,.block>*,.stats>*{min-width:0}
+.block{padding:9px 11px 11px;margin-top:8px;background:#e9f4f3;border:1px solid #ccdfdb;border-left:5px solid #478d8a;border-radius:10px}
+.block.hit{background:#fff5dc;border-color:#e7c37a;border-left-color:#d77a23}
+.block .line{gap:6px}.block select{font-size:14px;padding:5px 4px}.block .line select{flex:auto;max-width:68%}
+.block .line button{font-size:14px;padding:4px 9px}
+.weights{margin-top:6px;display:grid;gap:6px;grid-template-columns:repeat(5,1fr)}
+.weights label{font-size:13px;display:grid;gap:2px}.weights select{width:100%;font-weight:650}
+#program{margin-top:-6px}#trace,.notice{background:#eff5f6;border-radius:10px;padding:11px 13px;font-size:14px}
+#trace b{color:var(--mint)}#trace p+p,.notice p+p{margin-top:4px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.stats span{background:#edf4f4;text-align:center;border-radius:9px;font-size:14px;padding:8px}.stats b{display:block;font-size:24px}
+#message{padding:10px 14px;border-radius:9px;background:#fff3d5;color:#714614;margin-bottom:10px}
+#message:empty{display:none}progress{width:100%;height:12px;accent-color:var(--mint)}
+.actions button{flex:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;text-align:center}
+th,td{padding:7px 4px;border-bottom:1px solid var(--line)}th{color:#47616e}
+.entry{display:grid;gap:6px;border-top:1px solid var(--line);padding-top:10px}
+.entry p{font-size:14px}.entry+.entry{margin-top:10px}
+textarea{resize:vertical;width:100%;min-height:66px}summary{color:var(--mint);font-size:14px}
+#matches{width:100%}aside label{font-size:14px}.pair select{min-width:64px}
+#guide{margin-top:9px}#guide p{max-width:86ch;margin:6px 0}
+#paper{display:none}
+@media(max-height:820px) and (min-width:961px){
+ header{padding:8px 0}.crew{padding-block:7px}.deck{padding-block:8px}.box{padding:12px 15px;gap:9px}
+ .block{padding:7px 10px;margin-top:7px}.weights{margin-top:3px}#paint{padding:10px 14px;margin-top:8px}
+}
+@media(max-width:960px){
+ header,main{width:min(95%,715px)}.layout{grid-template-columns:1fr;gap:14px}.mark{width:32px;height:32px}
+ #chart{max-height:420px}header{padding:9px 0}.box{padding:14px}
+}
+@media(max-width:590px){
+ body{font-size:15px}nav button{font-size:14px;padding:8px 3px}header>.row{width:100%}
+ form{font-size:14px}header form{width:100%;justify-content:flex-end}#seed{width:71px}.crew{padding:8px 11px}
+ .flag{gap:6px;font-size:14px}.flag b{font-size:19px}#tick{font-size:13px}
+ #chart{min-height:0}.deck{padding:9px 10px}.deck button{padding:6px 8px;font-size:14px}
+ .box{gap:9px;padding:12px;margin-top:8px}.block{padding:8px}.weights{gap:4px}.weights label{font-size:12px}
+ .block .line select{max-width:54%}#teams button,.mini,.actions button{font-size:13px;padding:6px}
+ #paint{padding:10px 12px}.line{gap:5px}h2{font-size:18px}.stats span,table{font-size:13px}
+ #nav{position:sticky;top:0;z-index:1}
+}
+@media(max-width:390px){
+ nav button{font-size:12px}header form{gap:5px}form input,form button{padding:6px 7px}
+ .block .line button{padding:4px 7px}.block .line select{max-width:52%}
+}
+@media print{
+ @page{size:A4 portrait;margin:13mm}
+ header,main{display:none}body{background:white;color:#111;font-size:10.5pt;min-height:0}
+ #paper{display:block}#paper h2{font-size:17pt}#paper h3{font-size:12pt;margin-top:4mm}
+ #paper p{margin:2mm 0}#paper table{margin:3mm 0;table-layout:fixed;font-size:11pt}
+ #paper td,#paper th{padding:0;border:1px solid #666;height:9mm;color:#111}
+ #paper th{height:7mm;font-size:10pt}#paper table:last-of-type td{height:12mm}
+ #paper table:last-of-type th:nth-child(2){width:38%}
+ #paper .answer{height:11mm;border-bottom:1px solid #888}
+}
+</style></head>
+<body>
+<header><div class="row">
+<svg class="mark" viewBox="0 0 48 48" aria-hidden="true"><rect x="1" y="1" width="46" height="46" rx="14" fill="#0b4052"/><path d="M6 29H41L33 39H16Z" fill="#62e2bd"/><path d="M9 25 24 6V25Z" fill="#fff"/><path d="M27 13 39 25H27Z" fill="#ffbe59"/></svg>
+<h1 id="title"></h1></div>
+<form id="setup"><label id="seedLabel" for="seed"></label><input id="seed" type="number" min="0" max="9999" required step="1" inputmode="numeric"><button id="load"></button><button type="button" id="newMap"></button><button type="button" id="print"></button><button type="button" id="lang"></button></form>
+</header>
+<main>
+<p id="message" role="status"></p>
+<div class="layout">
+<section>
+<div class="dashboard">
+<div class="crew"><div class="flag" id="blue"></div><div id="tick"></div><div class="flag coral" id="red"></div></div>
+<div id="sea"><svg id="chart" role="group" viewBox="-28 -20 695 422"></svg></div>
+<div class="deck">
+<div class="line"><div class="row"><button class="primary" id="run"></button><button id="step"></button></div><div class="actions" id="turns"></div></div>
+<input id="timeline" type="range" min="0" value="0"><p id="calls"></p>
+</div></div>
+<div class="box" id="paint">
+<div class="line"><h3 id="yardTitle"></h3><a id="manual" target="_blank" rel="noopener"></a></div>
+<div id="brushes" class="brushes"></div><div><div id="budget"></div><small id="paintHint"></small></div>
+</div>
+<details id="guide"><summary id="guideLabel"></summary><div id="guideText"></div></details>
+</section>
+<aside>
+<nav id="nav"></nav>
+<div class="box" id="panel"></div>
+</aside>
+</div>
+<input type="file" accept="application/json,.json" id="file" hidden>
+</main>
+<div id="paper"></div>
+<script src="territory.js"></script>
+<script src="world-grid.js"></script>
+<script src="world-route.js"></script>
+<script src="channel-map.js"></script>
+<script src="channels.js"></script>
+<script src="tidal-league.js"></script>
+<script src="shipyard.js"></script>
+<script src="shipyard-ui.js"></script>
+</body></html>

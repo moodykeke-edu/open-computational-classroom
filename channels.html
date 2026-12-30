@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>航道争夺战 · Channel Race</title>
+<style>
+:root{color-scheme:dark;--bg:#071e30;--deck:#102e42;--line:#30566a;--teal:#63ead0;--red:#ffa18a;--gold:#ffda7a;--dim:#aecbd6}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 20% -20%,#16465e,transparent 70%),var(--bg);min-height:100vh;color:#f3fafb;font:16px/1.48 "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}h1,h2,h3,p{margin:0}h1{font-size:clamp(22px,2.2vw,31px);letter-spacing:.04em}h2{font-size:21px}h3{font-size:16px}button,input{font:inherit;color:inherit;border:1px solid #507282;background:#13384d;border-radius:9px;padding:8px 13px;min-width:0}button{cursor:pointer;touch-action:manipulation}
+button:enabled:hover{background:#24566d;border-color:#afe9ed}button:disabled{cursor:default;opacity:.5}
+button[aria-pressed=true]{border-color:var(--teal);color:var(--teal);background:#144b50}
+.primary,button.primary:hover:enabled{color:#062b33;background:var(--teal);border-color:transparent;font-weight:750}
+:focus-visible{outline:3px solid white;outline-offset:2px}
+header,main{width:min(95%,1310px);margin:auto}
+header,.row,.modes,.flex,.top,.actions,form,.legend,nav{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+header{padding:16px 0}header svg{width:41px;height:41px}nav{margin-left:auto}nav button,.small{background:transparent;font-size:14px;padding:7px 12px}
+#yard{color:var(--teal);font-size:14px;text-underline-offset:4px}
+main{padding-bottom:26px}.row,.top{justify-content:space-between}
+.modes{gap:3px;background:#071e30;border:1px solid var(--line);border-radius:12px;padding:4px}
+.modes button{padding:6px 18px;border:1px solid transparent;background:transparent;flex:auto;white-space:nowrap}
+form{font-size:14px;gap:7px}form input{width:82px;padding:6px 8px}form button{padding:6px 11px}
+.layout{display:grid;grid-template-columns:minmax(0,1.83fr) minmax(385px,1fr);align-items:start;gap:18px;margin-top:15px}
+section,aside,dialog{min-width:0;overflow:hidden;border:1px solid var(--line);background:var(--deck);color:inherit;border-radius:18px}
+section>.row{padding:12px 20px}.row>b,.gold{color:var(--gold)}.row strong{color:var(--teal)}
+#water{position:relative;background:radial-gradient(ellipse at 50% 45%,#286e7e 0,#10405a 80%);isolation:isolate}
+#water:before{content:"";position:absolute;inset:0;z-index:-1;background:repeating-radial-gradient(ellipse at 12% 60%,transparent 0 19px,#e3fbff0d 20px 21px,transparent 22px 29px)}
+#chart{display:block;width:100%;max-width:790px;margin:auto;height:auto;overflow:visible}
+.tile{outline:none}.tile[role=button]{cursor:pointer}.tile[role=button]:is(:hover,:focus-visible) .base{stroke:#fff;stroke-width:3;fill-opacity:.72}
+#chart text{font-family:"Segoe UI","Microsoft YaHei",sans-serif;font-weight:650}
+.route{stroke-linejoin:round;stroke-linecap:round;fill:none;pointer-events:none}
+.legend{gap:8px 20px;color:#d7ebf2;font-size:14px;padding:13px 20px}
+.legend span{display:inline-flex;align-items:center;gap:6px}.key{width:13px;height:13px;display:inline-block;border-radius:3px}
+.foot{border-top:1px solid var(--line);padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.foot p{flex:1;min-width:158px;font-size:14px;color:var(--dim)}
+aside{padding:18px 20px;display:grid;gap:13px}aside>div{min-width:0}aside p{margin-top:5px}
+.teams{display:flex;gap:8px}.boat{background:#0a2234;padding:9px 13px;border-radius:11px;flex:1;color:var(--teal);border:1px solid transparent}
+.boat[data-side="1"]{color:var(--red)}.boat.current{border-color:currentColor}.boat strong{font-size:22px}
+.boat small{display:block;color:#dcf0f6}small,.muted{font-size:14px;color:var(--dim)}
+hr{margin:0;border:0;border-top:1px solid var(--line)}.actions{gap:8px}.actions button{flex:auto}.actions .primary{min-height:46px}
+#rows{display:grid;gap:5px;margin-top:6px}.algo{display:grid;grid-template-columns:1.45fr 1fr 1fr 1fr;gap:6px;align-items:center;text-align:right;line-height:1.35;padding:8px 11px}
+.algo b{text-align:left}.algo.muted{font-weight:500;padding-block:0}.algo span{font-weight:650}
+#details{font-size:14px;min-height:2.95em}.cost{color:var(--gold)}.problem{color:#ffab97}#tip{font-size:14px}
+#track{width:100%;padding:0;margin:10px 0;accent-color:var(--teal)}
+#mystery p{margin:9px 0}#evidence{color:var(--gold);font-weight:650}
+#guesses{display:grid;grid-template-columns:1fr 1fr;margin:13px 0}
+#result{font-size:18px;color:var(--gold)}#result p{font-size:15px;color:#e7f7fa}
+details{font-size:14px;color:var(--dim)}summary{cursor:pointer;color:#f4f5e8}
+dialog{max-width:min(92vw,540px);padding:25px}dialog::backdrop{background:#051d2d}dialog p{margin:12px 0}
+#paper{display:none}
+@media(max-height:810px) and (min-width:951px){
+ header{padding:9px 0}#chart{max-width:695px}.layout{margin-top:10px}aside{padding:14px 17px;gap:10px}
+ .algo{padding-block:6px}.legend,.foot,section>.row{padding-block:10px}
+}
+@media(max-width:950px){
+ .layout{grid-template-columns:1fr;gap:12px}.top{gap:9px}header{gap:7px}
+ header,main{max-width:760px}nav{gap:6px}.modes{flex:auto}.modes button{padding:6px}
+ form{margin-left:auto}aside{padding:16px}
+ .layout.observing aside{display:flex;flex-direction:column;align-items:stretch}
+ .layout.observing aside>div:first-child,.layout.observing hr,.layout.observing .teams{display:none}
+ .layout.observing .foot .flex{display:none}
+ .layout.observing #chart{max-height:49vh}
+}
+@media(max-width:590px){
+ body{font-size:15px}header{padding:9px 0}header svg{width:29px;height:29px}nav button,.small{font-size:13px;padding:6px 8px}
+ main{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+ #commit{position:fixed;bottom:0;left:0;right:0;padding:9px 12px calc(9px + env(safe-area-inset-bottom));background:#071e30fa;z-index:2;border-top:1px solid var(--line)}
+ html{scroll-padding-bottom:82px}
+ .modes{width:100%;font-size:14px}.modes button{padding:6px 3px}.layout{margin-top:8px}
+ form{width:100%;justify-content:flex-end;font-size:13px}form input{width:70px}form button{padding:5px 8px}
+ section>.row,.foot,.legend{padding:9px 12px}.legend{gap:5px 12px;font-size:13px}
+ .foot{gap:7px}.foot p{font-size:13px}.foot .flex{gap:6px}
+ aside{gap:10px;padding:13px}.team,.boat{padding:7px 9px}.boat strong{font-size:18px}
+ h2{font-size:18px}.algo{padding:7px 9px}.actions button{padding:8px 9px}
+}
+@media(max-width:440px){
+ header nav{width:100%;justify-content:space-between}.modes{font-size:13px}
+ .foot .flex{width:100%}.foot button{flex:auto}.actions{gap:6px}#chart text{font-weight:750}
+}
+@media print{
+ @page{size:A4 portrait;margin:13mm}
+ :root{color-scheme:light}body{color:black;background:white;font:11pt/1.52 "Segoe UI","Microsoft YaHei",sans-serif;min-height:0}
+ header,main,dialog{display:none}#paper{display:block}#paper p{margin:.55em 0}
+ #paper table{width:100%;border-collapse:collapse;table-layout:fixed;text-align:center;margin:4mm 0}
+ #paper td{border:1px solid #555;height:13mm;font-size:14pt}#paper th{height:7mm}
+ #paper .log td{height:12mm}#paper .log th:nth-child(2){width:51%}
+ #paper h2{font-size:16pt}#paper h3{font-size:12pt}
+}
+</style>
+</head>
+<body>
+<header>
+<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21" fill="#134257"/><circle cx="32" cy="13" r="7" fill="#ffda7a"/><path d="M23 4V29H8Z" fill="#68e7d0"/><path d="M26 14V29H38Z" fill="#d9fffa"/><path d="M6 32H42L34 40H14Z" fill="#ff9b7c"/><path d="M4 40q5-4 10 0t10 0t10 0t10 0" fill="none" stroke="#67e2d1" stroke-width="3"/></svg>
+<h1 id="heading"></h1>
+<nav><a id="yard" target="_blank" rel="noopener"></a><button id="rules"></button><button id="print"></button><button id="lang"></button></nav>
+</header>
+<main>
+<div class="top">
+<div class="modes" id="modes"></div>
+<form id="setup"><label for="seed" id="seedLabel"></label><input id="seed" type="number" min="0" max="9999" step="1" inputmode="numeric" required><button id="load"></button><button id="next" type="button"></button></form>
+</div>
+<div class="layout" id="layout">
+<section>
+<div class="row"><strong id="turn"></strong><b id="objective"></b></div>
+<div id="water"><svg id="chart" viewBox="-31 -27 704 447" role="group"></svg></div>
+<div id="legend" class="legend"></div>
+<div class="foot"><p id="cue" aria-live="polite"></p><div class="flex"><button class="small" id="review"></button><button class="small" id="undo"></button><button class="small" id="reset"></button></div></div>
+</section>
+<aside>
+<div><h2 id="mission"></h2><p id="brief" class="muted"></p></div>
+<div class="teams" id="teams"></div>
+<hr>
+<div id="planning">
+<div class="row"><h3 id="route"></h3><button class="small" id="hint"></button></div>
+<div id="rows"></div>
+<p id="details"></p>
+</div>
+<div id="study" hidden>
+<div class="row"><b id="studyTitle"></b><strong id="count"></strong></div>
+<input type="range" min="0" step="1" id="track">
+<div class="actions"><button id="play"></button><button id="advance"></button><button id="close"></button></div>
+<p id="reading"></p>
+</div>
+<div id="mystery" hidden>
+<h3 id="challenge"></h3>
+<p id="evidence"></p>
+<div class="actions" id="guesses"></div>
+<p id="verdict" aria-live="polite"></p>
+<div class="actions"><button id="more" class="primary"></button><button id="again"></button><button id="return"></button></div>
+</div>
+<div id="result" hidden></div>
+<div class="actions" id="tools"><button id="inspect"></button><button id="detect"></button><button id="pin"></button><button id="clear"></button></div>
+<div class="actions" id="commit"><button class="primary" id="sail"></button><button id="wait"></button></div>
+<p id="tip" aria-live="polite"></p>
+<details id="log"><summary id="logTitle"></summary><div id="entries"></div></details>
+</aside>
+</div>
+</main>
+<dialog id="modal" aria-labelledby="modalTitle"><h2 id="modalTitle"></h2><p id="modalText"></p><button id="accept" class="primary"></button></dialog>
+<div id="paper"></div>
+<script src="territory.js"></script>
+<script src="world-grid.js"></script>
+<script src="world-route.js"></script>
+<script src="channel-map.js"></script>
+<script src="channels.js"></script>
+<script src="channels-ui.js"></script>
+</body></html>

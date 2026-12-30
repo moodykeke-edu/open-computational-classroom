@@ -84,6 +84,8 @@ footer .bar{padding:28px 0;flex-wrap:wrap}
   .brand span{display:none}
   .lesson{gap:5%}
   .intro{width:48%}
+  .hero .actions{display:grid;grid-template-columns:max-content max-content;row-gap:14px}
+  .hero .go{grid-column:1/-1;justify-self:start}
   .island{height:100%;left:19%}
   .console{padding:22px}
   #directions button{min-width:40px;padding:5px 9px}

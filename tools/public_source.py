@@ -15,6 +15,8 @@ LOCAL = {"AGENTS.md", "PROGRESS.md"}
 REQUIRED = {MANIFEST, "LICENSE", "CONTENT-LICENSE.txt", "THIRD-PARTY-ANT.txt", "THIRD-PARTY-LIFE.txt",
             "vendor/NOTICE.txt", "vendor/OFL.txt", "tools/package.py", "README.md", "package-lock.json"}
 GALLERY_SHA256 = {
+    "gallery/fog.gif": "ef6704aa61d3187be6a40eb26078497bf68f81dea1f29bedb4bed843ad2b7f90",
+    "gallery/fog.png": "efd855237a9ba6cee5d432f12acc0d5aaeaab10aef365ccafd7cff907519c471",
     "gallery/bay.png": "31cfd6bf9d04c2905929804d644d6d089473e56ef96bea6700a4aea657658c23",
     "gallery/signals.png": "ef30075edfdb4b085d2185659b28cb603cd3437550a020f0930b200660320e92",
     "gallery/world.png": "c306c6f9458369a7d515b066297e75cd3eafd77adfc0867c1b3904a9d4a35996",
@@ -71,8 +73,9 @@ def validate_text(name: str, payload: bytes) -> None:
 
 
 def validate_file(name: str, payload: bytes) -> None:
-    if name.lower().endswith(".png"):
-        if not payload.startswith(b"\x89PNG\r\n\x1a\n") or GALLERY_SHA256.get(name) != sha256(payload).hexdigest():
+    if name.lower().endswith((".png", ".gif")):
+        signature = b"GIF89a" if name.endswith(".gif") else b"\x89PNG\r\n\x1a\n"
+        if not payload.startswith(signature) or GALLERY_SHA256.get(name) != sha256(payload).hexdigest():
             raise ValueError(f"Unreviewed screenshot in {name}")
     else:
         validate_text(name, payload)

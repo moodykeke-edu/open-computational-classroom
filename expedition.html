@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>知识闯关 · OCC</title>
+<style>
+:root{--ink:#102f43;--sea:#0c655d;--gold:#ffcb61;--fog:#eaf2f2;--muted:#446475;--edge:#c5d6d9;--deep:#0b2d41}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fog);color:var(--ink);font:16px/1.6 "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+button,input,select{font:inherit;color:inherit;min-height:42px;background:white;border:1px solid var(--edge);padding:7px 13px;border-radius:9px}
+button,a,summary,select{cursor:pointer}button{font-weight:600}button:hover{border-color:var(--sea);background:#effaf5}
+button:disabled{opacity:.6;cursor:default}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #e17d32;outline-offset:2px}
+button[aria-pressed=true],.go{background:var(--sea);color:white;border-color:var(--sea)}.go:hover,button[aria-pressed=true]:hover{background:#0c4c4a}
+a{color:var(--sea);font-weight:600;text-underline-offset:4px}
+main,header{width:min(94%,1260px);margin:auto}
+header,.row,nav,.brand,.actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.row,header{justify-content:space-between}
+header{padding:18px 0}.brand{gap:12px;letter-spacing:.02em}h1,h2,h3,p,figure{margin:0}h1{font-size:25px}h2{font-size:24px;line-height:1.35}h3{font-size:18px}p+p{margin-top:8px}
+nav button,header button{font-size:15px}small,.hint{color:var(--muted);font-size:14px}
+progress{width:110px;height:10px;accent-color:var(--sea)}
+#harbor{display:flex;align-items:center;gap:clamp(12px,3vw,40px);padding:0 24px 0 8px;margin-bottom:16px;background:linear-gradient(104deg,#104f62,#093446 38%);color:white;text-decoration:none;border-radius:18px}
+#harbor svg{width:min(32%,328px);height:92px;flex:none}
+#harbor div{display:grid;flex:1;align-items:center;grid-template-columns:1fr auto;gap:4px 16px;padding:12px 0}
+#harbor strong{font-size:24px;line-height:1.25}#harbor p{font-size:15px;font-weight:400;color:#dbf5f6;line-height:1.4}
+#harbor b{grid-area:1 / 2 / 3 / 3;padding:9px 15px;border-radius:9px;color:#093446;background:#51e7c9;white-space:nowrap}
+#harbor:hover b{background:#b9fff1}
+.routes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.route{position:relative;isolation:isolate;display:flex;align-items:center;min-height:148px;padding:20px 24px;overflow:hidden;border-radius:18px;color:#fafdfa;text-decoration:none;font-weight:400;background:linear-gradient(115deg,#0e4359,#08766e)}
+.route.red{background:linear-gradient(115deg,#142f46,#175271)}
+#channels{background:linear-gradient(115deg,#213959,#28587a)}
+#shipyard{background:linear-gradient(115deg,#06444f,#126864)}
+#oracle{background:linear-gradient(115deg,#343658,#544478)}
+#cargo{background:linear-gradient(115deg,#703633,#934735)}
+.route{min-height:128px;padding:16px 19px}
+.route svg{position:absolute;right:-7px;bottom:0;width:42%;height:100%;z-index:-1}
+.route div{width:63%}.route strong{font-size:24px;line-height:1.25}.route p{font-size:15px;margin:5px 0;color:#daf0f4}
+.route b{color:var(--gold);font-size:15px}.route:hover b{text-decoration:underline;text-underline-offset:5px}
+.zone{display:grid;grid-template-columns:minmax(0,1.46fr) minmax(0,1fr);gap:16px;margin:16px auto}
+.panel,article{background:white;border-radius:18px;padding:22px 24px;min-width:0;border:1px solid #d7e4e6}
+article{background:#fffbec;border-color:#ebddba}
+article h2{color:#513c21;margin:10px 0 13px}article .row b{color:#80551a}article h3{font-size:15px;color:#815719;margin-top:14px}
+article p{line-height:1.72}article .actions{margin-top:20px}
+#task>nav{gap:5px;flex-wrap:nowrap;padding:5px;background:#eaf2f2;border-radius:12px;margin-bottom:17px}
+#task nav button{flex:auto;background:none;border:0;padding:8px 5px;line-height:1.35;min-height:38px}
+#task nav [aria-pressed=true]{color:white;background:var(--sea)}
+.dots{display:inline-flex;gap:6px;align-items:center}.dots i{width:12px;height:12px;border-radius:100%;background:#d5e3e6}.dots .ok{background:#108477}.dots .miss{background:#d25739}
+#task .hint{margin:10px 0}.puzzle{font-size:clamp(18px,1.55vw,22px);font-weight:600;line-height:1.6;margin:12px 0 20px}
+#reply{flex:1;min-width:110px;width:130px;font-size:20px;padding:8px 12px}
+form button{min-height:48px}form{margin:16px 0}
+.outcome{background:#e9f7ef;border-left:4px solid #308268;margin:12px 0;padding:12px 15px;overflow-wrap:anywhere}
+.outcome.miss{background:#fff2e8;border-color:#c96139}
+.outcome .actions{margin-top:12px}
+#skills{margin:0 0 32px}#skills h2{font-size:20px}.line{display:grid;grid-template-columns:155px 1fr;gap:12px;padding:12px 0;border-top:1px solid #e2ebeb;align-items:baseline}
+#list{margin-top:18px}.line .actions{gap:7px}.line button{font-size:15px;font-weight:500;padding:5px 11px;min-height:36px}
+.line .done{background:#ddf1e9;color:#0c5847;border-color:#a5d5c5}
+.line button[aria-pressed=true]{background:var(--sea);color:white}
+#status{font-weight:600;color:#814218}#status:not(:empty){margin-bottom:14px}
+#task details{border-top:1px solid var(--edge);margin-top:18px;padding-top:11px}summary{color:var(--sea);font-weight:600}
+details p{padding:10px 0}.pass{padding:24px 0}.pass p{margin:16px 0}
+#sheets{display:none}
+@media(max-width:960px){.panel,article{padding:18px}.zone{grid-template-columns:1.23fr 1fr}.route{padding:18px}.route div{width:71%}.route svg{right:-6%;width:38%}.route strong{font-size:22px}.route p{font-size:14px}.brand progress{display:none}.line{grid-template-columns:130px 1fr}}
+@media(max-width:760px){.zone{grid-template-columns:100%}header{padding:12px 0}.route{min-height:122px;padding:14px;border-radius:12px}.route p{display:none}.route strong{font-size:20px}.route div{width:100%;align-self:start}.route svg{height:62%;width:63%;bottom:-6px;right:-7%}.route b{display:block;font-size:13px;max-width:64%;margin-top:6px}.line{display:block}.line .actions{margin-top:8px}#task>nav button{font-size:14px}.routes,.zone{gap:10px}.zone{margin:10px auto}.panel,article{padding:16px;border-radius:12px}header nav{width:100%;gap:6px}header button{font-size:14px;flex:auto;padding:6px 8px;min-height:38px}h1{font-size:22px}#filter{width:100%}h2{font-size:21px}.puzzle{font-size:18px}#task>nav{gap:2px}#task>nav button{padding:7px 2px}.brand{gap:8px}.actions{gap:6px}}
+@media(max-width:760px){
+ #harbor{gap:12px;margin-bottom:10px;padding:0 13px 0 5px;border-radius:12px}
+ #harbor svg{height:72px;width:36%}#harbor div{padding:8px 0;gap:6px}
+ #harbor strong{font-size:20px}#harbor p{display:none}#harbor b{padding:7px 10px;font-size:14px}
+}
+@media(max-width:530px){
+ #harbor{margin-bottom:6px}#harbor div{display:block}#harbor svg{width:43%}
+ #harbor strong{display:block;font-size:19px}#harbor b,#harbor:hover b{color:#51e7c9;background:none;padding:0}
+}
+@media(max-width:620px){
+ .routes{gap:6px}.route{padding:10px 2px 4px;text-align:center;display:block;min-height:0}
+ .route strong{font-size:clamp(15px,4.35vw,19px);display:block}
+ .route svg{position:static;display:block;margin:0 auto 4px;width:86%;height:54px}
+ .route b{max-width:none;margin:3px 0 0}
+}
+@media print{
+ @page{size:A4 portrait;margin:13mm}
+ body{background:white;color:#101517;font:12pt/1.45 "Microsoft YaHei",sans-serif}
+ header,main{display:none}#sheets{display:block}
+ .sheet{height:128mm;break-inside:avoid;border:1px dashed #747474;padding:6mm 7mm;position:relative}
+ .sheet:nth-child(2n+1):not(:first-child){break-before:page}
+ .sheet h2{margin:1mm 0 3mm;font-size:15pt}.sheet p{margin:2mm 0}.sheet .lines{margin-top:4mm;border-bottom:1px solid #bbb;height:7mm}
+}
+</style></head>
+<body>
+<header><div class="brand">
+<svg viewBox="0 0 44 44" width="40" height="40" aria-hidden="true"><circle cx="22" cy="22" r="21" fill="#0c655d"/><path d="M32 9 18 18 11 34 26 25Z" fill="#ffce6a"/><path d="M32 9 18 18 26 25Z" fill="white"/></svg>
+<h1 id="title"></h1><span id="progress"></span></div><nav id="tools"></nav></header>
+<main>
+<div id="status" role="status"></div>
+<a id="harbor" target="_blank" rel="noopener">
+<svg viewBox="0 0 320 92" aria-hidden="true">
+<defs>
+ <g id="outpost">
+  <ellipse cx="49" cy="61" rx="48" ry="16" fill="#257083"/>
+  <path d="M5 61 21 48 68 47 92 59 77 70 26 71Z" fill="#062937"/>
+  <path d="M5 57 21 44 68 43 92 55 77 66 26 67Z" fill="#e4c687"/>
+  <path d="M15 55 30 46 68 46 81 56 68 62 26 62Z" fill="#398476"/>
+  <path d="M29 55 34 30H62L68 55 50 60Z" fill="#edf3dc"/>
+  <path d="M49 60V33L62 30 68 55Z" fill="#aacabe"/>
+  <path d="M25 27H72L68 37H30Z" fill="currentColor"/>
+  <path d="M35 26V15H61L68 26Z" fill="#10354a" stroke="currentColor" stroke-width="3"/>
+  <path d="M54 20 82 13" stroke="currentColor" stroke-width="8"/>
+  <path d="M41 43H47V52H41Z" fill="#093446"/>
+ </g>
+ <g id="patrol">
+  <path d="M-22 3H23L10 13H-14Z" fill="currentColor"/>
+  <path d="M-13 0H3V-21Z" fill="white"/><path d="M7 0H18L7-14Z" fill="currentColor"/>
+ </g>
+</defs>
+<path d="M18 19H303M17 47H304M15 76H301M106 4V86M160 4V86M214 4V86" fill="none" stroke="#c5fff5" opacity=".15"/>
+<path d="M84 21Q136-8 191 31M236 23Q195 52 138 65" stroke="#ffda7a" stroke-width="2.5" stroke-dasharray="3 6" fill="none"/>
+<use href="#outpost" color="#51e7c9"/><use href="#outpost" transform="translate(320 0) scale(-1 1)" color="#ff8967"/>
+<use href="#patrol" transform="translate(123 65)" color="#51e7c9"/>
+<use href="#patrol" transform="translate(196 29) scale(-1 1)" color="#ff8967"/>
+<g fill="none" stroke="#83d2d0" stroke-width="2" stroke-linecap="round"><path d="M55 82q6 4 12 0t12 0t12 0M172 65q6 4 12 0t12 0t12 0M239 84q6 4 12 0t12 0t12 0"/></g>
+<g fill="#ffda7a"><circle cx="152" cy="11" r="3.5"/><circle cx="175" cy="54" r="3.5"/></g>
+</svg><div></div></a>
+<div class="routes">
+<a class="route" id="shipyard" target="_blank" rel="noopener">
+<svg viewBox="0 0 248 150" aria-hidden="true">
+<g stroke="#72cfc3" stroke-width="3" fill="none" stroke-dasharray="6 6"><path d="M53 32H148V77H91V119H205"/></g>
+<path d="M25 17h27v5h20v-5h31v30H73v6H53v-6H25Z" fill="#5fe0bd"/>
+<path d="M113 61h30v5h19v-5h36v30h-36v5h-19v-5h-30Z" fill="#ffb57e"/>
+<g fill="#10465a"><circle cx="38" cy="32" r="4"/><circle cx="51" cy="32" r="4"/><path d="m126 75 9-6v12Z"/></g>
+<path d="M113 120H194L180 135H129Z" fill="#ffad82"/><path d="M155 80V116H123Z" fill="#fff"/><path d="M160 94V116H181Z" fill="#ffda79"/>
+</svg><div></div></a>
+<a class="route" id="oracle" target="_blank" rel="noopener">
+<svg viewBox="0 0 248 150" aria-hidden="true">
+<path d="M7 61H67M20 89H67M161 74H223" stroke="#9fa7dd" stroke-width="5" stroke-dasharray="9 8"/>
+<rect x="56" y="28" width="110" height="95" rx="19" fill="#191e44" stroke="#a99ae7" stroke-width="3"/>
+<path d="M89 61C92 32 143 43 128 65Q124 72 110 76V85" stroke="#ffda7e" stroke-linecap="round" stroke-width="10" fill="none"/>
+<circle cx="110" cy="101" r="6" fill="#ffdb81"/><circle cx="28" cy="61" r="10" fill="#69e5d2"/><circle cx="28" cy="89" r="10" fill="#ff9d89"/><circle cx="205" cy="74" r="24" fill="#ffda77" opacity=".18"/><circle cx="205" cy="74" r="13" fill="#ffdb78"/>
+</svg><div></div></a>
+<a class="route" id="cargo" target="_blank" rel="noopener">
+<svg viewBox="0 0 248 150" aria-hidden="true">
+<path d="M25 20H224M42 19V121M123 20V58" fill="none" stroke="#f2b08b" stroke-width="5"/><path d="M92 21H151M115 58H132" stroke="#ffc864" stroke-width="13"/>
+<g stroke="#64342e" stroke-width="2"><rect x="57" y="80" width="46" height="39" rx="4" fill="#6cdecb"/><rect x="102" y="51" width="46" height="39" rx="4" fill="#ffd479"/><rect x="153" y="80" width="46" height="39" rx="4" fill="#ffad8d"/></g>
+<path d="M24 122H216L202 136H40Z" fill="#3c2f3d"/><g text-anchor="middle" fill="#442d35" font-size="25" font-weight="bold"><text x="80" y="109">5</text><text x="125" y="80">2</text><text x="176" y="109">1</text></g>
+</svg><div></div></a>
+<a class="route" id="island" target="_blank" rel="noopener">
+<svg viewBox="0 0 248 150" aria-hidden="true">
+<defs><g id="tile"><path d="m0 0 33 -14 33 14v8L33 23 0 8Z" fill="#0c384a"/><path d="M0 0 33 -14 66 0 33 15Z" fill="currentColor" stroke="#fff" stroke-opacity=".3"/></g></defs>
+<g color="#2e9693"><use href="#tile" x="86" y="23"/><use href="#tile" x="48" y="40"/><use href="#tile" x="124" y="40"/><use href="#tile" x="10" y="57"/><use href="#tile" x="86" y="57" color="#ffcb61"/><use href="#tile" x="162" y="57"/><use href="#tile" x="48" y="74" color="#73dacc"/><use href="#tile" x="124" y="74" color="#73dacc"/><use href="#tile" x="86" y="91" color="#73dacc"/><use href="#tile" x="162" y="91"/><use href="#tile" x="48" y="108"/><use href="#tile" x="124" y="108"/></g>
+<path d="M81 109 119 91 157 74 119 57" fill="none" stroke="#052f42" stroke-width="3" stroke-dasharray="4 4"/>
+<g fill="#fff"><circle cx="81" cy="109" r="4"/><circle cx="119" cy="91" r="4"/><circle cx="157" cy="74" r="4"/></g><path d="M119 57V20" stroke="#0a3246" stroke-width="3"/><path d="M120 20 148 26 120 34Z" fill="#fff"/></svg><div></div></a>
+<a class="route" id="channels" target="_blank" rel="noopener">
+<svg viewBox="0 0 248 150" aria-hidden="true">
+<path d="M32 13V137M76 13V137M120 13V137M164 13V137M208 13V137M12 31H228M12 75H228M12 119H228" stroke="#a7d7f2" stroke-opacity=".28" stroke-width="2"/>
+<rect x="98" y="53" width="44" height="44" rx="8" fill="#882f48"/>
+<g fill="none" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><path d="M32 75H94M146 75H208" stroke="#ffa888" stroke-dasharray="5 8"/>
+<path d="m118 65-10 10 10 10m14-20-10 10 10 10" stroke="#ffbf99"/>
+<path d="M32 75H76V31H164V75H208" stroke="#74ebcc"/></g>
+<circle cx="32" cy="75" r="11" fill="white"/><path d="m208 54 6 14 16 2-12 11 3 16-13-8-14 8 3-16-11-11 16-2Z" fill="#ffcf65"/>
+<g fill="none" stroke="#80bed4" stroke-width="3"><path d="M22 113q9 6 18 0t18 0t18 0M135 118q9 6 18 0t18 0t18 0"/></g></svg><div></div></a>
+<a class="route red" id="tide" target="_blank" rel="noopener">
+<svg viewBox="0 0 248 150" aria-hidden="true">
+<defs><g id="boat"><path d="m-28 2 53 0-9 10h-34Z" fill="currentColor"/><path d="M-19 -2 1 -34V-2Z" fill="#fff"/><path d="M5 -29 19 -3 5 -3Z" fill="currentColor"/></g></defs>
+<g fill="none" stroke="#72c8d6" stroke-width="2" stroke-linecap="round"><path d="M25 63h96M125 94h90M17 122h62" stroke-dasharray="9 7"/><path d="M33 65q11 5 21 0t21 0t21 0M109 112q11 5 21 0t21 0t21 0M58 130q10 5 20 0t20 0" /></g>
+<use href="#boat" x="72" y="48" color="#65efd2"/><use href="#boat" x="145" y="93" color="#ff9a7f"/><path d="m183 54 -87 -4 87 -12Z" fill="#ffce67" opacity=".35"/><path d="M188 47 179 98H205L196 47Z" fill="#ffe6ae"/><path d="M183 69H200L202 82H181Z" fill="#ed7864"/><path d="M178 47V33L192 23 206 33V47Z" fill="#ff9675"/><path d="M183 38H201V46H183Z" fill="#fffbc7"/><path d="M163 105 179 96H207L218 105Z" fill="#77dfc6"/></svg><div></div></a>
+</div>
+<div class="zone"><section class="panel" id="task"></section><article id="paper"></article></div>
+<section class="panel" id="skills"><div class="row"><h2 id="topics"></h2><input id="filter" type="search"></div><div id="list"></div></section>
+</main>
+<div id="sheets"></div>
+<input type="file" accept=".json" hidden id="open">
+<script src="catalog.js"></script>
+<script src="concept-examples.js"></script>
+<script src="expedition-cards.js"></script>
+<script src="expedition-puzzles.js"></script>
+<script src="expedition.js"></script>
+</body></html>
