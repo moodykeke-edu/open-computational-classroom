@@ -1,0 +1,46 @@
+{
+  "version": "occ-observations-1",
+  "lab": "timber",
+  "current": {
+    "version": "occ-timber-1",
+    "angle": 60,
+    "offset": 0,
+    "u": 0,
+    "v": 24,
+    "spacing": 5,
+    "bend": 0,
+    "seed": 31415,
+    "view": "cut",
+    "guess": 3,
+    "checked": true
+  },
+  "trials": [
+    {
+      "version": "occ-timber-1",
+      "angle": 0,
+      "offset": 0,
+      "u": 0,
+      "v": 24,
+      "spacing": 5,
+      "bend": 0,
+      "seed": 31415,
+      "view": "cut",
+      "guess": null,
+      "checked": false
+    },
+    {
+      "version": "occ-timber-1",
+      "angle": 60,
+      "offset": 0,
+      "u": 0,
+      "v": 24,
+      "spacing": 5,
+      "bend": 0,
+      "seed": 31415,
+      "view": "cut",
+      "guess": 3,
+      "checked": true
+    }
+  ],
+  "conclusion": "同一片内坐标，转动切面后半径由 24 mm 变为 12 mm。 / Same slice coordinates, different spatial points. Radius drops from 24 mm to 12 mm."
+}

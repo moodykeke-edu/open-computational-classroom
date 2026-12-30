@@ -1,0 +1,7 @@
+/.local/
+/output/pdf/
+/node_modules/
+/.ruff_cache/
+/tmp/
+__pycache__/
+*.pyc

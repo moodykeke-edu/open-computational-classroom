@@ -1,0 +1,25 @@
+{
+  "version": "occ-observations-1",
+  "lab": "ant",
+  "current": {
+    "version": "occ-ant-1",
+    "step": 3282,
+    "lens": true,
+    "same": false
+  },
+  "trials": [
+    {
+      "version": "occ-ant-1",
+      "step": 3281,
+      "lens": true,
+      "same": false
+    },
+    {
+      "version": "occ-ant-1",
+      "step": 3282,
+      "lens": true,
+      "same": false
+    }
+  ],
+  "conclusion": "第 3,281 步结束时都抵达 (3, 14)，朝西。第 3,282 步才读取这一格，A 读黑左转向南，B 读白右转向北。 / Both reach (3, 14) facing west after 3,281 steps. They read that square on step 3,282. A turns left on black to face south. B turns right on white to face north."
+}

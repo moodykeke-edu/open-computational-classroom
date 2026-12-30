@@ -1,0 +1,32 @@
+{
+  "name": "occ-classroom-editor",
+  "private": true,
+  "scripts": {
+    "build:editor": "node tools/build-editor.mjs",
+    "export:geometry": "node tools/export-geometry.mjs",
+    "test:node": "node --test tests/*.test.mjs",
+    "test:py": "python -B -m unittest discover -s tests -p \"test_*.py\"",
+    "test": "npm run test:node && npm run test:py",
+    "check": "node tools/check.mjs",
+    "package:classroom": "python -B tools/package.py",
+    "package:student": "python -B tools/package.py --student"
+  },
+  "dependencies": {
+    "@codemirror/autocomplete": "6.20.4",
+    "@codemirror/commands": "6.11.2",
+    "@codemirror/lang-html": "6.4.12",
+    "@codemirror/lang-javascript": "6.2.5",
+    "@codemirror/lang-markdown": "6.5.3",
+    "@codemirror/language": "6.13.1",
+    "@codemirror/search": "6.7.3",
+    "@codemirror/state": "6.7.6",
+    "@codemirror/view": "6.44.5",
+    "@mdit/plugin-tex": "1.3.0",
+    "katex": "0.19.2",
+    "markdown-it": "15.2.1",
+    "markdown-it-footnote": "4.1.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

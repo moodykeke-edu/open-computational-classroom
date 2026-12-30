@@ -1,0 +1,22 @@
+{
+  "version": "occ-observations-1",
+  "lab": "life",
+  "current": {
+    "version": "occ-life-1",
+    "step": 4,
+    "seed": [[1, 0], [2, -1], [0, -2], [1, -2], [2, -2]]
+  },
+  "trials": [
+    {
+      "version": "occ-life-1",
+      "step": 0,
+      "seed": [[0, 1], [1, 0], [-1, -1], [0, -1], [1, -1]]
+    },
+    {
+      "version": "occ-life-1",
+      "step": 4,
+      "seed": [[1, 0], [2, -1], [0, -2], [1, -2], [2, -2]]
+    }
+  ],
+  "conclusion": "第 4 代与第 0 代逐格对齐需要向右移一格、向下移一格。平移保持八邻域，下一组四步会怎样？ / The starting pattern matches generation 4 after moving one cell right and one down. Translation preserves every neighborhood. What follows for the next four steps?"
+}

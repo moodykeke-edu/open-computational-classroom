@@ -1,0 +1,47 @@
+{
+  "version": "occ-observations-1",
+  "lab": "polyhedra",
+  "current": {
+    "version": "occ-polyhedra-1",
+    "shape": "dodeca",
+    "yaw": 32,
+    "pitch": -21,
+    "scale": 1,
+    "dual": true,
+    "guess": 30,
+    "checked": true
+  },
+  "trials": [
+    {
+      "version": "occ-polyhedra-1",
+      "shape": "cube",
+      "yaw": 32,
+      "pitch": -21,
+      "scale": 1,
+      "dual": true,
+      "guess": 12,
+      "checked": true
+    },
+    {
+      "version": "occ-polyhedra-1",
+      "shape": "octa",
+      "yaw": 32,
+      "pitch": -21,
+      "scale": 1,
+      "dual": true,
+      "guess": 12,
+      "checked": true
+    },
+    {
+      "version": "occ-polyhedra-1",
+      "shape": "dodeca",
+      "yaw": 32,
+      "pitch": -21,
+      "scale": 1,
+      "dual": true,
+      "guess": 30,
+      "checked": true
+    }
+  ],
+  "conclusion": "正方体、正八面体和正十二面体各有 12、12、30 条棱。连接相邻面心后，棱数不变，面数和顶点数交换。 / The cube, octahedron and dodecahedron have 12, 12 and 30 edges respectively. Joining adjacent face centers preserves the edge count and swaps the vertex and face counts."
+}

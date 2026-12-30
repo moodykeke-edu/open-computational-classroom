@@ -1,0 +1,39 @@
+{
+  "version": "occ-observations-1",
+  "lab": "rules",
+  "current": {
+    "version": "occ-rules-1",
+    "rule": 218,
+    "seed": 7,
+    "limit": 31,
+    "row": 1,
+    "x": 0
+  },
+  "trials": [
+    {
+      "version": "occ-rules-1",
+      "rule": 94,
+      "seed": 2,
+      "limit": 31,
+      "row": 1,
+      "x": 0
+    },
+    {
+      "version": "occ-rules-1",
+      "rule": 218,
+      "seed": 2,
+      "limit": 31,
+      "row": 1,
+      "x": 0
+    },
+    {
+      "version": "occ-rules-1",
+      "rule": 218,
+      "seed": 7,
+      "limit": 31,
+      "row": 1,
+      "x": 0
+    }
+  ],
+  "conclusion": "单个黑格起步，90 和 218 在 32 行内一致。初态改为 111，第 1 行中心立刻不同。 / Rules 90 and 218 match for all 32 rows from a single cell. Start with 111 and the center differs in row 1."
+}

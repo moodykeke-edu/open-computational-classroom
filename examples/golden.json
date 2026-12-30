@@ -1,0 +1,47 @@
+{
+  "version": "occ-observations-1",
+  "lab": "golden",
+  "current": {
+    "version": "occ-golden-1",
+    "mode": "measured",
+    "a": [1, 1, 0],
+    "b": [0, 0, 1],
+    "lengths": [100, 161.8, 262],
+    "tolerance": 0.2,
+    "prediction": "b",
+    "revealed": true
+  },
+  "trials": [
+    {
+      "version": "occ-golden-1",
+      "mode": "ideal",
+      "a": [1, 1, 0],
+      "b": [0, 0, 1],
+      "lengths": [100, 161.8, 262],
+      "tolerance": 0.1,
+      "prediction": "tie",
+      "revealed": true
+    },
+    {
+      "version": "occ-golden-1",
+      "mode": "measured",
+      "a": [1, 1, 0],
+      "b": [0, 0, 1],
+      "lengths": [100, 161.8, 262],
+      "tolerance": 0.1,
+      "prediction": "b",
+      "revealed": true
+    },
+    {
+      "version": "occ-golden-1",
+      "mode": "measured",
+      "a": [1, 1, 0],
+      "b": [0, 0, 1],
+      "lengths": [100, 161.8, 262],
+      "tolerance": 0.2,
+      "prediction": "b",
+      "revealed": true
+    }
+  ],
+  "conclusion": "理想模型中一短一中恰等于一长。用练习值计算，B 比 A 长 0.20 mm。允许总差从 0.10 调到 0.20 mm 后恰好达标，读数与总差都没变。 / Ideally a short and a medium equal a long. With the practice readings B is 0.20 mm longer than A. Raising the tolerance from 0.10 to 0.20 mm puts this same gap exactly on the limit."
+}

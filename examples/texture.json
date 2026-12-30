@@ -1,0 +1,37 @@
+{
+  "version": "occ-observations-1",
+  "lab": "texture",
+  "current": {
+    "version": "occ-texture-1",
+    "seed": 5844,
+    "zoom": 64,
+    "u": 0.5,
+    "v": 0.5,
+    "channel": "color",
+    "guess": "procedure",
+    "measured": true
+  },
+  "trials": [
+    {
+      "version": "occ-texture-1",
+      "seed": 5844,
+      "zoom": 16,
+      "u": 0.5,
+      "v": 0.5,
+      "channel": "color",
+      "guess": "procedure",
+      "measured": true
+    },
+    {
+      "version": "occ-texture-1",
+      "seed": 5844,
+      "zoom": 64,
+      "u": 0.5,
+      "v": 0.5,
+      "channel": "color",
+      "guess": "procedure",
+      "measured": true
+    }
+  ],
+  "conclusion": "同一中心和基础色，种子 5844。16× 到 64×，平均绝对差从 9.21 降到 7.41。 / With seed 5844 at the same center, base-color MAE drops from 9.21 to 7.41 as zoom goes from 16× to 64×."
+}

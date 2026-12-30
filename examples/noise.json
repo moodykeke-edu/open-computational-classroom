@@ -1,0 +1,51 @@
+{
+  "version": "occ-observations-1",
+  "lab": "noise",
+  "current": {
+    "version": "occ-noise-1",
+    "seed": 2,
+    "scale": 1,
+    "cell": 65,
+    "prediction": "A",
+    "checked": true,
+    "edges": false,
+    "trials": 30,
+    "batch": false
+  },
+  "trials": [
+    {
+      "version": "occ-noise-1",
+      "seed": 2026,
+      "scale": 4,
+      "cell": 65,
+      "prediction": "B",
+      "checked": true,
+      "edges": true,
+      "trials": 30,
+      "batch": true
+    },
+    {
+      "version": "occ-noise-1",
+      "seed": 2026,
+      "scale": 1,
+      "cell": 65,
+      "prediction": "B",
+      "checked": true,
+      "edges": true,
+      "trials": 30,
+      "batch": false
+    },
+    {
+      "version": "occ-noise-1",
+      "seed": 2,
+      "scale": 1,
+      "cell": 65,
+      "prediction": "A",
+      "checked": true,
+      "edges": false,
+      "trials": 30,
+      "batch": false
+    }
+  ],
+  "conclusion": "前两次只改尺度，B 保持 112 条异向边。第 3 次只改种子，A 反超 B。 / Changing scale leaves B at 112 unlike edges. Changing the seed in run 3 makes A exceed B."
+}
