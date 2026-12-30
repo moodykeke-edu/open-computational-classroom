@@ -1,6 +1,6 @@
 # Open Computational Classroom · OCC
 
-[中文](README.md)　·　[Teacher kit][classroom]　·　[Student kit][student]　·　[Print by language][print]　·　[Editable materials][knowledge]
+[**Try OCC online**](https://moodykeke-edu.github.io/open-computational-classroom/?lang=en)　·　[中文](README.md)　·　[Teacher kit][classroom]　·　[Student kit][student]　·　[Print by language][print]　·　[Editable materials][knowledge]
 
 **Draw a ▲ on the board. Which way does it point?**
 
@@ -11,6 +11,8 @@ Give the class a moment. If someone says “north”, write that down. Now suppo
 *Both teams could give perfect directions. Then they swapped listeners.*
 
 OCC is a set of twelve bilingual lessons and fourteen interactive labs for teaching computational thinking. Copy the folder to the computers at school. You can unplug the network, change a rule and pass the experiment to a classmate to run again.
+
+[Play the directions game](https://moodykeke-edu.github.io/open-computational-classroom/classroom/index.html?lang=en#convention)　·　[15-minute pilot](PILOT.md)　·　[The story behind OCC](STORY.md)
 
 ## Before the bell
 
@@ -74,9 +76,9 @@ People started OCC and maintain it. The maintainers worked extensively with Chat
 
 The code is [MIT licensed](LICENSE). Original lessons and illustrations are [CC BY 4.0](CONTENT-LICENSE.txt). Adapt them, credit the source and tell readers what you changed. See the separate notices for the [editor and fonts](vendor/NOTICE.txt), [ant](THIRD-PARTY-ANT.txt) and [Life](THIRD-PARTY-LIFE.txt).
 
-[classroom]: https://github.com/moodykeke-AIToos/open-computational-classroom/releases/download/v0.30.0/OCC-Classroom-0.30.0.zip
-[student]: https://github.com/moodykeke-AIToos/open-computational-classroom/releases/download/v0.30.0/OCC-Student-0.30.0.zip
-[print]: https://github.com/moodykeke-AIToos/open-computational-classroom/releases/download/v0.30.0/OCC-Print-0.30.0.zip
-[knowledge]: https://github.com/moodykeke-AIToos/open-computational-classroom/releases/download/v0.30.0/OCC-Knowledge-0.30.0.zip
-[release]: https://github.com/moodykeke-AIToos/open-computational-classroom/releases/tag/v0.30.0
-[feedback]: https://github.com/moodykeke-AIToos/open-computational-classroom/issues/new?template=experiment.md
+[classroom]: https://github.com/moodykeke-edu/open-computational-classroom/releases/download/v0.30.0/OCC-Classroom-0.30.0.zip
+[student]: https://github.com/moodykeke-edu/open-computational-classroom/releases/download/v0.30.0/OCC-Student-0.30.0.zip
+[print]: https://github.com/moodykeke-edu/open-computational-classroom/releases/download/v0.30.0/OCC-Print-0.30.0.zip
+[knowledge]: https://github.com/moodykeke-edu/open-computational-classroom/releases/download/v0.30.0/OCC-Knowledge-0.30.0.zip
+[release]: https://github.com/moodykeke-edu/open-computational-classroom/releases/tag/v0.30.0
+[feedback]: https://github.com/moodykeke-edu/open-computational-classroom/issues/new?template=experiment.md

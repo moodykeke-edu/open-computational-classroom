@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 const root = fileURLToPath(new URL("../", import.meta.url));
 const entries = readdirSync(root, { withFileTypes: true });
 const jsFiles = [
+  "site/site.js",
   ...entries.filter((e) => e.isFile() && [".js", ".mjs"].includes(extname(e.name))).map((e) => e.name),
   ...readdirSync(join(root, "tools")).filter((f) => [".js", ".mjs"].includes(extname(f))).map((f) => join("tools", f)),
 ];
@@ -19,6 +20,7 @@ console.log(`Syntax OK (${jsFiles.length} JS/MJS files)`);
 // 2. Anti-rot marker check across source and tests
 const rotPattern = /\b(?:TODO|FIXME|HACK|XXX)\b|@ts-(?:ignore|expect-error)|eslint-disable|\b(?:test|it)\.skip\b/;
 const scanFiles = [
+  "site/index.html", "site/site.js",
   ...entries.filter((e) => e.isFile() && [".js", ".mjs", ".html"].includes(extname(e.name))).map((e) => e.name),
   ...readdirSync(join(root, "tools")).filter((f) => [".js", ".mjs", ".py"].includes(extname(f))).map((f) => join("tools", f)),
   ...readdirSync(join(root, "tests")).filter((f) => [".mjs", ".py"].includes(extname(f))).map((f) => join("tests", f)),
@@ -39,7 +41,7 @@ console.log(`Anti-rot OK (${scanFiles.length} files scanned)`);
 // 2.5. Harness hardening: edition consistency & inline-script safety
 const pkgVer = readFileSync(join(root, "tools", "package.py"), "utf8").match(/^VERSION\s*=\s*"([^"]+)"/m)?.[1];
 if (!pkgVer) throw new Error("Missing VERSION in tools/package.py");
-for (const file of ["README.md", "README.en.md"]) {
+for (const file of ["README.md", "README.en.md", "site/index.html"]) {
   const doc = readFileSync(join(root, file), "utf8");
   for (const edition of ["Classroom", "Student", "Print", "Knowledge"]) {
     const asset = `/releases/download/v${pkgVer}/OCC-${edition}-${pkgVer}.zip`;

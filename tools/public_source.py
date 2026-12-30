@@ -15,6 +15,7 @@ LOCAL = {"AGENTS.md", "PROGRESS.md"}
 REQUIRED = {MANIFEST, "LICENSE", "CONTENT-LICENSE.txt", "THIRD-PARTY-ANT.txt", "THIRD-PARTY-LIFE.txt",
             "vendor/NOTICE.txt", "vendor/OFL.txt", "tools/package.py", "README.md", "package-lock.json"}
 GALLERY_SHA256 = {
+    "gallery/bay.png": "31cfd6bf9d04c2905929804d644d6d089473e56ef96bea6700a4aea657658c23",
     "gallery/signals.png": "ef30075edfdb4b085d2185659b28cb603cd3437550a020f0930b200660320e92",
     "gallery/world.png": "c306c6f9458369a7d515b066297e75cd3eafd77adfc0867c1b3904a9d4a35996",
     "gallery/lab.png": "23021e6b7d18d50301f44e6fce018be63daf92b41a4fa6a4d9916b4a9f9e892f",

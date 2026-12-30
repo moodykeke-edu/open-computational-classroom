@@ -30,3 +30,24 @@ jobs:
         run: |
           npm run build:editor
           git diff --exit-code -- vendor/editor.js vendor/NOTICE.txt
+      - name: Build the student site
+        run: python -B -m tools.build_site
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        with:
+          path: .local/site
+  deploy:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && github.repository == 'moodykeke-edu/open-computational-classroom'
+    needs: verify
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency: github-pages
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

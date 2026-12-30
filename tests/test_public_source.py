@@ -48,7 +48,7 @@ class PublicSource(unittest.TestCase):
                 self.assertEqual(archive.read(item), expected[item.filename])
 
     def test_gallery_exports_only_the_reviewed_png_at_each_exact_path(self):
-        names = {"gallery/signals.png", "gallery/world.png", "gallery/lab.png"}
+        names = {"gallery/bay.png", "gallery/signals.png", "gallery/world.png", "gallery/lab.png"}
         self.assertEqual(set(source.GALLERY_SHA256), names)
         images = {name: (source.ROOT / name).read_bytes() for name in names}
         files = {**example(), **images}

@@ -1,4 +1,5 @@
 .github/ISSUE_TEMPLATE/experiment.md
+.github/ISSUE_TEMPLATE/pilot.md
 .github/workflows/check.yml
 .gitignore
 ANT.md
@@ -9,10 +10,12 @@ CONTRIBUTING.md
 CURRICULUM.md
 LICENSE
 MANUAL.md
+PILOT.md
 README.en.md
 README.md
 RELEASES.md
 SECURITY.md
+STORY.md
 STRATEGY.md
 THIRD-PARTY-ANT.txt
 THIRD-PARTY-LIFE.txt
@@ -45,6 +48,7 @@ examples/sierpinski.json
 examples/texture.json
 examples/timber.json
 field.js
+gallery/bay.png
 gallery/lab.png
 gallery/signals.png
 gallery/world.png
@@ -70,6 +74,10 @@ reference.js
 rule-graph.js
 rules-lab.html
 sierpinski-lab.html
+site/index.html
+site/mark.svg
+site/site.js
+site/style.css
 teacher.js
 tests/ant.test.mjs
 tests/biosphere-ui.test.mjs
@@ -101,6 +109,7 @@ tests/rules.test.mjs
 tests/runner.test.mjs
 tests/sierpinski.test.mjs
 tests/test_public_source.py
+tests/test_site.py
 tests/test_tools.py
 tests/texture.test.mjs
 tests/timber.test.mjs
@@ -150,6 +159,7 @@ texture-lab.html
 timber-lab.html
 tools/bookshelf.py
 tools/build-editor.mjs
+tools/build_site.py
 tools/check.mjs
 tools/export-geometry.mjs
 tools/package.py
