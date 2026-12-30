@@ -1,0 +1,657 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>放大木纹，细节从哪来？ · OCC</title>
+<style>
+*{box-sizing:border-box}
+body{--ink:#152c37;--red:#ad3723;--teal:#056869;--edge:#c8c7ba;--soft:#506061;margin:0;background:#f8f5ec;color:var(--ink);font:16px/1.55 system-ui,"Microsoft YaHei",sans-serif}
+main{max-width:1080px;margin:auto;padding:16px clamp(14px,4vw,42px) 36px}
+header,.row,.spread,figcaption,footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header,figcaption,.spread,footer{justify-content:space-between}
+header{border-bottom:1px solid var(--ink);padding-bottom:9px;font-size:13px;letter-spacing:.04em}
+a{color:#036176;text-underline-offset:3px}
+header a{color:var(--red);font-weight:700;text-decoration:none}
+header a:hover{text-decoration:underline}
+h1,h2,p,figure{margin:0}
+h1{font:700 clamp(30px,4.1vw,48px)/1.17 Georgia,"Songti SC",SimSun,serif;margin:14px 0 6px;letter-spacing:.01em}
+em{font-style:normal;color:var(--red)}
+h2{font-size:1rem}
+.hint,figcaption span,footer,.meta{font-size:14px;color:var(--soft)}
+button,select,input[type=number]{font:inherit;font-size:14px;border:1px solid #98a39d;border-radius:4px;background:transparent;color:var(--ink);min-height:42px;padding:6px 11px}
+button,select,input[type=range]{cursor:pointer;touch-action:manipulation}
+header button{min-height:36px;padding:4px 10px}
+button:hover{border-color:var(--ink);background:#e6e7df}
+button[aria-pressed=true]{color:white;background:var(--ink);border-color:var(--ink)}
+button.primary{color:white;background:var(--red);border-color:var(--red);font-weight:650}
+button.primary:hover{background:#902e1e}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid #157994;outline-offset:3px}
+label{font-size:14px}
+input[type=number]{width:93px;background:#fffef8;font-variant-numeric:tabular-nums}
+input[type=range]{accent-color:var(--red);height:28px;min-width:0;width:100%;margin:0}
+.challenge{margin-top:12px;padding:9px 12px;border-left:4px solid var(--red);background:#f1e9d7;font-size:15px}
+.challenge .row{gap:5px}
+.challenge button{padding:6px 10px;min-height:40px}
+.arena{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(8px,1.6vw,16px);margin:13px 0 0}
+figure{background:#fffef8;border:1px solid var(--edge)}
+canvas{display:block;width:100%;height:auto;aspect-ratio:3/2}
+figcaption,.meta{padding:7px 12px}
+figcaption strong{font-weight:650}
+figcaption strong span{font:inherit;color:inherit}
+figcaption i{font:700 19px Georgia,serif;font-style:normal;padding-right:6px;color:var(--red)}
+.meta{font-variant-numeric:tabular-nums}
+.meta output{color:var(--ink);font-weight:650}
+.result{border-top:1px solid var(--edge);border-bottom:1px solid var(--edge);padding:10px 0;margin:12px 0;gap:14px}
+.result div{display:flex;align-items:center;gap:9px}
+#mae{font:700 32px/1.15 Georgia,serif;color:var(--teal);font-variant-numeric:tabular-nums}
+#finding{flex:1 1 300px;font-size:15px}
+.settings{display:grid;gap:16px;grid-template-columns:1fr 1.1fr;align-items:center;margin:13px 0}
+.settings>div{min-width:0}
+.locator{display:grid;grid-template-columns:140px minmax(0,1fr);align-items:center;gap:12px}
+.locator canvas{cursor:crosshair;outline:1px solid var(--edge)}
+.locator label{display:grid;grid-template-columns:16px minmax(0,1fr) 76px;gap:6px;align-items:center;min-height:36px}
+.locator output{text-align:right;font-variant-numeric:tabular-nums}
+.locator p{font-size:13px}
+#bounds{display:block;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;margin-top:3px}
+.download{margin:10px 0 15px}
+.download .hint{flex:1 1 230px}
+details,footer{border-top:1px solid var(--edge);padding:13px 0}
+details p{margin-top:8px}
+summary{cursor:pointer;font-weight:650}
+footer{gap:16px}
+footer nav{display:flex;gap:12px;flex-wrap:wrap}
+.paper{display:none}
+@media(max-width:860px){
+  .settings{grid-template-columns:1fr}
+  .locator{grid-template-columns:140px minmax(0,1fr)}
+  .challenge .row{flex:1 1 100%}
+  .challenge button{flex:auto}
+}
+@media(max-width:680px){
+  main{padding-top:10px}
+  header{font-size:12px}
+  header .row span{display:none}
+  h1{margin-top:11px}
+  .hint,.meta,figcaption span{font-size:13px}
+  figcaption,.meta{display:grid;gap:2px;padding:5px 7px;line-height:1.35}
+  figcaption{font-size:14px}
+  figcaption i{font-size:16px}
+  .row{gap:5px}
+  .challenge{padding:8px;font-size:14px}
+  .challenge button,button,select{padding:6px 8px;font-size:13px}
+  .result{gap:6px}
+  #finding{font-size:14px;flex-basis:100%}
+  #mae{font-size:26px}
+  .locator{grid-template-columns:29% minmax(0,1fr);gap:10px}
+  .locator label{grid-template-columns:12px minmax(0,1fr) 72px}
+  .settings{gap:12px}
+  .download,.download button{width:100%}
+  #zooms button{flex:1}
+  #zooms{flex:1 1 auto}
+}
+@media screen{
+  html.occ-demo main{--teal:var(--desk-accent);--edge:var(--desk-line);--ink:var(--desk-text);--red:var(--desk-warm);--soft:var(--desk-dim)}
+  html.occ-demo .arena{margin:0;gap:2px}
+  html.occ-demo figure{background:var(--desk-panel)}
+  html.occ-demo figcaption,html.occ-demo .meta{padding:5px 12px}
+  html.occ-demo .result{padding:7px 12px;margin:0;background:var(--desk-panel);gap:4px}
+  html.occ-demo .toolbar,html.occ-demo .settings,html.occ-demo .download{padding:7px 10px;margin:0}
+  html.occ-demo #scanRange{font-size:14px;color:var(--desk-dim)}
+  html.occ-demo .arena canvas{cursor:grab;touch-action:none}
+  html.occ-demo .arena canvas:active{cursor:grabbing}
+  html.occ-demo .result div{flex-wrap:wrap;justify-content:center;gap:5px}
+  html.occ-demo #bounds{font:500 clamp(13px,1vw,17px)/1.45 system-ui;font-variant-numeric:tabular-nums}
+  html.occ-demo #channelInfo,html.occ-demo:is(.occ-focus,.occ-fold) :is(.settings,.toolbar,.download){display:none}
+}
+@media screen and (min-width:900px){
+  html.occ-demo main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1.08fr) minmax(235px,.82fr);grid-template-rows:minmax(0,1fr) auto auto}
+  html.occ-demo .arena{grid-area:1/1/2/-1;min-height:0}
+  html.occ-demo figure{display:grid;grid-template-rows:auto minmax(0,1fr) auto;min-height:0;min-width:0}
+  html.occ-demo .arena canvas{min-height:0;min-width:0;height:100%;object-fit:contain;background:var(--desk-bg)}
+  html.occ-demo .toolbar{grid-area:2/1/3/-1;padding-right:160px;gap:6px}
+  html.occ-demo .download{grid-area:2/3/3/-1;justify-self:end}
+  html.occ-demo .settings{grid-area:3/1/4/3;grid-template-columns:1fr 1fr;border-top:1px solid var(--desk-line);background:var(--desk-panel)}
+  html.occ-demo .locator{grid-template-columns:clamp(94px,10vw,150px) minmax(0,1fr)}
+  html.occ-demo .locator .hint{display:none}
+  html.occ-demo .result{grid-area:3/3/4/-1;flex-direction:column;justify-content:center;border-bottom:none}
+  html.occ-demo #mae{font-size:clamp(27px,2.25vw,40px)}
+  html.occ-demo:is(.occ-focus,.occ-fold) main{grid-template-rows:minmax(0,1fr) auto}
+  html.occ-demo:is(.occ-focus,.occ-fold) .result{grid-area:2/1/3/-1;flex-direction:row;gap:18px}
+}
+@media screen and (min-width:900px) and (max-width:1060px){
+  html.occ-demo .toolbar .row{gap:3px}
+  html.occ-demo .toolbar :is(input,select,button){padding-inline:6px}
+  html.occ-demo .toolbar label{display:none}
+}
+@media print{
+  @page{margin:12mm}
+  body{background:white;font-size:11pt;print-color-adjust:exact}
+  main{padding:0}
+  header,footer,button,input,select,.challenge,.settings,.download,.toolbar,details{display:none!important}
+  h1{font-size:24pt}
+  .arena{grid-template-columns:1fr 1fr;break-inside:avoid}
+  .paper{display:block}
+  .paper p{padding:6px 0 30px;border-bottom:1px solid #999}
+  .paper output{display:block;margin:12px 0;overflow-wrap:anywhere}
+  .meta,figcaption{display:flex}
+}
+</style>
+<main>
+  <header>
+    <a id="home" href="index.html" data-en="← OCC / Classroom">← OCC　/　开放计算思维课堂</a>
+    <div class="row"><span data-en="M01　/　MATERIALS">M01　/　程序材质</span><button id="lang" lang="en">English</button></div>
+  </header>
+  <h1 data-explain><span data-en="Zoom into wood. ">放大木纹，</span><em data-en="Where does detail come from?">细节从哪来？</em></h1>
+  <p class="hint" data-explain data-en="One wood pattern, two ways to zoom. Both views show the same region on a 384 × 256 grid. Begin at 1×, then compare the same spot at 16×.">同一段木纹，两种放大方式。左右都用 384 × 256 个像素显示同一区域。先在 1× 核对，再放大到 16×。</p>
+  <div class="spread challenge" data-explain>
+    <strong id="prompt" data-en="Which view can generate detail missing from the original image?">先猜一猜，哪一边能生成原图没记录的细节？</strong>
+    <div class="row" role="group" aria-labelledby="prompt">
+      <button data-guess="fixed" data-en="A · Fixed">A 固定贴图</button>
+      <button data-guess="procedure" data-en="B · Procedural">B 程序木纹</button>
+      <button data-guess="same" data-en="No difference">没有区别</button>
+      <button id="measure" class="primary" data-en="Test at 16× →">实测 16× →</button>
+    </div>
+  </div>
+  <div class="arena">
+    <figure>
+      <figcaption><strong><i>A</i><span data-en="Fixed image">固定贴图</span></strong><span data-en="Bilinear interpolation">双线性插值</span></figcaption>
+      <canvas id="fixed" width="384" height="256" role="img" aria-describedby="coverage finding" aria-label="左图，从原贴图插值得到的木纹" data-en-label="Left image, wood interpolated from the fixed image"></canvas>
+      <div class="spread meta"><span data-en="Span in source texels">覆盖原图宽高</span><output id="coverage"></output></div>
+    </figure>
+    <figure>
+      <figcaption><strong><i>B</i><span data-en="Procedural wood">程序木纹</span></strong><span data-en="Sample by position">按坐标重采样</span></figcaption>
+      <canvas id="procedural" width="384" height="256" role="img" aria-describedby="bounds finding" aria-label="右图，在相同范围重新计算木纹" data-en-label="Right image, wood sampled again over the same region"></canvas>
+      <div class="spread meta"><span data-en="New sampling grid">重采样网格</span><output>384 × 256</output></div>
+    </figure>
+  </div>
+  <div class="spread result" role="status">
+    <div><span class="hint" data-en="Mean absolute RGB difference">RGB 平均绝对差</span><output id="mae"></output><span class="hint">/ 255</span></div>
+    <p id="finding" data-explain></p>
+    <p data-demo-only id="scanRange"></p>
+    <p id="seedError" role="alert" hidden></p>
+  </div>
+  <div class="spread toolbar">
+    <div class="row" id="zooms" role="group" aria-label="放大倍数" data-en-label="Magnification">
+      <button data-zoom="1">1×</button><button data-zoom="4">4×</button><button data-zoom="16">16×</button><button data-zoom="64">64×</button>
+    </div>
+    <div class="row">
+      <label for="channel" data-en="Channel">观察通道</label>
+      <select id="channel">
+        <option value="color" data-en="Base color">基础色</option>
+        <option value="normal" data-en="Normal">法线</option>
+        <option value="rough" data-en="Roughness">粗糙度</option>
+        <option value="height" data-en="Height">高度</option>
+        <option value="light" data-en="Simple lighting">简化光照</option>
+      </select>
+    </div>
+    <div class="row">
+      <label for="seed" data-en="Seed">种子</label><input id="seed" type="number" inputmode="numeric" min="0" max="99999" step="1" value="5843">
+      <button id="nextSeed" data-en="Next seed">换种子</button><button id="reset" data-en="Reset">重置</button>
+    </div>
+  </div>
+  <div class="settings">
+    <div class="locator">
+      <canvas id="map" width="384" height="256" role="img" aria-describedby="bounds" aria-label="全幅基础色与选区，滑块也可移动选区" data-en-label="Full base color with a selection box. The sliders also move the box."></canvas>
+      <div>
+        <p class="hint" data-en="Tap the map or move the sliders. At 1× this opens 4×.">点缩略图或拖滑块选中心。1× 时自动放大到 4×。</p>
+        <label>U<input id="u" type="range" min="0" max="1" step="0.0078125" value="0.5" aria-label="横向中心 U" data-en-label="Horizontal center U"><output id="uText" for="u"></output></label>
+        <label>V<input id="v" type="range" min="0" max="1" step="0.0078125" value="0.5" aria-label="纵向中心 V" data-en-label="Vertical center V"><output id="vText" for="v"></output></label>
+      </div>
+    </div>
+    <div>
+      <h2 data-en="Shared UV window">两图共用的 UV 范围</h2>
+      <output id="bounds"></output>
+      <p class="hint" data-explain data-en="Top left is (0, 0), bottom right is (1, 1). U increases rightward, V downward. At zoom z each side spans 1/z in UV. The window stays inside the image.">左上角 (0, 0)，右下角 (1, 1)。U 向右，V 向下。放大 z 倍时，两轴各取 1/z，选框始终留在图内。</p>
+      <p class="hint" data-demo-only data-en="Drag either image to pan · Scroll to zoom · 384 × 256 px">主图拖动平移，滚轮缩放 · 两图均为 384 × 256 像素</p>
+    </div>
+  </div>
+  <div class="spread download">
+    <p class="hint" id="channelInfo"></p>
+    <button id="export" data-en="Save B as PNG ↓">导出 B 图 PNG ↓</button>
+  </div>
+  <details data-explain>
+    <summary data-en="How do the two pictures and the score work?">两幅图和这个差值是怎样算出来的？</summary>
+    <p data-en="A first stores the chosen channel at 1×. At each new pixel center it blends up to four nearby texels of that 8-bit image. The coordinates stop at the nearest edge. The span shown above is a width and height, not the exact count of texels used by the filter.">A 先保存 1× 的当前通道。在每个新像素中心，按距离混合这张 8 位图中相邻的至多四个纹素，边缘取最近的边界值。图下的数字表示覆盖宽高，插值还可能用到选区外相邻的纹素。</p>
+    <p data-en="B samples rings, fibers and pores at the same UV centers. It attenuates fine layers according to sample spacing to reduce aliasing. A smaller spacing can reveal finer layers already defined by the model. The model has finite detail. Both screens and exported files have a finite pixel grid.">B 在相同的 UV 中心采样年轮、纤维和导管孔。模型按采样间距减弱过细的图层，减少混叠。间距变小，原先压低的细节可以显现。函数定义的纹理层次有限，屏幕和导出文件的采样格也有限。</p>
+    <p data-en="For each pixel add the absolute differences of the red, green and blue values. Divide the total by 384 × 256 × 3. This compares the 8-bit output before display scaling. It does not measure physical accuracy or visual quality. A larger zoom can even give a smaller difference.">每个像素的红、绿、蓝分量分别相减取绝对值，全部相加再除以 384 × 256 × 3。比较对象是屏幕缩放前的 8 位输出。这项差值只量两图的不同程度，不能给真实感或画质打分，放得更大时差值也可能变小。</p>
+  </details>
+  <details data-explain>
+    <summary data-en="Challenge · Does a higher zoom always mean a bigger difference?">追问 · 放大倍数越高，差值一定越大吗？</summary>
+    <p data-en="Use base color and keep U = V = 0.5. Record the scores at 16× and 64×. Repeat with seed 5844. What changed besides the sampling interval? Explain how a small smooth area can affect the average.">选基础色，固定 U = V = 0.5，记录 16× 和 64× 的差值。换成种子 5844 再做一次。除采样间距外，观察区域发生了什么变化？如果恰好选到很平滑的一小块，平均值会怎样？</p>
+  </details>
+  <section class="paper"><h2 data-en="Observation record">观察记录</h2>
+    <output id="paperState"></output>
+    <p data-en="Which detail changed? Explain how the two sampling methods differ.">哪一处细节发生变化？解释两种取样方法的区别。</p>
+    <p data-en="Change just the zoom. Record the new score and explain it.">只调整放大倍数，写下新的差值，说明可能的原因。</p>
+  </section>
+  <div id="record"></div>
+  <footer>
+    <span data-en="Original OCC model · All images are generated on this device.">OCC 原创模型 · 全部图像在本机生成</span>
+    <nav><a id="teach" href="index.html#teach/texture" data-en="Worksheet">记录单</a><a id="note" href="index.html#note/texture" data-en="Teaching notes">数学札记</a><a id="texel" href="index.html#concepts/texel" data-en="What is a texel?">什么是纹素？</a></nav>
+  </footer>
+</main>
+<script id="texture-model">
+"use strict";
+const Texture = (() => {
+  const W=384, H=256, stride=W+2;
+  const zooms=[1,4,16,64];
+  const channels=['color','normal','rough','height','light'];
+  const initial={version:'occ-texture-1',seed:5843,zoom:1,u:0.5,v:0.5,channel:'color',guess:null,measured:false};
+  /** @param {unknown} value @returns {value is Record<string,unknown>} */
+  function isRecord(value){
+    return value!==null && typeof value==='object' && !Array.isArray(value);
+  }
+  /** @param {unknown} v @param {number} zoom @returns {v is number} */
+  function validCenter(v,zoom){
+    return typeof v==='number' && Number.isInteger(v*128) && v>=0.5/zoom && v<=1-0.5/zoom;
+  }
+  /** @param {unknown} value */
+  function restore(value){
+    if(!isRecord(value) || Object.keys(value).length!==Object.keys(initial).length
+      || !Object.keys(initial).every(k=>Object.hasOwn(value,k))
+      || value.version!==initial.version
+      || typeof value.seed!=='number' || !Number.isInteger(value.seed) || value.seed<0 || value.seed>99999
+      || typeof value.zoom!=='number' || !zooms.includes(value.zoom)
+      || !validCenter(value.u,value.zoom) || !validCenter(value.v,value.zoom)
+      || typeof value.channel!=='string' || !channels.includes(value.channel)
+      || (value.guess!==null && value.guess!=='fixed' && value.guess!=='procedure' && value.guess!=='same')
+      || typeof value.measured!=='boolean' || (value.measured && value.guess===null)){
+      throw Error('Invalid OCC texture record');
+    }
+    return {version:value.version,seed:value.seed,zoom:value.zoom,u:value.u,v:value.v,
+      channel:value.channel,guess:value.guess,measured:value.measured};
+  }
+  /** @param {number} x @param {number} zoom */
+  function center(x,zoom){
+    return Math.max(.5/zoom,Math.min(1-.5/zoom,Math.round(x*128)/128));
+  }
+  /** @param {number} a @param {number} b @param {number} t */
+  const mix=(a,b,t)=>a+(b-a)*t;
+  /** @param {number} x */
+  const sat=x=>Math.max(0,Math.min(1,x));
+  /** @param {number} x */
+  const smooth=x=>x*x*(3-2*x);
+
+  /** @param {number} seed @param {number} zoom @param {number} u @param {number} v */
+  function sample(seed,zoom=1,u=.5,v=.5){
+    const table=new Float32Array(65536);
+    for(let i=0;i<table.length;i++){
+      seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+      table[i]=seed/4294967296-.5;
+    }
+    /** @param {number} x @param {number} y */
+    function noise(x,y){
+      const i=Math.floor(x),j=Math.floor(y);
+      const tx=smooth(x-i),ty=smooth(y-j);
+      const x0=i&255,x1=(i+1)&255,y0=(j&255)*256,y1=((j+1)&255)*256;
+      return mix(mix(table[y0+x0],table[y0+x1],tx),mix(table[y1+x0],table[y1+x1],tx),ty);
+    }
+    /** @param {number} x @param {number} y */
+    function pore(x,y){
+      const i=Math.floor(x),j=Math.floor(y),k=(i*43+j*137)&65535;
+      if(table[k]<-.05)return 0;
+      const a=(x-i-.5-.42*table[(k+1)&65535])*1.33;
+      const b=y-j-.5-.37*table[(k+2)&65535]+.23*a;
+      const r=.173+.126*table[(k+3)&65535];
+      return smooth(sat(1.42-(a*a+b*b)/(r*r)));
+    }
+    // One extra sample around each edge supplies the slope of the visible surface.
+    const size=stride*(H+2),height=new Float32Array(size),tone=new Float32Array(size),rough=new Float32Array(size);
+    const dx=1/(W*zoom);
+    /** @param {number} f */
+    const visible=f=>smooth(sat(1.45-2.6*f*dx));
+    const rayScale=visible(320),poreScale=visible(880),fiberScale=visible(3250);
+    for(let row=0;row<H+2;row++){
+      const y=(v-.5)*H/W+(row-H/2-.5)*dx-.117;
+      for(let col=0;col<stride;col++){
+        const x=u-.5+(col-W/2-.5)*dx+.198;
+        const k=row*stride+col;
+        const a=x+.024*noise(x*5,y*5),b=y*1.11+.029*noise(x*4+12,y*5);
+        const r=Math.sqrt(a*a+b*b),inv=r>0?1/r:0;
+        const t=r*25+.73*noise(r*15,42)+.14*noise(x*20,y*20)+.026*noise(x*106,y*106);
+        const phase=2*Math.PI*t,late=(.5+.5*Math.cos(phase))**4;
+        const band=.45*late+.1*Math.sin(phase+.7);
+        const stripe=.19*noise(9*x,8*y)+.22*noise(t*3,5);
+        const ray=rayScale*noise(a*inv*71+r*13,b*inv*71);
+        const fine=fiberScale*noise(x*2500-y*1650,y*3100+x*1700);
+        const pit=poreScale*(.64-.36*late)*pore(467*x-212*y+noise(147*x,165*y)+.09*fine,490*y+193*x+.5*noise(138*x,243*y));
+        const grain=rayScale*noise(t*14,b*inv*7+r*36)+.34*noise(t*5,r*9);
+        tone[k]=sat(.74-band+stripe+.2*ray+.19*grain-1.55*pit+.14*fine+.1*noise(x*119,y*111));
+        height[k]=.54-.39*band+.053*grain+.022*ray-.105*pit+.006*fine+.055*noise(x*36,y*43);
+        rough[k]=sat(.55+.37*band+.19*grain+.44*pit-.11*ray+.14*fine);
+      }
+    }
+    return {height,tone,rough,dx};
+  }
+
+  /** @param {ReturnType<typeof sample>} field @param {string} channel */
+  function shade({height,tone,rough,dx},channel){
+    const rgba=new Uint8ClampedArray(W*H*4);
+    for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+      const k=(y+1)*stride+x+1,p=(y*W+x)*4;
+      const c=tone[k],r=rough[k];
+      const sx=(height[k-1]-height[k+1])*.0008/dx;
+      const sy=(height[k+stride]-height[k-stride])*.0008/dx;
+      const nz=1/Math.sqrt(1+sx*sx+sy*sy),nx=sx*nz,ny=sy*nz;
+      if(channel==='normal'){
+        rgba[p]=127.5*(1+nx); rgba[p+1]=127.5*(1+ny); rgba[p+2]=127.5*(1+nz);
+      }else if(channel==='height'||channel==='rough'){
+        const intensity=channel==='rough'?r:sat(.5+2.9*(height[k]-.45));
+        rgba[p]=rgba[p+1]=rgba[p+2]=255*intensity;
+      }else{
+        const lit=channel==='light';
+        const diffuse=lit ? .47+.88*sat(-.66*nx+.46*ny+.59*nz) : 1;
+        const shine=lit?68*(1-r)*Math.pow(sat(-.37*nx+.26*ny+.892*nz),7+36*(1-r)):0;
+        rgba[p]=(72+174*c)*diffuse+shine;
+        rgba[p+1]=(27+153*c)*diffuse+shine;
+        rgba[p+2]=(13+95*c)*diffuse+shine;
+      }
+      rgba[p+3]=255;
+    }
+    return rgba;
+  }
+
+  /** @param {number} i @param {number} length @param {number} c @param {number} zoom */
+  function texel(i,length,c,zoom){
+    return Math.max(0,Math.min(length-1,c*length+(i+.5-length/2)/zoom-.5));
+  }
+  /** @param {Uint8ClampedArray} image @param {number} zoom @param {number} u @param {number} v */
+  function bilinear(image,zoom,u,v){
+    const out=new Uint8ClampedArray(image.length);
+    for(let j=0;j<H;j++){
+      const y=texel(j,H,v,zoom),y0=Math.floor(y),y1=Math.min(y0+1,H-1);
+      for(let i=0;i<W;i++){
+        const x=texel(i,W,u,zoom),x0=Math.floor(x),x1=Math.min(x0+1,W-1);
+        const top=(y0*W+x0)*4,bottom=(y1*W+x0)*4,right=(x1-x0)*4,p=(j*W+i)*4;
+        for(let k=0;k<3;k++){
+          out[p+k]=mix(mix(image[top+k],image[top+right+k],x-x0),
+            mix(image[bottom+k],image[bottom+right+k],x-x0),y-y0);
+        }
+        out[p+3]=255;
+      }
+    }
+    return out;
+  }
+
+  /** @param {Uint8ClampedArray} a @param {Uint8ClampedArray} b */
+  function compare(a,b){
+    let sum=0;
+    for(let p=0;p<a.length;p+=4){
+      sum+=Math.abs(a[p]-b[p])+Math.abs(a[p+1]-b[p+1])+Math.abs(a[p+2]-b[p+2]);
+    }
+    return sum/(3*W*H);
+  }
+  /** @param {unknown} input */
+  function scanPath(input){
+    const start=restore(input);
+    const zoom=Math.max(4,start.zoom),margin=64/zoom;
+    const width=129-2*margin;
+    const x=128*start.u-margin,y=128*start.v-margin;
+    let index=y*width+(y%2?width-1-x:x), direction=1;
+    return ()=>{
+      if(index+direction<0||index+direction>=width*width)direction=-direction;
+      index+=direction;
+      const row=Math.floor(index/width),column=index%width;
+      return {zoom,u:(margin+(row%2?width-1-column:column))/128,v:(margin+row)/128};
+    };
+  }
+  return {W,H,initial,zooms,channels,restore,center,sample,shade,bilinear,compare,scanPath};
+})();
+</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const {W,H}=Texture;
+let english=new URLSearchParams(location.search).get('lang')==='en';
+const tr=(zh,en)=>english?en:zh;
+const labels=new Map(Array.from(document.querySelectorAll('[data-en]'),el=>[el,el.textContent]));
+const ariaLabels=Array.from(document.querySelectorAll('[data-en-label]'),el=>[el,el.getAttribute('aria-label')]);
+const zoomButtons=document.querySelectorAll('[data-zoom]');
+const guessButtons=document.querySelectorAll('[data-guess]');
+const channelInfo={
+  color:['基础色只表示木纹的配色，移除了光照效果。PNG 保存右图的 384 × 256 像素。','Base color shows the wood palette without lighting. The PNG stores the 384 × 256 pixels of B.'],
+  normal:['法线用 RGB 编码局部朝向，红向右、绿向上、蓝向外。由高度差估计，插值后未重新归一化。','RGB encodes the direction of the surface, with red right, green up and blue outward. It uses height differences. The interpolated colors in A are not renormalized.'],
+  rough:['粗糙度越亮，表面设定越粗糙，模拟高光越弱。它与表面的高低是不同的量。','Brighter areas represent rougher patches with weaker highlights. Roughness and height describe different properties.'],
+  height:['灰度越亮，模型表面越高。为便于观察，灰度经过拉伸和截断，不能读作实际深度。','Lighter areas represent higher points. Contrast is stretched and clipped for display. These values do not give physical depth.'],
+  light:['用一个固定方向的光源近似漫反射和高光。PNG 导出的是预览图，未做真实光线追踪。','One fixed light approximates diffuse shading and highlights. The PNG is a preview. No ray tracing is involved.']
+};
+let state={...Texture.initial};
+let base,detail,baked,mae;
+
+function readExperiment(){
+  return {...state};
+}
+function validateExperiment(value){
+  return Texture.restore(value);
+}
+function setupOnly(input){
+  return {...validateExperiment(input),guess:null,measured:false};
+}
+function readSetup(){return setupOnly(state)}
+function restoreSetup(input){restoreExperiment(setupOnly(input))}
+function restoreExperiment(value){
+  const verified=validateExperiment(value);
+  endScan();
+  state=verified;
+  render();
+}
+function experimentEvidence(translate=tr){
+  const current=readExperiment();
+  const guess=[...guessButtons].find(b=>b.dataset.guess===current.guess);
+  const caption=node=>translate(labels.get(node),node.dataset.en);
+  return [
+    translate('种子 ','Seed ')+current.seed,
+    caption($('channel').selectedOptions[0]),
+    current.zoom+'×',
+    'UV ('+current.u+', '+current.v+')',
+    translate('平均绝对差 ','RGB MAE ')+mae.toFixed(2)+'/255',
+    translate('预测 ','Prediction ')+(guess?caption(guess):translate('未选','none'))
+  ].join(' · ');
+}
+function paint(id,data){
+  $(id).getContext('2d').putImageData(new ImageData(data,W,H),0,0);
+}
+function draw(){
+  const {zoom,u,v,seed,channel}=state;
+  if(base?.seed!==seed){
+    const field=Texture.sample(seed);
+    base={seed,field,overview:Texture.shade(field,'color')};
+    detail=null;
+    baked=null;
+  }
+  if(baked?.channel!==channel){
+    baked={channel,rgba:channel==='color'?base.overview:Texture.shade(base.field,channel)};
+  }
+  if(!detail||detail.zoom!==zoom||detail.u!==u||detail.v!==v){
+    detail={zoom,u,v,field:zoom===1?base.field:Texture.sample(seed,zoom,u,v)};
+  }
+  const left=Texture.bilinear(baked.rgba,zoom,u,v);
+  const right=Texture.shade(detail.field,channel);
+  mae=Texture.compare(left,right);
+  paint('fixed',left);
+  paint('procedural',right);
+  paint('map',base.overview);
+  const ctx=$('map').getContext('2d');
+  const x=(u-.5/zoom)*W,y=(v-.5/zoom)*H;
+  ctx.fillStyle='rgba(11,28,38,.42)';
+  ctx.beginPath();
+  ctx.rect(0,0,W,H);
+  ctx.rect(x,y,W/zoom,H/zoom);
+  ctx.fill('evenodd');
+  ctx.strokeStyle='#fffef8';
+  ctx.lineWidth=zoom===64?2:5;
+  ctx.strokeRect(x,y,W/zoom,H/zoom);
+  if(zoom>1){
+    ctx.strokeStyle='#fffef8';
+    ctx.lineWidth=3;
+    ctx.beginPath();
+    for(const sign of [-1,1]){
+      ctx.moveTo(u*W+sign*8,v*H);ctx.lineTo(u*W+sign*29,v*H);
+      ctx.moveTo(u*W,v*H+sign*8);ctx.lineTo(u*W,v*H+sign*29);
+    }
+    ctx.stroke();
+  }
+}
+function finding(){
+  if(state.zoom===1)return tr('两图逐像素相同，取样点正好落在原纹素中心。先做预测，再实测 16×。','The images match pixel for pixel. Samples land on the original texel centers. Make a prediction, then test at 16×.');
+  if(!state.measured)return tr('两图用相同的 UV 选框。观察细线与孔洞的边缘，选出预测后按“实测 16×”。','Both images share a UV window. Look at the edges of fibers and pores, choose a prediction, then test at 16×.');
+  const lead=state.guess==='procedure'?tr('猜对了。','Good prediction. '):
+    state.guess==='fixed'?tr('A 能把边缘过渡画得更平滑。','A can smooth a transition. '):
+    tr('同一片区域可以给出两种结果。','One region can give two different results. ');
+  return lead+tr('A 只能混合已有纹素。B 在更密的坐标上重新计算，还能显示模型中更细的纹理。','A blends stored texels. B samples the model more densely and can reveal finer layers of grain.');
+}
+function describe(){
+  const {zoom,u,v,guess}=state;
+  for(const button of guessButtons)button.setAttribute('aria-pressed',String(guess===button.dataset.guess));
+  for(const button of zoomButtons)button.setAttribute('aria-pressed',String(zoom===Number(button.dataset.zoom)));
+  $('measure').disabled=guess===null;
+  $('seed').value=state.seed;
+  $('seedError').hidden=true;
+  $('channel').value=state.channel;
+  $('channelInfo').textContent=tr(...channelInfo[state.channel]);
+  for(const axis of ['u','v']){
+    const pad=zoom===1 ? .125 : .5/zoom;
+    $(axis).min=pad;
+    $(axis).max=1-pad;
+    $(axis).value=state[axis];
+    $(axis+'Text').textContent=state[axis].toFixed(4);
+  }
+  const extent=c=>'['+(c-.5/zoom)+', '+(c+.5/zoom)+']';
+  $('bounds').textContent='U '+extent(u)+'　V '+extent(v);
+  $('coverage').textContent=(W/zoom)+' × '+(H/zoom);
+  $('mae').textContent=mae.toFixed(2);
+  $('scanRange').textContent=scan?tr('扫描差值范围 ','Scan MAE range ')+scan.low.toFixed(2)+'–'+scan.high.toFixed(2)+' / 255':'';
+  $('finding').textContent=finding();
+  $('paperState').textContent=experimentEvidence();
+}
+function render(){
+  draw();
+  describe();
+}
+function language(){
+  document.documentElement.lang=tr('zh-CN','en');
+  document.title=tr('放大木纹，细节从哪来？','Zoom into wood. Where does detail come from?')+' · OCC';
+  for(const [el,zh] of labels)el.textContent=tr(zh,el.dataset.en);
+  for(const [el,zh] of ariaLabels)el.setAttribute('aria-label',tr(zh,el.dataset.enLabel));
+  $('lang').textContent=tr('English','中文');
+  $('lang').lang=tr('en','zh-CN');
+  const home='index.html'+tr('','?lang=en');
+  $('home').href=home;
+  $('teach').href=home+'#teach/texture';
+  $('note').href=home+'#note/texture';
+  $('texel').href=home+'#concepts/texel';
+  describe();
+}
+function frame(zoom,u=state.u,v=state.v){
+  endScan();
+  state.zoom=zoom;
+  state.u=Texture.center(u,zoom);
+  state.v=Texture.center(v,zoom);
+  render();
+}
+for(const button of guessButtons)button.onclick=()=>{
+  endScan();
+  state.guess=button.dataset.guess;
+  state.measured=false;
+  describe();
+};
+for(const button of zoomButtons)button.onclick=()=>frame(Number(button.dataset.zoom));
+$('measure').onclick=()=>{
+  state.measured=true;
+  frame(16);
+};
+$('seed').onchange=()=>{
+  const seed=$('seed').valueAsNumber;
+  if(!Number.isInteger(seed)||seed<0||seed>99999){
+    $('seed').value=state.seed;
+    $('seedError').hidden=false;
+    $('seedError').textContent=tr('请输入 0 到 99999 之间的整数。已保留原种子。','Use an integer from 0 to 99999. The previous seed is still in use.');
+    return;
+  }
+  endScan();
+  state.seed=seed;
+  render();
+};
+$('nextSeed').onclick=()=>{endScan();state.seed=(state.seed+1)%100000;render()};
+$('reset').onclick=()=>restoreExperiment(Texture.initial);
+$('channel').onchange=()=>{endScan();state.channel=$('channel').value;render()};
+$('map').onclick=e=>{
+  const box=$('map').getBoundingClientRect();
+  frame(Math.max(state.zoom,4),(e.clientX-box.left)/box.width,(e.clientY-box.top)/box.height);
+};
+for(const axis of ['u','v'])$(axis).oninput=()=>frame(Math.max(state.zoom,4),Number($('u').value),Number($('v').value));
+for(const canvas of [$('fixed'),$('procedural')]){
+  let drag;
+  function locationInImage(event){
+    if(!document.documentElement.classList.contains('occ-demo'))return null;
+    const rect=canvas.getBoundingClientRect();
+    const scale=Math.min(rect.width/W,rect.height/H);
+    if(!scale)return null;
+    const width=scale*W,height=scale*H;
+    const x=(event.clientX-rect.left-rect.width/2)/width;
+    const y=(event.clientY-rect.top-rect.height/2)/height;
+    return Math.abs(x)<=.5&&Math.abs(y)<=.5?{x,y,width,height}:null;
+  }
+  canvas.onwheel=event=>{
+    if(event.ctrlKey||event.metaKey||!event.deltaY)return;
+    const point=locationInImage(event);
+    if(!point)return;
+    event.preventDefault();
+    const zoom=Texture.zooms[Texture.zooms.indexOf(state.zoom)-Math.sign(event.deltaY)];
+    if(!zoom)return;
+    const delta=1/state.zoom-1/zoom;
+    frame(zoom,state.u+point.x*delta,state.v+point.y*delta);
+  };
+  canvas.onpointerdown=event=>{
+    if(!event.isPrimary||event.button!==0)return;
+    const point=locationInImage(event);
+    if(!point)return;
+    canvas.setPointerCapture(event.pointerId);
+    if(state.zoom===1)frame(4,.5+point.x,.5+point.y);
+    drag={id:event.pointerId,x:event.clientX,y:event.clientY,u:state.u,v:state.v,
+      width:point.width*state.zoom,height:point.height*state.zoom};
+  };
+  canvas.onpointermove=event=>{
+    if(!drag||drag.id!==event.pointerId)return;
+    const u=Texture.center(drag.u-(event.clientX-drag.x)/drag.width,state.zoom);
+    const v=Texture.center(drag.v-(event.clientY-drag.y)/drag.height,state.zoom);
+    if(u!==state.u||v!==state.v)frame(state.zoom,u,v);
+  };
+  canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=event=>{
+    if(drag?.id===event.pointerId)drag=null;
+  };
+}
+$('export').onclick=()=>{
+  const link=document.createElement('a');
+  link.download=['occ-wood',state.seed,state.channel,state.zoom+'x','u'+128*state.u,'v'+128*state.v].join('-')+'.png';
+  link.href=$('procedural').toDataURL('image/png');
+  link.click();
+};
+$('lang').onclick=()=>{english=!english;language()};
+let scan;
+function endScan(){
+  if(!scan)return;
+  scan=null;
+  window.occStream.invalidate?.();
+}
+window.occStream={
+  label:['连续扫描 UV','Scan UV'],delay:330,
+  start(){
+    scan={start:readExperiment(),next:Texture.scanPath(state),low:Infinity,high:0};
+  },
+  step(){
+    state={...state,...scan.next(),guess:null,measured:false};
+    draw();
+    scan.low=Math.min(scan.low,mae);
+    scan.high=Math.max(scan.high,mae);
+    describe();
+  },
+  reset(){restoreExperiment(scan.start)}
+};
+draw();
+language();
+window.occNotebook={readExperiment,restoreExperiment,experimentEvidence,validateExperiment};
+</script>
+<script src="records.js" data-lab="texture"></script>
+</html>

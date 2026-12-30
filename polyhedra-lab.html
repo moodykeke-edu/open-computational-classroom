@@ -1,0 +1,705 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>连接相邻面心，会得到什么？ · OCC</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#152c37;--red:#ad3723;--soft:#506269;--line:#c4c7bc;--paper:#f8f5ec;--sheet:#fffef8;--green:#09675c;--serif:Georgia,"Songti SC",SimSun,serif}
+body{background:var(--paper);margin:0;color:var(--ink);font:16px/1.55 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1170px;margin:auto;padding:14px clamp(14px,3vw,38px) 24px}
+header,footer,nav,.row,.spread,figcaption,.guess{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header,footer,.spread,figcaption{justify-content:space-between}
+header{border-bottom:1px solid var(--ink);padding-bottom:10px;font:600 13px/1.4 system-ui}
+a{color:#0a6170;text-underline-offset:4px}
+header a{color:var(--red);text-decoration:none}
+header a:hover{text-decoration:underline}
+h1,h2,p,figure{margin:0}
+h1,h2{font-family:var(--serif);line-height:1.25;text-wrap:balance}
+h1{font-size:clamp(28px,3.65vw,44px);margin:12px 0 5px}
+h2{font-size:20px}
+small,.note,footer,details p{font-size:14px;color:var(--soft)}
+button,input{font:inherit;font-size:14px;color:inherit;background:transparent;border:1px solid #8d9b98;min-height:40px;border-radius:4px;padding:7px 12px;cursor:pointer;touch-action:manipulation}
+button:hover{background:#e4e8dd;border-color:var(--ink)}
+button:disabled{cursor:default;opacity:.55}
+:focus-visible{outline:3px solid #058697;outline-offset:3px}
+button[aria-pressed=true]{background:var(--ink);color:white}
+.primary{background:var(--red);color:white;border-color:var(--red)}
+.primary:hover{background:#852a1c}
+header button{min-height:35px}
+.models{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin:15px 0}
+.models button{display:flex;align-items:center;justify-content:center;gap:7px;background:var(--sheet);font-weight:650;min-height:58px;line-height:1.3;padding:4px}
+.models button:hover{border-color:var(--green)}
+.models button[aria-pressed=true]{border-color:var(--green);background:#e0ede4;color:#065449;box-shadow:inset 0 -3px var(--green)}
+.models canvas{width:53px;height:46px;pointer-events:none}
+.lab{display:grid;grid-template-columns:minmax(0,1.48fr) minmax(340px,1fr);gap:clamp(15px,2.1vw,28px);align-items:start}
+.stage{position:relative;isolation:isolate;background-color:#132f3d;background-image:radial-gradient(#386070 .78px,transparent .9px);background-size:22px 22px;color:#fff9e9;border-radius:5px}
+#solid{display:block;touch-action:none;width:100%;height:auto;cursor:grab;user-select:none;aspect-ratio:1.5}
+#solid:active{cursor:grabbing}
+#solid:focus-visible{outline-color:#ffb45e;outline-offset:-4px}
+.overlay{position:absolute;inset:13px 16px auto;pointer-events:none;line-height:1.25}
+#name{font:600 20px var(--serif)}
+#angles{font-size:13px;color:#cee0e2}
+#legend{position:absolute;bottom:12px;right:16px;color:#ffce8a;font-size:13px;pointer-events:none}
+figcaption{margin:10px 0 6px;gap:6px}
+figcaption .row{gap:6px}
+#dual[aria-pressed=true]{background:#793c25;border-color:#793c25}
+#dual::before{display:inline-block;content:"";width:9px;height:9px;background:#ed9533;border:1px solid #894614;transform:rotate(45deg);margin-right:9px}
+#guide{min-height:22px;font-size:13px}
+.panel{font-size:14px}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;border-block:1px solid var(--ink);padding:6px 0}
+.metrics div+div{border-left:1px solid var(--line)}
+.metrics output{display:block;font:600 34px/1.1 var(--serif);color:var(--green)}
+.identity{background:#e4ebe1;padding:8px 13px}
+.identity b,#defect{font:600 19px/1.25 var(--serif);color:var(--green)}
+.vertex{display:grid;grid-template-columns:minmax(98px,30%) 1fr;gap:12px;align-items:center;padding:12px 0}
+#fan{display:block;width:100%;height:auto;max-width:132px}
+.vertex h2{font-size:18px}
+#corner,#total{margin-top:3px}
+#defect{color:var(--red);display:block;margin-top:4px}
+.length{border-top:1px solid var(--line);padding-top:9px}
+input[type=range]{width:100%;min-height:28px;display:block;margin:0;padding:0;accent-color:var(--green)}
+.length output{font-weight:650}
+.sizes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:3px 0 5px}
+.sizes span{display:block;color:var(--soft);font-size:13px}
+.sizes output{font-size:17px}
+.challenge{border-left:4px solid var(--red);background:#f0e7d5;padding:13px 16px;margin:16px 0 10px}
+.challenge p{margin-top:5px}
+.guess{gap:7px;margin-top:9px;font-size:14px}
+#guess{width:6em;cursor:text;background:var(--sheet)}
+#guess:invalid:not(:placeholder-shown){border-color:var(--red)}
+#feedback{font-size:15px;color:#28443e}
+#pair{margin-top:7px;font-weight:650}
+details,footer{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+summary{cursor:pointer;font-weight:650}
+details p{max-width:95ch;margin-top:6px}
+nav{gap:15px}
+[hidden],.paper,html:lang(en) [lang="zh-CN"].copy,html:lang(zh) [lang="en"].copy{display:none!important}
+@media(max-width:910px){
+ .models button{flex-direction:column;gap:1px}
+ .lab{grid-template-columns:minmax(0,1.25fr) minmax(305px,1fr);gap:16px}
+ .vertex{grid-template-columns:90px 1fr;gap:6px}
+ #name{font-size:17px}
+ #legend{font-size:12px;bottom:7px;right:8px}
+ .overlay{inset:8px 9px auto}
+ .panel{font-size:13px}
+}
+@media(max-width:730px){
+ main{padding-top:10px}
+ header{font-size:12px}
+ .series{display:none}
+ .lab{grid-template-columns:minmax(0,1fr);gap:12px}
+ .models{gap:4px;margin:10px 0}
+ .models button{font-size:12px;padding:3px 1px;min-width:0;overflow-wrap:anywhere}
+ .models canvas{width:42px;height:auto}
+ html:lang(en) .models button{font-size:11px}
+ .models span{max-width:100%}
+ .challenge{padding:11px 12px}
+ .vertex{grid-template-columns:104px 1fr}
+ .panel{font-size:14px}
+ .metrics output{font-size:30px}
+ button{padding:6px 9px}
+ figcaption{margin-top:8px}
+ .note{font-size:13px}
+ #name{font-size:16px}
+ #angles{font-size:11px}
+ #legend{font-size:11px}
+}
+@media(max-width:410px){
+ header .row{gap:5px}
+ .models button{font-size:11px}
+ .models span{word-break:normal}
+ .guess{gap:5px}
+}
+@media screen{
+ html.occ-demo main{--green:var(--desk-accent);--line:var(--desk-line);--soft:var(--desk-dim);--ink:var(--desk-text);--red:var(--desk-warm)}
+ html.occ-demo .models{margin:0;padding:7px;gap:6px}
+ html.occ-demo .models button{background:var(--desk-panel);color:var(--desk-text);border-color:var(--desk-line)}
+ html.occ-demo .models canvas{background:#e4f0ef;border-radius:3px}
+ html.occ-demo .models button[aria-pressed=true]{background:#193d40;color:var(--desk-accent);box-shadow:inset 0 -2px var(--desk-accent)}
+ html.occ-demo .stage{border-radius:0;background-color:#102131}
+ html.occ-demo .panel{background:var(--desk-panel);padding:clamp(12px,1.2vw,22px);font-size:clamp(14px,1.1vw,18px)}
+ html.occ-demo .metrics{border-top:0;border-color:var(--desk-line)}
+ html.occ-demo .metrics output{font-size:clamp(34px,2.9vw,46px)}
+ html.occ-demo .identity{background:#1e2f3d;padding:8px 10px;gap:6px}
+ html.occ-demo .vertex{padding:12px 0}
+ html.occ-demo .sizes output{font-size:19px}
+ html.occ-demo #dualCounts{margin-top:6px;color:var(--desk-accent)}
+ html.occ-demo figcaption{margin:0;padding:7px 10px;background:var(--desk-panel)}
+ html.occ-demo.occ-focus :is(.models,figcaption,.vertex,.length input,.length .note){display:none}
+}
+@media screen and (min-width:900px){
+ html.occ-demo main{display:grid;grid-template-rows:auto minmax(0,1fr)}
+ html.occ-demo .lab{grid-template-columns:minmax(0,1fr) clamp(365px,30vw,490px);gap:0;min-height:0;align-items:stretch}
+ html.occ-demo figure{display:flex;flex-direction:column;min-width:0;min-height:0}
+ html.occ-demo .stage{flex:1;min-height:0}
+ html.occ-demo #solid{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+ html.occ-demo .panel{min-height:0;overflow:auto}
+ html.occ-demo.occ-focus main{grid-template-rows:minmax(0,1fr)}
+ html.occ-demo.occ-focus .lab{grid-template-columns:minmax(0,1fr) clamp(230px,18vw,300px)}
+ html.occ-demo.occ-focus .panel{display:flex;flex-direction:column;justify-content:center;gap:10px;padding:12px}
+ html.occ-demo.occ-focus .metrics div span{font-size:13px}
+}
+@media screen{
+ html.occ-demo.occ-fold .lab{grid-template-columns:minmax(0,1fr)}
+ html.occ-demo.occ-fold .panel{display:none!important}
+}
+@media print{
+ @page{margin:12mm}
+ body{background:#fff;font:10pt/1.4 system-ui;print-color-adjust:exact}
+ main{padding:0}
+ header,footer,.models,figcaption,#guide,input,.guess,details,#partner{display:none!important}
+ .paper{display:block!important}
+ h1{font-size:22pt;margin:0 0 5px}
+ .lab{grid-template-columns:minmax(0,1.4fr) minmax(250px,1fr);gap:14px;margin-top:10px}
+ .panel,.panel .note{font-size:12px}
+ .vertex{grid-template-columns:78px 1fr}
+ .challenge,.lab{break-inside:avoid}
+ .challenge{margin-top:10px}
+ .metrics output{font-size:26px}
+}
+</style>
+</head>
+<body>
+<main>
+<header><a id="home" href="index.html" data-en="← OCC / Classroom">← OCC　/　回到课堂</a>
+<span class="series" data-en="10　/　Spatial geometry">10　/　空间几何</span>
+<div class="row"><button id="print" data-en="Print">打印</button><button id="lang" lang="en">English</button></div></header>
+<h1 data-explain data-en="What happens when you join face centers?">连接相邻面心，会得到什么？</h1>
+<p class="note" data-explain data-en="Choose a regular convex polyhedron. Draw a dot in the center of each face on paper. Join two dots only when their faces share an edge.">选一个正凸多面体，先在纸上给每个面画一个中心点。只有两个面共用一条棱时，才把它们的中心连起来。</p>
+<div class="models">
+  <button data-shape="tetra"><canvas width="128" height="112" aria-hidden="true"></canvas><span data-en="Tetrahedron">正四面体</span></button>
+  <button data-shape="cube"><canvas width="128" height="112" aria-hidden="true"></canvas><span data-en="Cube">正方体</span></button>
+  <button data-shape="octa"><canvas width="128" height="112" aria-hidden="true"></canvas><span data-en="Octahedron">正八面体</span></button>
+  <button data-shape="dodeca"><canvas width="128" height="112" aria-hidden="true"></canvas><span data-en="Dodecahedron">正十二面体</span></button>
+  <button data-shape="icosa"><canvas width="128" height="112" aria-hidden="true"></canvas><span data-en="Icosahedron">正二十面体</span></button>
+</div>
+<div class="lab">
+<figure>
+  <div class="stage">
+    <canvas id="solid" width="1080" height="720" tabindex="0" role="img" aria-describedby="guide name counts"></canvas>
+    <div class="spread overlay"><strong id="name"></strong><span id="angles"></span></div>
+    <span id="legend"></span>
+  </div>
+  <figcaption>
+    <button id="dual" aria-pressed="false" data-en="Overlay dual">叠合对偶体</button>
+    <div class="row"><button id="left">↶ 15°</button><button id="right">↷ 15°</button><button id="reset" data-en="Reset view">复原视角</button></div>
+  </figcaption>
+  <p id="guide" class="note" data-explain data-en="Drag to rotate or focus the view and use the arrow keys. Dashed edges are behind the surface.">拖动模型旋转，或聚焦后按方向键。虚线表示背面的棱。</p>
+</figure>
+<section class="panel">
+  <div class="metrics" id="counts">
+    <div><span data-en="Vertices V">顶点 V</span><output id="V"></output></div>
+    <div><span data-en="Edges E">棱 E</span><output id="E"></output></div>
+    <div><span data-en="Faces F">面 F</span><output id="F"></output></div>
+  </div>
+  <div class="identity spread"><span data-en="Euler · V − E + F">欧拉关系 · V − E + F</span><b id="euler"></b></div>
+  <div class="vertex">
+    <canvas id="fan" width="288" height="288" aria-hidden="true"></canvas>
+    <div><h2 data-en="Angles at one vertex">围绕一个顶点</h2>
+      <p id="corner"></p><output id="defect"></output><p id="total"></p>
+    </div>
+  </div>
+  <div class="length">
+    <div class="spread"><label for="scale" data-en="Edge length · unit u">棱长 · 单位 u</label><output id="length" for="scale"></output></div>
+    <input type="range" min="1" max="4" step="1" value="1" id="scale">
+    <div class="sizes"><div><span data-en="Surface area">表面积</span><output id="area"></output></div>
+      <div><span data-en="Volume">体积</span><output id="volume"></output></div></div>
+    <p class="note" data-explain data-en="The drawing fits the frame. Double the edge and compare area and volume.">视图自动缩放。把棱长加倍，表面积和体积各变为原来的几倍？</p>
+    <div data-demo-only class="identity spread"><span data-en="Orthographic area">正投影面积</span><b id="projection"></b></div>
+    <p data-demo-only id="dualCounts"></p>
+  </div>
+</section>
+</div>
+<section class="challenge" data-explain>
+  <h2 data-en="Predict the edge count of the dual">先猜一猜　对偶体有多少条棱？</h2>
+  <p id="task"></p>
+  <form id="prediction" class="guess">
+    <label for="guess" data-en="My prediction">我的预测</label>
+    <input id="guess" type="number" min="0" max="120" step="1" required placeholder="0–120" inputmode="numeric">
+    <button id="check" class="primary" data-en="Check and overlay">核验并叠合</button>
+    <button id="retry" type="button" data-en="Try again">重新预测</button>
+    <button id="partner" type="button" hidden></button>
+  </form>
+  <p id="feedback" aria-live="polite"></p><p id="pair"></p>
+</section>
+<div id="record"></div>
+<details data-explain>
+  <summary data-en="How are the counts and angles measured?">怎样从坐标算出棱、面和角亏？</summary>
+  <div class="copy" lang="zh-CN">
+  <p>从五组顶点坐标出发。在这五个正凸多面体中，距离最近的顶点对构成棱。过三个不共线的顶点作平面，如果其余顶点全在同侧或平面上，就收集这个平面上的全部顶点，按周向排序组成一个面。每个面只取一次。</p>
+  <p>每面有 p 条棱，每个顶点处有 q 个面。每条棱被两个面共用，也有两个端点，所以 pF = 2E = qV。在顶点把各面摊平，面内角之和与 360° 相差的角度叫角亏。图中橙色缺口表示角亏，绿色扇形表示各面内角，不是两个面之间的夹角。</p>
+  <p>每个正 p 边形内角和为 (p − 2) × 180°。把所有顶点的角亏相加，得到 360°V − 180°(2E − 2F) = 360°(V − E + F)。这也解释了欧拉关系如何给出总角亏。五个模型的观察结果可以检验猜想，推广到任意凸多面体还需论证。</p>
+  <p>把各面分成三角形，累加面积。再将每个三角形与立体中心连成棱锥，用底面积乘垂直高度再除以 3，逐个相加得到体积。计算保留浮点精度，长度、面积和体积最多显示三位小数。</p>
+  </div>
+  <div class="copy" lang="en">
+  <p>Start from five sets of coordinates. For these regular convex solids, the closest vertex pairs form edges. Pass a plane through three noncollinear vertices. If all other vertices lie on the plane or on one side of it, collect the coplanar vertices in circular order. Count each face once.</p>
+  <p>Each face has p sides and q faces meet at each vertex. Every edge has two ends and borders two faces, so pF = 2E = qV. Lay the face angles around one vertex flat. The gap up to 360° is the angular defect. The orange gap and green sectors show this defect and the face angles. Dihedral angles measure something different.</p>
+  <p>A p-sided face has angle sum (p − 2) × 180°. Adding the defects gives 360°V − 180°(2E − 2F) = 360°(V − E + F). This links the total defect to Euler’s formula. Five observations test a conjecture. Extending it to all convex polyhedra requires a proof.</p>
+  <p>Split each face into triangles and add their areas. Join each triangle to the solid’s center to make a pyramid. Its volume is one third of the base area times the perpendicular height. The model uses floating-point arithmetic and displays lengths, areas and volumes to three decimal places at most.</p>
+  </div>
+</details>
+<details data-explain>
+  <summary data-en="What changes with a physical construction kit?">实物搭建时，还要检查哪些条件？</summary>
+  <p class="copy" lang="zh-CN">模型使用无厚度的线段和理想顶点。对偶体按实际面心位置叠合，棱长通常与原体不同。实物还要核对节点孔位、杆长、杆件相交和结构稳定性。这里的 u 是数学长度单位，图像不指定套件型号、杆件颜色或采购数量。</p>
+  <p class="copy" lang="en">The model uses ideal points and segments of zero thickness. The overlaid dual uses actual face centers. Its edge length usually differs from that of the original. For a physical build, check socket directions, available lengths, collisions and rigidity. The unit u is mathematical. No kit model, rod color or shopping list is implied.</p>
+</details>
+<footer><nav>
+  <a id="sheet" href="index.html#teach/polyhedra" data-en="Worksheet">课堂记录单</a>
+  <a id="path" href="index.html#path/zome" data-en="Learning path">学习路线</a>
+  <a id="note" href="index.html#note/polyhedra" data-en="Journal">数学札记</a>
+  <a id="concept" href="index.html#concepts/euler" data-en="Euler’s formula">欧拉关系</a>
+  <a id="chapter" href="index.html#zome/06" data-en="Construction · 06">搭建探索 · 06</a>
+</nav></footer>
+</main>
+<script id="polyhedra-model">
+"use strict";
+const Polyhedra=(()=>{
+  const ids=["tetra","cube","octa","dodeca","icosa"];
+  const initial={version:"occ-polyhedra-1",shape:"cube",yaw:32,pitch:-21,scale:1,dual:false,guess:null,checked:false};
+  /** @param {unknown} value @returns {value is Record<string,unknown>} */
+  function record(value){
+    const keys=Object.keys(initial);
+    return value!==null && typeof value==="object" && !Array.isArray(value) &&
+      Reflect.ownKeys(value).length===keys.length && keys.every(k=>Object.hasOwn(value,k));
+  }
+  /** @param {unknown} x @param {number} low @param {number} high @returns {x is number} */
+  function integer(x,low,high){
+    return typeof x==="number" && Number.isInteger(x) && x>=low && x<=high;
+  }
+  /** @param {unknown} input */
+  function validate(input){
+    if(!record(input))throw new TypeError("Invalid polyhedron record");
+    const {version,shape,yaw,pitch,scale,dual,guess,checked}=input;
+    if(version!==initial.version || typeof shape!=="string" || !ids.includes(shape) ||
+       !integer(yaw,0,359) || !integer(pitch,-90,90) || !integer(scale,1,4) ||
+       typeof dual!=="boolean" || (guess!==null && !integer(guess,0,120)) ||
+       typeof checked!=="boolean" || (checked && guess===null))throw new RangeError("Invalid polyhedron settings");
+    return {version,shape,yaw,pitch,scale,dual,guess,checked};
+  }
+  /** @typedef {number[]} Vector */
+  /** @param {Vector} a @param {Vector} b */
+  const minus=(a,b)=>a.map((v,i)=>v-b[i]);
+  /** @param {Vector} a @param {Vector} b */
+  const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+  /** @param {Vector} a @param {Vector} b */
+  const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+  /** @param {Vector} v */
+  const norm=v=>Math.hypot(...v);
+  /** @param {Vector} v */
+  const unit=v=>{const r=norm(v);return v.map(x=>x/r)};
+  /** @param {string} id */
+  function coordinates(id){
+    const phi=(1+Math.sqrt(5))/2,signs=[-1,1];
+    const points=[];
+    for(const a of signs){
+      if(id==="octa")points.push([a,0,0],[0,a,0],[0,0,a]);
+      for(const b of signs){
+        if(id==="tetra")points.push([a,b,a*b]);
+        if(id==="cube" || id==="dodeca")for(const c of signs)points.push([a,b,c]);
+        if(id==="dodeca" || id==="icosa"){
+          const x=id==="dodeca"?a/phi:a, y=b*phi;
+          points.push([0,x,y],[x,y,0],[y,0,x]);
+        }
+      }
+    }
+    return points;
+  }
+
+  // On these five regular solids, nearest neighbours are exactly the adjacent vertices.
+  /** @param {Vector[]} points */
+  function spacing(points){
+    return Math.min(...points.slice(1).map(p=>norm(minus(p,points[0]))));
+  }
+  /** @param {Vector[]} points */
+  function build(points){
+    const eps=1e-8,edge=spacing(points);
+    const edges=[],seen=new Set();
+    /** @type {{ring:number[],center:Vector,normal:Vector}[]} */
+    const faces=[];
+    for(let i=0;i<points.length;i++){
+      const a=points[i];
+      for(let j=i+1;j<points.length;j++){
+        const ab=minus(points[j],a);
+        if(Math.abs(norm(ab)-edge)<eps) edges.push([i,j]);
+        // A face lies in a supporting plane. Collect all points in that plane.
+        for(let k=j+1;k<points.length;k++){
+          const raw=cross(ab,minus(points[k],a));
+          if(norm(raw)<eps)continue;
+          const normal=unit(dot(raw,a)<0?raw.map(x=>-x):raw);
+          const h=dot(normal,a);
+          if(points.some(p=>dot(normal,p)>h+eps))continue;
+          const ring=points.map((_,index)=>index).filter(v=>Math.abs(dot(normal,points[v])-h)<eps);
+          const key=ring.join(",");
+          if(seen.has(key))continue;
+          seen.add(key);
+          const center=[0,1,2].map(d=>ring.reduce((sum,v)=>sum+points[v][d],0)/ring.length);
+          const u=unit(minus(a,center)),v=cross(normal,u);
+          /** @param {number} n */
+          const angle=n=>Math.atan2(dot(minus(points[n],center),v),dot(minus(points[n],center),u));
+          ring.sort((s,t)=>angle(s)-angle(t));
+          faces.push({ring,center,normal});
+        }
+      }
+    }
+    let area=0,volume=0;
+    const degrees=points.map(()=>0);
+    const sums=points.map(()=>0);
+    for(const {ring,center,normal} of faces){
+      for(const [i,n] of ring.entries()){
+        const a=points[n],b=points[ring[(i+1)%ring.length]],c=points[ring[(i+ring.length-1)%ring.length]];
+        const triangle=norm(cross(minus(a,center),minus(b,center)))/2;
+        area+=triangle;
+        volume+=triangle*dot(center,normal)/3;
+        degrees[n]++;
+        sums[n]+=Math.acos(dot(unit(minus(b,a)),unit(minus(c,a))))*180/Math.PI;
+      }
+    }
+    const deficits=sums.map(sum=>360-sum);
+    const incident=edges.map(([a,b])=>faces.flatMap(({ring},i)=>ring.includes(a)&&ring.includes(b)?[i]:[]));
+    const V=points.length,E=edges.length,F=faces.length;
+    return {points,edges,faces,incident,edge,V,E,F,euler:V-E+F,p:faces[0].ring.length,q:degrees[0],
+      angle:sums[0]/degrees[0],deficits,total:deficits.reduce((a,b)=>a+b,0),area,volume};
+  }
+  /** @param {string} id */
+  function construct(id){
+    const vertices=coordinates(id),edge=spacing(vertices);
+    const original=build(vertices.map(p=>p.map(x=>x/edge)));
+    const dual=build(original.faces.map(f=>f.center));
+    return {original,dual};
+  }
+  /** @type {Record<string,ReturnType<typeof construct>>} */
+  const solids=Object.fromEntries(ids.map(id=>[id,construct(id)]));
+  /** @param {string} shape @param {number} scale */
+  function measure(shape,scale){
+    if(!ids.includes(shape)||!integer(scale,1,4))throw new RangeError("Invalid polyhedron settings");
+    const {original,dual}=solids[shape];
+    const {V,E,F,euler,angle,p,q,total,deficits,area,volume}=original;
+    const partner=ids.find(id=>solids[id].original.V===dual.V);
+    if(!partner)throw new Error("Missing dual");
+    return {V,E,F,euler,angle,p,q,defect:deficits[0],total,area:area*scale**2,volume:volume*scale**3,
+      partner,dualV:dual.V,dualE:dual.E,dualF:dual.F,dualEdge:dual.edge*scale};
+  }
+  /** @param {Vector} point @param {number} yaw @param {number} pitch */
+  function rotate(point,yaw,pitch){
+    const [x,y,z]=point,a=yaw*Math.PI/180,b=pitch*Math.PI/180;
+    const back=z*Math.cos(a)-x*Math.sin(a);
+    return [x*Math.cos(a)+z*Math.sin(a),y*Math.cos(b)-back*Math.sin(b),y*Math.sin(b)+back*Math.cos(b)];
+  }
+  /** @param {ReturnType<typeof build>} mesh @param {number} yaw @param {number} pitch @param {number} scale */
+  function projectedArea(mesh,yaw,pitch,scale){
+    const points=mesh.points.map(p=>rotate(p,yaw,pitch));
+    let twiceArea=0;
+    for(const {ring} of mesh.faces){
+      let signed=0;
+      for(const [i,n] of ring.entries()){
+        const a=points[n],b=points[ring[(i+1)%ring.length]];
+        signed+=a[0]*b[1]-b[0]*a[1];
+      }
+      twiceArea+=Math.abs(signed)/2;
+    }
+    // The front and back of a convex solid each cover its entire projection.
+    return twiceArea*scale**2/2;
+  }
+  return {ids,initial,solids,measure,rotate,projectedArea,validate};
+})();
+</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const captions=Array.from(document.querySelectorAll("[data-en]"),node=>[node,node.textContent]);
+const picks=Array.from(document.querySelectorAll("[data-shape]"));
+const names=Object.fromEntries(picks.map(btn=>{
+  const name=btn.querySelector("span");
+  return [btn.dataset.shape,[name.textContent,name.dataset.en]];
+}));
+const links=Array.from(document.querySelectorAll("a"),el=>[el,el.getAttribute("href").slice("index.html".length)]);
+const solid=$("solid");
+const validateExperiment=Polyhedra.validate;
+let english=new URLSearchParams(location.search).get("lang")==="en";
+const t=(zh,en)=>english?en:zh;
+const rounded=n=>String(Number(n.toFixed(3)));
+const label=(shape,translate=t)=>translate(...names[shape]);
+let state=validateExperiment(Polyhedra.initial);
+let drag=null;
+
+function readExperiment(){return {...state}}
+function setupOnly(input){
+  return {...validateExperiment(input),guess:null,checked:false};
+}
+function readSetup(){return setupOnly(state)}
+function restoreSetup(input){restoreExperiment(setupOnly(input))}
+function restoreExperiment(value){
+  const next=validateExperiment(value);
+  window.occStream?.invalidate?.();
+  drag=null;
+  state=next;
+  render();
+}
+function experimentEvidence(translate=t){
+  const {shape,scale,guess,checked,dual}=state;
+  const m=Polyhedra.measure(shape,scale);
+  const parts=[label(shape,translate),"a="+scale+" u","V/E/F="+[m.V,m.E,m.F].join("/"),"V−E+F="+m.euler,
+    translate("角亏 ","Defect ")+rounded(m.defect)+"° × "+m.V+" = "+rounded(m.total)+"°",
+    translate("表面积 ","Area ")+rounded(m.area)+" u²",translate("体积 ","Volume ")+rounded(m.volume)+" u³"];
+  if(dual)parts.push(translate("叠合 ","Overlay ")+label(m.partner,translate));
+  if(guess!==null)parts.push(translate("预测棱数 ","Predicted edges ")+guess);
+  if(checked)parts.push(label(m.partner,translate)+" V/E/F="+[m.dualV,m.dualE,m.dualF].join("/"));
+  return parts.join(" · ");
+}
+
+function drawMesh(ctx,mesh,view,unit,mode){
+  const preview=mode==="preview", amber=mode==="dual", ghost=mode==="ghost";
+  const rotated=p=>Polyhedra.rotate(p,view.yaw,view.pitch);
+  const points=mesh.points.map(p=>{
+    const [x,y,z]=rotated(p);
+    return [unit*x,-unit*y,z];
+  });
+  const normals=mesh.faces.map(f=>rotated(f.normal));
+  const front=normals.map(n=>n[2]>1e-8);
+  const visible=new Set();
+  ctx.lineCap="round";
+  ctx.lineJoin="round";
+  for(const [i,{ring}] of mesh.faces.entries()){
+    if(!front[i])continue;
+    const [x,y,z]=normals[i];
+    const lit=Math.round(39+19*(-.48*x+.76*y+.42*z));
+    ctx.beginPath();
+    for(const [k,n] of ring.entries()){
+      const [px,py]=points[n];
+      if(!k)ctx.moveTo(px,py);
+      else ctx.lineTo(px,py);
+    }
+    ctx.closePath();
+    ctx.fillStyle=ghost?"rgba(122,206,196,.09)":amber?"hsla(29,89%,"+(lit+13)+"%,.86)":
+      "hsla(173,43%,"+(lit+(preview?15:4))+"%,"+(preview?1:.94)+")";
+    ctx.fill();
+  }
+  for(const nearer of [false,true]){
+    ctx.lineWidth=preview?2.8:nearer?(amber?5:4):2.7;
+    ctx.setLineDash(nearer || preview?[]:[8,10]);
+    ctx.strokeStyle=preview?"#14594f":amber?(nearer?"#ffe4aa":"#eeae69"):
+      ghost?(nearer?"#9fd2ce":"#588698"):(nearer?"#e6fff5":"#acd5c8");
+    ctx.beginPath();
+    for(const [i,[a,b]] of mesh.edges.entries()){
+      const shown=mesh.incident[i].some(f=>front[f]);
+      if(nearer!==shown || (preview&&!shown))continue;
+      if(shown){visible.add(a);visible.add(b)}
+      ctx.moveTo(points[a][0],points[a][1]);
+      ctx.lineTo(points[b][0],points[b][1]);
+    }
+    ctx.stroke();
+  }
+  ctx.setLineDash([]);
+  if(preview)return;
+  const nearest=points.reduce((best,p,i)=>p[2]>points[best][2]?i:best,0);
+  for(const [i,[x,y]] of points.entries()){
+    const selected=mode==="main" && i===nearest;
+    if(!visible.has(i)&&!amber)continue;
+    ctx.beginPath();
+    ctx.arc(x,y,selected?13:ghost?5:visible.has(i)?8:5,0,2*Math.PI);
+    ctx.fillStyle=selected||amber?"#ffb253":"#e6fff5";
+    ctx.fill();
+    ctx.lineWidth=3;
+    ctx.strokeStyle=amber?"#7d351a":"#123846";
+    ctx.stroke();
+    if(selected){
+      ctx.beginPath();ctx.arc(x,y,21,0,2*Math.PI);
+      ctx.strokeStyle="#ffd491";ctx.stroke();
+    }
+  }
+}
+
+function drawSolid(){
+  const {original,dual}=Polyhedra.solids[state.shape];
+  const ctx=solid.getContext("2d"),w=solid.width,h=solid.height;
+  ctx.clearRect(0,0,w,h);
+  ctx.save();
+  ctx.translate(w/2,h/2);
+  const radius=h*.419,unit=radius/Math.hypot(...original.points[0]);
+  ctx.strokeStyle="#42616a";ctx.lineWidth=1.6;
+  ctx.beginPath();ctx.arc(0,0,radius+14,0,Math.PI*2);ctx.stroke();
+  for(let i=0;i<24;i++){
+    ctx.rotate(Math.PI/12);
+    ctx.beginPath();ctx.moveTo(0,radius+14);ctx.lineTo(0,radius+(i%3?20:28));ctx.stroke();
+  }
+  drawMesh(ctx,original,state,unit,state.dual?"ghost":"main");
+  if(state.dual)drawMesh(ctx,dual,state,unit,"dual");
+  ctx.restore();
+  ctx.save();
+  ctx.translate(111,h-103);
+  ctx.lineWidth=3;ctx.textAlign="center";ctx.textBaseline="middle";ctx.font="italic 30px Georgia";
+  for(let i=0;i<3;i++){
+    const [x,y]=Polyhedra.rotate([0,1,2].map(k=>Number(k===i)),state.yaw,state.pitch);
+    if(Math.hypot(x,y)<.2)continue;
+    ctx.strokeStyle=ctx.fillStyle=["#ffc887","#acf0dc","#b2cee7"][i];
+    ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(63*x,-63*y);ctx.stroke();
+    ctx.fillText("xyz"[i],86*x,-86*y);
+  }
+  ctx.restore();
+  $("angles").textContent=state.yaw+"° / "+state.pitch+"°";
+  const area=mesh=>rounded(Polyhedra.projectedArea(mesh,state.yaw,state.pitch,state.scale))+" u²";
+  $("projection").textContent=area(original)+(state.dual?t(" · 对偶 "," · Dual ")+area(dual):"");
+  $("legend").textContent=state.dual?t("橙色 · 面心对偶体","Amber · dual"):t("橙点 · 观察顶点","Amber · one vertex");
+  solid.setAttribute("aria-label",label(state.shape)+" · "+$("legend").textContent+" · "+$("angles").textContent);
+}
+
+function drawFan(m){
+  const c=$("fan"),ctx=c.getContext("2d");
+  ctx.clearRect(0,0,c.width,c.height);
+  let start=-Math.PI/2+m.defect*Math.PI/360;
+  for(let i=0;i<=m.q;i++){
+    const gap=i===m.q;
+    const end=start+(gap?m.defect:m.angle)*Math.PI/180;
+    ctx.beginPath();ctx.moveTo(144,144);ctx.arc(144,144,133,start,end);ctx.closePath();
+    ctx.fillStyle=gap?"#f1aa62":i%2?"#287367":"#529a88";
+    ctx.fill();ctx.strokeStyle="#fffef8";ctx.lineWidth=5;ctx.stroke();
+    start=end;
+  }
+  ctx.beginPath();ctx.arc(144,144,9,0,2*Math.PI);ctx.fillStyle="#173d3c";ctx.fill();
+}
+
+function challenge(){
+  const {shape,scale,checked,guess}=state;
+  const m=Polyhedra.measure(shape,scale);
+  $("check").disabled=guess===null;
+  $("partner").hidden=!checked || shape===m.partner;
+  $("partner").textContent=t("换成","Try ")+label(m.partner);
+  $("task").textContent=t("在"+label(shape)+"的每个面上，从中心向相邻面的中心各连一条线。画完后，每条线被数了几次？",
+    "From the center of every face of the "+label(shape).toLowerCase()+", draw a line to each adjacent face center. How many times was each line counted?");
+  $("pair").hidden=!checked;
+  $("pair").textContent=checked?label(m.partner)+"　V = "+m.dualV+"　E = "+m.dualE+"　F = "+m.dualF+
+    t("　·　对偶棱长 ≈ ","　·　Dual edge ≈ ")+rounded(m.dualEdge)+" u":"";
+  if(!checked){
+    $("feedback").textContent=guess===null?t("先在纸上列式，再输入 0 至 120 的整数。","Work on paper, then enter a whole number from 0 to 120."):
+      t("预测已写下。核验时观察两种立体的顶点和面。","Prediction ready. Compare vertices and faces after checking.");
+    return;
+  }
+  const calc=m.F+" × "+m.p+" ÷ 2 = "+m.dualE;
+  $("feedback").textContent=t("你猜了 "+guess+" 条。","You predicted "+guess+" edges. ")+
+    (guess===m.dualE?t("预测吻合！","Correct. "):t("再看共用棱。","Look at each shared edge. "))+
+    t("每条连线从两端各数一次，"+calc+"。每条原棱对应一条新棱，面与顶点交换角色。",
+      "Each line was counted from both ends. "+calc+". Each original edge gives one new edge. Faces and vertices exchange roles.");
+}
+
+function render(){
+  const {shape,scale,dual,guess}=state;
+  const m=Polyhedra.measure(shape,scale);
+  for(const node of picks)node.setAttribute("aria-pressed",String(node.dataset.shape===shape));
+  $("dual").setAttribute("aria-pressed",String(dual));
+  $("name").textContent=label(shape);
+  for(const key of ["V","E","F"])$(key).textContent=m[key];
+  $("euler").textContent=m.V+" − "+m.E+" + "+m.F+" = "+m.euler;
+  $("corner").textContent=t(m.q+" 个面，每个内角 "+rounded(m.angle)+"°",m.q+" faces, "+rounded(m.angle)+"° each");
+  $("defect").textContent=t("角亏 ","Defect ")+"360° − "+m.q+" × "+rounded(m.angle)+"° = "+rounded(m.defect)+"°";
+  $("total").textContent=t("总角亏 ","Total ")+m.V+" × "+rounded(m.defect)+"° = "+rounded(m.total)+"°";
+  $("scale").value=scale;
+  $("length").textContent=scale+" u";
+  $("area").textContent=rounded(m.area)+" u²";
+  $("volume").textContent=rounded(m.volume)+" u³";
+  $("dualCounts").textContent=dual?label(m.partner)+" · V/E/F = "+[m.dualV,m.dualE,m.dualF].join("/")+
+    t(" · 棱长 ≈ "," · Edge ≈ ")+rounded(m.dualEdge)+" u":"";
+  $("guess").value=guess===null?"":guess;
+  drawSolid();
+  drawFan(m);
+  challenge();
+}
+function translate(){
+  document.documentElement.lang=t("zh-CN","en");
+  for(const [node,zh] of captions)node.textContent=t(zh,node.dataset.en);
+  document.title=document.querySelector("h1").textContent+" · OCC";
+  $("lang").textContent=t("English","简体中文");
+  $("lang").lang=t("en","zh-CN");
+  $("left").setAttribute("aria-label",t("向左转 15 度","Rotate left 15 degrees"));
+  $("right").setAttribute("aria-label",t("向右转 15 度","Rotate right 15 degrees"));
+  for(const [el,hash] of links)el.href="index.html"+t("","?lang=en")+hash;
+  render();
+}
+function selectShape(shape){
+  if(!Polyhedra.ids.includes(shape)||shape===state.shape)return;
+  restoreExperiment({...state,shape,dual:false,guess:null,checked:false});
+}
+function turn(yaw,pitch,automatic=false){
+  if(!automatic)window.occStream?.invalidate?.();
+  const next={...state,yaw:((Math.round(yaw)%360)+360)%360,pitch:Math.max(-90,Math.min(90,Math.round(pitch)))};
+  state=validateExperiment(next);
+  drawSolid();
+}
+for(const node of picks){
+  const shape=node.dataset.shape;
+  const model=Polyhedra.solids[shape].original;
+  const ctx=node.querySelector("canvas").getContext("2d");
+  ctx.translate(64,56);
+  drawMesh(ctx,model,Polyhedra.initial,49/Math.hypot(...model.points[0]),"preview");
+  node.onclick=()=>selectShape(shape);
+}
+$("lang").onclick=()=>{english=!english;translate()};
+$("print").onclick=()=>window.print();
+$("dual").onclick=()=>restoreExperiment({...state,dual:!state.dual});
+$("scale").oninput=e=>restoreExperiment({...state,scale:e.target.valueAsNumber});
+$("left").onclick=()=>turn(state.yaw-15,state.pitch);
+$("right").onclick=()=>turn(state.yaw+15,state.pitch);
+$("reset").onclick=()=>turn(Polyhedra.initial.yaw,Polyhedra.initial.pitch);
+$("partner").onclick=()=>selectShape(Polyhedra.measure(state.shape,state.scale).partner);
+$("guess").oninput=e=>{
+  const input=e.target;
+  state=validateExperiment({...state,guess:input.validity.valid?input.valueAsNumber:null,checked:false});
+  challenge();
+};
+$("prediction").onsubmit=e=>{
+  e.preventDefault();
+  if(state.guess!==null)restoreExperiment({...state,checked:true,dual:true});
+};
+$("retry").onclick=()=>{
+  restoreExperiment({...state,guess:null,checked:false,dual:false});
+  $("guess").focus();
+};
+solid.onpointerdown=e=>{
+  if(!e.isPrimary||e.button!==0)return;
+  solid.setPointerCapture(e.pointerId);
+  drag={id:e.pointerId,x:e.clientX,y:e.clientY,yaw:state.yaw,pitch:state.pitch};
+};
+solid.onpointermove=e=>{
+  if(!drag||drag.id!==e.pointerId)return;
+  const width=solid.clientHeight?Math.min(solid.clientWidth,solid.clientHeight*1.5):solid.clientWidth;
+  const speed=220/width;
+  turn(drag.yaw+(e.clientX-drag.x)*speed,drag.pitch+(e.clientY-drag.y)*speed);
+};
+solid.onpointerup=solid.onpointercancel=solid.onlostpointercapture=e=>{
+  if(drag && drag.id===e.pointerId)drag=null;
+};
+solid.onkeydown=e=>{
+  const moves={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};
+  if(!Object.hasOwn(moves,e.key))return;
+  e.preventDefault();
+  const [a,b]=moves[e.key],n=e.shiftKey?15:5;
+  turn(state.yaw+a*n,state.pitch+b*n);
+};
+window.addEventListener("hashchange",()=>selectShape(location.hash.slice(1)));
+const entry=location.hash.slice(1);
+if(Polyhedra.ids.includes(entry))state=validateExperiment({...state,shape:entry});
+translate();
+let rotationStart,longitude,tilt;
+window.occStream={
+  label:["连续测投影","Scan projections"],delay:75,
+  start(){rotationStart=readExperiment();longitude=0;tilt=1},
+  step(){
+    let pitch=state.pitch;
+    if(++longitude===360){
+      longitude=0;
+      if(Math.abs(pitch)===90)tilt=pitch>0?-1:1;
+      pitch+=tilt;
+    }
+    turn(state.yaw+1,pitch,true);
+  },
+  reset(){
+    if(rotationStart)turn(rotationStart.yaw,rotationStart.pitch,true);
+    rotationStart=null;
+  }
+};
+window.occNotebook={readExperiment,restoreExperiment,experimentEvidence,validateExperiment};
+</script>
+<script src="records.js" data-lab="polyhedra"></script>
+</body>
+</html>

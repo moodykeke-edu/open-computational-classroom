@@ -1,0 +1,656 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>三种杆长，哪两种拼法一样长？ · OCC</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#152c37;--red:#ad3723;--teal:#0e6360;--soft:#47616a;--line:#bfcac5;--serif:Georgia,SimSun,serif}
+body{margin:auto;width:min(1130px,93%);background:#f8f5ec;color:var(--ink);font:16px/1.55 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+header,nav,.flow,.line{display:flex;flex-wrap:wrap;gap:9px;align-items:center}
+header,.line{justify-content:space-between}
+header{padding:13px 0;border-bottom:1px solid var(--ink)}
+a{color:var(--teal);text-underline-offset:4px}
+header a{text-decoration:none;color:var(--ink);font-weight:600}
+header b{font:700 23px Georgia}
+button,input{background:#fffdf7;color:inherit;border:1px solid #9aafa9;border-radius:4px;font:inherit;min-height:42px;padding:6px 12px}
+button,summary{cursor:pointer}
+button:hover:not(:disabled){border-color:var(--ink);background:#e6ede3}
+button:disabled{opacity:.5;cursor:default}
+button[aria-pressed=true],button[aria-pressed=true]:hover{color:white;background:var(--ink);border-color:var(--ink)}
+:focus-visible{outline:3px solid #068783;outline-offset:3px}
+[hidden]{display:none!important}
+h1,h2,p,figure{margin:0}
+h1,h2{font-family:var(--serif);line-height:1.23;text-wrap:balance}
+h1{font-size:clamp(26px,3.25vw,42px)}
+h2{font-size:23px}
+.intro{padding:18px 0 14px}
+.intro p{margin-top:7px;color:var(--soft)}
+.section{font:650 12px/1.55 system-ui;letter-spacing:.09em;color:var(--red);margin-bottom:4px;text-transform:uppercase}
+.toolbar{padding-bottom:12px}
+.mode{gap:4px}
+.quiet{background:none;font-size:14px}
+#meters{background:#e3ece4;border-left:4px solid var(--teal);padding:12px 14px;margin:0 0 14px}
+.inputs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:8px 0}
+.inputs label{font-weight:600;font-size:14px}
+.inputs input{display:block;width:100%;margin-top:3px;font-size:17px}
+.hint,figcaption{font-size:14px;color:var(--soft)}
+#invalid{margin-top:6px;font-weight:650;color:#952e1c}
+.bench{display:grid;grid-template-columns:1.18fr 1fr;gap:16px;align-items:stretch}
+figure{display:flex;flex-direction:column;justify-content:space-between;background:#153542;border-radius:6px;padding:17px 18px 15px;color:#eaf8f5}
+figure .line{font-weight:600}
+.stamp{font:italic 21px Georgia;color:#ffd089}
+#board{width:100%;height:auto;display:block}
+figcaption{color:#d0e2e4;border-top:1px solid #52707a;padding-top:8px}
+.controls{background:#fffdf7;border:1px solid var(--line);border-radius:6px;padding:16px}
+.counts{display:grid;grid-template-columns:24px repeat(3,minmax(0,1fr));align-items:center;gap:10px 7px;text-align:center;margin:11px 0 9px}
+.counts strong{font:700 21px Georgia}
+.counts b{font-size:14px}
+.stepper{display:grid;grid-template-columns:min(38px,35%) 1fr min(38px,35%);align-items:center;border:1px solid var(--line);border-radius:4px}
+.stepper button{font-size:20px;line-height:1;padding:0;border:none;border-radius:3px;background:#eef2eb}
+.stepper output{font-weight:650;font-size:18px}
+.question{margin:15px 0 7px;border-top:1px solid var(--line);padding-top:11px;font-weight:650}
+#guess{display:grid;gap:6px;grid-template-columns:repeat(3,minmax(0,1fr))}
+#guess button{font-size:15px;padding:5px 1px}
+#compare{margin-top:10px;width:100%;background:var(--red);border-color:var(--red);color:white;font-weight:650}
+#compare:hover:not(:disabled){background:#8c2818}
+#findings{margin-top:14px;border:1px solid var(--line);border-top:3px solid var(--teal);padding:16px 20px;background:#fffdf7}
+#verdict{font:700 23px/1.35 var(--serif)}
+#delta{font-weight:650;color:var(--red)}
+#sums{font:600 18px/1.5 var(--serif);margin:8px 0;gap:8px 25px}
+#reason{max-width:85ch}
+#explore{border-top:1px solid var(--line);margin-top:12px;padding-top:10px}
+#explore p{margin:6px 0}
+#matches{margin-top:8px}
+#matches button{font-size:14px}
+.challenge{margin:13px 0;gap:10px;background:#e6eadd;padding:12px 14px}
+.challenge p{flex:1 1 300px}
+details{padding:11px 0;border-top:1px solid var(--line)}
+summary{color:var(--teal);font-weight:650}
+details p{margin:8px 0 2px;max-width:88ch}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);margin:14px 0 0;gap:10px}
+.steps div{padding:10px;background:#fffdf7;border-bottom:2px solid var(--teal)}
+.steps strong{display:block;font:600 20px/1.4 var(--serif)}
+nav{border-top:1px solid var(--line);padding:14px 0 24px;gap:9px 22px;font-size:15px}
+@media(max-width:865px){
+ .bench{grid-template-columns:1fr;gap:10px}
+ figure{padding:12px 15px}
+ #board{max-width:520px;align-self:center}
+ .controls{padding:12px 14px}
+ .counts{gap:7px 9px}
+ .stepper{grid-template-columns:min(53px,35%) 1fr min(53px,35%)}
+ .inputs{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:500px){
+ body{font-size:15px}
+ header{padding:8px 0}
+ header a{font-size:14px}
+ .intro{padding:12px 0 10px}
+ .intro p{font-size:14px}
+ .toolbar{gap:7px}
+ .toolbar button,.quiet{padding:5px 8px;font-size:14px}
+ figure{padding:9px 11px}
+ figcaption{font-size:13px}
+ .controls{padding:12px 9px}
+ .counts{grid-template-columns:17px repeat(3,minmax(0,1fr));gap:7px 5px}
+ .stepper{grid-template-columns:32% 36% 32%}
+ .stepper output{font-size:16px}
+ #guess button,.counts b{font-size:14px}
+ #findings{padding:12px}
+ .steps{grid-template-columns:1fr}
+}
+@media screen{
+ html.occ-demo body{width:100%;padding:0}
+ html.occ-demo main{--ink:var(--desk-text);--red:var(--desk-warm);--soft:var(--desk-dim);--line:var(--desk-line);--teal:var(--desk-accent)}
+ html.occ-demo .toolbar,html.occ-demo #meters,html.occ-demo .challenge,html.occ-demo .controls,html.occ-demo #findings{background:var(--desk-panel);padding:10px 12px;margin:0;border-radius:0;border:0}
+ html.occ-demo .toolbar{gap:5px}
+ html.occ-demo .controls{display:flex;flex-direction:column;justify-content:center;gap:7px}
+ html.occ-demo .counts{gap:14px 7px}
+ html.occ-demo .stepper button{background:#213244;color:var(--desk-accent)}
+ html.occ-demo .inputs{grid-template-columns:1fr 1fr;margin:5px 0;gap:5px 8px}
+ html.occ-demo #invalid{color:var(--desk-warm)}
+ html.occ-demo figure{background:#102131;border-radius:0}
+ html.occ-demo #board{max-width:none}
+ html.occ-demo #sums{margin:6px 0;color:var(--desk-accent)}
+ html.occ-demo #explore{margin-top:6px;padding-top:6px}
+ html.occ-demo #caption:has(+ #scanBuild:not(:empty)){display:none}
+ html.occ-demo #scanBuild:empty{display:none}
+ html.occ-demo #scanBuild{min-height:4em;white-space:pre-line}
+ html.occ-demo .challenge p{flex:1 1 150px}
+ html.occ-demo:is(.occ-focus,.occ-fold) :is(.toolbar,#meters,.controls,.challenge,#explore){display:none}
+}
+@media screen and (min-width:900px){
+ html.occ-demo main{display:grid;grid-template-columns:minmax(0,1fr) clamp(384px,31vw,510px);grid-template-rows:auto auto minmax(0,1fr) auto}
+ html.occ-demo .bench{display:contents}
+ html.occ-demo .toolbar{grid-area:1/2/2/3}
+ html.occ-demo #meters{grid-area:2/2/3/3;border-block:1px solid var(--desk-line)}
+ html.occ-demo figure{grid-area:1/1/4/2;min-height:0;min-width:0}
+ html.occ-demo #board{flex:1 1 0;height:0;min-height:0}
+ html.occ-demo .controls{grid-area:3/2/4/3;overflow:auto;justify-content:safe center}
+ html.occ-demo #findings{grid-area:4/1/5/2;max-height:34vh;overflow:auto}
+ html.occ-demo .challenge{grid-area:4/2/5/3;border-left:1px solid var(--desk-line)}
+ html.occ-demo .inputs input{font-variant-numeric:tabular-nums;padding-block:4px}
+ html.occ-demo .controls .counts{margin:4px 0;row-gap:10px}
+ html.occ-demo #meters>.line b{flex:1 1 150px;font-size:14px}
+ html.occ-demo #invalid{font-size:14px}
+ html.occ-demo:is(.occ-focus,.occ-fold) main{grid-template-columns:minmax(0,1fr)}
+ html.occ-demo:is(.occ-focus,.occ-fold) #findings{padding:8px 18px}
+ html.occ-demo.occ-focus #reason{display:none}
+}
+@media print{
+ @page{size:A4;margin:15mm}
+ body{width:100%;background:#fff;font-size:11pt;print-color-adjust:exact}
+ header,nav,.toolbar,.challenge,#compare,#matches,.quiet,.stepper button,#guess button[aria-pressed=false],#explore button{display:none}
+ .bench{grid-template-columns:1fr 1fr}
+ figure,.controls{padding:10px}
+ .stepper{display:block}
+ .bench,#meters,#findings,.steps{break-inside:avoid}
+ .inputs{grid-template-columns:repeat(4,1fr)}
+ .inputs input{padding:2px}
+}
+</style>
+<header>
+<a id="home" href="index.html">← <b>OCC</b>　/　<span data-en="Geometry lab">几何实验</span></a>
+<button id="lang">English</button>
+</header>
+<main>
+<div class="intro" data-explain>
+<div class="section" data-en="11　/　The golden ratio">11　/　黄金比与尺寸</div>
+<h1 data-en="Which two builds have the same length?">三种杆长，哪两种拼法一样长？</h1>
+<p data-en="Measure from ball center to ball center. Join consecutive sizes of one color and family along a straight line in one direction. Will a short and a medium reach as far as a long?">从球心量到球心。取同色、同系列的相邻三档，沿直线向同一方向拼接。一短一中能跟一长刚好对齐吗？</p>
+</div>
+<div class="line toolbar">
+<div class="flow mode">
+<button id="ideal" data-en="Ideal lengths">理想长度</button>
+<button id="measured" data-en="Measurements">实测输入</button>
+</div>
+<button class="quiet" id="reset" data-en="Reset">重置实验</button>
+</div>
+<section id="meters" hidden>
+<div class="line"><b data-en="Center distances and total tolerance · mm">球心距与允许总差 · mm</b>
+<button class="quiet" id="sample" data-en="Use practice values">填入练习值</button></div>
+<div class="inputs">
+<label><span data-en="S · Short">S · 短</span><input id="short" type="number" inputmode="decimal" min="0.01" max="10000" step="0.01" required></label>
+<label><span data-en="M · Medium">M · 中</span><input id="medium" type="number" inputmode="decimal" min="0.01" max="10000" step="0.01" required></label>
+<label><span data-en="L · Long">L · 长</span><input id="long" type="number" inputmode="decimal" min="0.01" max="10000" step="0.01" required></label>
+<label><span data-en="Allowed gap">允许总差</span><input id="tolerance" type="number" inputmode="decimal" min="0" max="10000" step="0.01" required></label>
+</div>
+<p class="hint" data-explain data-en="The presets are invented for practice. Enter your own center distances, using one value per size. Apply the tolerance once to the gap between the two totals.">预填数字是虚构的练习值。可换成自己量的球心距，每档统一取一个值。公差只对两串长度的总差判定一次。</p>
+<p class="hint" data-demo-only data-en="Practice presets. Apply the tolerance once to the total gap.">预填值为练习数据。公差只对两串的总差判定一次。</p>
+<p id="invalid" role="alert" hidden data-en="Check the readings before continuing. Use 0 &lt; S &lt; M &lt; L and a nonnegative tolerance. Each value must be at most 10,000 mm with up to two decimals.">请先修正读数。要求 0 &lt; 短 &lt; 中 &lt; 长，允许总差非负。各值最多 10,000 mm，保留至多两位小数。</p>
+</section>
+<div class="bench">
+<figure>
+<div class="line"><span id="view"></span><span class="stamp" id="unit"></span></div>
+<svg id="board" viewBox="0 0 560 250" role="img"></svg>
+<figcaption id="caption"></figcaption>
+<figcaption data-demo-only id="scanBuild"></figcaption>
+</figure>
+<section class="controls">
+<h2 data-explain data-en="Build A and B">拼出 A、B 两串</h2>
+<strong data-demo-only data-en="Straight runs · 1–12 struts each">同向直线拼接 · 每串 1 至 12 根</strong>
+<div id="counts" class="counts">
+<span></span><b data-en="S · Short">S · 短</b><b data-en="M · Medium">M · 中</b><b data-en="L · Long">L · 长</b>
+</div>
+<p class="hint" data-explain data-en="Use 1–12 struts per build. Add another before removing the last one.">每串 1 至 12 根。只剩一根时，先加再减。</p>
+<p class="question" id="question" data-explain data-en="Predict the totals before applying tolerance.">先猜总长，暂不考虑公差。</p>
+<div id="guess" role="group" aria-labelledby="question" data-explain>
+<button id="guessA" data-value="a" data-en="A longer">A 更长</button>
+<button id="guessTie" data-value="tie" data-en="Equal">一样长</button>
+<button id="guessB" data-value="b" data-en="B longer">B 更长</button>
+</div>
+<button id="compare" data-explain data-en="Compare endpoints →">对齐起点，看结果 →</button>
+<p class="hint" id="ratio" data-demo-only data-en="S = 1 u · M = φ u · L = φ² u">S = 1 u · M = φ u · L = φ² u</p>
+</section>
+</div>
+<section id="findings" hidden>
+<div role="status">
+<div class="line"><p id="verdict"></p><p id="delta"></p></div>
+<div id="sums" class="flow"><span id="sumA"></span><span id="sumB"></span></div>
+<p id="reason"></p>
+</div>
+<div id="explore" hidden>
+<strong data-explain data-en="Keep A. Can a different recipe reach it exactly?">固定 A，换一种配方也能刚好对齐吗？</strong>
+<p class="hint" data-explain data-en="Try trading a long for a short and a medium. Moving the same pieces around does not count as a new recipe.">试试用一短一中换掉一长。调换顺序仍算同一种拼法。</p>
+<strong data-demo-only data-en="Hold A fixed">固定 A</strong>
+<button class="quiet" id="find" aria-expanded="false" aria-controls="options" data-en="Check all alternatives">核对全部其他拼法</button>
+<div id="options" hidden><p id="found"></p><div class="flow" id="matches"></div></div>
+</div>
+</section>
+<div class="line challenge">
+<p data-explain data-en="Challenge · A uses two short and two medium struts. Can you find two other ideal builds of the same length?">挑战 · A 用两短两中。你能找出另外两种等长的理想拼法吗？</p>
+<p data-demo-only data-en="Equal lengths · A = 2S + 2M">等长拼接 · A = 2S + 2M</p>
+<button id="challenge"><span data-explain data-en="Try the challenge">试试这道题</span><span data-demo-only data-en="Set up">载入示例</span></button>
+</div>
+<details data-explain>
+<summary data-en="Why does the golden ratio appear?">为什么这里会有黄金比？</summary>
+<p data-en="Let the short distance be 1. If both steps up use the same positive factor r, the lengths are 1, r and r². If a short plus a medium equals a long, then r² = 1 + r. Its positive solution is φ = (1 + √5) / 2 ≈ 1.618034.">把短档球心距当作 1。若每升一档都乘同一个正数 r，三档就是 1、r、r²。再要求一短一中恰好等于一长，便有 r² = 1 + r。它的正根是 φ = (1 + √5) / 2 ≈ 1.618034。</p>
+<p data-en="A build with s short, m medium and l long struts has ideal length (s + l) + (m + l)φ. Since φ is irrational, two builds tie exactly when both integer coefficients match. Test that by replacing every long strut.">一串有 s 根短、m 根中、l 根长，理想总长是 (s + l) + (m + l)φ。φ 是无理数，所以两串要精确等长，两个整数系数必须分别相同。把所有长杆换掉，就能检查这两个数。</p>
+</details>
+<details data-explain>
+<summary data-en="What if every edge of a cube grows by φ?">若正方体每条棱都放大到原来的 φ 倍呢？</summary>
+<p data-en="One side has one length factor. One face has two, and the solid has three. This comparison assumes similar shapes.">一条棱只乘一次，一张面要在两个方向各乘一次，整个正方体还要乘上第三个方向的倍率。这里保持形状相似。</p>
+<div class="steps"><div><span data-en="Edge length">棱长倍率</span><strong>φ ≈ 1.618</strong></div>
+<div><span data-en="Face area">单面面积倍率</span><strong>φ² ≈ 2.618</strong></div>
+<div><span data-en="Volume">体积倍率</span><strong>φ³ ≈ 4.236</strong></div></div>
+</details>
+<details data-explain>
+<summary data-en="Measurement limits and source">测量边界与出处</summary>
+<p data-en="Measure between the centers of the two end balls, excluding any extra length beyond the centers. Measuring the loose plastic alone changes the quantity. A small total gap may hide differences in the ratios. This straight-line model checks arithmetic only. It does not certify fit or product tolerances.">请量两端球心之间的距离。单量拆下来的塑料杆，量到的是另一段长度。总差很小也可能掩盖两档比值的不同。此处只检验同向拼接的长度关系，不作教具装配或加工公差认证。</p>
+<p><a href="https://www.zometool.com/content/ZomeGeometryText.pdf#page=61" target="_blank" rel="noreferrer" data-en="Zome Geometry · Unit 7, activities 7.1–7.3 (online PDF)">Zome Geometry · 第 7 单元，活动 7.1 至 7.3（在线 PDF）</a></p>
+</details>
+<div id="record"></div>
+</main>
+<footer><nav>
+<a id="path" href="index.html#path/zome" data-en="Geometry path">几何学习路线</a>
+<a id="sheet" href="index.html#teach/golden" data-en="Worksheet">课堂记录单</a>
+<a id="note" href="index.html#note/golden" data-en="Journal">数学札记</a>
+<a id="concept" href="index.html#concepts/goldenRatio" data-en="Golden ratio">黄金比</a>
+<a id="chapter" href="index.html#zome/07" data-en="Unit 7">第 7 单元</a>
+</nav></footer>
+<script id="golden-model">
+"use strict";
+const Golden=(()=>{
+  const phi=(1+Math.sqrt(5))/2;
+  const initial={version:"occ-golden-1",mode:"ideal",a:[1,1,0],b:[0,0,1],
+    lengths:[100,161.8,262],tolerance:0.1,prediction:"none",revealed:false};
+  /** @param {unknown} x @returns {x is Record<string,unknown>} */
+  function record(x){
+    return x!==null && typeof x==="object" && !Array.isArray(x) &&
+      Reflect.ownKeys(x).length===Object.keys(initial).length &&
+      Object.keys(initial).every(key=>Object.hasOwn(x,key));
+  }
+  /** @param {unknown} x @returns {x is number[]} */
+  function triple(x){
+    return Array.isArray(x)&&x.length===3&&Reflect.ownKeys(x).length===4&&
+      [0,1,2].every(i=>Object.hasOwn(x,i)&&typeof x[i]==="number");
+  }
+  /** @param {unknown} input */
+  function counts(input){
+    if(!triple(input)||!input.every(v=>Number.isInteger(v)&&v>=0)) throw new TypeError("Invalid counts");
+    const total=input[0]+input[1]+input[2];
+    if(total<1||total>12)throw new RangeError("Invalid build size");
+    return [...input];
+  }
+  /** @param {unknown} v @returns {v is number} */
+  function millimeters(v){
+    return typeof v==="number"&&v>=0&&v<=10000&&Math.round(v*100)/100===v;
+  }
+  /** @param {unknown} input */
+  function validate(input){
+    if(!record(input))throw new TypeError("Invalid golden record");
+    const {version,mode,lengths,tolerance,prediction,revealed}=input;
+    if(version!==initial.version||(mode!=="ideal"&&mode!=="measured")||
+       !triple(lengths)||!lengths.every(millimeters)||
+       !(0<lengths[0]&&lengths[0]<lengths[1]&&lengths[1]<lengths[2])||
+       !millimeters(tolerance)||typeof prediction!=="string"||
+       !["none","a","tie","b"].includes(prediction)||typeof revealed!=="boolean"||
+       (revealed&&prediction==="none")) throw new RangeError("Invalid golden settings");
+    return {version,mode,a:counts(input.a),b:counts(input.b),lengths:[...lengths],tolerance,prediction,revealed};
+  }
+  /** @param {string} hash */
+  function preset(hash){
+    if(hash!=="#trial-once"&&hash!=="#trial-twice")return validate(initial);
+    const n=hash==="#trial-twice"?2:1;
+    return validate({...initial,mode:"measured",tolerance:0.2,a:[n,n,0],b:[0,0,n]});
+  }
+  /** @param {number[]} build */
+  function coefficients(build){
+    const [s,m,l]=build;
+    return [s+l,m+l];
+  }
+  /** @param {unknown} input */
+  function compare(input){
+    const v=validate(input);
+    const [p,q]=coefficients(v.a), [r,t]=coefficients(v.b);
+    const ideal=v.mode==="ideal";
+    // Keep ideal equality symbolic and test a measured gap in hundredths of a millimeter.
+    const units=v.lengths.map(d=>Math.round(d*100));
+    /** @param {number[]} build */
+    const sum=build=>build.reduce((total,count,i)=>total+count*units[i],0);
+    const left=ideal?p+q*phi:sum(v.a),right=ideal?r+t*phi:sum(v.b);
+    const difference=ideal?(p-r)+(q-t)*phi:left-right;
+    const same=ideal?p===r&&q===t:difference===0;
+    const relation=same?"tie":difference>0?"a":"b";
+    const scale=ideal?1:100;
+    return {a:left/scale,b:right/scale,gap:Math.abs(difference)/scale,relation,
+      within:ideal?same:Math.abs(difference)<=Math.round(v.tolerance*100)};
+  }
+  /** @param {unknown} input */
+  function alternatives(input){
+    const build=counts(input);
+    const [p,q]=coefficients(build);
+    const choices=[];
+    for(let l=0;l<=Math.min(p,q);l++){
+      if(p+q-l<=12&&l!==build[2])choices.push([p-l,q-l,l]);
+    }
+    return choices;
+  }
+  /** @param {unknown} input */
+  function sweep(input){
+    const setup={...validate(input),prediction:"none",revealed:false};
+    /** @type {number[][]} */
+    const builds=[];
+    for(let n=1;n<=12;n++){
+      for(let s=n;s>=0;s--)for(let m=n-s;m>=0;m--)builds.push([s,m,n-s-m]);
+    }
+    /** @param {number[]} build */
+    const index=build=>builds.findIndex(row=>row.every((v,i)=>v===build[i]));
+    let a=index(setup.a),b=index(setup.b),tried=0,hits=0,best=0,bestGap=Infinity;
+    const total=builds.length-1;
+    return ()=>{
+      if(tried===total){
+        a=(a+1)%builds.length;
+        tried=hits=0;
+        bestGap=Infinity;
+      }
+      do{b=(b+1)%builds.length}while(b===a);
+      const next={...setup,a:builds[a],b:builds[b]};
+      const {gap,within}=compare(next);
+      if(gap<bestGap){best=b;bestGap=gap}
+      if(within)hits++;
+      return {next,gap,within,tried:++tried,total,hits,best:builds[best],bestGap};
+    };
+  }
+  return {initial,preset,phi,validate,compare,alternatives,coefficients,sweep};
+})();
+</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const validateExperiment=Golden.validate;
+let state=Golden.preset(location.hash);
+let presenting=false;
+let rodScan;
+function endScan(){
+  if(!rodScan)return;
+  rodScan=null;
+  $("scanBuild").textContent="";
+  window.occStream.invalidate?.();
+}
+let english=new URLSearchParams(location.search).get("lang")==="en";
+const t=(zh,en)=>english?en:zh;
+const captions=Array.from(document.querySelectorAll("[data-en]"),node=>[node,node.textContent]);
+const inputs=["short","medium","long","tolerance"].map($);
+const labels=["S","M","L"];
+const counters=[];
+const guesses=Array.from($("guess").children);
+const choice=(value,translate=t)=>value==="a"?translate("A 更长","A longer"):value==="b"?translate("B 更长","B longer"):
+  value==="tie"?translate("一样长","Equal"):translate("待预测","No prediction yet");
+const measured=()=>state.mode==="measured";
+const format=value=>measured()?value.toFixed(2)+" mm":value.toFixed(4)+" u";
+const recipe=build=>build.map((v,i)=>v?v+labels[i]:"").filter(Boolean).join(" + ");
+function readExperiment(){return validateExperiment(state)}
+function setupOnly(input){
+  return {...validateExperiment(input),prediction:"none",revealed:false};
+}
+function readSetup(){
+  if(!$("invalid").hidden)throw new Error("Invalid readings");
+  return setupOnly(state);
+}
+function restoreSetup(input){restoreExperiment(setupOnly(input))}
+function restoreExperiment(input){
+  state=validateExperiment(input);
+  endScan();
+  render();
+}
+function change(patch){
+  restoreExperiment({...state,...patch,prediction:"none",revealed:false});
+}
+function experimentEvidence(translate=t){
+  const {a,b,prediction,revealed,tolerance,lengths}=state;
+  const context=measured()?translate("读数 ","Readings ")+lengths.join("/")+" mm · "+
+    translate("允许总差 ","Tolerance ")+tolerance+" mm":translate("理想","Ideal");
+  const start=context+" · A "+recipe(a)+" / B "+recipe(b)+" · "+translate("预测 ","Prediction ")+choice(prediction,translate);
+  if(!revealed)return start+" · "+translate("待比较","Not compared yet");
+  const result=Golden.compare(state);
+  return start+" · "+choice(result.relation,translate)+" · |A−B| "+format(result.gap)+
+    (measured()?(result.within?translate(" · 公差内"," · Within tolerance"):translate(" · 超差"," · Outside tolerance")):"");
+}
+function translate(){
+  document.documentElement.lang=t("zh-CN","en");
+  for(const [node,zh] of captions)node.textContent=t(zh,node.dataset.en);
+  document.title=document.querySelector("h1").textContent+" · OCC";
+  $("lang").textContent=t("English","简体中文");
+  for(const link of document.querySelectorAll('a[href^="index.html"]')){
+    link.href="index.html"+t("","?lang=en")+link.hash;
+  }
+}
+function algebra(build){
+  const [a,b]=Golden.coefficients(build);
+  return [a||"",b?(b===1?"":b)+"φ":""].filter(Boolean).join(" + ");
+}
+function draw(result){
+  const {a,b,lengths}=state;
+  const revealed=state.revealed||presenting;
+  const sizes=measured()?lengths:[1,Golden.phi,1+Golden.phi];
+  const scale=440/(revealed?Math.max(result.a,result.b):sizes[2]);
+  const left=52;
+  let svg='<defs><pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse">'+
+    '<circle cx="8" cy="8" r="1.3" fill="#38606a"/></pattern></defs><rect width="560" height="250" fill="url(#dots)"/>';
+  const line=(x,y,X,Y,color,width=1,dash="none")=>
+    '<path d="M'+x+' '+y+'L'+X+' '+Y+'" stroke="'+color+'" stroke-width="'+width+'" stroke-dasharray="'+dash+'"/>';
+  const text=(x,y,value,size,anchor="middle")=>
+    '<text x="'+x+'" y="'+y+'" fill="#fff5dc" font-family="Georgia, serif" font-size="'+size+'" text-anchor="'+anchor+'">'+value+'</text>';
+  function joint(x,y,r){
+    return '<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="#f4e6c4" stroke="#193942" stroke-width="1"/>'+
+      '<circle cx="'+x+'" cy="'+y+'" r="'+r*.34+'" fill="#a33f25"/>';
+  }
+  function rod(y,build,label){
+    let x=left;
+    svg+=line(24,y,535,y,"#80a6aa",1,"3 6")+text(15,y+8,label,23);
+    const ends=[x];
+    for(let i=0;i<3;i++){
+      const width=sizes[i]*scale;
+      for(let j=0;j<build[i];j++){
+        const end=x+width;
+        svg+=line(x,y,end,y,"#5caed1",10)+line(x,y-3,end,y-3,"#98d5e7",2);
+        if(revealed&&width>22)svg+=text(x+width/2,y-16,labels[i],18);
+        x=end;
+        ends.push(x);
+      }
+    }
+    const radius=Math.min(11,Math.max(2,Math.min(...sizes)*scale*.39));
+    for(const end of ends)svg+=joint(end,y,radius);
+  }
+  svg+=line(left,13,left,235,"#e8c787",1.5,"4 5");
+  if(!revealed){
+    for(let i=0;i<3;i++){
+      const y=48+i*80;
+      rod(y,[0,1,2].map(index=>Number(index===i)),labels[i]);
+      svg+=text(493,y-19,measured()?format(sizes[i]):["1 u","φ u","φ² u"][i],22,"end");
+    }
+  }else{
+    const endA=left+result.a*scale,endB=left+result.b*scale;
+    for(const x of new Set([endA,endB]))svg+=line(x,22,x,231,"#f9ae71",2,"5 5");
+    rod(73,a,"A");
+    rod(180,b,"B");
+    svg+=text(275,133,format(result.a)+"  "+({tie:"=",a:">",b:"&lt;"}[result.relation])+"  "+format(result.b),22);
+  }
+  $("board").innerHTML=svg;
+  $("view").textContent=revealed?t("同一起点 · 同一比例","One origin · one scale"):t("先看三档球心距","Three center distances");
+  $("unit").textContent=measured()?"mm":t("u = 短档","u = short");
+  if(rodScan){
+    const {gap,within,tried,total,hits,best,bestGap}=rodScan.last;
+    const match=measured()?t("公差内","Within tolerance"):t("等长","Equal");
+    $("scanBuild").textContent=t("本轮 B ","This A · B ")+tried+"/"+total+" · |A − B| "+format(gap)+
+      " · "+match+" "+hits+(within?" ✓":"")+"\n"+
+      t("目前最接近 ","Nearest so far ")+"B = "+recipe(best)+" · "+t("总差 ","Gap ")+format(bestGap);
+  }
+  $("caption").textContent=revealed?t("虚线经过端点球心。细小的差别请看下方总差。","Dashed lines pass through the end centers. Check the gap below for small differences."):
+    t("红点标出球心。比较前先看单根长度，再用右侧或下方的按钮拼两串。","Red dots mark centers. Inspect one of each size, then build two rows using the counters.");
+  const description=revealed?"A "+recipe(a)+" = "+format(result.a)+", B "+recipe(b)+" = "+format(result.b):
+    labels.map((v,i)=>v+" "+format(sizes[i])).join(", ");
+  $("board").setAttribute("aria-label",$("view").textContent+". "+description);
+}
+function alternatives(){
+  const builds=Golden.alternatives(state.a);
+  $("found").textContent=t("按短、中、长计数，另有 "+builds.length+" 种拼法（每串至多 12 根）。",
+    builds.length+" other builds with at most 12 struts, grouped by size.");
+  $("matches").replaceChildren();
+  for(const build of builds){
+    const button=document.createElement("button");
+    button.textContent=t("B 换成 ","Set B to ")+recipe(build);
+    button.onclick=()=>{change({b:build});$(presenting?"find":"guessTie").focus()};
+    $("matches").append(button);
+  }
+}
+function showResult(result){
+  const {a,b,prediction,tolerance,lengths}=state;
+  const correct=prediction===result.relation;
+  $("verdict").textContent=(presenting?"":correct?t("猜对了 · ","Correct · "):t("再看端点 · ","Check the endpoints · "))+choice(result.relation);
+  $("delta").textContent="|A − B| "+(measured()||!result.gap?"= ":"≈ ")+format(result.gap);
+  for(const [label,build,value] of [["A",a,result.a],["B",b,result.b]]){
+    $(label==="A"?"sumA":"sumB").textContent=label+" = "+
+      (measured()?recipe(build)+" = ": "("+algebra(build)+") u ≈ ")+format(value);
+  }
+  if(measured()){
+    const check=result.within?t("公差内","Within tolerance"):t("超出公差","Outside tolerance");
+    const ms=(lengths[1]/lengths[0]).toFixed(4),lm=(lengths[2]/lengths[1]).toFixed(4);
+    $("reason").textContent=check+" · "+format(result.gap)+(result.within?" ≤ ":" > ")+format(tolerance)+
+      (presenting?" · M/S ≈ "+ms+" · L/M ≈ "+lm:
+      t("。调整公差只改变判定标准。中÷短、长÷中约为 ",". The tolerance changes the criterion only. M/S and L/M are approximately ")+
+      ms+" / "+lm+t("。两者都接近 φ 吗？",". Are both close to φ?"));
+  }else if(presenting){
+    $("reason").textContent="L = S + M · φ² = 1 + φ";
+  }else{
+    const same=a.every((n,i)=>n===b[i]);
+    $("reason").textContent=t("一长换成一短一中，因为 φ² = 1 + φ。","Trade a long for a short and a medium because φ² = 1 + φ. ")+
+      (same?t("两串用量完全相同。再找一种不同的配方。","Both recipes are identical. Try a different one."):
+      result.within?t("换完后两串的短、中数量分别相等，所以精确等长。","After all trades the counts of shorts and mediums match, giving exact equality."):
+        t("换完后短、中数量没有全部对上，检查两式的系数。","The counts after trading do not match. Compare the coefficients."));
+  }
+  $("explore").hidden=measured();
+}
+function render(syncInputs=true){
+  const {a,b,prediction,revealed}=state;
+  $("ideal").setAttribute("aria-pressed",String(!measured()));
+  $("measured").setAttribute("aria-pressed",String(measured()));
+  $("meters").hidden=!measured();
+  $("ratio").hidden=measured();
+  if(syncInputs)[...state.lengths,state.tolerance].forEach((value,i)=>{inputs[i].value=value});
+  $("invalid").hidden=true;
+  $("record").hidden=false;
+  for(const {side,i,less,more,count} of counters){
+    const build=side==="a"?a:b;
+    const total=build[0]+build[1]+build[2];
+    count.textContent=build[i];
+    const name=side.toUpperCase()+" "+labels[i];
+    less.setAttribute("aria-label",t("减少 ","Remove ")+name);
+    more.setAttribute("aria-label",t("增加 ","Add ")+name);
+    count.setAttribute("aria-label",name);
+    less.disabled=!build[i]||total===1;
+    more.disabled=total===12;
+  }
+  for(const button of guesses){
+    button.setAttribute("aria-pressed",String(button.dataset.value===prediction));
+    button.disabled=revealed;
+  }
+  $("question").textContent=revealed?t("刚才的预测","Your prediction"):measured()?
+    t("先猜总长，暂不考虑公差。","Predict the totals before applying tolerance."):
+    t("对齐起点后，哪串更长？","Which build will reach farther?");
+  $("compare").disabled=prediction==="none";
+  $("compare").textContent=revealed?t("再猜一次","Try again"):t("对齐起点，看结果 →","Compare endpoints →");
+  $("findings").hidden=!revealed&&!presenting;
+  $("find").setAttribute("aria-expanded","false");
+  $("options").hidden=true;
+  const result=Golden.compare(state);
+  if(revealed||presenting)showResult(result);
+  draw(result);
+}
+for(const side of ["a","b"]){
+  const row=document.createElement("strong");
+  row.textContent=side.toUpperCase();
+  $("counts").append(row);
+  labels.forEach((label,i)=>{
+    const box=document.createElement("div");
+    box.className="stepper";
+    function step(amount){
+      const button=document.createElement("button");
+      button.id=side+label+(amount===1?"Plus":"Minus");
+      button.textContent=amount===1?"+":"−";
+      button.onclick=()=>{
+        const build=[...state[side]];
+        build[i]+=amount;
+        change({[side]:build});
+      };
+      return button;
+    }
+    const less=step(-1),more=step(1),count=document.createElement("output");
+    box.append(less,count,more);
+    $("counts").append(box);
+    counters.push({side,i,less,more,count});
+  });
+}
+for(const button of guesses)button.onclick=()=>restoreExperiment({...state,prediction:button.dataset.value});
+$("compare").onclick=()=>state.revealed?change({}):restoreExperiment({...state,revealed:true});
+$("find").onclick=()=>{
+  const open=$("options").hidden;
+  if(open)alternatives();
+  $("options").hidden=!open;
+  $("find").setAttribute("aria-expanded",String(open));
+};
+$("lang").onclick=()=>{
+  const pending=$("invalid").hidden?null:inputs.map(input=>input.value);
+  english=!english;
+  translate();
+  render();
+  if(pending){
+    inputs.forEach((input,i)=>{input.value=pending[i]});
+    readMeasurements();
+  }
+};
+$("reset").onclick=()=>restoreExperiment(Golden.initial);
+$("ideal").onclick=()=>change({mode:"ideal"});
+$("measured").onclick=()=>change({mode:"measured"});
+$("sample").onclick=()=>change({lengths:Golden.initial.lengths,tolerance:Golden.initial.tolerance});
+$("challenge").onclick=()=>change({mode:"ideal",a:[2,2,0],b:[0,0,1]});
+function readMeasurements(){
+  endScan();
+  const [s,m,l,tolerance]=inputs.map(el=>el.valueAsNumber);
+  let next;
+  try{
+    next=validateExperiment({...state,lengths:[s,m,l],tolerance,prediction:"none",revealed:false});
+  }catch{
+    $("invalid").hidden=false;
+    $("findings").hidden=true;
+    $("compare").disabled=true;
+    $("record").hidden=true;
+    for(const button of guesses)button.disabled=true;
+    for(const {less,more} of counters)less.disabled=more.disabled=true;
+    $("board").replaceChildren();
+    $("board").setAttribute("aria-label",$("invalid").textContent);
+    $("view").textContent=t("读数无效","Invalid readings");
+    $("caption").textContent=t("待修正读数。","Correct the readings to continue.");
+    return;
+  }
+  state=next;
+  render(false);
+}
+for(const input of inputs)input.oninput=readMeasurements;
+window.addEventListener("hashchange",()=>restoreExperiment(Golden.preset(location.hash)));
+window.addEventListener("resize",()=>{
+  const demo=document.documentElement.classList.contains("occ-demo");
+  if(presenting===demo)return;
+  presenting=demo;
+  if($("invalid").hidden)render();
+});
+translate();
+render();
+window.occStream={
+  label:["连续比杆长","Compare builds"],delay:500,
+  start(){
+    if(!$("invalid").hidden)return false;
+    rodScan={start:readExperiment(),next:Golden.sweep(state)};
+  },
+  step(){
+    rodScan.last=rodScan.next();
+    state=validateExperiment(rodScan.last.next);
+    render(false);
+  },
+  reset(){restoreExperiment(rodScan.start)}
+};
+window.occNotebook={readExperiment,restoreExperiment,experimentEvidence,validateExperiment};
+</script>
+<script src="records.js" data-lab="golden"></script>
+</html>

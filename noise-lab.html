@@ -1,0 +1,732 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>砖一样多，图案为什么不同？ · OCC</title>
+<style>
+*{box-sizing:border-box}
+body{--ink:#152c37;--red:#ad3723;--teal:#096762;--soft:#506061;--edge:#c8c7ba;margin:0;background:#f8f5ec;color:var(--ink);font:16px/1.6 system-ui,"Microsoft YaHei",sans-serif}
+main{max-width:1080px;margin:auto;padding:16px clamp(14px,4vw,42px) 36px}
+header,.line,.tools,figcaption,.result,footer nav,.strip,label{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+header,.line,figcaption,.result{justify-content:space-between}
+header{font:650 12px/1.4 system-ui;letter-spacing:.08em;border-bottom:1px solid var(--ink);padding-bottom:10px}
+header a{color:var(--red);text-decoration:none;letter-spacing:.04em}
+header button{min-height:36px;padding:5px 12px}
+h1,h2,p,figure{margin:0}
+h1{font:700 clamp(30px,4vw,51px)/1.18 Georgia,"Songti SC",SimSun,serif;letter-spacing:.01em;margin:16px 0 8px}
+h2{font-size:18px}
+em{font-style:normal;color:var(--red)}
+a{color:#036176;text-underline-offset:3px}
+.hint,footer{color:var(--soft);font-size:14px}
+button,input,select{font:inherit;font-size:14px;min-height:44px;min-width:0;border-radius:4px;border:1px solid #98a39d;background:transparent;color:var(--ink);padding:7px 11px}
+button,select,input[type=range]{cursor:pointer;touch-action:manipulation}
+button:hover,select:hover{border-color:var(--ink);background:#e6e7df}
+button[aria-pressed=true],button.primary{border-color:var(--ink);background:var(--ink);color:white}
+button.primary{border-color:var(--red);background:var(--red);font-weight:650}
+button:disabled,select:disabled{opacity:.48;cursor:default}
+:focus-visible{outline:3px solid #157994;outline-offset:3px}
+label{font-size:14px;gap:6px}
+input[type=number],select{background:#fffef8;font-variant-numeric:tabular-nums}
+#seed{width:7.8em}
+#scale{border:none;width:clamp(115px,18vw,230px);padding:0;margin:0;accent-color:var(--red)}
+#scaleValue{font-size:21px;font-weight:650;color:var(--red)}
+.controls{margin:14px 0 12px}
+.boards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(9px,2vw,18px)}
+figure{background:#fffef8;border:1px solid var(--edge)}
+figcaption,.result{padding:8px 12px;font-size:15px;line-height:1.4}
+figcaption{border-bottom:1px solid var(--edge)}
+figcaption span{font-size:13px;color:var(--teal)}
+.tile{display:inline-block;vertical-align:-2px;width:15px;height:15px;background:linear-gradient(135deg,var(--ink) 50%,#f3e7cd 50%)}
+.tile.alt{transform:rotate(90deg)}
+canvas{display:block;width:100%;height:auto}
+.boards canvas{aspect-ratio:1.2;cursor:crosshair;touch-action:manipulation}
+.result{border-top:1px solid var(--edge);font-variant-numeric:tabular-nums;min-height:44px}
+.result b{color:var(--teal)}
+.prompt{margin:13px 0 8px;padding:12px 15px;border-left:4px solid var(--red);background:#f1e9d7}
+.prompt .tools{gap:6px}
+#feedback{margin-top:6px}
+#arrows button{min-width:42px;font-size:18px;padding:3px 9px}
+#arrows{gap:4px}
+#where{font-weight:650}
+#evidence{margin:3px 0 13px;font-variant-numeric:tabular-nums}
+#series{border-top:1px solid var(--edge);padding:14px 0}
+.strip{margin:10px 0 0}
+#plot{height:clamp(150px,18vw,216px);margin:12px 0 5px;background:#fffef8;border:1px solid var(--edge)}
+#summary{font-variant-numeric:tabular-nums}
+#legend b{color:var(--teal)}
+details{padding:13px 0;border-top:1px solid var(--edge)}
+summary{cursor:pointer;font-weight:650}
+details p{margin-top:8px;max-width:85ch}
+footer{padding-top:14px;border-top:1px solid var(--edge)}
+footer nav{gap:17px}
+#parameters{display:none}
+html:lang(en) details [lang="zh-CN"],html:lang(zh) details [lang="en"],[hidden]{display:none!important}
+@media(max-width:720px){
+  header{font-size:11px}.series{display:none}.controls{gap:3px}
+  .controls .tools{width:100%}.controls label[for=scale]{flex:1;flex-wrap:nowrap}
+  #scale{width:100%;min-width:50px}.controls label span{white-space:nowrap}
+  figcaption,.result{font-size:13px;padding:6px;gap:2px}
+  figcaption span,.result span,.result b{width:100%;font-size:12px}
+  .prompt{padding:9px 11px}.prompt button{padding:6px 9px}
+  .prompt h2{font-size:16px}#arrows button{min-width:38px}
+  .strip{gap:7px}#seed{width:6.7em}
+}
+@media screen{
+  html.occ-demo main{--ink:var(--desk-text);--teal:var(--desk-accent);--soft:var(--desk-dim);--edge:var(--desk-line);--red:var(--desk-warm)}
+  html.occ-demo .controls,html.occ-demo #series{margin:0;padding:12px;background:var(--desk-panel)}
+  html.occ-demo figure{background:var(--desk-panel)}
+  html.occ-demo .tile{background:linear-gradient(135deg,#173744 50%,#f3e7cd 50%);outline:1px solid #607588}
+  html.occ-demo figcaption,html.occ-demo .result{padding-block:5px}
+  html.occ-demo .result{min-height:34px}
+  html.occ-demo #rolling{font-variant-numeric:tabular-nums;color:var(--teal);font-weight:600;text-align:center}
+  html.occ-demo .selection{padding:6px 10px}
+  html.occ-demo .boards canvas{touch-action:none}
+  html.occ-demo #evidence{margin:0;padding:2px 10px 6px;text-align:center;color:var(--desk-dim)}
+  html.occ-demo #legend b{color:var(--desk-accent)}
+  html.occ-demo #plot{height:clamp(119px,18vh,214px)}
+  html.occ-demo:is(.occ-focus,.occ-fold) :is(.controls,#series){display:none}
+  html.occ-demo.occ-focus .selection{display:none}
+}
+@media screen and (min-width:900px){
+  html.occ-demo main{display:grid;grid-template-columns:minmax(0,1fr) clamp(310px,26vw,405px);grid-template-rows:auto minmax(0,1fr) auto auto auto}
+  html.occ-demo .boards{grid-area:1/1/3/2;place-self:center;gap:8px;width:min(98%,calc((var(--desk-h) - 166px)*2.4))}
+  html.occ-demo .controls{grid-area:1/2/2/3;gap:10px}
+  html.occ-demo .controls .tools,html.occ-demo .controls label[for=scale]{width:100%}
+  html.occ-demo .controls label[for=scale]{flex-wrap:nowrap;white-space:nowrap}
+  html.occ-demo #scale{width:auto;flex:1 1 50px}
+  html.occ-demo #seed{width:6.3em}
+  html.occ-demo #series{grid-area:2/2/-1/3;overflow:auto}
+  html.occ-demo #series .line{gap:8px}
+  html.occ-demo .tools{gap:6px}
+  html.occ-demo #series .tools{flex-wrap:wrap}
+  html.occ-demo #rolling{grid-area:3/1/4/2;min-height:26px;font-size:clamp(13px,1.08vw,18px)}
+  html.occ-demo .selection{grid-area:4/1/5/2}
+  html.occ-demo #evidence{grid-area:5/1/6/2}
+  html.occ-demo:is(.occ-focus,.occ-fold) main{grid-template-columns:minmax(0,1fr);grid-template-rows:0 minmax(0,1fr) auto auto auto}
+  html.occ-demo.occ-fold .boards{width:min(99%,calc((var(--desk-h) - 205px)*2.4))}
+  html.occ-demo.occ-focus .boards{width:min(99%,calc((var(--desk-h) - 139px)*2.4))}
+}
+@media print{
+  body{background:white;font-size:11pt}
+  header,.controls,button,select,input,footer,.strip{display:none!important}
+  #parameters{display:block;margin:8px 0}
+  .boards,details,.prompt,#series{break-inside:avoid}
+  main{padding:0}h1{font-size:24pt}.result,figcaption{font-size:10pt}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <a id="home" href="index.html" data-en="← OCC / Creative computing">← OCC　/　创意计算</a>
+  <div class="tools"><span class="series">TRUCHET　·　M02</span><button id="lang" lang="en">English</button></div>
+</header>
+<h1 data-explain><span data-en="Same tiles, ">砖一样多，</span><em data-en="different patterns?">图案为什么不同？</em></h1>
+<p class="hint" data-explain data-en="Each board has 12 columns and 10 rows. Count a shared side once if the two diagonals slope in different directions. Ignore corners and outer borders.">每盘 12 列、10 行。相邻砖的对角线方向不同，就把它们的公共边记一次。只看上下左右，忽略角点和外边框。</p>
+<div class="line controls">
+  <div class="tools">
+    <label><span data-en="Seed">种子</span><input id="seed" type="number" min="0" max="999999" step="1" value="2026" required></label>
+    <button id="nextSeed" data-en="Next seed">下一个种子</button>
+    <button id="reset" data-en="Baseline">回到基准</button>
+  </div>
+  <div class="tools">
+    <label for="scale"><span data-en="Scale">噪声尺度</span><output for="scale" id="scaleValue">4</output>
+      <input id="scale" type="range" min="1" max="8" value="4"><span data-en="tiles">格</span></label>
+  </div>
+</div>
+<p id="parameters"></p>
+<section class="boards">
+  <figure>
+    <figcaption><b data-en="A　Value noise">A　连续值噪声</b><span><i class="tile"></i> × 60　<i class="tile alt"></i> × 60</span></figcaption>
+    <canvas id="boardA" tabindex="0" role="img" aria-describedby="resultA evidence"></canvas>
+    <div class="result" id="resultA"></div>
+  </figure>
+  <figure>
+    <figcaption><b data-en="B　Shuffle">B　随机洗牌</b><span><i class="tile"></i> × 60　<i class="tile alt"></i> × 60</span></figcaption>
+    <canvas id="boardB" tabindex="0" role="img" aria-describedby="resultB evidence"></canvas>
+    <div class="result" id="resultB"></div>
+  </figure>
+</section>
+<p id="rolling" data-demo-only></p>
+<section class="prompt" data-explain>
+  <div class="line">
+    <h2 data-en="Which board has more unlike edges?">哪一盘的异向边更多？</h2>
+    <div class="tools">
+      <button id="pickA" aria-pressed="false" data-en="A">A 更多</button>
+      <button id="pickB" aria-pressed="false" data-en="B">B 更多</button>
+      <button id="pickTie" aria-pressed="false" data-en="Tie">一样多</button>
+      <button class="primary" id="check" disabled data-en="Check">核对</button>
+    </div>
+  </div>
+  <p id="feedback" aria-live="polite"></p>
+</section>
+<div class="line selection">
+  <div class="tools" id="arrows">
+    <span id="where"></span>
+    <button id="left">←</button><button id="up">↑</button><button id="down">↓</button><button id="right">→</button>
+  </div>
+  <button id="showEdges" aria-pressed="false" disabled data-en="Mark all unlike edges">标出所有异向边</button>
+</div>
+<p class="hint" data-explain data-en="Tap a tile or use the arrows. Red dots mark unlike sides, white dots mark matching sides. Each board highlights the same position.">点一块砖或按方向键，两盘同时选中同一位置。红点标异向，白点标同向。</p>
+<p id="evidence" aria-live="polite"></p>
+<section id="series">
+  <p class="hint" data-demo-only data-en="12 × 10 tiles · Red for unlike, white for matching">12 × 10 格 · 红点异向，白点同向</p>
+  <div class="line">
+    <h2 data-explain data-en="Does it happen again?">换一批种子，还会这样吗？</h2>
+    <h2 data-demo-only data-en="Fixed scale · Consecutive seeds">固定尺度 · 连续种子</h2>
+    <div class="tools">
+      <label><span data-en="Runs">组数</span><select id="trials"><option>10</option><option selected>30</option><option>100</option></select></label>
+      <button id="runBatch" disabled data-en="Run series">重复实验</button>
+      <button id="csv" disabled data-en="Save CSV">导出 CSV</button>
+    </div>
+  </div>
+  <p class="hint" data-explain data-en="Check your prediction first. Keep the spacing fixed and run consecutive seeds starting at the current one. Seed 999999 wraps to 0.">核对预测后，固定间距，从当前种子起连续试验。种子 999999 的下一组回到 0。</p>
+  <p class="hint" data-demo-only data-en="Batches start at the current seed and wrap to 0 after 999999.">批次从当前种子起算，999999 后回到 0。</p>
+  <div id="stats" hidden>
+    <canvas id="plot" role="img" aria-describedby="summary legend"></canvas>
+    <p id="legend" class="hint"><b data-en="● A　Value noise">● A　连续值噪声</b>　<em data-en="◆ B　Shuffle">◆ B　随机洗牌</em>　<span data-en="Dashed line · expected shuffle fraction">虚线 · 均匀洗牌的期望比例</span></p>
+    <p id="summary" aria-live="polite"></p>
+  </div>
+  <div class="strip">
+    <button id="counter" data-en="Try a reversal">试试反例</button>
+    <button id="tieCase" data-en="Try a tie">试试平手</button>
+  </div>
+</section>
+<div id="record"></div>
+<details data-explain>
+  <summary data-en="01　What stays fixed? What does spacing change?">01　固定了什么？间距改变了什么？</summary>
+  <div lang="zh-CN">
+    <p>一块方砖沿对角线切成深浅两色，再旋转 90°，就有了这里的两种 Truchet 砖。两盘各放 60 块斜线砖和 60 块反斜线砖。材料相同，数量相同，排列方式不同。</p>
+    <p>A 盘先在规则网格的交点上放伪随机数。每一格从周围四个交点平滑插值得到一个值。把 120 个值从小到大排序，按中位数分成两半，数值相同按从上到下、从左到右的格号排序。前 60 格铺斜线砖，其余铺反斜线砖。</p>
+    <p>尺度指相邻随机交点之间隔几块砖。尺度为 1 时每格直接取一个交点值。尺度较大时，更多相邻格共用同一组交点，往往连成大片。分组还要看全盘的中位数。试用种子 6，把尺度从 5 调到 6，异向边数一定会减少吗？</p>
+    <p>B 盘先把同一批砖按朝向排好，再从末尾逐格与前面含自身的一个随机位置交换。两盘使用由同一个种子确定的不同伪随机序列。固定种子只改间距，B 盘原样保留。</p>
+  </div>
+  <div lang="en">
+    <p>A Truchet tile here is a square split into light and dark triangles. Turn it 90° for the other orientation. Both boards use 60 forward slashes and 60 backslashes. Only their arrangement changes.</p>
+    <p>Board A places pseudorandom values on a coarse lattice. Smooth interpolation from four surrounding lattice points gives each cell a value. Sort the 120 values and split at the median. Break ties by row, then by column. Use forward slashes for the lower 60 cells and backslashes for the rest.</p>
+    <p>Scale is the distance in tiles between lattice points. At 1 each tile takes a lattice value directly. With wider spacing more neighbours share the same four points and tend to form patches. The threshold depends on the whole board. Try seed 6. Does the count fall when you increase the scale from 5 to 6?</p>
+    <p>Board B sorts the same tiles by orientation. Working backwards, swap each tile with one chosen from the start through its own position. The two pseudorandom streams are derived from the same seed. Hold the seed fixed and B stays unchanged as spacing varies.</p>
+  </div>
+</details>
+<details data-explain>
+  <summary data-en="02　Should a shuffle give exactly half?">02　洗牌之后，异向边应该刚好占一半吗？</summary>
+  <div lang="zh-CN">
+    <p>每一行有 11 对左右邻格，每一列有 9 对上下邻格。一共是 10 × 11 + 12 × 9 = 218 条公共边。</p>
+    <p>假设每种排法等可能。盯住一条边，先翻开一侧的砖。剩下 119 块里，有 60 块和它方向不同。所以异向的概率是 60/119，约 50.42%。把每一条边的概率相加，平均有 218 × 60/119 ≈ 109.92 条异向边。</p>
+    <p>两条边可以共用一块砖。求期望只需逐边相加，无需假定各边独立。每次实测都是整数，几十次试验的平均数也会有波动。</p>
+  </div>
+  <div lang="en">
+    <p>There are 11 horizontal pairs in each row and 9 vertical pairs in each column. That gives 10 × 11 + 12 × 9 = 218 shared sides.</p>
+    <p>Assume a uniform shuffle. Pick an edge and uncover the tile on one side. Among the 119 remaining tiles, 60 have the opposite orientation. The probability of an unlike pair is 60/119, about 50.42%. Adding the probabilities over all edges gives an expected count of 218 × 60/119 ≈ 109.92.</p>
+    <p>Edges may share a tile. Adding their expectations requires no independence. A single count is an integer, and the mean of several trials still varies.</p>
+  </div>
+</details>
+<details data-explain>
+  <summary data-en="03　Paper challenge · What can one count tell you?">03　纸笔挑战 · 只看一个数字能看出什么？</summary>
+  <div lang="zh-CN">
+    <p>把两种朝向各画三块，铺成两行三列，每行朝向一致。交换上下两行中间的砖。七条公共边中，异向边从几条变成几条？再点“试试平手”，两盘总数一样，左右和上下的分布也一样吗？</p>
+    <p>课堂追问　用尺度 1、种子 2 测试“洗牌总会产生更多异向边”。这次格点之间没有平滑过渡的采样点。想推翻“尺度 4 时总是如此”，还需哪种反例？</p>
+    <p>离堂条　写出种子、间距、两盘计数和重复组数。用一句话说明一次反例能推翻什么，再说明有限次试验能支持什么。</p>
+  </div>
+  <div lang="en">
+    <p>Draw two rows of three tiles. Use one orientation per row. Swap the middle tiles of the two rows. How many of the seven shared sides are unlike before and after? Select “Try a tie”. If the totals match, do the horizontal and vertical counts also match?</p>
+    <p>Try spacing 1 and seed 2 against the claim that shuffling always creates more unlike edges. At this spacing every sample is on a lattice point. What would you need to refute the claim restricted to spacing 4?</p>
+    <p>Exit ticket　Record the seed, spacing, both counts and number of runs. Explain what one counterexample can rule out and what a finite series can support.</p>
+  </div>
+</details>
+<footer>
+  <nav>
+    <a id="teach" href="index.html#teach/noise" data-en="Lesson sheet">课堂任务单</a>
+    <a id="note" href="index.html#note/noise" data-en="Teaching notes">教学札记</a>
+    <a id="concept" href="index.html#concepts/noise" data-en="Value noise">噪声概念</a>
+  </nav>
+</footer>
+</main>
+<script id="noise-model">
+"use strict";
+const Noise=(()=>{
+  const cols=12,rows=10,size=cols*rows,total=rows*(cols-1)+cols*(rows-1);
+  const expected=(size/2)/(size-1);
+  const initial={version:"occ-noise-1",seed:2026,scale:4,cell:65,prediction:"",checked:false,edges:false,trials:30,batch:false};
+  /** @param {unknown} value @returns {value is Record<string, unknown>} */
+  function record(value){
+    return typeof value==="object" && value!==null && !Array.isArray(value)
+      && Reflect.ownKeys(value).length===Object.keys(initial).length
+      && Object.keys(initial).every(key=>Object.hasOwn(value,key));
+  }
+  /** @param {unknown} value @param {number} low @param {number} high @returns {value is number} */
+  function integer(value,low,high){
+    return typeof value==="number" && Number.isInteger(value) && value>=low && value<=high;
+  }
+  /** @param {unknown} value */
+  function validate(value){
+    if(!record(value))throw new TypeError("Invalid experiment format");
+    const {version,seed,scale,cell,prediction,checked,edges,trials,batch}=value;
+    if(version!==initial.version||!integer(seed,0,999999)||!integer(scale,1,8)||!integer(cell,0,size-1)
+       ||typeof prediction!=="string"||!["","A","B","tie"].includes(prediction)
+       ||typeof checked!=="boolean"||typeof edges!=="boolean"||typeof batch!=="boolean"
+       ||typeof trials!=="number"||![10,30,100].includes(trials)
+       ||(checked&&prediction==="")||(!checked&&(edges||batch))){
+      throw new RangeError("Invalid experiment parameters");
+    }
+    return {version,seed,scale,cell,prediction,checked,edges,trials,batch};
+  }
+  /** @param {string} hash */
+  function preset(hash){
+    if(hash==="#trial-6"||hash==="#trial-2"){
+      return {...initial,seed:hash==="#trial-6"?6:2,scale:1};
+    }
+    return {...initial};
+  }
+  /** @param {number} seed */
+  function random(seed){
+    let state=seed>>>0;
+    return ()=>{
+      state=(state+0x6D2B79F5)>>>0;
+      let t=Math.imul(state^(state>>>15),state|1);
+      t^=t+Math.imul(t^(t>>>7),t|61);
+      return ((t^(t>>>14))>>>0)/4294967296;
+    };
+  }
+  /** @param {number} a @param {number} b @param {number} fraction */
+  function mix(a,b,fraction){
+    return a+(b-a)*fraction*fraction*(3-2*fraction);
+  }
+  /** @param {number} seed @param {number} scale */
+  function field(seed,scale){
+    const next=random(seed);
+    const knots=Array.from({length:(cols+1)*(rows+1)},()=>next());
+    return Array.from({length:size},(_,i)=>{
+      const x=(i%cols)/scale,y=Math.floor(i/cols)/scale;
+      const start=Math.floor(y)*(cols+1)+Math.floor(x);
+      const below=start+cols+1;
+      const u=x-Math.floor(x),v=y-Math.floor(y);
+      return mix(mix(knots[start],knots[start+1],u),mix(knots[below],knots[below+1],u),v);
+    });
+  }
+  /** @param {number[]} values */
+  function splitAtMedian(values){
+    const order=values.map((_,i)=>i).sort((a,b)=>values[a]-values[b]||a-b);
+    const tiles=new Uint8Array(size);
+    for(const i of order.slice(size/2))tiles[i]=1;
+    return tiles;
+  }
+  /** @param {Uint8Array} tiles @param {number} seed */
+  function shuffled(tiles,seed){
+    const copy=tiles.slice().sort();
+    const next=random(seed^0x9E3779B9);
+    for(let i=copy.length-1;i>0;i--){
+      const j=Math.floor(next()*(i+1));
+      [copy[i],copy[j]]=[copy[j],copy[i]];
+    }
+    return copy;
+  }
+  /** @param {number} index */
+  function neighbours(index){
+    const cells=[];
+    if(index>=cols)cells.push(index-cols);
+    if(index%cols<cols-1)cells.push(index+1);
+    if(index<size-cols)cells.push(index+cols);
+    if(index%cols>0)cells.push(index-1);
+    return cells;
+  }
+  /** @param {Uint8Array} tiles */
+  function measure(tiles){
+    let horizontal=0,vertical=0;
+    for(let i=0;i<size;i++){
+      if(i%cols<cols-1&&tiles[i]!==tiles[i+1])horizontal++;
+      if(i<size-cols&&tiles[i]!==tiles[i+cols])vertical++;
+    }
+    const count=horizontal+vertical;
+    return {tiles,horizontal,vertical,count,rate:count/total};
+  }
+  /** @param {number} seed @param {number} scale */
+  function experiment(seed,scale){
+    if(!integer(seed,0,999999)||!integer(scale,1,8))throw new RangeError("Invalid seed or scale");
+    const A=measure(splitAtMedian(field(seed,scale)));
+    const B=measure(shuffled(A.tiles,seed));
+    const winner=A.count>B.count?"A":A.count<B.count?"B":"tie";
+    return {A,B,winner};
+  }
+  /** @param {number} seed @param {number} scale @param {number} trials */
+  function repeat(seed,scale,trials){
+    if(!integer(seed,0,999999)||![10,30,100].includes(trials))throw new RangeError("Invalid series");
+    const runs=Array.from({length:trials},(_,i)=>{
+      const current=(seed+i)%1000000;
+      const {A,B,winner}=experiment(current,scale);
+      return {seed:current,a:A.count,b:B.count,winner,
+        aAcross:A.horizontal,aDown:A.vertical,bAcross:B.horizontal,bDown:B.vertical};
+    });
+    const aWins=runs.filter(r=>r.winner==="A").length;
+    const bWins=runs.filter(r=>r.winner==="B").length;
+    const aMean=runs.reduce((sum,r)=>sum+r.a,0)/trials;
+    const bMean=runs.reduce((sum,r)=>sum+r.b,0)/trials;
+    return {runs,aWins,bWins,ties:trials-aWins-bWins,aMean,bMean};
+  }
+  /** @param {number} seed @param {number} scale @param {number} trials */
+  function csv(seed,scale,trials){
+    const {runs}=repeat(seed,scale,trials);
+    const lines=["seed,scale,columns,rows,tiles_per_orientation,edges,A_opposite,B_opposite,A_fraction,B_fraction,A_across,A_down,B_across,B_down"];
+    for(const {seed:current,a,b,aAcross,aDown,bAcross,bDown} of runs){
+      lines.push([current,scale,cols,rows,size/2,total,a,b,(a/total).toFixed(8),(b/total).toFixed(8),
+        aAcross,aDown,bAcross,bDown].join(","));
+    }
+    return lines.join("\r\n")+"\r\n";
+  }
+  /** @param {number} seed @param {number} scale */
+  function seriesFrom(seed,scale){
+    let a=0n,b=0n,count=0n,higherA=0n,higherB=0n;
+    /** @param {bigint} sum */
+    const mean=sum=>Number((100n*sum+count/2n)/count)/100;
+    return ()=>{
+      seed=(seed+1)%1000000;
+      const pair=experiment(seed,scale);
+      count++;
+      a+=BigInt(pair.A.count);
+      b+=BigInt(pair.B.count);
+      if(pair.winner==="A")higherA++;
+      if(pair.winner==="B")higherB++;
+      return {seed,pair,aMean:mean(a),bMean:mean(b),higherA,higherB,ties:count-higherA-higherB};
+    };
+  }
+  return {cols,rows,size,total,expected,initial,preset,validate,experiment,neighbours,measure,splitAtMedian,field,repeat,csv,seriesFrom};
+})();
+</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const labels=Array.from(document.querySelectorAll("[data-en]"),el=>[el,el.textContent]);
+let english=new URLSearchParams(location.search).get("lang")==="en";
+const t=(zh,en)=>english?en:zh;
+const pct=value=>(value*100).toFixed(1)+"%";
+const {cols,rows,total}=Noise;
+const picks={A:"pickA",B:"pickB",tie:"pickTie"};
+const moves={up:-cols,down:cols,left:-1,right:1};
+let state,pair,series;
+
+function validateExperiment(value){return Noise.validate(value)}
+let running,presentation;
+function activeSeries(){return presentation?presentation.series:series}
+function endSeries(){
+  if(!running)return;
+  running=null;
+  $("rolling").textContent="";
+  window.occStream.invalidate?.();
+}
+function readExperiment(){return {...state}}
+function setupOnly(input){
+  return {...validateExperiment(input),prediction:"",checked:false,edges:false,batch:false};
+}
+function readSetup(){return setupOnly(state)}
+function restoreSetup(input){restoreExperiment(setupOnly(input))}
+function restoreExperiment(value,keepEdges=false){
+  const next=validateExperiment(value);
+  const fresh=Noise.experiment(next.seed,next.scale);
+  const batch=next.batch?Noise.repeat(next.seed,next.scale,next.trials):null;
+  endSeries();
+  state=next;
+  pair=fresh;
+  series=batch;
+  if(presentation)presentation={edges:keepEdges?presentation.edges:state.edges,series};
+  $("seed").value=state.seed;
+  $("scale").value=state.scale;
+  $("trials").value=state.trials;
+  render();
+}
+function experimentEvidence(translate=t){
+  const {seed,scale,trials}=state;
+  const {A,B}=pair;
+  let message=translate("种子 "+seed+" · 尺度 "+scale+" 格","Seed "+seed+" · scale "+scale);
+  if(!state.checked){
+    const prediction=state.prediction==="tie"?translate("平手","tie"):state.prediction;
+    return message+translate(" · 待核对"," · Pending")+(prediction?translate(" · 预测 "," · Predicted ")+prediction:"");
+  }
+  for(const [name,board] of [["A",A],["B",B]]){
+    message+=" · "+name+" "+board.count+"/"+total+" ("+pct(board.rate)+
+      translate("，左右 ",", across ")+board.horizontal+translate("，上下 ",", down ")+board.vertical+")";
+  }
+  if(series){
+    message+=translate(" · "+trials+" 组均值"," · mean over "+trials+" runs")
+      +" A "+series.aMean.toFixed(2)+" / B "+series.bMean.toFixed(2)
+      +translate(" · A 更多 / B 更多 / 平手 "," · higher A / higher B / ties ")+[series.aWins,series.bWins,series.ties].join("/");
+  }
+  return message;
+}
+function translate(){
+  document.documentElement.lang=t("zh-CN","en");
+  document.title=t("砖一样多，图案为什么不同？ · OCC","Same tiles, different patterns? · OCC");
+  labels.forEach(([el,zh])=>{el.textContent=t(zh,el.dataset.en)});
+  $("lang").textContent=t("English","中文");
+  $("lang").lang=t("en","zh-CN");
+  const root="index.html"+t("","?lang=en");
+  $("home").href=root;
+  $("teach").href=root+"#teach/noise";
+  $("note").href=root+"#note/noise";
+  $("concept").href=root+"#concepts/noise";
+  for(const [id,zh,en] of [
+    ["up","向上一格","One row up"],["down","向下一格","One row down"],
+    ["left","向左一格","One tile left"],["right","向右一格","One tile right"],
+    ["boardA","A 盘连续值噪声，方向键选择格子","Board A, value noise. Use arrow keys to select a tile."],
+    ["boardB","B 盘洗牌，方向键选择格子","Board B, shuffle. Use arrow keys to select a tile."],
+    ["plot","连续种子的两盘异向边比例","Unlike edge fractions for consecutive seeds"]
+  ])$(id).setAttribute("aria-label",t(zh,en));
+}
+function prepare(canvas){
+  const width=canvas.clientWidth,height=canvas.clientHeight;
+  const ratio=Math.min(window.devicePixelRatio||1,3);
+  canvas.width=Math.round(width*ratio);
+  canvas.height=Math.round(height*ratio);
+  const ctx=canvas.getContext("2d");
+  ctx.scale(ratio,ratio);
+  return {ctx,width,height};
+}
+function marker(ctx,x,y,r,different){
+  ctx.fillStyle=different?"#be3821":"#fffef8";
+  ctx.strokeStyle=different?"#fffef8":"#17303b";
+  ctx.lineWidth=Math.min(1.8,r*.5);
+  ctx.beginPath();ctx.arc(x,y,r,0,2*Math.PI);ctx.fill();ctx.stroke();
+}
+function drawBoard(name){
+  const {ctx,width,height}=prepare($("board"+name));
+  const {tiles}=pair[name];
+  const dx=width/cols,dy=height/rows;
+  const X=i=>(i%cols+.5)*dx,Y=i=>(Math.floor(i/cols)+.5)*dy;
+  const style=window.occGrid;
+  ctx.fillStyle=style?.background??"#f3e7cd";ctx.fillRect(0,0,width,height);
+  tiles.forEach((v,i)=>{
+    const x=X(i)-dx/2,y=Y(i)-dy/2;
+    ctx.fillStyle=style?(name==="A"?style.primary:style.secondary):"#173744";
+    ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+dx,y);
+    ctx.lineTo(x+(v?dx:0),y+dy);ctx.closePath();ctx.fill();
+  });
+  if(style?.visible!==false){
+    ctx.beginPath();ctx.strokeStyle=style?.color??"#8f8b7e70";ctx.lineWidth=style?.width??.6;
+    ctx.globalAlpha=style?.opacity??1;
+    for(let x=1;x<cols;x++){ctx.moveTo(x*dx,0);ctx.lineTo(x*dx,height);}
+    for(let y=1;y<rows;y++){ctx.moveTo(0,y*dy);ctx.lineTo(width,y*dy);}
+    ctx.stroke();ctx.globalAlpha=1;
+  }
+  if(presentation?presentation.edges:state.edges){
+    tiles.forEach((v,i)=>{
+      for(const j of Noise.neighbours(i)){
+        if(j>i&&tiles[j]!==v)marker(ctx,(X(i)+X(j))/2,(Y(i)+Y(j))/2,Math.max(1.8,dx*.077),true);
+      }
+    });
+  }
+  const p=state.cell;
+  const border=Math.min(3,dx*.1);
+  ctx.lineWidth=border*1.75;ctx.strokeStyle="#fffef8";
+  ctx.strokeRect(X(p)-dx/2+border,Y(p)-dy/2+border,dx-2*border,dy-2*border);
+  ctx.lineWidth=border;ctx.strokeStyle=style?.accent??"#ad3723";
+  ctx.strokeRect(X(p)-dx/2+border,Y(p)-dy/2+border,dx-2*border,dy-2*border);
+  for(const j of Noise.neighbours(p)){
+    marker(ctx,(X(p)+X(j))/2,(Y(p)+Y(j))/2,Math.max(2.1,dx*.14),tiles[p]!==tiles[j]);
+  }
+}
+function drawSeries(){
+  const chart=activeSeries();
+  if(!chart)return;
+  const {ctx,width:w,height:h}=prepare($("plot"));
+  const y=fraction=>h-23-fraction*(h-39);
+  const x=i=>47+i*(w-66)/(state.trials-1);
+  ctx.font="12px system-ui";ctx.fillStyle="#506061";ctx.textAlign="right";
+  for(const fraction of [0,Noise.expected,1]){
+    ctx.fillText(fraction===1?"100%":fraction===0?"0%":"50.4%",40,y(fraction)+4);
+    ctx.beginPath();ctx.moveTo(46,y(fraction));ctx.lineTo(w-10,y(fraction));
+    ctx.setLineDash(fraction===Noise.expected?[4,4]:[]);
+    ctx.strokeStyle=fraction===Noise.expected?"#75776a":"#c8c7ba";ctx.lineWidth=1;ctx.stroke();
+  }
+  ctx.setLineDash([]);
+  const r=Math.max(1.5,Math.min(4,(w-65)/state.trials*.36));
+  chart.runs.forEach((run,i)=>{
+    const cx=x(i),a=y(run.a/total),b=y(run.b/total);
+    ctx.beginPath();ctx.moveTo(cx,a);ctx.lineTo(cx,b);ctx.strokeStyle="#c5c5b8";ctx.stroke();
+    ctx.fillStyle="#096762";ctx.beginPath();ctx.arc(cx,a,r,0,2*Math.PI);ctx.fill();
+    ctx.beginPath();ctx.moveTo(cx,b-r);ctx.lineTo(cx+r,b);ctx.lineTo(cx,b+r);ctx.lineTo(cx-r,b);ctx.closePath();
+    ctx.fillStyle="#ad3723";ctx.fill();
+    if(run.a===run.b){
+      ctx.beginPath();ctx.arc(cx,b,r+1,0,2*Math.PI);ctx.strokeStyle="#096762";ctx.stroke();
+    }
+  });
+  ctx.fillStyle="#506061";ctx.textAlign="left";
+  ctx.fillText(t("种子 ","Seed ")+chart.runs[0].seed,x(0),h-5);
+  ctx.textAlign="right";ctx.fillText(String(chart.runs.at(-1).seed),w-10,h-5);
+}
+function showCell(){
+  const i=state.cell,adjacent=Noise.neighbours(i);
+  const row=1+Math.floor(i/cols),col=1+i%cols;
+  $("where").textContent=t("第 "+row+" 行，第 "+col+" 列","Row "+row+", column "+col);
+  for(const [key,delta] of Object.entries(moves))$(key).disabled=!adjacent.includes(i+delta);
+  const descriptions=["A","B"].map(name=>{
+    drawBoard(name);
+    const {tiles}=pair[name];
+    const count=adjacent.filter(j=>tiles[j]!==tiles[i]).length;
+    return name+" "+(tiles[i]?"╲":"╱")+" · "+count+"/"+adjacent.length;
+  });
+  $("evidence").textContent=t("所选砖的异向邻居　","Unlike neighbours　")+descriptions.join("　　");
+}
+function showResults(){
+  if(running){
+    const {aMean,bMean,higherA,higherB,ties}=running.last;
+    $("rolling").textContent=t("累计均值 ","Running mean ")+"A "+aMean.toFixed(2)+" · B "+bMean.toFixed(2)+
+      t("　A 更多 / B 更多 / 平手 ","　Higher A / higher B / ties ")+[higherA,higherB,ties].join("/");
+  }
+  for(const name of ["A","B"]){
+    const out=$("result"+name),data=pair[name];
+    const detail=document.createElement("span"),number=document.createElement("b");
+    detail.textContent=presentation||state.checked?
+      t("左右 "+data.horizontal+" · 上下 "+data.vertical,"Across "+data.horizontal+" · down "+data.vertical):
+      t("异向边待核对","Predict first");
+    number.textContent=presentation||state.checked?data.count+" / "+total+" · "+pct(data.rate):"？ / "+total;
+    out.replaceChildren(detail,number);
+  }
+  for(const [key,id] of Object.entries(picks)){
+    $(id).setAttribute("aria-pressed",String(state.prediction===key));
+    $(id).disabled=state.checked;
+  }
+  $("check").disabled=!state.prediction;
+  $("check").textContent=state.checked?t("再猜一次","Try again"):t("核对","Check");
+  const edges=presentation?presentation.edges:state.edges;
+  $("showEdges").disabled=!presentation&&!state.checked;
+  $("showEdges").setAttribute("aria-pressed",String(edges));
+  $("showEdges").textContent=edges?t("只标选中格","Selected tile only"):t("标出所有异向边","Mark all unlike edges");
+  const gap=Math.abs(pair.A.count-pair.B.count);
+  const outcome=gap===0?t("两盘一样多。","The counts tie."):
+    t(pair.winner+" 盘多 "+gap+" 条异向边。",pair.winner+" has "+gap+" more unlike edges.");
+  $("feedback").textContent=state.checked?
+    (state.prediction===pair.winner?t("猜中了！","Correct! "):t("再看两盘的接缝。","Check the seams. "))+outcome:
+    t("先在两盘圈出同一小块，对照它的四周，再给出预测。","Compare a small patch at the same position on both boards, then make a prediction.");
+}
+function showSeries(){
+  const chart=activeSeries();
+  $("runBatch").disabled=!presentation&&!state.checked;
+  $("csv").disabled=!chart;
+  $("stats").hidden=!chart;
+  if(!chart){
+    $("summary").textContent="";
+    return;
+  }
+  const {aMean,bMean,aWins,bWins,ties}=chart;
+  $("summary").textContent=t(
+    state.trials+" 组平均异向边数　A "+aMean.toFixed(2)+"，B "+bMean.toFixed(2)+"。A 更多 "+aWins+" 组，B 更多 "+bWins+" 组，平手 "+ties+" 组。",
+    "Mean counts over "+state.trials+" runs　A "+aMean.toFixed(2)+", B "+bMean.toFixed(2)+". Higher in A "+aWins+" times, higher in B "+bWins+" times, tied "+ties+" times."
+  );
+  drawSeries();
+}
+function render(){
+  $("scaleValue").textContent=state.scale;
+  $("parameters").textContent=t("种子 "+state.seed+"，尺度 "+state.scale+" 格","Seed "+state.seed+", scale "+state.scale);
+  showCell();showResults();showSeries();
+}
+function change(seed,scale){
+  restoreExperiment({...state,seed,scale,prediction:"",checked:false,edges:false,batch:false},true);
+}
+function shift(delta){
+  if(Noise.neighbours(state.cell).includes(state.cell+delta)){
+    state.cell+=delta;showCell();
+  }
+}
+for(const [key,delta] of Object.entries(moves))$(key).addEventListener("click",()=>shift(delta));
+for(const board of [$("boardA"),$("boardB")]){
+  function selectCell(event){
+    const rect=board.getBoundingClientRect();
+    const x=Math.floor((event.clientX-rect.left)*cols/rect.width);
+    const y=Math.floor((event.clientY-rect.top)*rows/rect.height);
+    if(x>=0&&x<cols&&y>=0&&y<rows&&state.cell!==x+y*cols){state.cell=x+y*cols;showCell()}
+  }
+  board.addEventListener("click",selectCell);
+  board.addEventListener("pointermove",event=>{
+    if(presentation&&event.isPrimary&&event.buttons===1)selectCell(event);
+  });
+  board.addEventListener("keydown",event=>{
+    if(!["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(event.key))return;
+    event.preventDefault();shift(moves[event.key.slice(5).toLowerCase()]);
+  });
+}
+for(const [choice,id] of Object.entries(picks))$(id).addEventListener("click",()=>{
+  endSeries();
+  state.prediction=choice;showResults();
+});
+$("check").addEventListener("click",()=>{
+  if(state.checked)change(state.seed,state.scale);
+  else if(state.prediction){state.checked=true;render()}
+});
+$("showEdges").addEventListener("click",()=>{
+  const view=presentation||state;
+  view.edges=!view.edges;showCell();showResults();
+});
+$("lang").addEventListener("click",()=>{english=!english;translate();render()});
+$("seed").addEventListener("input",event=>{
+  const input=event.target;
+  if(input.validity.valid&&input.valueAsNumber!==state.seed){
+    const raw=input.value;change(input.valueAsNumber,state.scale);
+    input.value=raw;
+  }
+});
+$("seed").addEventListener("change",()=>{$("seed").value=state.seed});
+$("scale").addEventListener("input",event=>change(state.seed,event.target.valueAsNumber));
+$("nextSeed").addEventListener("click",()=>change((state.seed+1)%1000000,state.scale));
+$("reset").addEventListener("click",()=>restoreExperiment(Noise.initial));
+$("counter").addEventListener("click",()=>change(2,1));
+$("tieCase").addEventListener("click",()=>change(6,1));
+$("trials").addEventListener("change",event=>{
+  state.trials=Number(event.target.value);state.batch=false;series=null;
+  if(presentation)presentation.series=null;
+  showSeries();
+});
+$("runBatch").addEventListener("click",()=>{
+  const batch=Noise.repeat(state.seed,state.scale,state.trials);
+  if(presentation)presentation.series=batch;
+  else{series=batch;state.batch=true}
+  showSeries();
+});
+$("csv").addEventListener("click",()=>{
+  const {seed,scale,trials}=readExperiment();
+  experimentLog.download(new Blob([Noise.csv(seed,scale,trials)],{type:"text/csv;charset=utf-8"}),"occ-noise-"+seed+"-"+scale+"-"+trials+".csv");
+});
+let closedForPrint=[];
+window.addEventListener("beforeprint",()=>{
+  closedForPrint=Array.from(document.querySelectorAll("details:not([open])"));
+  closedForPrint.forEach(el=>{el.open=true});render();
+});
+window.addEventListener("afterprint",()=>{
+  closedForPrint.forEach(el=>{el.open=false});render();
+});
+window.occAppearance={redraw:()=>{drawBoard("A");drawBoard("B");},canvases:()=>[$("boardA"),$("boardB")]};
+window.addEventListener("resize",()=>{
+  const demo=document.documentElement.classList.contains("occ-demo");
+  if(demo!==!!presentation){
+    presentation=demo?{edges:state.edges,series}:null;
+    render();
+  }else{showCell();drawSeries()}
+});
+function openTrial(){restoreExperiment(Noise.preset(location.hash))}
+window.addEventListener("hashchange",openTrial);
+translate();
+openTrial();
+window.occStream={
+  label:["连续试种子","Sample seeds"],delay:430,
+  start(){
+    running={start:readExperiment(),view:presentation&&{...presentation},next:Noise.seriesFrom(state.seed,state.scale)};
+  },
+  step(){
+    const next=running.last=running.next();
+    state={...setupOnly(state),seed:next.seed};
+    pair=next.pair;
+    series=null;
+    if(presentation)presentation.series=null;
+    $("seed").value=state.seed;
+    render();
+  },
+  reset(){
+    const {start,view}=running;
+    restoreExperiment(start);
+    if(view&&presentation){presentation=view;render()}
+  }
+};
+window.occNotebook={readExperiment,restoreExperiment,experimentEvidence,validateExperiment};
+</script>
+<script src="records.js" data-lab="noise"></script>
+</body>
+</html>

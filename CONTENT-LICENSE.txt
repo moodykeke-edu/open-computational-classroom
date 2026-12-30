@@ -1,0 +1,44 @@
+Open Computational Classroom (OCC) · 开放计算思维课堂
+© 2026 Open Computational Classroom contributors
+
+软件 / Software — MIT
+OCC 自有代码（含网页内的程序、绘图算法、Lean、工具和测试）适用随包 LICENSE。
+The MIT license in LICENSE covers OCC software, including embedded programs,
+drawing algorithms, Lean code, tools and tests.
+
+教学资源 / Educational material — CC BY 4.0
+OCC 原创教学文字、题面、教学指导、示范记录、图解和讲义采用
+知识共享署名 4.0 国际许可，适用于这些内容在源码、网页、PDF、CSV、
+JSON 和 SVG 中的对应版本。允许分享、改编和商用。保留适当署名、
+许可链接和已有改动记录，说明你的修改。不得暗示获得作者或厂商背书。
+
+Original OCC lessons, tasks, guidance, worked examples, illustrations and
+handouts are licensed under Creative Commons Attribution 4.0 International,
+including their representations in source, web, PDF, CSV, JSON and SVG files.
+Sharing, adaptation and commercial use are welcome. Credit the creators,
+retain the license link and previous change notices, and identify changes.
+Do not imply endorsement.
+
+https://creativecommons.org/licenses/by/4.0/
+https://creativecommons.org/licenses/by/4.0/legalcode
+
+署名示例 / Example credit
+OCC · Geometry fieldbook 7.1, © 2026 Open Computational Classroom contributors,
+CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Changes: new labels.
+保留可用的原始材料链接。请据实替换题号和改动说明。
+Keep a link to the source where available. Use the actual title and changes.
+
+范围 / Scope
+适用范围限 OCC 有权许可的内容。外部书籍、原图、外部软件、第三方名称与
+标识、个人笔记和学习者提交内容各依原有权利处理。书目与页码用于定位主题。
+Only material OCC has the right to license is covered. Referenced publications,
+original plates, external software, third-party names and marks, private notes
+and learner submissions retain their own terms. Citations locate topics.
+编辑器依赖和数学字体保留原许可，详见软件包 vendor/NOTICE.txt。
+See vendor/NOTICE.txt in the application package for editor and font licenses.
+
+几何专题参考 / Geometry reference
+George W. Hart and Henri Picciotto, Zome Geometry: Hands-on Learning with
+Zome Models. Key Curriculum Press, 2001. ISBN 978-1-55953-385-0.
+https://www.georgehart.com/zomebook/zomebook.html
+OCC independently composed the problems, reasoning and geometric diagrams.

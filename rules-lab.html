@@ -1,0 +1,1483 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>改一条规则，哪一格先变？ · OCC</title>
+<style>
+*{box-sizing:border-box}
+:root{--paper:#f8f5ec;--ink:#152c37;--soft:#516268;--line:#c7c8bb;--red:#a73820;--teal:#14665e;--serif:Georgia,SimSun,serif}
+body{margin:0 auto;width:min(1140px,93%);font:16px/1.55 system-ui,"Microsoft YaHei",sans-serif;background:var(--paper);color:var(--ink);font-variant-numeric:tabular-nums}
+a{color:inherit;text-underline-offset:4px}
+h1,h2,p,figure{margin:0}
+h1,h2{font-family:var(--serif);text-wrap:balance;line-height:1.25}
+h1{font-size:clamp(27px,3.3vw,43px)}
+h2{font-size:22px}
+header,.line,.flow,.pairTitle,nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.line,header,.pairTitle{justify-content:space-between}
+header{padding:13px 0;border-bottom:1px solid var(--ink)}
+header a{font-weight:650;text-decoration:none}
+header a b{font:700 23px Georgia,serif}
+button,input{font:inherit;color:inherit;cursor:pointer;border:1px solid #acb6ad;min-height:40px;border-radius:3px;padding:6px 13px;background:transparent}
+button:hover:not(:disabled){background:#e6e9de}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid #1e8393;outline-offset:3px}
+[hidden]{display:none!important}
+.intro{padding:18px 0 14px}
+.intro p{margin-top:6px;color:var(--soft)}
+.eyebrow{font:650 12px/1.5 system-ui;color:var(--red);letter-spacing:.11em;text-transform:uppercase;margin-bottom:5px}
+#work{background:#163541;border-radius:5px;color:#fff9ea;padding:16px 20px 13px}
+#work button,#work input{color:inherit;border-color:#67828a}
+#work input{width:82px;background:#fffaf0;color:var(--ink);font:600 19px Georgia;cursor:text;padding:7px}
+#work button:hover{background:#29505a}
+#work .flow{gap:7px}
+#work .line{gap:12px}
+#ruleLabel{font-weight:600}
+#work #apply{color:#163541;background:#f5bd80;border-color:#f5bd80;font-weight:650}
+#bits{display:grid;grid-template-columns:repeat(8,1fr);gap:7px;margin:13px 0 9px}
+#bits button{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;position:relative;padding:7px 0;min-width:0}
+#bits .changed{border-color:#ffa86f;background:#553c32}
+#bits .changed:after{content:"Δ";position:absolute;top:3px;right:6px;color:#ffcb88;font-weight:700}
+.pattern{font:15px ui-monospace,Consolas,monospace;letter-spacing:.13em;color:#c4dcda}
+.cells{display:flex;gap:2px}
+.cells i,.cells b{width:14px;height:14px;border:1px solid #92adb3;border-radius:1px}
+.cells b{background:#ffe5b7;border-color:#ffe5b7}
+#bits strong{padding:0 9px;border:1px solid #67828a;line-height:24px;border-radius:3px;font-size:17px}
+#bits [aria-pressed=true] strong{background:#ffdfae;color:#152c37;border-color:#ffdfae}
+#bits small,#work .key{font-size:13px;color:#c4dcda}
+#work .key{margin-top:6px}
+#work .presets{gap:6px}
+#work .presets button{font-size:14px;padding:6px 11px}
+.setup{padding:15px 0}
+#seed{gap:4px}
+#seed button{min-width:40px;font-size:17px;font-weight:650}
+#seed [aria-pressed=true],.primary{background:var(--ink);color:white;border-color:var(--ink)}
+button.primary:hover:not(:disabled){background:var(--teal)}
+.setup input{accent-color:var(--teal);padding:0;width:clamp(105px,16vw,225px)}
+.setup output{font-weight:650}
+#views,#live-views{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+#modes{margin:0 0 12px;gap:5px}
+#modes [aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:white}
+#live-config{background:#163541;color:#fff9ea;padding:13px 16px;border-radius:5px;gap:12px}
+#live-config label{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+#live-config .live-seed{flex:1 1 250px;min-width:0}
+#live-config input,#live-config textarea,#live-config select{color:var(--ink);background:#fffaf0;cursor:text;padding:6px 8px;border:1px solid #67828a;border-radius:3px}
+#live-config select{font:inherit;min-height:40px;cursor:pointer}
+#live-camera{gap:6px;margin:0 0 12px}
+#live-camera input{max-width:9em;padding:6px;cursor:text}
+#live-camera button{padding:6px 10px}
+#live-config input{width:76px}
+#live-config #live-size{width:90px}
+#live-seed{font:16px/1.5 Consolas,monospace;flex:1 1 150px;max-width:100%;min-width:0;min-height:40px;resize:vertical}
+#live-error{color:var(--red);font-weight:600}
+#live-error:not(:empty){margin-bottom:10px}
+#live-views canvas{image-rendering:pixelated;cursor:default;aspect-ratio:129/64;max-height:300px}
+#live{scroll-margin-top:220px}
+#live-views .plot{overflow-x:auto}
+#live-views figure{min-width:0}
+#live-result .measure{margin-top:0}
+#live-rows p{font:15px/1.5 Consolas,monospace;overflow-wrap:anywhere;user-select:all;max-width:none}
+#live-rate{width:128px}
+#live-speed{min-width:4.5em}
+#live-run{min-width:5.2em}
+.pairTitle{padding:0 0 6px;font-size:14px}
+.pairTitle b{font:700 21px var(--serif)}
+.pairTitle span{color:var(--soft)}
+canvas{display:block;cursor:crosshair;width:100%;height:auto;aspect-ratio:65/32;box-shadow:0 0 0 1px var(--line)}
+.measure{margin:13px 0 10px;padding:12px 15px;background:#e3eae1;border-left:4px solid var(--teal)}
+.measure strong{font-size:18px;display:block}
+.measure p{font-size:14px;margin-top:2px}
+.measure button{background:#fffdf7}
+.reading{border-bottom:1px solid var(--line);padding:7px 0 12px}
+.reading small,footer,.note,details p{color:var(--soft);font-size:14px}
+.reading output{font-weight:600}
+.reading .flow{gap:6px}
+#arrows button{font-weight:600;min-width:40px;padding:6px 9px}
+#strip{font-family:Consolas,monospace;display:block;color:var(--teal);letter-spacing:.04em}
+.reading small{display:block}
+details{margin:15px 0}
+summary{cursor:pointer;font-weight:650;color:var(--teal)}
+details p{max-width:85ch;margin:6px 0}
+#identify{border-block:1px solid var(--teal);background:#fffdf7;padding:14px clamp(12px,2.5vw,26px);scroll-margin:10px}
+#identify summary{font:700 22px/1.4 var(--serif)}
+#identify p{max-width:90ch;color:var(--ink);font-size:16px}
+#identify h2{font:650 17px/1.5 system-ui;margin:20px 0 6px}
+#identify .flow{gap:7px}
+#identify .flow button{min-width:44px}
+#identify button[aria-pressed=true]{background:var(--ink);color:white}
+#identify .line{margin-top:14px}
+#identify .clue,#identify small{color:var(--soft);font-size:14px}
+#identify .study-links{border-top:1px solid var(--line);padding-top:13px;font-size:15px}
+#identify .study-links a{color:var(--teal)}
+.windows{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
+.windows figure{background:#eef2eb;padding:12px 14px;border-top:3px solid var(--teal)}
+.windows figure:last-child{background:#f6eddf;border-color:var(--red)}
+.windows figcaption{font-weight:650}
+.windows .strip{display:flex;gap:3px;margin:5px auto;justify-content:center}
+.windows .strip i{font:600 16px/1.8 Consolas,monospace;min-width:29px;text-align:center;border:1px solid #b4c2c0;background:white}
+.windows .strip .black{color:#fff;background:var(--ink);border-color:var(--ink)}
+.windows .strip .selected{box-shadow:inset 0 0 0 3px #e98a3f}
+.windows .observation{margin:13px 0}
+.windows footer{display:flex;gap:9px;justify-content:space-between;border-top:1px solid #c6d2cb;padding-top:6px;flex-wrap:wrap}
+.windows footer b{color:var(--ink)}
+#evidence-grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px;margin:10px 0}
+#evidence-grid button{font:600 15px/1.5 Consolas,monospace;padding:5px 2px}
+#evidence-grid span{display:block;font:14px/1.5 system-ui}
+#evidence-grid [data-extra]{border-color:var(--red);color:var(--red)}
+#evidence-grid button:disabled{opacity:1;border-style:dashed;color:var(--soft)}
+#trace-word{border-left:3px solid var(--teal);padding-left:12px}
+#possibilities{margin:12px 0}
+#identify #remaining{color:var(--teal);font-weight:650}
+#identify details{padding:10px 0;border-block:1px solid var(--line)}
+#identify details summary{font:650 16px/1.55 system-ui}
+nav{gap:18px;padding:12px 0 24px;border-top:1px solid var(--line)}
+@media(max-width:820px){
+ .windows{grid-template-columns:1fr}
+ .windows figure{display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:7px}
+ .windows footer{grid-column:1;align-self:start}
+ .windows .observation{grid-area:1/2/3/3;margin:0}
+ #evidence-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+ #views,#live-views{grid-template-columns:1fr;gap:12px}
+ #bits{grid-template-columns:repeat(4,1fr)}
+ #work{padding:13px}
+ #bits button{padding:6px 0;gap:3px}
+ #bits .cells{display:none}
+ .setup{gap:8px}
+ .setup .flow{gap:6px}
+ .setup input{width:125px}
+}
+@media(max-width:480px){
+ .windows figure{display:block}
+ .windows .observation{margin:9px auto}
+ header{font-size:14px}
+ .pairTitle b{font-size:18px}
+ #bits{gap:5px}
+ #bits .changed:after{font-size:11px;right:2px;top:0}
+ #work input{width:70px}
+ #work label{font-size:14px}
+ #work button{padding:6px 10px}
+ #work .presets button{padding:5px 7px}
+ .intro p{font-size:15px}
+}
+@media screen{
+ html.occ-demo main{display:grid;grid-template:46px minmax(0,1fr)/minmax(0,1fr);font-size:14px}
+ html.occ-demo #modes{margin:0;padding:0 14px;border-bottom:1px solid var(--desk-line)}
+ html.occ-demo #modes button{min-height:30px;font-size:13px;padding:4px 12px;border-radius:5px}
+ html.occ-demo #modes [aria-pressed=true]{color:var(--desk-accent);background:#183838;border-color:#29645d}
+ html.occ-demo #live-probe{margin-left:auto;line-height:1.35;color:var(--desk-dim);font-size:13px}
+ html.occ-demo #live-probe[data-inspect]{color:var(--desk-accent);font:600 15px Consolas,monospace}
+ html.occ-demo :is(#live,#lesson){display:grid;grid-template-columns:minmax(0,1fr) clamp(268px,21vw,322px);min-height:0;min-width:0}
+ html.occ-demo #live{grid-template-rows:auto minmax(0,1fr)}
+ html.occ-demo #lesson{grid-template-rows:minmax(0,1fr) auto auto auto}
+ html.occ-demo :is(#live-settings,#lesson-settings){grid-column:2;grid-row:1/-1;min-height:0;overflow:auto;
+   background:var(--desk-panel);border-left:1px solid var(--desk-line);padding:15px;scrollbar-width:thin}
+ html.occ-demo :is(#live-config,#live-camera){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px 9px;
+   padding:0;background:transparent;color:var(--desk-dim);margin:0;font-size:13px}
+ html.occ-demo #live-config label{display:grid;gap:4px;min-width:0}
+ html.occ-demo #live-config :is(.live-space,.live-seed,.live-width){grid-column:1/-1}
+ html.occ-demo #live-config .live-width{grid-template-columns:1fr 45%}
+ html.occ-demo #live-config :is(input,select,textarea),html.occ-demo #live-camera #live-center{
+   width:100%;min-width:0;max-width:none;background:var(--desk-bg);border-color:var(--desk-line);color:var(--desk-text);
+   font:600 15px/1.4 Consolas,monospace;min-height:36px;padding:6px 9px;border-radius:5px}
+ html.occ-demo #live-config select{font:500 14px system-ui}
+ html.occ-demo #live-config textarea{height:66px;font:15px/1.5 Consolas,monospace;letter-spacing:.05em}
+ html.occ-demo #live-controls{padding:9px 0 15px}
+ html.occ-demo #live-controls .flow,html.occ-demo #live-copy{width:100%}
+ html.occ-demo #live-camera{border-top:1px solid var(--desk-line);padding-top:15px;gap:8px}
+ html.occ-demo #live-camera label{align-self:center}
+ html.occ-demo #live-settings button{font-size:13px;padding:5px 7px;min-height:34px;line-height:1.3}
+ html.occ-demo #live-locate,html.occ-demo #live-home{grid-column:1/-1}
+ html.occ-demo #live-error{grid-area:1/1;color:var(--desk-warm);margin:0;padding:8px 14px}
+ html.occ-demo #live-error:empty{display:none}
+ html.occ-demo #live-result{grid-area:2/1;display:grid;grid-template-rows:minmax(0,1fr) auto auto;min-height:0;min-width:0}
+ html.occ-demo :is(#views,#live-views){grid-area:1/1;gap:1px;background:var(--desk-line);min-height:0}
+ html.occ-demo :is(#views,#live-views) figure{display:grid;grid-template-rows:42px minmax(0,1fr);
+   min-width:0;min-height:0;background:var(--desk-bg);overflow:hidden}
+ html.occ-demo .pairTitle{padding:0 14px;gap:4px;color:var(--desk-accent)}
+ html.occ-demo figure+figure .pairTitle{color:#87c7ff}
+ html.occ-demo .pairTitle b{font:650 17px system-ui}
+ html.occ-demo .pairTitle span{font-size:13px;color:var(--desk-dim)}
+ html.occ-demo #live-views .plot{position:relative;min-height:0;overflow:hidden;isolation:isolate;background:#101b27}
+ html.occ-demo #live-views .mesh{position:absolute;inset:0;pointer-events:none;opacity:var(--mesh-opacity,0);
+   background-image:repeating-linear-gradient(90deg,var(--mesh-color) 0 var(--mesh-line-x),transparent var(--mesh-line-x) var(--cell-x)),
+     repeating-linear-gradient(var(--mesh-color) 0 var(--mesh-line-y),transparent var(--mesh-line-y) var(--cell-y))}
+ html.occ-demo :is(#live-views,#views) canvas{min-width:0!important;min-height:0;width:100%;height:100%;
+   max-height:none;aspect-ratio:auto;box-shadow:none}
+ html.occ-demo #views .lesson-plot{overflow:hidden;min-height:0}
+ html.occ-demo #views canvas{transform-origin:top left;touch-action:pan-y;image-rendering:pixelated;
+   transform:translate(var(--pan-x,0),var(--pan-y,0)) scale(var(--zoom,1))}
+ html.occ-demo #views canvas:active{cursor:grabbing}
+ html.occ-demo #live-views canvas{cursor:grab;touch-action:none;user-select:none}
+ html.occ-demo #live-views canvas:active{cursor:grabbing}
+ html.occ-demo #live-views[data-inspect] .plot::before,html.occ-demo #live-views[data-inspect] .plot::after{
+   content:"";position:absolute;z-index:1;pointer-events:none;background:var(--cross-color,#eaf1f8aa)}
+ html.occ-demo #live-views[data-inspect] .plot::before{inset:0 auto 0 var(--cross-x);width:1px}
+ html.occ-demo #live-views[data-inspect] .plot::after{inset:var(--cross-y) 0 auto 0;height:1px}
+ html.occ-demo :is(#live-result,#lesson)>.measure{grid-area:2/1;margin:0;border:0;border-top:1px solid var(--desk-line);
+   padding:9px 15px;background:var(--desk-panel);gap:4px 12px}
+ html.occ-demo .measure strong{font:600 clamp(14px,1.16vw,18px)/1.55 system-ui;color:var(--desk-text)}
+ html.occ-demo .measure p{color:var(--desk-dim);font-size:13px}
+ html.occ-demo #live-window{font:600 14px Consolas,monospace;color:var(--desk-text)}
+ html.occ-demo #live-first{color:var(--desk-warm)}
+ html.occ-demo #live-rows,html.occ-demo #identify{grid-column:1;margin:0;border:0;border-top:1px solid var(--desk-line);
+   padding:7px 14px;max-height:25svh;overflow:auto;background:var(--desk-panel)}
+ html.occ-demo #live-rows{grid-row:3}
+ html.occ-demo #identify{grid-row:4}
+ html.occ-demo :is(#live-rows,#identify) summary{font:500 13px/1.4 system-ui;color:var(--desk-dim)}
+ html.occ-demo :is(#live-rows,#identify) p{color:var(--desk-text)}
+ html.occ-demo #work{background:transparent;padding:0;color:var(--desk-text)}
+ html.occ-demo #bits{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+ html.occ-demo #bits .cells{display:none}
+ html.occ-demo #bits .pattern{font-size:12px}
+ html.occ-demo #bits .changed:after{right:1px;top:0;font-size:10px}
+ html.occ-demo #work #number{font-size:16px;background:var(--desk-bg);color:var(--desk-text)}
+ html.occ-demo #lesson-settings .setup{border-top:1px solid var(--desk-line)}
+ html.occ-demo #lesson-settings .setup input{width:110px}
+ html.occ-demo #lesson .reading{grid-area:3/1;padding:8px 15px;border-bottom:0}
+ html.occ-demo #strip,html.occ-demo #identify #remaining{color:var(--desk-accent)}
+ html.occ-demo .windows figure{background:var(--desk-bg)}
+ html.occ-demo .windows .strip i{background:var(--desk-panel);color:var(--desk-dim)}
+ html.occ-demo .windows .strip .black{background:var(--desk-accent);color:var(--desk-bg)}
+ html.occ-demo:is(.occ-focus,.occ-fold) :is(#live-settings,#lesson-settings){display:none}
+ html.occ-demo:is(.occ-focus,.occ-fold) :is(#live,#lesson){grid-template-columns:minmax(0,1fr)}
+ html.occ-demo.occ-focus :is(#live-rows,#identify){display:none}
+}
+@media screen and (min-width:961px) and (max-height:760px){
+ html.occ-demo #live-settings{padding:11px 14px}
+ html.occ-demo #live-config{row-gap:7px}
+ html.occ-demo #live-config textarea{height:50px}
+ html.occ-demo #live-camera{padding-top:10px;gap:6px}
+ html.occ-demo #live-controls{padding:7px 0 10px}
+}
+@media screen and (max-width:960px),screen and (max-height:560px){
+ html.occ-demo main{display:block}
+ html.occ-demo #modes{padding:8px 10px}
+ html.occ-demo #live-probe{font-size:12px}
+ html.occ-demo :is(#live,#lesson){display:flex;flex-direction:column}
+ html.occ-demo :is(#live-settings,#lesson-settings){order:5;overflow:visible;border-left:0;border-top:1px solid var(--desk-line)}
+ html.occ-demo #live-result{display:flex;flex-direction:column}
+ html.occ-demo #live-result .measure{order:2}
+ html.occ-demo #live-rows{order:3}
+ html.occ-demo :is(#views,#live-views) figure{height:clamp(190px,42svh,355px)}
+ html.occ-demo .pairTitle{padding:0 8px}
+ html.occ-demo .pairTitle b{font-size:15px}
+ html.occ-demo .pairTitle span{font-size:12px}
+ html.occ-demo #live-views canvas{touch-action:pan-y}
+}
+@media print{
+ body{width:100%;background:white;font-size:13px;print-color-adjust:exact}
+ #views,#live-views{grid-template-columns:1fr 1fr}
+ #modes,#live-controls,#live-camera{display:none}
+ #live-views canvas{min-width:0!important}
+ header,.intro p,.setup button:not([aria-pressed]),.setup input,#work .presets,#apply,.measure button,nav,details,#csv,#arrows{display:none}
+ #bits{grid-template-columns:repeat(8,1fr)}
+ #views,#work{break-inside:avoid}
+}
+</style>
+<header><a href="index.html" id="home">← <b>OCC</b>　/　<span data-en="Computational experiments">计算实验</span></a>
+<button id="lang">English</button></header>
+<main>
+<div class="intro" data-explain>
+<div class="eyebrow" data-explain data-en="09　/　Cellular automata">09　/　元胞自动机</div>
+<h1 data-en="Change one rule. Which cell differs first?">改一条规则，哪一格先变？</h1>
+<p id="task" data-explain data-en="A uses Rule 90. Both start with one black cell. Predict what will change, then tap 010 below to flip its output in B.">A 固定为规则 90。先用单个黑格出发，预测下一行，再点下方的 010，翻转 B 在这种情况下的输出。</p>
+</div>
+<div class="flow" id="modes">
+<button id="lesson-toggle" aria-controls="lesson" aria-pressed="true" data-en="Lesson · infinite line">课例 · 无限直线</button>
+<button id="live-toggle" aria-controls="live" aria-pressed="false" data-en="Continuous run">连续推演</button>
+<span id="live-probe" data-demo-only></span>
+</div>
+<section id="live" hidden>
+<div id="live-settings">
+<div class="flow" id="live-config">
+<label class="live-space"><select id="live-boundary" aria-label="空间 / Space">
+<option value="line" data-en="Infinite line">无限直线</option>
+<option value="ring" data-en="Ring">环形</option>
+</select></label>
+<label><span data-en="Rule A">规则 A</span><input id="live-a" type="number" min="0" max="255" required></label>
+<label><span data-en="Rule B">规则 B</span><input id="live-b" type="number" min="0" max="255" required></label>
+<label class="live-width"><span id="live-size-label"></span><input id="live-size" type="number" min="1" max="2048" required></label>
+<label class="live-seed"><span data-en="Seed · 0/1">种子 · 0/1</span><textarea id="live-seed" rows="1" spellcheck="false" required></textarea></label>
+</div>
+<div class="line setup" id="live-controls">
+<div class="flow">
+<button id="live-run" class="primary"></button>
+<button id="live-step" data-en="Step">单步</button>
+<button id="live-reset" data-en="Reset to row 0">重置到第 0 行</button>
+<button id="live-copy" data-en="Use lesson settings">沿用课例规则和种子</button>
+</div>
+<div class="flow" data-dock-speed>
+<label for="live-rate" data-en="Speed">速度</label>
+<input id="live-rate" type="range" min="1" max="30">
+<output id="live-speed" for="live-rate"></output>
+</div>
+</div>
+<div id="live-camera" class="flow">
+<label for="live-center" data-en="Center x">中心 x</label>
+<input type="number" step="1" required id="live-center">
+<button id="live-left" data-en="← Pan left">← 左移</button>
+<button id="live-right" data-en="Pan right →">右移 →</button>
+<button id="live-in" data-en="Zoom in">放大</button>
+<button id="live-out" data-en="Zoom out">缩小</button>
+<button id="live-home" data-en="Reset view">重置视图</button>
+<button id="live-locate" hidden data-en="Center on first difference">对准首差位置</button>
+</div>
+</div>
+<p id="live-error" role="alert"></p>
+<div id="live-result">
+<div class="line measure">
+<div><strong id="live-metric"></strong><p id="live-first"></p></div>
+<div><b id="live-window"></b><p id="live-key"></p></div>
+</div>
+<div id="live-views">
+<figure><figcaption class="pairTitle"><b id="live-title-a"></b><span id="live-count-a"></span></figcaption>
+<div class="plot"><canvas id="live-plot-a"></canvas><span class="mesh" aria-hidden="true"></span></div></figure>
+<figure><figcaption class="pairTitle"><b id="live-title-b"></b><span id="live-count-b"></span></figcaption>
+<div class="plot"><canvas id="live-plot-b"></canvas><span class="mesh" aria-hidden="true"></span></div></figure>
+</div>
+<details id="live-rows">
+<summary data-en="Current row in view · copy the bits">当前行窗口 · 复制二进制数据</summary>
+<b>A</b><p id="live-bits-a"></p>
+<b>B</b><p id="live-bits-b"></p>
+</details>
+</div>
+</section>
+<div id="lesson">
+<div id="lesson-settings">
+<section id="work">
+<div class="line">
+<form class="flow" id="editor">
+<label id="ruleLabel" for="number" data-en="B · Rule">B · 规则编号</label>
+<input type="number" min="0" max="255" step="1" id="number" value="90" required>
+<button id="apply" data-en="Apply">应用</button>
+</form>
+<div class="flow presets">
+<button id="base" data-en="Copy A">与 A 相同</button>
+<button id="flip" data-en="Only flip 111">只改 111</button>
+<button id="reset" data-en="Reset">重置实验</button></div>
+</div>
+<div id="bits"></div>
+<p class="key" data-explain data-en="Top to bottom · left, center, right → new center → uses in B. Tap a column to toggle. Δ marks an edit relative to A.">从上到下看，左、中、右三格 → 新的中格 → B 使用次数。点任意一列切换输出，Δ 标出与 A 不同的规则。</p>
+</section>
+<div class="line setup">
+<div class="flow">
+<span data-en="Starting cells">初始三格</span>
+<div class="flow" id="seed"><button>0</button><button>1</button><button>0</button></div>
+<button id="one" data-en="Single">单格</button><button id="three" data-en="Triple">三连格</button>
+</div>
+<div class="flow">
+<label for="limit" data-en="Last row">算到第</label>
+<input type="range" min="1" max="31" id="limit" value="31">
+<output for="limit" id="until"></output>
+</div>
+</div>
+</div>
+<div id="views">
+<figure><figcaption class="pairTitle"><b data-en="A　Rule 90">A　规则 90</b><span id="countA"></span></figcaption>
+<div class="lesson-plot"><canvas id="A" width="1040" height="512" tabindex="0"></canvas></div></figure>
+<figure><figcaption class="pairTitle"><b id="nameB"></b><span id="countB"></span></figcaption>
+<div class="lesson-plot"><canvas id="B" width="1040" height="512" tabindex="0"></canvas></div></figure>
+</div>
+<div class="line measure">
+<div role="status"><strong id="metric"></strong><p id="first"></p></div>
+<button id="jump" data-en="Locate first difference">定位首次分歧</button>
+<button id="extend" hidden data-en="Keep the start and check row 2">保持初态，观察第 2 行</button>
+<button id="hint" hidden data-en="Find a distinguishing start">寻找能区分它们的初态</button>
+</div>
+<div class="line reading">
+<div><output id="inspect"></output>
+<output id="strip"></output>
+<small data-explain data-en="Tap a plot or use its arrow keys. The frame marks the selected cell and its parents. Orange slashes show differences.">点击图中任意一格或用方向键追踪。方框标记选中格及上一行的来源，橙色斜线标记差异。</small></div>
+<div class="flow" id="arrows"><button>←</button><button>↑</button><button>↓</button><button>→</button></div>
+<button id="csv" data-en="Export rows · CSV">导出逐行数据 CSV</button></div>
+<details id="identify">
+<summary data-en="Inferring a rule from its pattern">从图案反推规则</summary>
+<p data-explain data-en="If the label on A were hidden, which of the 256 rules could have drawn this pattern? Each observation tells us what one three-cell input produces. Black is 1 and white is 0.">假如遮住 A 的规则编号，256 条规则中，有多少条能画出同样的图案？每观察一个位置，就能知道上一行的三格输入对应什么输出。黑格记为 1，白格记为 0。</p>
+<h2 data-explain data-en="1　Start with one black cell, then design a second trial">1　先观察单个黑格，再设计补充实验</h2>
+<p data-explain data-en="I and II show two successive updates from 010. For III, choose the three starting cells and update once. Can you settle all eight outputs?">图Ⅰ和图Ⅱ从 010 出发，连续更新两次。图Ⅲ只更新一次。怎样安排图Ⅲ的初始三格，才能确定全部八项输出？</p>
+<div class="flow"><span id="extra-label" data-en="III · Start">图Ⅲ · 初始三格</span>
+  <div id="extra-seed" class="flow" role="group" aria-labelledby="extra-label"><button>0</button><button>1</button><button>0</button></div>
+  <small data-explain data-en="Tap to flip a cell here and in the plots above. Other cells start white.">点击数字切换黑白，上方实验同步更新。其余格起初均为白色。</small></div>
+<div class="windows" id="windows"></div>
+<p data-explain class="clue" data-en="Each panel shows x = −2 to 2 before and after the update. Outside each upper strip the cells are white. Counts include all earlier panels.">每幅图从左至右为 x＝−2 至 2，上排是更新前，下排是更新后。这里每幅图上排两端以外都是白格。统计数逐幅累积。</p>
+<h2 data-explain data-en="2　Which inputs have we seen?">2　哪些输入已经出现？</h2>
+<p data-explain data-en="Select a known entry to trace its first use in A. A question mark means the three observations leave this output undetermined.">选择已知的输入，在图中查看 A 第一次使用它的位置。问号表示根据这三幅图还无法确定该项输出。</p>
+<div id="evidence-grid"></div>
+<p role="status" id="trace-word"></p>
+<h2 data-explain data-en="3　Test a rule that fits the observations">3　检验符合观察结果的规则</h2>
+<p role="status" id="remaining"></p><div id="possibilities" class="flow"></div>
+<p id="checked-rule"></p>
+<button id="go-difference" hidden data-en="Inspect the later difference">查看后续差异</button>
+<p data-explain class="clue" data-en="Select a number to use it as B. The plots follow the start in III and the row limit above. Only the three panels count towards the list here.">点选编号可将它设为规则 B。上方大图按图Ⅲ的初态和原有行数演化。这里的候选列表只依据图Ⅰ至图Ⅲ。</p>
+<details data-explain><summary data-en="Why does observing a single black start longer leave several rules?">为何从一个黑格出发，观察再久也无法唯一确定规则？</summary>
+<p data-explain data-en="Rule 90 produces black exactly when the two outside cells differ. Every black cell in row n + 1 has a black parent one place away in row n. At the start only x = 0 is black. Each step changes both parities, so x and n always have the same parity at a black cell.">规则 90 在左右邻格颜色不同时才生成黑格。因此，第 n＋1 行的每个黑格，都能在第 n 行找到一个横坐标相差 1 的黑格。起初只有原点为黑色。每前进一步，行号与横坐标的奇偶性同时改变，所以黑格的横坐标始终与行号同奇偶。</p>
+<p data-explain data-en="No two black cells can be adjacent. Inputs 011, 110 and 111 never occur. The other five all occur in I and II. Any rule matching these five entries starts on the same row and produces the same next row whenever the current rows agree. By induction it agrees forever on this start.">同一行不可能有相邻的黑格，因而 011、110、111 永远不会出现。另外五种输入在前两次更新中都已出现。只要一条规则在这五项上的输出相同，它与规则 90 从同一初态出发，每当本行相同，下一行也相同。由数学归纳法可知，两幅图将逐行重合。</p>
+<p data-explain data-en="Each unobserved output can be either 0 or 1, leaving 2³ = 8 rules. An additional start of 111 reads 011, 111 and 110 at x = −1, 0 and 1. All eight outputs are now known.">余下三项输出都可独立取 0 或 1，因此共有 2³＝8 条规则符合单点实验。在补充实验中取 111，横坐标 −1、0、1 处恰好分别读到 011、111、110。至此八项输出全部确定。</p>
+</details>
+<div data-explain class="flow"><button id="append-evidence" data-en="Add observations to my notes">将观察结果写入记录</button><span id="evidence-message" role="status"></span></div>
+<div data-explain class="line study-links">
+<a id="identify-paper" href="index.html#investigation/rules" target="_blank" rel="noopener" data-en="Printable investigation">纸笔探究单</a>
+<a id="identify-code" href="editor.html#investigation/rules" target="_blank" rel="noopener" data-en="Edit and run the code">编辑并运行代码</a>
+<a id="identify-note" href="index.html#methods/induction" target="_blank" rel="noopener" data-en="Mathematical induction">数学归纳法</a>
+</div>
+</details>
+<details data-explain>
+<summary data-en="How do the eight switches become a rule number?">八个开关怎样组成规则编号？</summary>
+<p data-en="Each cell reads its left neighbor, itself and its right neighbor from the previous row. All cells update together. Black is 1 and white is 0. The eight outputs from 111 to 000 have weights 128, 64, 32, 16, 8, 4, 2, 1. Add the weights of the 1s.">每格读取上一行的左邻、自己和右邻，所有格同步更新。黑为 1，白为 0。从 111 到 000，八个输出的权值依次为 128、64、32、16、8、4、2、1。把输出为 1 的权值相加。</p>
+<p id="equation"></p>
+<p data-en="The line is infinite. Only three sites at x = −1, 0, 1 may start black. The rest start white and evolve too. The plot counts only x = −32…32. Time n runs down from 0, x grows to the right. Use counts include one lookup per visible site per update. The CSV seed code is 4 × left + 2 × center + right.">在无限直线上，初始只有 x = −1、0、1 三格可设为黑，其余从白色开始，也参与演化。图中只统计 x = −32 到 32。时间 n 从第 0 行向下增加，x 向右为正。每更新一行，每个可见位置查表一次。CSV 的初态编码为 4 × 左 ＋ 2 × 中 ＋ 右。</p>
+</details>
+<div id="record"></div>
+</div>
+</main>
+<footer><nav>
+<a id="sheet" href="index.html#teach/rules" data-en="Worksheet">课堂记录单</a>
+<a id="note" href="index.html#note/rules" data-en="Journal">数学札记</a>
+<a id="concept" href="index.html#concepts/truthTable" data-en="Truth tables">真值表</a>
+<a id="triangle" href="sierpinski-lab.html" data-en="Compare with Pascal’s triangle">回到杨辉三角对照</a>
+</nav></footer>
+<script id="rules-model">
+"use strict";
+const Rules=(()=>{
+  const radius=32, width=2*radius+1;
+  const initial={version:"occ-rules-1",rule:90,seed:2,limit:31,row:1,x:0};
+  /** @param {string} hash */
+  function entry(hash){
+    if(hash==="#trial-single"||hash==="#trial-triple")
+      return {...initial,rule:218,seed:hash==="#trial-single"?2:7};
+    return {...initial};
+  }
+  /** @param {unknown} input @param {object} shape @returns {input is Record<string,unknown>} */
+  function record(input,shape){
+    return input!==null && typeof input==="object" && !Array.isArray(input) &&
+      Reflect.ownKeys(input).length===Object.keys(shape).length &&
+      Object.keys(shape).every(k=>Object.hasOwn(input,k));
+  }
+  /** @param {unknown} v @param {number} min @param {number} max @returns {v is number} */
+  function integer(v,min,max){
+    return typeof v==="number"&&Number.isInteger(v)&&v>=min&&v<=max;
+  }
+  /** @param {unknown} input */
+  function validate(input){
+    if(!record(input,initial)) throw new TypeError("Invalid rule record");
+    const {version,rule,seed,limit,row,x}=input;
+    if(version!==initial.version||!integer(rule,0,255)||!integer(seed,0,7)||
+      !integer(limit,1,31)||!integer(row,0,limit)||!integer(x,-radius,radius))
+      throw new RangeError("Invalid rule settings");
+    return {version,rule,seed,limit,row,x};
+  }
+  /** @param {number} word */
+  const bits=word=>word.toString(2).padStart(3,"0");
+  /** @param {number} rule @param {number} word */
+  const output=(rule,word)=>(rule>>word)&1;
+  /** @param {number} rule @param {number} seed @param {number} limit */
+  function run(rule,seed,limit){
+    if(!integer(rule,0,255)||!integer(seed,0,7)||!integer(limit,1,31))
+      throw new RangeError("Invalid rule settings");
+    const rows=[new Uint8Array(width)], words=[new Uint8Array(width)],counts=new Uint16Array(8);
+    for(let i=0;i<3;i++)rows[0][radius-1+i]=output(seed,2-i);
+    // At step n, the three seed sites can influence only |x| <= n+1.
+    // Beyond this interval an infinite uniform background can itself change.
+    let outside=0;
+    for(let n=1;n<=limit;n++){
+      const prev=rows[n-1], row=new Uint8Array(width), read=new Uint8Array(width);
+      for(let i=0;i<width;i++){
+        const w=4*(prev[i-1]??outside)+2*prev[i]+(prev[i+1]??outside);
+        read[i]=w;
+        counts[w]++;
+        row[i]=output(rule,w);
+      }
+      rows.push(row);
+      words.push(read);
+      outside=output(rule,outside?7:0);
+    }
+    return {rows,words,counts};
+  }
+  /** @param {number} rule @param {number} seed @param {number} limit */
+  function compare(rule,seed,limit){
+    const A=run(90,seed,limit), B=run(rule,seed,limit);
+    const totals=[];
+    let first=null, differences=0;
+    for(let n=0;n<=limit;n++){
+      let a=0,b=0,diff=0;
+      for(let i=0;i<width;i++){
+        a+=A.rows[n][i];
+        b+=B.rows[n][i];
+        if(A.rows[n][i]!==B.rows[n][i]){
+          diff++;
+          if(!first) first={row:n,x:i-radius,word:A.words[n][i]};
+        }
+      }
+      differences+=diff;
+      totals.push([n,a,b,diff]);
+    }
+    return {A,B,totals,first,differences};
+  }
+  /** @param {number} rule */
+  function witness(rule){
+    if(!integer(rule,0,255)) throw new RangeError("Invalid rule");
+    for(let word=7;word>=0;word--)
+      if(output(rule,word)!==output(90,word))return word;
+    return null;
+  }
+  /** @param {number} rule @param {number} seed @param {number} limit */
+  function csv(rule,seed,limit){
+    const data=compare(rule,seed,limit);
+    return ["rule_A,rule_B,seed_code,x_min,x_max,n,A_ones,B_ones,different",
+      ...data.totals.map(row=>[90,rule,seed,-radius,radius,...row].join(","))].join("\r\n")+"\r\n";
+  }
+  // Each observation fixes exactly one entry in the local rule table.
+  /** @param {number} seed */
+  function identify(seed){
+    const single=run(90,2,2),extra=run(90,seed,1);
+    /** @type {Map<number,{value:number,stage:number,x:number}>} */
+    const seen=new Map();
+    const stages=[single,single,extra].map((data,i)=>{
+      const row=i===1?2:1;
+      for(let x=-2;x<=2;x++){
+        const word=data.words[row][radius+x];
+        if(!seen.has(word))seen.set(word,{value:data.rows[row][radius+x],stage:i,x});
+      }
+      const candidates=Array.from({length:256},(_,n)=>n).filter(rule=>{
+        for(const [word,{value}] of seen)if(output(rule,word)!==value)return false;
+        return true;
+      });
+      const strip=(/** @type {number} */ n)=>data.rows[n].slice(radius-2,radius+3).join("");
+      return {count:seen.size,candidates,before:strip(row-1),after:strip(row)};
+    });
+    return {stages,seen};
+  }
+  const liveInitial={version:"occ-rules-live-1",ruleA:90,ruleB:218,seed:"111",size:129,speed:8};
+  const lineInitial={...liveInitial,boundary:"line",center:0};
+  const historySize=64;
+  const centerLimit=Number.MAX_SAFE_INTEGER-4096;
+  const historyBudget=32*1024*1024;
+  /** @param {string} seed */
+  function seedSpan(seed){
+    const origin=Math.floor(seed.length/2),first=seed.indexOf("1");
+    const start=Math.floor((first-origin)/8),end=Math.floor((seed.lastIndexOf("1")-origin)/8);
+    return {origin,first,start,length:first<0?0:end-start+1};
+  }
+  /** @param {unknown} input */
+  function validateLive(input){
+    if(!record(input,liveInitial)&&!record(input,lineInitial))throw new TypeError("Invalid setup");
+    const {version,ruleA,ruleB,seed,size,speed}=input;
+    if(version!==liveInitial.version)throw new TypeError("Invalid setup");
+    if(!integer(ruleA,0,255)||!integer(ruleB,0,255))throw new RangeError("Invalid ring rules");
+    if(!integer(size,1,2048))throw new RangeError("Invalid ring size");
+    if(typeof seed!=="string"||!seed.length||/[^01]/.test(seed))throw new RangeError("Invalid ring seed");
+    if(!integer(speed,1,30))throw new RangeError("Invalid ring speed");
+    if(Object.hasOwn(input,"boundary")){
+      const {boundary,center}=input;
+      if(boundary!=="line"||!integer(center,-centerLimit,centerLimit))throw new RangeError("Invalid center");
+      return {version,ruleA,ruleB,seed,size,speed,boundary,center};
+    }
+    if(seed.length>size)throw new RangeError("Seed exceeds ring size");
+    return {version,ruleA,ruleB,seed,size,speed};
+  }
+  // Byte j holds the deviations at x = 8(start+j) … 8(start+j)+7, low bit first.
+  /** @typedef {{start:number,bits:Uint8Array,background:number}} Tape */
+  /** @param {number} length */
+  function lineStorage(length){
+    try{return new Uint8Array(length);}
+    catch{throw new RangeError("Line allocation failed");}
+  }
+  /** @param {string} seed @returns {Tape} */
+  function lineSeed(seed){
+    const {origin,first,start,length}=seedSpan(seed);
+    const bits=lineStorage(length);
+    for(let i=first;i>=0;i=seed.indexOf("1",i+1)){
+      const offset=i-origin-8*start;
+      bits[Math.floor(offset/8)]|=1<<(offset&7);
+    }
+    return {start,bits,background:0};
+  }
+  /** @param {Tape} tape @param {number} x */
+  function bitAt(tape,x){
+    const block=Math.floor(x/8)-tape.start;
+    return tape.background^(((tape.bits[block]??0)>>(x&7))&1);
+  }
+  // Ten adjacent input bits determine an entire output byte including its edges.
+  /** @param {number} rule */
+  function byteRule(rule){
+    const table=new Uint8Array(1024);
+    for(let word=0;word<1024;word++)for(let i=0;i<8;i++){
+      const v=word>>i;
+      table[word]|=output(rule,4*(v&1)+(v&2)+((v>>2)&1))<<i;
+    }
+    return table;
+  }
+  /** @param {Tape} previous @param {Uint8Array} table @returns {Tape} */
+  function evolve(previous,table){
+    const {bits,start}=previous, mask=previous.background?1023:0;
+    const background=table[mask]&1, fill=background?255:0;
+    if(!bits.length)return {start:0,bits,background};
+    if(!Number.isSafeInteger(8*(start-1))||!Number.isSafeInteger(8*(start+bits.length+1)))
+      throw new RangeError("Line precision limit");
+    const next=lineStorage(bits.length+2);
+    let left=next.length,right=-1;
+    for(let i=-1;i<=bits.length;i++){
+      const raw=((bits[i-1]??0)>>7)|((bits[i]??0)<<1)|(((bits[i+1]??0)&1)<<9);
+      const value=table[raw^mask]^fill;
+      if(value){
+        next[i+1]=value;
+        if(right<0)left=i+1;
+        right=i+1;
+      }
+    }
+    if(right<0)return {start:0,bits:new Uint8Array(0),background};
+    let active=next.subarray(left,right+1);
+    if(active.length*2<next.length){
+      const compact=lineStorage(active.length);
+      compact.set(active);
+      active=compact;
+    }
+    return {start:start+left-1,bits:active,background};
+  }
+  const popcount=Uint8Array.from({length:256},(_,n)=>n.toString(2).split("1").length-1);
+  /** @param {Tape} a @param {Tape} b */
+  function lineDifference(a,b){
+    if(a.background!==b.background)return {count:Infinity,x:null};
+    let i=0,j=0,count=0,x=null;
+    while(i<a.bits.length||j<b.bits.length){
+      const l=i<a.bits.length?a.start+i:Infinity, r=j<b.bits.length?b.start+j:Infinity;
+      const d=(l<=r?a.bits[i++]:0)^(r<=l?b.bits[j++]:0);
+      if(d&&x===null)x=8*Math.min(l,r)+31-Math.clz32(d&-d);
+      count+=popcount[d];
+    }
+    return {count,x};
+  }
+  /** @param {typeof lineInitial} settings */
+  function lineStream(settings){
+    const aTable=byteRule(settings.ruleA),bTable=byteRule(settings.ruleB);
+    /** @type {Tape[]} */
+    const aHistory=[lineSeed(settings.seed)];
+    /** @type {Tape[]} */
+    const bHistory=[aHistory[0]];
+    /** @param {number} i */
+    function pairBytes(i){
+      const a=aHistory[i].bits.buffer,b=bHistory[i].bits.buffer;
+      return a.byteLength+(a===b?0:b.byteLength);
+    }
+    let from=0,retainedBytes=pairBytes(0);
+    function dropOldest(){
+      const i=from%historySize;
+      retainedBytes-=pairBytes(i);
+      delete aHistory[i];
+      delete bHistory[i];
+      from++;
+    }
+    /** @param {number} size */
+    const buffer=size=>Array.from({length:historySize},()=>lineStorage(size));
+    let A=buffer(settings.size),B=buffer(settings.size);
+    let row=0,globalDelta=0,differences=0n,infinite=false,onesA=0,onesB=0,delta=0;
+    /** @type {{row:number,x:number|null,word:number}|null} */
+    let first=null;
+    /** @param {number} n */
+    function project(n){
+      const index=n%historySize,a=aHistory[index],b=bHistory[index];
+      const lo=settings.center-Math.floor(settings.size/2);
+      onesA=onesB=delta=0;
+      for(let i=0;i<settings.size;i++){
+        const av=bitAt(a,lo+i),bv=bitAt(b,lo+i);
+        A[index][i]=av;
+        B[index][i]=bv;
+        onesA+=av;
+        onesB+=bv;
+        delta+=av^bv;
+      }
+    }
+    project(0);
+    /** @param {number} center @param {number} size */
+    function view(center,size){
+      if(!integer(center,-centerLimit,centerLimit))throw new RangeError("Invalid center");
+      if(!integer(size,1,2048))throw new RangeError("Invalid ring size");
+      if(settings.size!==size){
+        const a=buffer(size),b=buffer(size);
+        settings.size=size;
+        A=a;
+        B=b;
+      }
+      settings.center=center;
+      for(let n=from;n<=row;n++)project(n);
+    }
+    function step(){
+      if(row>=centerLimit)throw new RangeError("Line precision limit");
+      const prev=row%historySize, next=(row+1)%historySize,old=aHistory[prev];
+      const a=evolve(old,aTable),b=evolve(bHistory[prev],bTable);
+      const {count,x}=lineDifference(a,b);
+      globalDelta=count;
+      if(count===Infinity)infinite=true;
+      else differences+=BigInt(count);
+      if(!first&&count){
+        const word=x===null?7*old.background:4*bitAt(old,x-1)+2*bitAt(old,x)+bitAt(old,x+1);
+        first={row:row+1,x,word};
+      }
+      if(row+1-from===historySize)dropOldest();
+      aHistory[next]=a;
+      bHistory[next]=b;
+      retainedBytes+=pairBytes(next);
+      // The budget can evict older pairs, never either half of the current pair.
+      while(from<row+1&&retainedBytes>historyBudget)dropOldest();
+      project(++row);
+    }
+    function stats(){
+      const i=row%historySize;
+      const total=differences<=Number.MAX_SAFE_INTEGER?Number(differences):String(differences);
+      return {row,from,retainedBytes,onesA,onesB,delta,globalDelta,first,
+        differences:infinite?Infinity:total,backgroundA:aHistory[i].background,backgroundB:bHistory[i].background};
+    }
+    return {settings,get A(){return A},get B(){return B},step,stats,view};
+  }
+  /** @param {Uint8Array} row @param {number} i */
+  function ringWord(row,i){
+    return 4*(row[i-1]??row[row.length-1])+2*row[i]+(row[i+1]??row[0]);
+  }
+  /** @param {unknown} input */
+  function stream(input){
+    const settings=validateLive(input);
+    if(settings.boundary==="line")return lineStream(settings);
+    const {size,ruleA,ruleB,seed}=settings, center=Math.floor(size/2);
+    const buffer=()=>Array.from({length:historySize},()=>new Uint8Array(size));
+    const A=buffer(),B=buffer();
+    const offset=center-Math.floor(seed.length/2);
+    let onesA=0;
+    for(let i=0;i<seed.length;i++){
+      A[0][offset+i]=B[0][offset+i]=Number(seed[i]);
+      onesA+=Number(seed[i]);
+    }
+    let row=0,onesB=onesA,delta=0,differences=0;
+    /** @type {{row:number,x:number,word:number}|null} */
+    let first=null;
+    function step(){
+      const prev=row%historySize, next=(row+1)%historySize;
+      const a=A[prev],b=B[prev],newA=A[next],newB=B[next];
+      onesA=onesB=delta=0;
+      for(let i=0;i<size;i++){
+        const word=ringWord(a,i);
+        newA[i]=output(ruleA,word);
+        newB[i]=output(ruleB,ringWord(b,i));
+        onesA+=newA[i];
+        onesB+=newB[i];
+        if(newA[i]!==newB[i]){
+          delta++;
+          if(!first)first={row:row+1,x:i-center,word};
+        }
+      }
+      row++;
+      differences+=delta;
+    }
+    function stats(){
+      return {row,from:Math.max(0,row-historySize+1),onesA,onesB,delta,differences,first};
+    }
+    return {settings,A,B,step,stats};
+  }
+  return {initial,entry,radius,width,validate,bits,output,run,compare,witness,csv,identify,
+    liveInitial,lineInitial,centerLimit,historySize,historyBudget,validateLive,stream};
+})();
+</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+let preset=Rules.entry(location.hash), state={...preset}, result;
+let english=new URLSearchParams(location.search).get("lang")==="en";
+const t=(zh,en)=>english?en:zh;
+const captions=Array.from(document.querySelectorAll("[data-en]"),el=>[el,el.textContent]);
+const seeds=Array.from($("seed").children);
+const additional=Array.from($("extra-seed").children);
+let selectedInput=5;
+const arrows=Array.from($("arrows").children);
+const moves={ArrowLeft:[0,-1],ArrowUp:[-1,0],ArrowDown:[1,0],ArrowRight:[0,1]};
+const switches=[];
+const validateExperiment=Rules.validate;
+function readExperiment(){return {...state}}
+function restoreExperiment(data){
+  state=validateExperiment(data);
+  render();
+}
+function change(patch){restoreExperiment({...state,...patch})}
+function experimentEvidence(translate=t){
+  const {rule,seed,limit}=state;
+  const {first,differences}=result;
+  const setup="90 ↔ "+rule+" · "+Rules.bits(seed)+" · n=0…"+limit+" · x=−32…32";
+  return setup+translate(" · 差异 "," · Differences ")+differences+
+    (first?translate(" · 首次 "," · First ")+"n="+first.row+", x="+first.x+" ("+Rules.bits(first.word)+")":"");
+}
+let live=null, timer=null, liveError="", stopReason="";
+let printing=false,ringCamera=null,drag=null,probe=null;
+const desk=()=>!printing&&document.documentElement.classList?.contains("occ-demo");
+const onLine=()=>$("live-boundary").value==="line";
+const plots=["a","b"].map(id=>{
+  const canvas=$("live-plot-"+id);
+  return {id,canvas,ctx:canvas.getContext("2d"),image:null};
+});
+function readSetup(){
+  if($("live").hidden)return readExperiment();
+  const raw=$("live-seed").value;
+  return Rules.validateLive({
+    version:Rules.liveInitial.version,ruleA:$("live-a").valueAsNumber,ruleB:$("live-b").valueAsNumber,
+    seed:raw.replace(/\s/g,""),size:$("live-size").valueAsNumber,speed:$("live-rate").valueAsNumber,
+    ...(onLine()?{boundary:"line",center:$("live-center").valueAsNumber}:{})
+  });
+}
+function restoreSetup(value){
+  if(value?.version===Rules.liveInitial.version){
+    showLive(true,Rules.validateLive(value));
+  }else{
+    restoreExperiment(value);
+    showLive(false);
+  }
+}
+function showLive(active,config){
+  if(!active)pause();
+  clearProbe();
+  $("live").hidden=!active;
+  $("lesson").hidden=$("task").hidden=active;
+  $("lesson-toggle").setAttribute("aria-pressed",String(!active));
+  $("live-toggle").setAttribute("aria-pressed",String(active));
+  if(active){
+    if(config||(!live&&!liveError))setLive(config||Rules.lineInitial);
+    else renderLive();
+  }else if(result){draw("A");draw("B")}
+}
+function setLive(config){
+  $("live-boundary").value=config.boundary||"ring";
+  $("live-center").value=config.center??0;
+  $("live-a").value=config.ruleA;
+  $("live-b").value=config.ruleB;
+  $("live-seed").value=config.seed;
+  $("live-size").value=config.size;
+  $("live-rate").value=config.speed;
+  resetLive();
+}
+function resetLive(){
+  pause();
+  clearProbe();
+  ringCamera=null;
+  liveError=stopReason="";
+  try{live=Rules.stream(readSetup());}
+  catch(error){live=null;liveError=error.message;}
+  renderLive();
+}
+function changeView(){
+  if(!live)return resetLive();
+  if(!onLine()){
+    const center=$("live-center").valueAsNumber;
+    if(Number.isSafeInteger(center))setView(center,camera().size);
+    return;
+  }
+  try{
+    live.view($("live-center").valueAsNumber,$("live-size").valueAsNumber);
+    liveError=stopReason;
+  }catch(error){
+    pause();
+    liveError=error.message;
+  }
+  renderLive();
+}
+function setView(center,size){
+  if(live&&!onLine()){
+    const width=live.settings.size;
+    ringCamera={size:Math.max(1,Math.min(width,size)),center:wrap(center,width)};
+    $("live-center").value=ringCamera.center;
+    renderLive();
+    return;
+  }
+  $("live-center").value=Math.max(-Rules.centerLimit,Math.min(Rules.centerLimit,center));
+  $("live-size").value=Math.max(1,Math.min(2048,size));
+  changeView();
+}
+function labelRun(){
+  $("live-run").textContent=timer===null?t("运行","Run"):t("暂停","Pause");
+  $("live-run").setAttribute("aria-pressed",String(timer!==null));
+  $("live-speed").textContent=$("live-rate").value+t(" 行/秒"," rows/s");
+}
+function pause(){
+  if(timer!==null)window.clearInterval(timer);
+  timer=null;
+  labelRun();
+}
+function advance(){
+  try{live.step();}
+  catch(error){
+    pause();
+    liveError=stopReason=error.message;
+  }
+  renderLive();
+}
+function play(){
+  pause();
+  if(live&&!$("live").hidden)timer=window.setInterval(advance,1000/$("live-rate").valueAsNumber);
+  labelRun();
+}
+function wrap(x,width){
+  const middle=Math.floor(width/2);
+  return ((x%width+middle+width)%width)-middle;
+}
+function camera(){
+  const ring=live&&!onLine();
+  const {size,center=0}=ring&&desk()&&ringCamera?ringCamera:live?.settings||Rules.lineInitial;
+  const width=ring?live.settings.size:0;
+  const left=center-Math.floor(size/2);
+  const lo=ring?wrap(left,width):left;
+  const offset=ring?lo+Math.floor(width/2):0;
+  return {size,center,lo,offset,width};
+}
+function homeView(){
+  setView(0,!onLine()&&live?live.settings.size:Rules.lineInitial.size);
+}
+function clearProbe(){
+  drag=probe=null;
+  $("live-views").toggleAttribute("data-inspect",false);
+  $("live-probe").toggleAttribute("data-inspect",false);
+  $("live-probe").textContent=t("拖动平移 · 滚轮缩放 · 双击复位","Drag to pan · Scroll to zoom · Double-click to reset");
+}
+function inspectLive(){
+  if(!probe||!live||!desk())return;
+  const {size,lo,offset,width}=camera(),{from,row}=live.stats();
+  const col=Math.floor(probe.px*size),height=plots[0].canvas.height;
+  const n=from+Math.floor(probe.py*height);
+  const x=width?wrap(lo+col,width):lo+col;
+  const i=width?(offset+col)%width:col,index=n%Rules.historySize;
+  const host=$("live-views");
+  host.style.setProperty("--cross-x",100*(col+.5)/size+"%");
+  host.style.setProperty("--cross-y",100*(n-from+.5)/height+"%");
+  host.toggleAttribute("data-inspect",true);
+  $("live-probe").toggleAttribute("data-inspect",true);
+  $("live-probe").textContent="x="+x+"　"+(n<=row?"n="+n+"　A "+live.A[index][i]+"　B "+live.B[index][i]:
+    t("尚未推演","Not computed yet"));
+}
+function bindPlot(canvas){
+  const enabled=()=>desk()&&live&&!$("live").hidden;
+  const fraction=x=>Math.max(0,Math.min(1-Number.EPSILON,x));
+  function read(e){
+    const box=canvas.getBoundingClientRect();
+    probe={px:fraction((e.clientX-box.left)/box.width),py:fraction((e.clientY-box.top)/box.height)};
+  }
+  canvas.addEventListener("wheel",e=>{
+    if(!enabled()||!e.deltaY||e.ctrlKey||e.metaKey)return;
+    e.preventDefault();
+    read(e);
+    const {size,lo,width}=camera();
+    const next=e.deltaY<0?Math.max(1,Math.floor(size*.8)):Math.min(width||2048,Math.ceil(size*1.25));
+    const anchor=lo+Math.floor(probe.px*size);
+    setView(anchor-Math.floor(probe.px*next)+Math.floor(next/2),next);
+  },{passive:false});
+  canvas.onpointerdown=e=>{
+    if(!enabled()||e.button!==0||e.isPrimary===false)return;
+    const {size,lo}=camera();
+    read(e);
+    drag={pointer:e.pointerId,anchor:lo+Math.floor(probe.px*size)};
+    canvas.setPointerCapture(e.pointerId);
+    inspectLive();
+  };
+  canvas.onpointermove=e=>{
+    if(!enabled()||e.isPrimary===false)return;
+    read(e);
+    if(drag&&drag.pointer===e.pointerId){
+      const current=camera();
+      const center=drag.anchor+Math.floor(current.size/2)-Math.floor(probe.px*current.size);
+      if(center!==current.center)setView(center,current.size);
+    }
+    inspectLive();
+  };
+  canvas.onpointerup=canvas.onlostpointercapture=e=>{
+    if(drag?.pointer===e.pointerId)drag=null;
+  };
+  canvas.onpointercancel=clearProbe;
+  canvas.onpointerleave=()=>{if(!drag)clearProbe()};
+  canvas.ondblclick=()=>{if(enabled()){clearProbe();homeView()}};
+}
+const ruleGrid=()=>desk()?window.occGrid:undefined;
+const meshLine=(gap,width)=>gap>=Math.max(8,4*width)?width:0;
+function channels(hex){
+  const n=Number.parseInt(hex.slice(1),16);
+  return [n>>16,(n>>8)&255,n&255];
+}
+function contrast(hex){
+  const [r,g,b]=channels(hex);
+  return .299*r+.587*g+.114*b>140?"#101b26":"#ffffff";
+}
+function tint(background,ink,amount){
+  const rgb=channels(ink);
+  return channels(background).map((c,i)=>Math.round(c+(rgb[i]-c)*amount));
+}
+function drawLive(plot,rows,stats,view){
+  const {canvas,ctx,id}=plot;
+  const {size,offset,width}=view,height=stats.from>0?stats.row-stats.from+1:Rules.historySize;
+  if(!plot.image||canvas.width!==size||canvas.height!==height){
+    const recenter=!plot.image||canvas.width!==size;
+    canvas.width=size;
+    canvas.height=height;
+    canvas.style.minWidth=size+"px";
+    plot.image=ctx.createImageData(size,height);
+    if(recenter)canvas.parentElement.scrollLeft=Math.max(0,(size-canvas.parentElement.clientWidth)/2);
+  }
+  const pixels=plot.image.data;
+  const dark=desk(),grid=ruleGrid();
+  const black=grid?channels(id==="a"?grid.primary:grid.secondary):
+    dark?(id==="a"?[98,223,193]:[135,199,255]):(id==="a"?[20,47,60]:[20,87,81]);
+  const rowColors=grid?.temporal?grid.colors.map(channels):null;
+  const white=grid?channels(grid.background):dark?[21,36,52]:[255,253,245];
+  const changedBlack=grid?channels(grid.accent):dark?[255,182,115]:[165,62,9];
+  const changedWhite=grid?tint(grid.background,grid.accent,.5):dark?[131,74,45]:[255,190,119];
+  let p=0;
+  let ones=0,bits="";
+  const copy=$("live-rows").open;
+  for(let n=stats.from;n<=stats.row;n++){
+    const index=n%Rules.historySize,row=rows[index],reference=live.A[index];
+    const foreground=rowColors?.[n%6]??black;
+    for(let i=0;i<size;i++){
+      const j=width?(offset+i)%width:i,value=row[j];
+      const color=value===reference[j]?(value?foreground:white):(value?changedBlack:changedWhite);
+      if(n===stats.row){
+        ones+=value;
+        if(copy)bits+=value;
+      }
+      pixels[p++]=color[0];pixels[p++]=color[1];pixels[p++]=color[2];pixels[p++]=255;
+    }
+  }
+  pixels.fill(0,p);
+  ctx.putImageData(plot.image,0,0);
+  const used=stats.row-stats.from+1;
+  if(grid&&used<height){
+    ctx.fillStyle="rgb("+tint(grid.background,contrast(grid.background),.08)+")";
+    ctx.fillRect(0,used,size,height-used);
+  }
+  const title=id==="a"?"A　"+t("规则 ","Rule ")+live.settings.ruleA:"B　"+t("规则 ","Rule ")+live.settings.ruleB;
+  const count=(dark?t("本行可见的 1　","Ones in view · "):t("当前行窗口内黑格 ","Black in view this row · "))+ones;
+  $("live-title-"+id).textContent=title;
+  $("live-count-"+id).textContent=count;
+  canvas.setAttribute("aria-label",title+" · "+count);
+  if(copy)$("live-bits-"+id).textContent=bits;
+}
+function inputError(){
+  const errors={
+    "Invalid ring rules":t("规则编号须为 0 至 255 的整数。","Use integers from 0 to 255 for both rules."),
+    "Invalid ring size":onLine()?t("窗口宽度须为 1 至 2048 的整数。","Use a width from 1 to 2048 cells."):
+      t("环宽须为 1 至 2048 的整数。","Set the ring size to an integer from 1 to 2048."),
+    "Invalid center":t("中心坐标须为可精确表示的整数。","Use an exact integer for the center."),
+    "Line allocation failed":live?t("已暂停。浏览器无法分配内存，保留上次完整结果。","Paused. The browser could not allocate memory. The last complete result is still in view."):
+      t("浏览器无法分配运行所需内存。","The browser could not allocate memory for this run."),
+    "Line precision limit":t("坐标已达整数精度上限。","The coordinate precision limit has been reached."),
+    "Invalid ring seed":t("请用 0 或 1 填写种子，可用空格或换行分隔。","Enter a binary seed. Spaces and line breaks are allowed."),
+    "Seed exceeds ring size":t("种子比环长，请增大环宽。","The seed is longer than the ring. Increase the ring size.")
+  };
+  return errors[liveError]||t("请检查输入。","Check your inputs.");
+}
+function renderLive(){
+  labelRun();
+  const line=onLine();
+  $("live-size-label").textContent=line?t("窗口宽度","View width"):t("环宽","Ring size");
+  $("live-camera").hidden=!line&&!desk();
+  $("live-result").hidden=!live;
+  $("live-run").disabled=$("live-step").disabled=!live||!!liveError;
+  $("live-reset").disabled=!live;
+  $("live-error").textContent=liveError?inputError():"";
+  $("live-locate").hidden=live?.stats().first?.x==null;
+  if(!live)return;
+  const stats=live.stats(),{row,from,first,delta,differences}=stats;
+  const {size}=live.settings,view=camera(),{lo,width}=view;
+  const hi=width?wrap(lo+view.size-1,width):lo+view.size-1;
+  if(!line&&desk()&&document.activeElement!==$("live-center"))$("live-center").value=view.center;
+  $("live-in").disabled=view.size===1;
+  $("live-out").disabled=view.size===(width||2048);
+  const quantity=q=>q===Infinity?"∞":String(q);
+  $("live-metric").textContent=t("第 "+row+" 行","Row "+row)+
+    (line?t("　窗口差异 ","　Different in view "):t("　环上差异 ","　Different on ring "))+delta+" / "+size+
+    (line?t("　全行 ","　Full row ")+quantity(stats.globalDelta):"")+t("　累计 ","　Total ")+quantity(differences);
+  $("live-first").textContent=first?(line?t("全线首次分歧 ","First on line "):t("环上首次分歧 ","First on ring "))+
+    "n="+first.row+(first.x===null?t("，两侧背景不同，无最左格"," · backgrounds differ, no leftmost cell"):", x="+first.x)+
+    t("　输入 ","　Input ")+Rules.bits(first.word):t("尚无分歧","No differences so far");
+  $("live-window").textContent="n="+from+"…"+row+"　x="+lo+(hi<lo?" ↷ ":"…")+hi;
+  $("live-key").textContent=(line?t("两侧背景 ","Background ")+"A "+stats.backgroundA+" · B "+stats.backgroundB:
+    t("居中补 0 · 首尾相邻","Centered, zero-padded · ends meet"))+
+    (ruleGrid()?t(" · B 图高亮差异"," · differences highlighted in B"):t(" · 橙色标出差异"," · orange marks differences"));
+  drawLive(plots[0],live.A,stats,view);
+  drawLive(plots[1],live.B,stats,view);
+  if(desk()){
+    const style=$("live-views").style,grid=ruleGrid(),canvas=plots[0].canvas;
+    style.setProperty("--mesh-opacity",grid?.visible?String(grid.opacity):"0");
+    style.setProperty("--cross-color",grid?contrast(grid.background)+"bb":"");
+    if(grid?.visible){
+      const line=gap=>meshLine(gap,grid.width)+"px";
+      style.setProperty("--mesh-color",grid.color);
+      style.setProperty("--mesh-line-x",line(canvas.clientWidth/view.size));
+      style.setProperty("--mesh-line-y",line(canvas.clientHeight/canvas.height));
+      style.setProperty("--cell-x",100/view.size+"%");
+      style.setProperty("--cell-y",100/canvas.height+"%");
+    }
+    inspectLive();
+  }
+}
+function translate(){
+  document.documentElement.lang=t("zh-CN","en");
+  for(const [el,zh] of captions)el.textContent=t(zh,el.dataset.en);
+  if(preset.rule!==Rules.initial.rule)$("task").textContent=t(
+    "比较规则 90 与 218。只换单格和三连格两种初态，记录第 1 行中心的输入和两种输出，再核对整个窗口。",
+    "Compare Rules 90 and 218. Switch only the start between Single and Triple. Record the input and both outputs at the center of row 1, then check the full window.");
+  document.title=document.querySelector("h1").textContent+" · OCC";
+  $("lang").textContent=t("English","简体中文");
+  const query=t("","?lang=en");
+  $("home").href="index.html"+query;
+  $("sheet").href=$("home").getAttribute("href")+"#teach/rules";
+  $("note").href=$("home").getAttribute("href")+"#note/rules";
+  $("concept").href=$("home").getAttribute("href")+"#concepts/truthTable";
+  $("triangle").href="sierpinski-lab.html"+query;
+  $("identify-paper").href="index.html"+query+"#investigation/rules";
+  $("identify-code").href="editor.html"+query+"#investigation/rules";
+  $("identify-note").href="index.html"+query+"#methods/induction";
+  $("evidence-message").textContent="";
+  arrows.forEach((btn,i)=>btn.setAttribute("aria-label",t(
+    ["向左一格","上一行","下一行","向右一格"],["Move left","Previous row","Next row","Move right"])[i]));
+}
+function draw(side){
+  const canvas=$(side),ctx=canvas.getContext("2d"),data=result[side];
+  const unit=16,col=state.x+Rules.radius,dark=desk(),grid=ruleGrid();
+  const foreground=grid?(side==="A"?grid.primary:grid.secondary):
+    dark?(side==="A"?"#62dfc1":"#87c7ff"):(side==="A"?"#142f3c":"#145751");
+  const guide=grid?"rgb("+tint(grid.background,foreground,.1)+")":dark?"#203345":"#e8ece4";
+  const edge=grid?contrast(grid.accent):"#fff";
+  ctx.fillStyle=grid?"rgb("+tint(grid.background,contrast(grid.background),.08)+")":dark?"#101b27":"#e1e3db";
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.fillStyle=grid?.background??(dark?"#152434":"#fffdf5");
+  ctx.fillRect(0,0,canvas.width,unit*(state.limit+1));
+  for(let n=0;n<=state.limit;n++){
+    const rowInk=grid?.temporal?grid.colors[n%6]:foreground;
+    for(let i=0;i<Rules.width;i++){
+      const x=i*unit,y=n*unit;
+      if(data.rows[n][i]){
+        ctx.fillStyle=rowInk;
+        ctx.fillRect(x,y,unit,unit);
+      }else if(i===Rules.radius||n%8===0){
+        ctx.fillStyle=guide;
+        ctx.fillRect(x,y,unit,unit);
+      }
+      if(side==="B"&&result.A.rows[n][i]!==result.B.rows[n][i]){
+        ctx.beginPath();ctx.moveTo(x+2,y+14);ctx.lineTo(x+14,y+2);
+        if(grid){ctx.strokeStyle=edge;ctx.lineWidth=6;ctx.stroke();}
+        ctx.strokeStyle=grid?.accent??(dark?"#ffb673":data.rows[n][i]?"#ffb867":"#b2381c");
+        ctx.lineWidth=4;ctx.stroke();
+      }
+    }
+  }
+  if(grid?.visible){
+    const height=unit*(state.limit+1);
+    ctx.strokeStyle=grid.color;ctx.lineWidth=grid.width;ctx.globalAlpha=grid.opacity;
+    ctx.beginPath();
+    for(let x=unit;x<canvas.width;x+=unit){ctx.moveTo(x,0);ctx.lineTo(x,height);}
+    for(let y=unit;y<height;y+=unit){ctx.moveTo(0,y);ctx.lineTo(canvas.width,y);}
+    ctx.stroke();
+    ctx.globalAlpha=1;
+  }
+  if(state.row>0){
+    if(grid){
+      ctx.strokeStyle=edge;
+      ctx.lineWidth=5;
+      ctx.strokeRect((col-1)*unit+1,(state.row-1)*unit+1,3*unit-2,unit-2);
+    }
+    ctx.strokeStyle=grid?.accent??"#af4516";
+    ctx.lineWidth=3;
+    ctx.strokeRect((col-1)*unit+1,(state.row-1)*unit+1,3*unit-2,unit-2);
+  }
+  ctx.strokeStyle=edge;
+  ctx.lineWidth=6;
+  ctx.strokeRect(col*unit-1,state.row*unit-1,unit+2,unit+2);
+  ctx.strokeStyle=grid?.accent??"#cd3518";
+  ctx.lineWidth=4;
+  ctx.strokeRect(col*unit-1,state.row*unit-1,unit+2,unit+2);
+  canvas.setAttribute("aria-label",side+t(" 时空图，方向键选格。"," space-time plot. Use arrow keys. ")+$("inspect").textContent);
+}
+let lessonView={zoom:1,x:0,y:0};
+function positionLesson(zoom=1,x=0,y=0){
+  const bound=v=>Math.max(1-zoom,Math.min(0,v));
+  lessonView={zoom,x:bound(x),y:bound(y)};
+  const style=$("views").style;
+  style.setProperty("--zoom",String(zoom));
+  style.setProperty("--pan-x",100*lessonView.x+"%");
+  style.setProperty("--pan-y",100*lessonView.y+"%");
+}
+function locate(row,x){
+  state.row=Math.max(0,Math.min(state.limit,row));
+  state.x=Math.max(-Rules.radius,Math.min(Rules.radius,x));
+  const at=state.x+Rules.radius;
+  if(desk()&&lessonView.zoom>1){
+    const view=lessonView;
+    const px=(at+.5)/Rules.width*view.zoom,py=(state.row+.5)/32*view.zoom;
+    if(px+view.x<0||px+view.x>1||py+view.y<0||py+view.y>1)positionLesson(view.zoom,.5-px,.5-py);
+  }
+  const trace=data=>(state.row?Rules.bits(data.words[state.row][at])+" → ":"")+data.rows[state.row][at];
+  $("inspect").textContent="n="+state.row+"　x="+state.x+"　 A "+trace(result.A)+"　 B "+trace(result.B);
+  const center=data=>data.rows[state.row].slice(Rules.radius-2,Rules.radius+3).join("");
+  $("strip").textContent="x=−2…2　 A "+center(result.A)+"　 B "+center(result.B);
+  arrows.forEach((btn,i)=>{btn.disabled=[state.x===-Rules.radius,state.row===0,state.row===state.limit,state.x===Rules.radius][i]});
+  draw("A");draw("B");
+}
+function renderInvestigation(){
+  const {stages,seen}=Rules.identify(state.seed);
+  const labels=["Ⅰ","Ⅱ","Ⅲ"];
+  if(!seen.has(selectedInput))selectedInput=5;
+  const trace=seen.get(selectedInput);
+  const strip=(bits,active,range)=>Array.from(bits,(bit,i)=>{
+    const selected=active&&Math.abs(i-2-trace.x)<=range;
+    return `<i class="${bit==="1"?"black":""}${selected?" selected":""}">${bit}</i>`;
+  }).join("");
+  $("windows").innerHTML=stages.map(({before,after,count,candidates},i)=>
+    `<figure><figcaption>${labels[i]}&#x3000;${i===1?"1 → 2":"0 → 1"}</figcaption>
+    <div class="observation"><div class="strip">${strip(before,i===trace.stage,1)}</div>
+    <div class="strip">${strip(after,i===trace.stage,0)}</div></div>
+    <footer><b>${t("已知 ","Known ")}${count}/8</b><b>${t("候选 ","Rules ")}${candidates.length}</b></footer></figure>`).join("");
+  $("trace-word").textContent=labels[trace.stage]+" · x = "+trace.x+"　"+Rules.bits(selectedInput)+" → "+trace.value+
+    (Math.abs(trace.x)===2?t("（外侧补一个白格）"," (use white just beyond the strip)"):"");
+  for(const button of $("evidence-grid").children){
+    const word=Number(button.value),entry=seen.get(word);
+    button.disabled=!entry;
+    button.toggleAttribute("data-extra",entry?.stage===2);
+    button.setAttribute("aria-pressed",String(word===selectedInput));
+    button.innerHTML=Rules.bits(word)+"<span>"+(entry?labels[entry.stage]+" → "+entry.value:"?")+"</span>";
+  }
+  const {candidates,count}=stages[2];
+  const unknown=8-count,power="2"+"⁰¹²³"[unknown];
+  $("remaining").textContent=unknown?t("未确定的输出有 "+unknown+" 项，符合条件的规则有 "+power+"＝"+candidates.length+" 条。",
+    unknown+" "+(unknown===1?"output":"outputs")+" undetermined. Matching rules: "+power+" = "+candidates.length+"."):
+    t("八项输出都已确定，只有一条规则符合条件。","All eight outputs are known. Exactly one rule fits.");
+  const matching=candidates.includes(state.rule);
+  $("checked-rule").textContent=t("当前 B 为规则 ","B is Rule ")+state.rule+
+    (matching?t("，符合三幅图的观察结果。"," and fits all three observations."):t("，与至少一项已知输出不同。"," and differs from at least one observed output."));
+  const later=matching&&result.first;
+  $("go-difference").hidden=!later;
+  if(later){
+    $("checked-rule").textContent+=t(
+      "图Ⅲ只观察一次更新。保留这个初态继续观察，两条规则在第 "+later.row+" 行 x＝"+later.x+" 处首次出现差异。",
+      " Panel III stops after one update. Keeping that start, the first difference occurs in row "+later.row+" at x = "+later.x+".");
+  }
+  const choices=$("possibilities");
+  if(choices.dataset.codes!==candidates.join()){
+    choices.dataset.codes=candidates.join();
+    choices.replaceChildren(...candidates.map(rule=>{
+      const button=document.createElement("button");
+      button.textContent=String(rule);
+      button.onclick=()=>change({rule});
+      return button;
+    }));
+  }
+  for(const button of choices.children)button.setAttribute("aria-pressed",String(Number(button.textContent)===state.rule));
+}
+function render(){
+  const {rule,seed,limit}=state;
+  result=Rules.compare(rule,seed,limit);
+  const {first,differences}=result;
+  $("number").value=rule;
+  $("limit").value=limit;
+  $("until").textContent=limit+t(" 行"," / 31");
+  $("nameB").textContent="B　"+t("规则 ","Rule ")+rule;
+  $("countA").textContent=t("末行可见黑格 ","Visible black in last row · ")+result.totals[limit][1];
+  $("countB").textContent=t("末行可见黑格 ","Visible black in last row · ")+result.totals[limit][2];
+  $("metric").textContent=t("窗口内不同的格子 ","Differences in view ")+differences+" / "+Rules.width*(limit+1)+"　(x=−32…32)";
+  $("first").toggleAttribute("data-explain",!first);
+  $("first").textContent=first?t("窗口内首次分歧，取该行最左一格 ","First difference in view, leftmost on its row ")+
+    "n="+first.row+", x="+first.x+"　"+t("读到 ","input ")+Rules.bits(first.word):
+    rule===90?t("两套规则相同。翻转上方一个输出试试。","The rules agree. Toggle one output above."):
+    t("这次观察没有分歧。换个初态，能让改过的规则生效吗？","No difference in this run. Can another start trigger your edit?");
+  $("jump").hidden=!first;
+  $("hint").hidden=!!first||rule===90;
+  $("extend").hidden=limit!==1||!!first||rule===90||!Rules.compare(rule,seed,2).first;
+  const weights=[];
+  for(let w=7;w>=0;w--){
+    const value=Rules.output(rule,w),edited=value!==Rules.output(90,w),btn=switches[w];
+    btn.classList.toggle("changed",edited);
+    btn.setAttribute("aria-pressed",String(Boolean(value)));
+    const count=result.B.counts[w]+t(" 次"," uses");
+    btn.setAttribute("aria-label",Rules.bits(w)+t(" 的输出 "," output ")+value+", "+count+(edited?t("，已改",", edited"):""));
+    btn.querySelector("strong").textContent=value;
+    btn.querySelector("small").textContent=count;
+    if(value)weights.push(1<<w);
+  }
+  $("equation").textContent="B　"+(weights.join(" + ")||"0")+" = "+rule;
+  for(const group of [seeds,additional])for(const [i,btn] of group.entries()){
+    const value=Rules.output(seed,2-i);
+    btn.textContent=value;
+    btn.setAttribute("aria-pressed",String(Boolean(value)));
+    btn.setAttribute("aria-label",t("初始格 ","Initial cell ")+"x="+(i-1)+", "+value);
+  }
+  $("evidence-message").textContent="";
+  if($("identify").open)renderInvestigation();
+  locate(state.row,state.x);
+}
+for(let w=7;w>=0;w--){
+  const button=document.createElement("button"),word=Rules.bits(w);
+  button.innerHTML='<span class="cells" aria-hidden="true">'+Array.from(word,v=>v==="1"?"<b></b>":"<i></i>").join("")+
+    '</span><span class="pattern">'+word+'</span><strong></strong><small></small>';
+  button.onclick=()=>change({rule:state.rule^(1<<w)});
+  switches[w]=button;
+  $("bits").append(button);
+}
+for(const group of [seeds,additional])for(const [i,btn] of group.entries())btn.onclick=()=>change({seed:state.seed^(1<<(2-i))});
+for(let word=7;word>=0;word--){
+  const button=document.createElement("button");
+  button.value=String(word);
+  button.onclick=()=>{selectedInput=word;renderInvestigation()};
+  $("evidence-grid").append(button);
+}
+$("identify").ontoggle=()=>{if($("identify").open)renderInvestigation()};
+$("append-evidence").onclick=()=>{
+  const note=$("occ-conclusion"),msg=$("evidence-message");
+  const {stages}=Rules.identify(state.seed);
+  const line=t("观察 A 的中央五格","Center five cells of A")+" · 010 × 2 + "+Rules.bits(state.seed)+" × 1 · "+
+    t("候选数 ","Counts ")+stages.map(s=>s.candidates.length).join(" → ")+" · "+stages[2].candidates.join(", ");
+  const text=note.value?note.value+"\n"+line:line;
+  if(note.value.split("\n").includes(line))msg.textContent=t("已在记录中。","Already in your notes.");
+  else if(text.length>note.maxLength)msg.textContent=t("剩余空间不足，请先整理记录。","Not enough room. Review your notes first.");
+  else{
+    note.value=text;note.dispatchEvent(new Event("input"));
+    msg.textContent=t("已写入下方记录，关闭前请保存。","Added below. Save before closing.");
+  }
+};
+function move([n,x]){locate(state.row+n,state.x+x)}
+arrows.forEach((btn,i)=>{btn.onclick=()=>move(Object.values(moves)[i])});
+for(const side of ["A","B"]){
+  const canvas=$(side);
+  let hold=null,panned=false;
+  canvas.addEventListener("wheel",e=>{
+    if(!desk()||!e.deltaY||e.ctrlKey||e.metaKey)return;
+    e.preventDefault();
+    const rect=canvas.parentElement.getBoundingClientRect();
+    const x=(e.clientX-rect.left)/rect.width,y=(e.clientY-rect.top)/rect.height;
+    const zoom=Math.min(8,Math.max(1,lessonView.zoom*(e.deltaY<0?1.25:.8)));
+    positionLesson(zoom,x-(x-lessonView.x)*zoom/lessonView.zoom,y-(y-lessonView.y)*zoom/lessonView.zoom);
+  },{passive:false});
+  canvas.onpointerdown=e=>{
+    panned=false;
+    if(!desk()||lessonView.zoom===1||e.button!==0||e.isPrimary===false)return;
+    hold={id:e.pointerId,x:e.clientX,y:e.clientY,view:lessonView};
+    canvas.setPointerCapture(e.pointerId);
+  };
+  canvas.onpointermove=e=>{
+    if(!hold||hold.id!==e.pointerId)return;
+    const dx=e.clientX-hold.x,dy=e.clientY-hold.y;
+    if(!panned&&Math.abs(dx)+Math.abs(dy)<4)return;
+    const rect=canvas.parentElement.getBoundingClientRect();
+    panned=true;
+    positionLesson(hold.view.zoom,hold.view.x+dx/rect.width,hold.view.y+dy/rect.height);
+  };
+  canvas.onpointerup=canvas.onlostpointercapture=canvas.onpointercancel=()=>{hold=null};
+  canvas.ondblclick=()=>{if(desk())positionLesson()};
+  canvas.onclick=e=>{
+    if(desk()&&panned)return;
+    const box=canvas.getBoundingClientRect();
+    const row=Math.floor((e.clientY-box.top)/box.height*32);
+    if(row<=state.limit)locate(row,Math.floor((e.clientX-box.left)/box.width*Rules.width)-Rules.radius);
+  };
+  canvas.onkeydown=e=>{
+    if(!Object.hasOwn(moves,e.key))return;
+    e.preventDefault();
+    move(moves[e.key]);
+  };
+}
+$("lesson-toggle").onclick=()=>showLive(false);
+$("live-toggle").onclick=()=>showLive(true);
+$("live-copy").onclick=()=>restoreSetup({...(onLine()?Rules.lineInitial:Rules.liveInitial),ruleB:state.rule,
+  seed:Rules.bits(state.seed),size:Math.max(3,live?.settings.size||Rules.liveInitial.size),speed:$("live-rate").valueAsNumber});
+for(const name of ["a","b","seed"])$("live-"+name).oninput=resetLive;
+$("live-boundary").onchange=()=>{$("live-center").value=0;resetLive()};
+$("live-size").oninput=()=>onLine()?changeView():resetLive();
+$("live-center").oninput=changeView;
+$("live-home").onclick=homeView;
+$("live-locate").onclick=()=>setView(live.stats().first.x,camera().size);
+for(const [id,d] of [["left",-1],["right",1],["in",-1],["out",1]]){
+  $("live-"+id).onclick=()=>{
+    const {center,size}=camera();
+    if(id==="left"||id==="right")setView(center+d*Math.ceil(size/2),size);
+    else setView(center,d<0?Math.ceil(size/2):Math.max(size+1,2*size-1));
+  };
+}
+$("live-reset").onclick=resetLive;
+$("live-run").onclick=()=>timer===null?play():pause();
+$("live-step").onclick=()=>{pause();advance()};
+$("live-rate").oninput=()=>{if(timer!==null)play();else labelRun()};
+$("live-rows").ontoggle=()=>{if($("live-rows").open){pause();renderLive()}};
+for(const [i,plot] of plots.entries()){
+  bindPlot(plot.canvas);
+  const scroller=plot.canvas.parentElement;
+  scroller.onscroll=()=>{plots[1-i].canvas.parentElement.scrollLeft=scroller.scrollLeft};
+}
+function redraw(){
+  if(!$("live").hidden)renderLive();
+  else{draw("A");draw("B")}
+}
+function exportPlot(board){
+  if($("live").hidden)return board;
+  const copy=document.createElement("canvas");
+  copy.width=Math.max(board.width,board.clientWidth);
+  copy.height=Math.max(board.height,board.clientHeight);
+  const ctx=copy.getContext("2d");
+  ctx.imageSmoothingEnabled=false;
+  ctx.drawImage(board,0,0,copy.width,copy.height);
+  const grid=ruleGrid();
+  if(grid?.visible){
+    const dx=copy.width/board.width,dy=copy.height/board.height;
+    ctx.fillStyle=grid.color;ctx.globalAlpha=grid.opacity;
+    ctx.beginPath();
+    if(meshLine(dx,grid.width))for(let i=0;i<board.width;i++)ctx.rect(i*dx,0,grid.width,copy.height);
+    if(meshLine(dy,grid.width))for(let i=0;i<board.height;i++)ctx.rect(0,i*dy,copy.width,grid.width);
+    ctx.fill();
+  }
+  return copy;
+}
+window.occAppearance={
+  redraw,exportPlot,
+  canvases:()=>$("live").hidden?[$("A"),$("B")]:live?plots.map(p=>p.canvas):[]
+};
+function refreshPlots(){
+  clearProbe();
+  redraw();
+}
+window.addEventListener("resize",refreshPlots);
+window.addEventListener("beforeprint",()=>{printing=true;refreshPlots()});
+window.addEventListener("afterprint",()=>{printing=false;refreshPlots()});
+window.occPause=pause;
+window.addEventListener("pagehide",pause);
+document.addEventListener("visibilitychange",()=>{if(document.hidden)pause()});
+$("lang").onclick=()=>{english=!english;translate();render();if(!probe)clearProbe();if(!$("live").hidden)renderLive()};
+$("one").onclick=()=>change({seed:2});
+$("three").onclick=()=>change({seed:7});
+$("reset").onclick=()=>{if(desk())positionLesson();restoreExperiment(preset)};
+window.addEventListener("hashchange",()=>{
+  preset=Rules.entry(location.hash);
+  $("identify").open=location.hash==="#identify";
+  translate();
+  restoreExperiment(preset);
+  showLive(location.hash==="#live");
+});
+$("flip").onclick=()=>change({rule:218});
+$("base").onclick=()=>change({rule:90});
+$("editor").onsubmit=e=>{e.preventDefault();change({rule:$("number").valueAsNumber})};
+$("limit").oninput=()=>{
+  const limit=$("limit").valueAsNumber;
+  change({limit,row:Math.min(limit,state.row)});
+};
+$("jump").onclick=()=>{if(result.first)locate(result.first.row,result.first.x)};
+$("extend").onclick=()=>{
+  change({limit:2});
+  $("jump").click();
+};
+$("go-difference").onclick=()=>{
+  $("jump").click();
+  $("views").scrollIntoView({block:"center"});
+  $("B").focus({preventScroll:true});
+};
+$("hint").onclick=()=>{
+  const seed=Rules.witness(state.rule);
+  if(seed!==null)change({seed,row:1,x:0});
+};
+$("csv").onclick=()=>{
+  const {rule,seed,limit}=state;
+  experimentLog.download(new Blob([Rules.csv(rule,seed,limit)],{type:"text/csv;charset=utf-8"}),"occ-90-vs-"+rule+"-"+Rules.bits(seed)+".csv");
+};
+$("identify").open=location.hash==="#identify";
+translate();
+render();
+showLive(location.hash==="#live");
+window.occNotebook={readExperiment,restoreExperiment,experimentEvidence,validateExperiment};
+</script>
+<script src="records.js" data-lab="rules"></script>
+</html>

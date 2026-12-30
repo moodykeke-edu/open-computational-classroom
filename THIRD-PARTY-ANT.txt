@@ -1,0 +1,47 @@
+兰顿蚂蚁初始构型 / Langton’s ant starting configurations
+
+9 格 / 9 cells
+Bartosz Naskręcki (2026), Langton's ant without a highway, record 9.
+https://github.com/nasqret/langton/blob/main/data/boards.json
+https://github.com/nasqret/langton/blob/main/LICENSE
+BSD Zero Clause License (0BSD). OCC retains the original coordinates.
+OCC 保留原坐标。删格对照为课堂变式。
+
+18 格 / 18 cells
+Bartosz Naskręcki (2026), Hexagon 2612.06705v1.
+https://hexagonmath.org/abs/2612.06705v1
+https://github.com/nasqret/langton/blob/main/data/boards.json
+Creative Commons Attribution 4.0 International (CC BY 4.0)
+https://creativecommons.org/licenses/by/4.0/
+OCC translated the origin to the ant and rotated the coordinates 90° clockwise.
+原点移至蚂蚁的起点，再顺时针旋转 90°。坐标变为 (y+9, −x−2)。
+
+741 格 / 741 cells
+Benjamin Gundersen (2026), Langton's ant need not build a highway.
+https://github.com/404RubberDuck/langton-ant/blob/main/board.txt
+https://github.com/404RubberDuck/langton-ant/blob/main/LICENSE
+OCC converted the starting grid to occupied columns and placed the origin
+at row 7, column 31 (counted from 1). Only the starting grid is included.
+将初态网格改记为逐行列号，以第 7 行、第 31 列为原点，仅使用初始格点数据。
+
+MIT License
+
+Copyright (c) 2026 Benjamin Gundersen
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.

@@ -1,0 +1,2026 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>世界生成 · OCC</title>
+<style>
+*{box-sizing:border-box}
+body{margin:auto;max-width:1470px;background:#f4f2ea;color:#1a3540;font:16px/1.7 system-ui,"Microsoft YaHei",sans-serif}
+header{display:flex;align-items:center;padding:15px;justify-content:space-between}
+a{color:#11645d}
+button,input,select{font:inherit;color:inherit;min-width:0}
+button,select{cursor:pointer}
+button:disabled{opacity:.43;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible,canvas:focus-visible{outline:2px solid #67e8c8}
+header button{padding:6px 12px;background:transparent;border:1px solid #859997;border-radius:5px}
+[hidden]{display:none!important}
+#guide{max-width:880px;margin:auto;padding:28px 24px 60px}
+#guide h1{font:700 clamp(25px,3.2vw,42px)/1.35 Georgia,"Microsoft YaHei",serif}
+#guide h2{font-size:20px;margin:1.6em 0 .4em}
+#guide p{margin:8px 0}
+#guide li{margin:7px 0}
+#guide code{font:1em ui-monospace,monospace;color:#974433}
+.intro{padding:12px 24px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap}
+#work{height:750px;display:grid;grid-template-columns:minmax(0,1fr) clamp(290px,23vw,360px);background:#0e1923;color:#e8eff5;line-height:1.45;font-size:14px;color-scheme:dark;font-variant-numeric:tabular-nums}
+.occ-demo #work{height:100%;min-height:445px}
+#work button,#work select,#work input:not([type=range]){font-size:13px;font-weight:550;border:1px solid #354557;border-radius:7px;min-height:34px;padding:6px 10px;color:#deebef;background:#1b2b3a}
+#work button:hover:not(:disabled){border-color:#789f9f;background:#24404a}
+#work button[aria-pressed=true]{color:#88f0d2;background:#143f40;border-color:#498877}
+#work .go{background:#71dcc1;color:#0d2e29;border-color:#71dcc1}
+#work .go:hover:not(:disabled){background:#8fedcf}
+#work input[type=range]{width:100%;accent-color:#62dac0;margin:0;cursor:pointer}
+#work .tray{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#work .between{justify-content:space-between}
+#scene{display:grid;grid-template-rows:auto minmax(0,1fr) auto;min-width:0;min-height:0;position:relative}
+#map-tools,#paint-tools{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;gap:6px;background:#131f2b;flex-wrap:wrap}
+#map-tools{border-bottom:1px solid #2a3949}
+#paint-tools{border-top:1px solid #2a3949}
+#layers button,#analysis button{border-color:transparent;background:transparent;color:#acc1cf}
+#layers button[aria-pressed=true],#analysis button[aria-pressed=true]{color:#81ecd2;background:#1e3e44}
+#map-tools{justify-content:flex-start}
+#map-tools #analysis{border-left:1px solid #36495d;padding-left:6px}
+#work #map-tools button{padding-inline:8px;white-space:nowrap}
+#map-tools #counts{margin-left:auto;font-size:12px;color:#b2c8d5;white-space:pre-wrap;letter-spacing:.2px}
+#paper{position:relative;overflow:hidden}
+#world-canvas{position:absolute;width:100%;height:100%;touch-action:none;outline-offset:-3px!important;cursor:crosshair}
+#world-canvas:active{cursor:grabbing}
+#swatches,#legend{position:absolute;top:12px;left:14px;background:#101f2ee6;border:1px solid #8196a548;border-radius:9px;padding:4px;backdrop-filter:blur(6px)}
+#work #swatches{gap:3px}
+#swatches button{background:none;border-color:transparent;min-height:29px;padding:3px 9px;font-weight:500}
+#swatches button::before{content:"";display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px;background:linear-gradient(135deg,#96d8cb 50%,#e58659 50%)}
+#swatches [data-finish=indigo]::before{background:linear-gradient(135deg,#676bd3 50%,#f4bf77 50%)}
+#swatches [data-finish=ink]::before{background:linear-gradient(135deg,#ebebcf 50%,#777f7c 50%)}
+#legend{display:grid;gap:9px;color:#d9e5eb;font-size:12px;pointer-events:none;padding:12px}
+#legend span{display:flex;align-items:center;gap:7px}
+#legend b{color:#09202f;border-radius:50%;width:18px;text-align:center;line-height:18px;background:var(--dot)}
+#camera{position:absolute;bottom:13px;right:14px;gap:3px}
+#camera button{min-width:32px;background:#122432ec;color:#deefec;font-size:15px;padding:4px 8px}
+#cursor-info{position:absolute;left:14px;bottom:14px;background:#0a1c2cde;border-radius:6px;padding:6px 10px;color:#c1d6df;font-size:12px;pointer-events:none;max-width:calc(100% - 210px)}
+#cursor-info:empty,#notice:empty{display:none}
+#notice{position:absolute;left:50%;bottom:62px;max-width:min(500px,95%);padding:8px 14px;transform:translateX(-50%);background:#442d23ef;color:#ffdbad;border-radius:7px;pointer-events:none}
+#stamp-tools button{padding:5px 8px}
+#stamp-tools button:before,.tile-dot:before{display:inline-block;content:"";background:var(--dot);width:9px;height:9px;border-radius:3px;margin-right:6px}
+#stamp-tools .plain:before{display:none}
+#controls{min-width:0;min-height:0;background:#151f2c;border-left:1px solid #2d3e50;overflow:auto;scrollbar-color:#445566 transparent;scrollbar-width:thin}
+#controls section,#controls details{padding:14px 16px;border-bottom:1px solid #2d3e50}
+#controls strong,#controls summary{font-size:14px;font-weight:680;color:#e7f0f4}
+#controls summary{cursor:pointer}
+#controls label,.dim{font-size:12px;color:#a5bdca}
+#controls .pile{display:grid;gap:10px}
+#controls .pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#controls .pair label,#controls .pair input:not([type=range]),#controls .pair select{display:block;width:100%}
+#controls label>span:first-child{display:inline-block;margin-bottom:4px}
+#controls button{padding:6px 8px}
+#controls :is(section,details) :is(button,input,select,summary,textarea,[contenteditable]){scroll-margin-block-start:100px}
+#controls .fill{flex:1}
+#controls .value{float:right;color:#dbe9e9}
+#controls .wide{width:100%}
+#controls #state-line{color:#87e7cf;font-size:13px}
+#controls #state-line[data-failed=true]{color:#ffb49e}
+#progress{height:5px;background:#2c3a4c;overflow:hidden;border-radius:6px}
+#progress span{display:block;background:#65dabe;height:100%}
+#event{min-height:36px;white-space:pre-line;color:#cfdee3;font-size:13px;overflow-wrap:anywhere}
+#inspect{white-space:pre-line;font-size:13px;color:#b3cbd4}
+#event button{border:none;color:#ffd39d}
+#candidate{display:flex;flex-wrap:wrap;gap:5px}
+#candidate span{font-size:12px;padding:3px 7px;border-radius:4px;background:#233444}
+#rules-panel,#comparisons,#net-code{width:min(580px,95vw);border-radius:14px;color:#e7f0f4;background:#13212e;border:1px solid #435866;max-height:90dvh;padding:20px}
+#rules-panel::backdrop,#comparisons::backdrop,#net-code::backdrop{background:#071019be}
+#rules-panel h2,#comparisons h2{margin:0;font-size:19px}
+#rules-panel p{margin:10px 0 15px}
+#comparisons{width:min(825px,96vw);font-size:14px}
+#comparisons #table-view{overflow:auto;margin:12px 0 17px}
+#comparisons table{border-collapse:collapse;width:100%;white-space:nowrap;font-variant-numeric:tabular-nums}
+#comparisons :is(td,th){padding:6px 9px;text-align:right;border-bottom:1px solid #324657}
+#comparisons :is(td,th):nth-child(-n+2){text-align:left}
+#comparisons th,#baseline{color:#a8bdca;font-weight:500}
+#comparisons [data-base=true]{background:#1a3c3e;color:#a0f6de}
+#comparison-rows button{color:#81e6ce;padding:3px 11px;min-height:30px}
+#matrix{display:grid;grid-template-columns:5.4em repeat(7,minmax(0,1fr));align-items:center;gap:3px;margin-bottom:18px}
+#matrix :is(b,span){font-size:12px;text-align:center}
+#matrix b{text-align:left}
+#matrix button{padding:0;min-height:30px}
+#matrix button[aria-pressed=false]{background:#2c2b38;color:#b9a1a6;border-color:#3e3948}
+#actions{flex-wrap:nowrap!important}
+.occ-demo:is(.occ-focus,.occ-fold) #work{grid-template-columns:minmax(0,1fr)}
+.occ-demo:is(.occ-focus,.occ-fold) #controls,.occ-demo.occ-focus :is(#map-tools,#paint-tools,#camera,#cursor-info,#legend,#swatches){display:none}
+.occ-demo.occ-focus #scene{grid-template-rows:minmax(0,1fr)}
+@media(min-width:901px) and (max-width:1190px){#counts{display:none}}
+@media(max-width:900px){
+ #work,.occ-demo #work{grid-template-columns:1fr;height:auto;min-height:0}
+ #scene{height:max(440px,var(--desk-h,68vh))}
+ #controls{border-left:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible}
+ #map-tools,#paint-tools{padding:7px 9px}
+ #work #legend{grid-template-columns:repeat(4,auto);left:6px;top:5px;max-width:calc(100% - 12px);font-size:10px;gap:3px 7px;padding:5px 7px}
+ #legend span{gap:3px}
+ #legend b{width:14px;line-height:14px}
+}
+@media(max-width:610px){
+ #controls{display:block}
+ #layers{flex-wrap:nowrap!important;gap:1px!important}
+ #work #map-tools{gap:3px}
+ #work #layers{width:100%;justify-content:space-between}
+ #work #map-tools button{padding:4px clamp(2px,1.1vw,7px);font-size:clamp(10px,3vw,12px);min-height:29px}
+ #work #map-tools #analysis{padding:0;border:0}
+ #swatches{left:6px;top:5px}
+ #swatches button{font-size:12px}
+ #counts{display:none}
+ #paint-tools{display:grid;grid-template-columns:1fr}
+ #stamp-tools{flex-wrap:nowrap!important;overflow:auto;scrollbar-width:thin}
+ #stamp-tools button{white-space:nowrap;flex:none}
+ #cursor-info{bottom:56px;max-width:90%}
+ #camera{right:9px;bottom:8px}
+ #rules-panel{padding:10px}#matrix{font-size:11px;gap:2px}
+ #work #matrix button{min-height:27px;font-size:11px}
+}
+
+#work #sections{display:flex;align-items:center;justify-content:space-between;gap:5px;padding:10px 12px;background:#121d29;border-bottom:1px solid #314151;position:sticky;top:0;z-index:2}
+#sections #examples{max-width:43%;padding-inline:4px}
+#sections .tray{gap:0;flex-wrap:nowrap}
+#sections button{padding:5px 7px;background:transparent;border-color:transparent;white-space:nowrap}
+#sections button[aria-pressed=true]{color:#85ebd5;background:#193b40;border-color:#36615e}
+#controls:not([data-pane=map]) .map-only,#controls:not([data-pane=algorithm]) .algorithm-only,#controls:not([data-pane=material]) .material-only{display:none}
+#program-lines{display:grid;gap:2px;border-radius:7px;overflow:hidden;background:#1a2a39}
+#program-lines button{display:flex;align-items:center;gap:8px;text-align:left;background:#0e1926;border:0;border-radius:0;color:#bdd1db;padding:4px 8px;min-height:30px;font:13px/1.35 ui-monospace,Consolas,monospace}
+#program-lines button::before{content:"";width:8px;height:8px;border-radius:50%;border:1px solid #658090;flex:none}
+#program-lines button[aria-pressed=true]::before{background:#ff8b71;border-color:#ffb398}
+#program-lines button:hover{background:#1e3143}
+#program-lines button[aria-current=step]{background:#194449;color:#abffec;box-shadow:inset 3px 0 #64e7c1}
+#program-lines button[data-stop=true]{box-shadow:inset 3px 0 #ff9973;color:#ffdbac}
+#program-lines button span{color:#7692a4;font:12px ui-monospace,monospace}
+#debug-values{font-size:13px;display:grid;gap:5px;border-block:1px solid #30404f;padding:10px 0}
+#bits,#observed,#formula,#material-info{white-space:pre-line;overflow-wrap:anywhere}
+#formula{font:13px/1.6 ui-monospace,Consolas,monospace;color:#fece90}
+#open-step{color:#8fe6d1;text-underline-offset:3px}
+#depth,#bits{color:#9edbcc;font-size:12px}
+#observed{font-size:13px}
+#program #watched{width:68px;padding:5px}
+#program input,#materials input{accent-color:#68dcc0}
+#program #apply-strategy:not(:disabled){background:#61dabe;color:#102431}
+#kit{display:grid;gap:16px}
+#kit fieldset{min-width:0;border:0;margin:0;padding:0}
+#kit legend{color:#a5bdca;font-size:12px;padding:0 0 5px}
+#kit .options{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+#kit .options button{display:grid;justify-items:center;align-content:center;gap:6px;padding:8px 1px;font-size:12px}
+#kit .options svg{width:36px;max-width:90%;height:28px}
+#controls[data-pane=algorithm] #program,#controls[data-pane=material] #materials{gap:9px}
+#controls[data-pane=algorithm] #trace-box{padding-block:10px;gap:6px}
+#controls[data-pane=algorithm] #event{min-height:0}
+#controls[data-pane=algorithm] #program{padding-top:10px}
+@media(min-width:901px){
+ #work{grid-template-columns:minmax(0,1fr) clamp(320px,25vw,386px)}
+ #controls[data-pane=algorithm],#controls[data-pane=material]{display:flex;flex-direction:column}
+ #controls[data-pane=algorithm] #program,#controls[data-pane=material] #materials{order:1}
+ #controls[data-pane=algorithm] #trace-box,#controls[data-pane=material] #trace-box{order:2}
+ #controls[data-pane=algorithm] #view-box,#controls[data-pane=material] #view-box{order:3}
+ #controls section{flex:none}
+}
+@media(max-width:900px){#sections{grid-column:1/-1}#controls{align-items:start}}
+@media(max-width:690px){#controls{display:block}}
+#controls #sequence{padding:9px 14px;border-bottom:1px solid #30404f;grid-column:1/-1}
+#work #sections{padding-inline:10px;gap:3px}
+#sections button{padding-inline:5px;font-size:12px}
+#sections #examples{flex:1;min-width:0;width:0;max-width:42%}
+#controls:not([data-pane=flow]) .flow-only,#controls[data-pane=flow] :is(#sequence,#trace-box){display:none}
+#work #water-views button{color:#b5d2de;background:transparent;border-color:transparent}
+#work #water-views button[aria-pressed=true]{color:#89efd8;background:#193f47}
+#work #water-views{gap:3px}
+#work #water-tour,#work #water-trials{font-size:12px;padding-inline:7px}
+#trial-grid button:focus-visible{outline-offset:1px}
+#water-key{color:#b6ceda;font-size:13px}
+#controls #rain-lab,#controls #ledger{gap:8px;padding:12px 15px}
+#controls #rain-amount{display:block;margin-top:5px}
+#controls label:has(#rain-amount){padding-right:9px}
+#controls #ledger output{overflow-wrap:anywhere}
+#controls #ledger #river-inspect{line-height:1.62}
+#work #map-tools #water-views{flex-wrap:nowrap}
+#rain-lab input{accent-color:#75dbce}
+#rain-lab .pair{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+#rain-lab #rain-source{min-width:0;flex:1;max-width:60%}
+#rain-lab #rain-cell{width:67px}
+#rain-lab .tray label{display:inline-flex;align-items:center;gap:3px}
+#rain-lab #run-policy{color:#ffd593}
+#run-policy:empty{display:none}
+#wave-step{color:#85ead0;font-size:13px}
+#water-budget,#earth-budget{font-weight:530;overflow-wrap:anywhere}
+#water-budget{color:#a4e1f6}
+#earth-budget{color:#ebcb94}
+#totals{display:grid;gap:4px;font-size:13px}
+#river-inspect,#prediction{white-space:pre-line;font-size:13px;overflow-wrap:anywhere}
+#controls #forecast{padding:6px 0;border-block:1px solid #304556}
+#controls #forecast summary{font-weight:500;font-size:13px;color:#ffd49c}
+#forecast table{width:100%;border-collapse:collapse;font-size:12px;text-align:right}
+#forecast th{color:#bdd0df;font-weight:500;padding:5px 0}
+#forecast td{padding:2px 0;border-top:1px solid #304556}
+#forecast td:last-child{color:#7edbc6}
+#prediction{color:#fdd399;display:block;padding:5px 0}
+#open-flow{color:#87e1cf;text-underline-offset:3px;font-size:13px}
+#cut{display:block;width:100%;height:90px;background:#0c1b2a;border-radius:7px}
+#cut-label{display:block;color:#aec2d2;font-size:12px;overflow-wrap:anywhere}
+#controls[data-pane=flow] #trials{display:grid;gap:8px}
+#controls[data-pane=flow] #trials:not([open]){display:block}
+#trials #horizon{width:67px}
+#controls #trial-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+#controls #trial-grid button{display:grid;text-align:left;gap:3px;font-size:12px;padding:6px}
+#trial-grid svg{width:100%;height:30px}
+#trial-grid span{font-weight:450;color:#bdd6e1}
+@media(max-width:420px){#sections button{padding-inline:4px}#controls #examples{font-size:12px}#water-key{font-size:11px}#work #water-views{width:100%;justify-content:space-between}}
+#controls:not([data-pane=eco]) .eco-only,#controls[data-pane=eco] :is(#sequence,#trace-box){display:none}
+#work #eco-views,#work #eco-seasons{gap:3px}
+#work #eco-views button,#work #eco-seasons button{padding:4px 7px;background:transparent;color:#c3d5dd;border-color:transparent}
+#work #eco-views button[aria-pressed=true],#work #eco-seasons button[aria-pressed=true]{color:#85ead2;background:#1e3f44}
+#work #eco-seasons{border-left:1px solid #395364;padding-left:5px}
+#controls .eco-only{padding:11px 14px;gap:8px}
+#controls .eco-only label{display:block}
+#controls .eco-only .tray label{display:inline-flex;align-items:center;gap:5px}
+#controls .eco-only .tray label span{margin:0}
+#controls .eco-only .pair{gap:16px}
+#controls .eco-only .pair input{display:block;min-height:24px}
+#controls .eco-only .tray input[type=checkbox]{margin:0}
+.eco-only input{accent-color:#79dbb6}
+#controls #seed-cell{width:62px}
+#controls #seed-mode{min-width:0}
+#eco-tick,#cover{color:#8ce2cb;font-size:13px}
+#eco-note{color:#ffcd95}
+#eco-note:empty{display:none}
+#eco-weather{max-width:65%}
+#eco-pop{display:grid;grid-template-columns:repeat(5,1fr);gap:3px}
+#eco-pop span{background:#1f3040;color:#d5e4ee;text-align:center;font-size:12px;line-height:1.35;padding:5px 1px;border-top:3px solid var(--tone)}
+#eco-pop b{display:block;font-size:16px;font-weight:550}
+#eco-line{padding-top:2px}
+#eco-trend{display:block;width:100%;height:64px;background:#0c1826;border-radius:6px}
+#eco-range{max-width:76%}
+#controls #eco-next{padding:6px 0;border-block:1px solid #344657}
+#controls #eco-next summary{color:#ffcd97;font-size:13px;font-weight:500}
+#eco-editor{color:#83e4ce;font-size:13px;text-underline-offset:3px}
+#eco-local,#eco-compute,#pair-msg,#pair-diff{display:block;font-size:13px;white-space:pre-line;overflow-wrap:anywhere;color:#c0d4e0}
+#eco-compute{padding:7px 0}
+#eco-pair{width:min(650px,96vw);border-radius:14px;color:#e7f0f4;background:#13212e;border:1px solid #435866;max-height:90dvh;padding:20px}
+#eco-pair::backdrop{background:#071019be}
+#eco-pair h2{font-size:18px;margin:0}
+#eco-pair .tray{margin-bottom:14px;gap:12px}
+#eco-pair input{width:68px}
+#eco-pair table{width:100%;margin:13px 0;text-align:center;border-collapse:collapse;font-size:13px}
+#eco-pair th,#eco-pair td{border-bottom:1px solid #384959;padding:6px 2px}
+#eco-pair th{font-weight:450}
+#work #pair-index{display:block;width:100%;margin:6px 0}
+#pair-chart{width:100%;background:#0b1824;border-radius:8px}
+#pair-msg,#pair-diff{margin:9px 0;color:#d2e1e4}
+#pair-groups{font-weight:600}
+#work #sections{flex-wrap:wrap}
+#sections .tray{flex:1;justify-content:space-between}
+#sections #examples{flex:1 0 84px;max-width:34%;font-size:12px}
+#work #sections:lang(en) #examples{flex-basis:105px;max-width:100%}
+#work #sections:lang(en) .tray{flex:1 0 236px}
+@media(max-width:610px){
+ #work #eco-views,#work #eco-seasons{gap:0}
+ #work #eco-views button,#work #eco-seasons button{font-size:12px;padding:4px 6px;min-width:34px;min-height:32px}
+ #work #eco-seasons{border:0}
+ #eco-pair{padding:11px}
+ #eco-pair table{font-size:11px}
+}
+#controls:not([data-pane=route]) .route-only,#controls[data-pane=route] :is(#sequence,#trace-box){display:none}
+#work #sections .tray{flex:1 0 227px}
+#work #sections:lang(en) .tray{flex-basis:269px}
+#work #sections #examples{max-width:100%}
+#work #sections:lang(en) button{padding-inline:4px}
+#controls .route-only{padding:11px 14px;gap:8px}
+#work #route-tools,#work #route-views,#work #route-algos{gap:3px}
+#work #route-tools button{padding:5px 7px}
+#route-points{display:grid;grid-template-columns:1fr auto 1fr;gap:7px}
+#route-points div{display:flex;min-width:0;gap:4px}
+#route-points button{padding:4px 9px}
+#route-points input{min-width:0;width:100%}
+#route-switches{gap:8px}
+#route-switches label{display:inline-flex;align-items:center;gap:4px;color:#c9dce6}
+#route-switches input[type=checkbox]{min-height:18px;margin:0;accent-color:#78dfc1}
+#route-switches span{margin:0}
+#route-time,#route-cell,#route-edge,#route-area,#route-progress{font-size:13px;color:#bed3df;white-space:pre-line;overflow-wrap:anywhere}
+#route-time,#route-area,#route-editor{color:#8be6cd}
+#route-cell{color:#f4cf99}
+#route-result{border-collapse:collapse;width:100%;text-align:right;font-size:13px}
+#route-result th{font-weight:500;color:#abc2d1}
+#route-result :is(th,td){padding:4px 5px;border-bottom:1px solid #324254}
+#route-result :is(th,td):first-child{text-align:left;padding-left:1px}
+#route-result tr[data-active=true]{background:#193838;color:#a1f0d6}
+#route-result button{font-size:13px;padding:3px 8px;min-height:29px;width:100%;text-align:left}
+#route-meter{height:5px;border:0;border-radius:5px;display:block;background:#243747;width:100%;accent-color:#72d4ba}
+#route-meter::-webkit-progress-bar{background:#293c4d}
+#route-meter::-webkit-progress-value{background:#72d4ba}
+#route-editor{font-size:13px;text-underline-offset:3px}
+#route-bars{display:block;width:100%;background:#0d1a28;cursor:pointer;border-radius:5px}
+#route-colors{color:#aab9ce;font-size:12px}
+#route-colors span:nth-child(1){color:#eab273}
+#route-colors span:nth-child(2){color:#65c4ed}
+#route-colors span:nth-child(3){color:#6dd2a5}
+#route-entry{font-size:13px;color:#f7ce95}
+@media(max-width:420px){#work #sections:lang(en) .tray{flex-basis:245px}#work #sections:lang(en) button{font-size:11px;padding-inline:3px}}
+#controls:not([data-pane=network]) .net-only,#controls[data-pane=network] :is(#sequence,#trace-box){display:none}
+#work #sections .tray,#work #sections:lang(en) .tray{flex:1 0 100%;flex-wrap:wrap}
+#work #sections #examples{flex:1 1 115px;min-height:29px;padding-block:3px}
+#work #sections #biome-link{display:inline-flex;align-items:center;min-height:30px;padding:4px 6px;border-radius:6px;color:#8de5cc;font-size:12px;white-space:nowrap;text-decoration:none}
+#work #sections #biome-link:hover{background:#1b2d3d;text-decoration:underline}
+#work #sections button{padding:4px;min-height:30px}
+#work #sections:lang(en) button{font-size:11px;letter-spacing:-.025em;padding:4px 2px}
+#work #net-tools,#work #net-brush{gap:3px}
+#work #net-tools button,#work #net-brush button{padding:5px 8px}
+#work #net-brush button{flex:auto}
+#controls .net-only{gap:8px;padding:12px 13px;min-width:0}
+.net-only input{min-width:0;width:100%}
+#net-totals,#town-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;text-align:center}
+#net-totals div,#town-stats div{font-size:12px;padding:6px 1px;background:#1b2d3d;color:#bdd2db;border-radius:5px}
+#net-totals b,#town-stats b{font-size:19px;font-weight:550;color:#91e9d0;display:block}
+#net-time,#net-program{color:#89dfcb;font-size:13px;text-underline-offset:3px}
+#net-verdict{color:#f8cf8d;line-height:1.6;font-size:13px;overflow-wrap:anywhere;white-space:pre-line}
+#net-ledger{font-size:13px;color:#c8dbe7}
+#net-weights{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+#controls #net-weights input{padding:4px 3px;min-height:31px;margin-top:3px}
+#controls #net-rules{padding:8px 0 2px;border:0;border-top:1px solid #324658}
+#net-code{width:min(790px,96vw);font-size:14px}
+#net-code h2{font-size:18px;margin:0}
+#net-code p{color:#c5d7e4;margin:12px 0}
+#net-status{display:block;color:#ffc4ae;overflow-wrap:anywhere;margin:0 0 10px}
+#net-editor .cm-editor,#net-text{height:clamp(190px,45dvh,430px);border-radius:7px;overflow:auto;color-scheme:light}
+#net-text{width:100%;font:15px/1.6 ui-monospace,monospace}
+#net-rules summary{color:#a6e4d6;font-size:13px}
+#controls #net-rules label{display:grid;grid-template-columns:5em minmax(0,1fr);align-items:center;gap:6px}
+#controls #net-rules[open]>*:not(summary){margin-top:7px}
+#net-rules input{font-family:ui-monospace,monospace}
+#net-rules .tray select{flex:1;min-width:0}
+#net-rules .dim{display:block;overflow-wrap:anywhere}
+#net-problem{display:block;font-size:13px;color:#ffcf9a;overflow-wrap:anywhere}
+#net-problem:empty{display:none}
+#net-output{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px}
+#net-events{width:100%;font-variant-numeric:tabular-nums}
+#work #town-toggle{color:#ffdda0;border-color:#806442}
+#work #town-toggle[aria-pressed=true]{background:#ffdb9d;color:#38270e}
+#town-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;font-size:12px}
+#town-fields :is(select,input){width:100%;margin-top:4px}
+#town-panel #town-trees{width:auto;min-height:0;vertical-align:middle;margin:0 6px 0 0;accent-color:#7ce1c8}
+#town-house,#town-changes{width:100%}
+#town-diff{padding:9px 0 0;border-top:1px solid #345263;color:#98e8cf;font-size:13px}
+#town-diff select{margin:6px 0}
+#town-previous{display:block;color:#ddd5bb;overflow-wrap:anywhere}
+#town-program{color:#8fe4cf;text-underline-offset:4px}
+#town-why{white-space:pre-line;color:#f6d79f;line-height:1.65;font-size:13px;overflow-wrap:anywhere}
+#controls #town-panel{background:#132638}
+#res-panel{min-width:0;grid-template-columns:minmax(0,1fr)}
+#res-plans button{display:grid;min-width:0;gap:1px;text-align:left;padding:7px 10px;line-height:1.4}
+#res-plans button span{font-size:13px;color:#79e1c4}
+#res-plans #res-b span{color:#ffc380}
+#res-plans #res-b[aria-pressed=true]{border-color:#d89e62;background:#3c332a}
+#res-plans b{font-size:20px;color:#f0f6f7;font-variant-numeric:tabular-nums}
+#res-plans small{font-size:12px;color:#cfdee6;font-weight:450}
+#spare-panel{min-width:0;background:#112936;border:1px solid #315769;border-radius:7px;padding:6px 9px;font-size:13px}
+#spare-title{color:#a7eedb}
+#spare-panel button{font-size:12px;min-height:29px}
+#spare-event{margin-top:6px;width:100%;font-size:13px}
+#spare-toggle[aria-pressed=true]{background:#12564f;border-color:#80dac2}
+#spare-controls .tray{flex-wrap:nowrap}
+#spare-controls .tray button{min-width:32px;font-size:18px;line-height:1}
+#spare-controls #spare-step{min-width:0;width:auto;flex:1}
+#spare-need{display:flex;gap:4px;margin-bottom:6px}
+#work #spare-need button{flex:1;min-width:0;padding:3px 0;font-size:13px;white-space:nowrap}
+#spare-need [aria-pressed=true]{color:#092531;background:#88e3d1}
+#spare-panel output{display:block;margin:6px 0;line-height:1.6;overflow-wrap:anywhere;white-space:pre-line;font-variant-numeric:tabular-nums}
+#spare-status{color:#ffdb93}
+#spare-program{color:#98f0d7;text-underline-offset:4px}
+@media(max-width:900px) and (min-height:680px){
+ .occ-demo:not(.occ-focus,.occ-fold) #work:has(#controls[data-pane=network][data-town=true] #res-panel[data-spare=true]:not([hidden])){
+   height:var(--desk-h);grid-template-rows:52% 48%;
+   & #scene{height:100%}
+   & #controls{display:block;overflow:auto}
+   & #sections{position:static}
+   & #cursor-info{display:none}
+   & #map-tools{padding-block:4px}
+   & #paint-tools{display:flex;flex-wrap:nowrap;gap:5px;padding:4px 7px}
+   & #water-key{font-size:11px}
+   & #camera{bottom:4px}
+   &:has(#spare-panel:not([hidden]) #spare-controls:not([hidden])) :is(#swatches,#camera,#map-tools){display:none}
+   &:has(#spare-panel:not([hidden]) #spare-controls:not([hidden])) #scene{grid-template-rows:minmax(0,1fr) auto}
+ }
+}
+#res-trace{background:#0d1b29;border-radius:7px;padding:6px 8px 4px;font-size:12px;color:#bfced7}
+#res-chart{width:100%;height:65px;display:block}
+#res-lot{flex:1;min-width:110px}
+#controls #res-first{font-size:12px;color:#fbd39f}
+#res-chart polyline{stroke-width:1.9;fill:none;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+#res-totals,#res-error{color:#d8e8f0;font-size:13px;white-space:pre-line;line-height:1.65;overflow-wrap:anywhere}
+#res-error{color:#ffd497}
+#res-error:empty{display:none}
+#earth-panel{background:#102d32;border-left:2px solid #6ec4b7;padding:7px 9px;min-width:0;display:grid;gap:6px;border-radius:5px;font-size:13px}
+#earth-values,#earth-marks,#earth-notice{white-space:pre-line;overflow-wrap:anywhere;line-height:1.6;color:#d8ece9;font-variant-numeric:tabular-nums}
+#earth-program{font-size:13px;color:#98f0d7;text-underline-offset:4px}
+#earth-panel .tray select{flex:1;min-width:97px;font-size:12px;padding:5px}
+#earth-panel #earth-diff{flex:1.35}
+#earth-panel .tray [data-earth]{flex:1;padding:4px;font-size:12px}
+#earth-panel .tray [data-earth][aria-pressed=true]{border-color:#83eacb;background:#12564f;color:#fff}
+#earth-panel :is(#earth-detour,#earth-spare){width:auto;min-height:0;vertical-align:middle;margin:0 5px 0 0;accent-color:#69dcc7}
+#earth-panel #earth-edit{border:0;padding:2px 0;background:transparent}
+#earth-panel #earth-choices{display:grid;gap:7px;margin-top:7px;grid-template-columns:minmax(0,1fr)}
+#earth-panel #earth-marks{max-height:72px;overflow:auto;font-size:12px}
+#earth-panel #earth-notice{color:#ffda96}
+#earth-notice:empty,#earth-marks:empty{display:none}
+#res-depth-key{color:#d8e8f0;font-variant-numeric:tabular-nums}
+#earth-panel #earth-graph,#earth-panel #earth-log{font-size:12px;min-height:28px;padding:3px 7px}
+#earth-panel #earth-clear{font-size:12px}
+#ext-panel{padding:8px 10px;min-width:0;font-size:13px;background:#0e1e2c;border-left:2px solid #deae72;border-radius:5px;line-height:1.6}
+#ext-status{white-space:pre-line;color:#f6ddae;overflow-wrap:anywhere}
+#ext-panel .tray{margin-top:6px}
+#ext-events{flex:1;min-width:100px;font-size:12px}
+#ext-rules label{display:block;margin-bottom:8px}
+#ext-mode,#ext-a,#ext-b{width:100%;display:block;margin-top:4px}
+#ext-a,#ext-b{font-family:ui-monospace,Consolas,monospace}
+#ext-scores{max-height:165px;overflow:auto;font-variant-numeric:tabular-nums}
+#ext-scores div{margin:6px 0 3px;color:#bfced7;font-size:12px;text-align:center}
+#controls #ext-scores button{width:100%;display:grid;grid-template-columns:1fr 2fr 1fr;gap:0;padding:2px 6px;min-height:27px;font-size:13px;background:transparent;border-color:transparent}
+#controls #ext-scores button.winner{color:#ffdb93;background:#40352c}
+#controls #ext-scores button:hover{border-color:#8fe4cf}
+#ext-program,#res-program{color:#8fe4cf;text-underline-offset:4px;font-size:13px}
+#controls #res-panel-rules{padding:8px 0;border-block:1px solid #345263}
+#res-panel-rules[open]>:not(summary){display:block;margin-top:9px}
+#res-panel-rules[open]>.pair{display:grid}
+#res-panel-rules[open]>.tray{display:flex}
+#res-demand,#res-formula{font-family:ui-monospace,Consolas,monospace}
+#work #res-toggle{color:#8ce9d4;border-color:#4c817c;background:#193b40}
+#town-panel[data-live=true] :is(#town-stats,#town-diff,#town-pin,#town-program){display:none}
+#res-info{line-height:1.75}
+
+#controls[data-town=true] #net-ledger,#controls[data-town=true] #net-verdict{display:none}
+#controls[data-town=true] #net-totals{display:none}
+#net-tools [aria-pressed=true]{font-weight:650}
+#world-canvas[data-draw=true]{cursor:crosshair}
+@media(max-width:480px){#work #net-tools button,#work #net-brush button{padding-inline:5px}}
+@media print{header,#controls,#camera,#swatches,#legend,#map-tools,#paint-tools,#cursor-info,.intro{display:none}#work{display:block;height:auto}#scene{height:320px}#guide{padding:0}#guide h2{break-after:avoid}}
+#strategy-tools{display:grid;gap:6px}
+#strategy-buttons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+#controls #strategy-buttons button{padding:5px 2px;font-size:12px}
+#strategy-tools .tray select{flex:1;min-width:92px}
+#work #strategy-tools input[type=color]{width:32px;padding:3px;cursor:pointer}
+#strategy-tools summary{color:#b9d5e0;font-size:12px;cursor:pointer}
+#work #ink-curve{min-width:50px;flex:1}
+#strategy-tools output{color:#ffce8c;font-size:12px}
+#trial-box{width:min(840px,96vw);max-height:90dvh;color:#e9f3f5;background:#11212f;border:1px solid #415e70;border-radius:15px;padding:20px}
+#trial-box::backdrop{background:#071019c7}
+#trial-box h2{font-size:19px;margin:0}
+#trial-box p{white-space:pre-line;color:#c6d9e4}
+#trial-data{overflow:auto;max-height:47dvh}
+#trial-box table{width:100%;font-size:13px;text-align:right;border-collapse:collapse}
+#trial-box :is(td,th){white-space:pre-line;border-bottom:1px solid #34485a;padding:7px}
+#trial-box th{position:sticky;top:0;background:#203949;color:#cbede6}
+#trial-box :is(td,th):first-child{text-align:left}
+#trial-box tr:hover{background:#1c3541}
+#trial-actions,#trial-bar{margin-top:14px}
+#trial-inspect{font-size:13px;display:flex;align-items:center;gap:12px;margin-bottom:8px;flex-wrap:wrap}
+#trial-inspect input{min-width:100px;flex:1}
+#trial-values{font-variant-numeric:tabular-nums}
+#trial-note,#ink-label,#water-key{overflow-wrap:anywhere}
+#trial-chart{display:block;width:100%;background:#0b1a25;border-radius:9px;margin:12px 0}
+#trial-status{color:#97e0d1}
+#net-code[data-strategy=true]{width:min(1080px,96vw)}
+#net-code[data-strategy=true] #program-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:15px}
+#net-code[data-strategy=true] #program-grid :is(.cm-editor,#net-text){height:clamp(240px,42dvh,450px)}
+#node-map{display:block;touch-action:none;background:#0a1a28;width:100%;height:clamp(200px,35dvh,410px);margin-bottom:7px;border-radius:10px}
+#node-map g{cursor:ns-resize;user-select:none}
+#node-map g text{fill:#081f27;font:600 11px system-ui;text-anchor:middle;pointer-events:none}
+#node-map g:hover circle{stroke:white;stroke-width:2}
+#work #node-weight{width:75px}
+#net-code #policy-info{font-size:13px;margin:10px 0}
+#net-code #policy-info summary{cursor:pointer;color:#8de5cc}
+#net-code #policy-info p{margin:6px 0}
+#net-code #net-status{display:block;white-space:pre-line;overflow-wrap:anywhere}
+@media(max-width:780px){#net-code[data-strategy=true] #program-grid{grid-template-columns:minmax(0,1fr)}#net-code[data-strategy=true] #program-grid :is(.cm-editor,#net-text){height:210px}#net-code,#trial-box{padding:12px}#node-map{height:235px}}
+</style>
+</head>
+<body>
+<header><a href="index.html">OCC</a><button id="lang">English</button></header>
+<main>
+<div class="intro" data-explain><b data-en="World growth · Shared edges and constraints">世界生成 · 共边与约束</b><a href="#guide" data-en="Study notes ↓">实验说明 ↓</a></div>
+<div id="work">
+<div id="scene">
+  <div id="map-tools">
+    <div class="tray" id="layers" data-live-view>
+      <button data-view="algorithm" data-en="1 · Choices">1 候选</button>
+      <button data-view="tiles" data-en="2 · Tiles">2 图块</button>
+      <button data-view="height" data-en="3 · Height">3 地形</button>
+      <button data-view="landscape" data-en="4 · Sites">4 营造</button>
+      <button data-view="town" data-en="5 · Village">5 聚落</button>
+    </div>
+    <div id="analysis" class="tray" data-live-view>
+      <button data-view="entropy" data-en="Entropy">候选熵</button><button data-view="graph" data-en="Graph">邻接图</button>
+    </div>
+    <div id="net-tools" class="tray" data-live-view hidden>
+      <button data-network="graph" data-en="1 · Graph">1 抽象图</button>
+      <button data-network="plan" data-en="2 · Plan">2 规划图</button>
+      <button data-network="atlas" data-en="3 · Atlas">3 实景图</button>
+      <button id="town-toggle" aria-pressed="false">沿路建镇</button>
+      <button id="net-png">PNG ↓</button>
+    </div>
+    <div class="tray" id="route-tools" data-live-view hidden>
+      <div class="tray" id="route-views">
+        <button data-route-view="search" data-en="Search">搜索</button><button data-route-view="atlas" data-en="Atlas">行旅图</button>
+      </div>
+      <div class="tray" id="route-algos">
+        <button data-via="bfs">BFS</button><button data-via="dijkstra">Dijkstra</button><button data-via="astar">A*</button>
+      </div>
+      <button id="route-png">PNG ↓</button>
+    </div>
+    <div id="eco-views" class="tray" data-live-view hidden>
+      <button data-eco="growth" data-en="1 · Stages">1 演替</button>
+      <button data-eco="fitness" data-en="2 · Suitability">2 适宜度</button>
+      <button data-eco="forest" data-en="3 · Forest">3 林境</button>
+    </div>
+    <div id="eco-seasons" class="tray" data-live-view hidden>
+      <button data-season="spring" data-en="Spring">春</button><button data-season="summer" data-en="Summer">夏</button>
+      <button data-season="autumn" data-en="Autumn">秋</button><button data-season="winter" data-en="Winter">冬</button>
+    </div>
+    <button id="eco-tour" hidden data-en="Play stages">分阶段播放</button>
+    <button id="eco-compare" hidden data-en="Compare">同图对照</button>
+    <button id="eco-png" hidden data-en="PNG ↓">PNG ↓</button>
+    <div id="water-views" class="tray" data-live-view hidden>
+      <button data-water="head" data-en="1 · Head">1 水头</button><button data-water="stream" data-en="2 · Streams">2 汇流</button>
+      <button data-water="change" data-en="3 · Relief Δ">3 冲淤</button><button data-water="delta" data-en="4 · Artwork">4 画作</button>
+    </div>
+    <button id="water-tour" hidden data-en="Play stages">分阶段播放</button>
+    <button id="water-trials" hidden data-en="Four trials">四组对照</button>
+    <output id="counts"></output>
+  </div>
+  <div id="paper" data-live-view>
+    <canvas id="world-canvas" tabindex="0"></canvas>
+    <div id="swatches" class="tray" data-live-view>
+      <button data-finish="coast" data-en="Daylight">晴湾</button>
+      <button data-finish="indigo" data-en="Lanterns">灯火</button>
+      <button data-finish="ink" data-en="Ink">水墨</button>
+    </div>
+    <div id="legend"></div>
+    <output id="cursor-info"></output><output id="notice" role="status"></output>
+    <div class="tray" id="camera">
+      <button id="turn-left">↶</button><button id="turn-right">↷</button>
+      <button id="smaller">−</button><button id="larger">＋</button><button id="fit" data-en="Fit">全景</button>
+    </div>
+  </div>
+  <div id="paint-tools">
+    <output id="water-key" hidden></output>
+    <div id="stamp-tools" class="tray"></div>
+    <div class="tray" id="actions"><button id="undo" data-en="Undo">撤销</button><button id="redo" data-en="Redo">重做</button></div>
+  </div>
+</div>
+<aside id="controls" data-pane="algorithm">
+  <div id="sections">
+    <div class="tray">
+      <button data-pane="map" data-en="Map">地图</button>
+      <button data-pane="algorithm" data-en="Algorithm">算法</button>
+      <button data-pane="flow" data-en="Water">水文</button>
+      <button data-pane="eco" data-en="Ecology">生态</button>
+      <button data-pane="route" data-en="Route">寻路</button>
+      <button data-pane="network" data-en="Build">路网</button>
+      <button data-pane="material" data-en="Art">素材</button>
+    </div>
+    <select id="examples" aria-label="Presets">
+      <option value="primer" data-en="First grid">方格推演</option>
+      <option value="river" data-en="Ridge rain">山巅一滴雨</option><option value="basin" data-en="After rain">雨过梯田</option>
+      <option value="estuary" data-en="At dusk">河湾暮色</option>
+      <option value="seedling" data-en="One seed">种子的旅程</option><option value="meadow" data-en="Upland meadow">山地草甸</option>
+      <option value="woodland" data-en="Woodland">林间四季</option>
+      <option value="hops" data-en="Over or around?">翻山还是绕行</option><option value="ford" data-en="After the rain">雨后择路</option>
+      <option value="trail" data-en="Island passage">山海行旅</option>
+      <option value="knots" data-en="Five stations">五站一网</option><option value="strait" data-en="Across the strait">海峡两岸</option>
+      <option value="beacons" data-en="Beacon islands">灯塔群岛</option><option value="slate" data-en="My blueprint">我的图纸</option>
+      <option value="courtyard" data-en="A lane to every door">巷口人家</option><option value="hilltown" data-en="Hillside streets">山坡上的街巷</option>
+      <option value="tideway" data-en="Tidal town">潮湾新镇</option>
+      <option value="doorstep" data-en="A busy crossroads">巷口的容量</option><option value="switchback" data-en="Building uphill">山城加层</option>
+      <option value="inlet" data-en="The changing bay">潮湾迁居</option>
+      <option value="artery" data-en="A new exit">巷道延伸</option>
+      <option value="recede" data-en="After the rain">雨后回迁</option>
+      <option value="cascade" data-en="Rain on the hillside">山城雨季</option>
+      <option value="causeway" data-en="Routes by the bay">潮湾选路</option>
+      <option value="levee" data-en="Raise the exit">抬高出口</option>
+      <option value="ditch" data-en="Dig a channel">开挖支渠</option>
+      <option value="embank" data-en="Roads and runoff">路基与水流</option>
+      <option value="ridge" data-en="Hillside drainage">山道分水</option>
+      <option value="refuge" data-en="A way around">潮湾绕行</option>
+      <option value="crossing" data-en="After the rain">雨后巷口</option>
+      <option value="junction" data-en="Three together">三户同行</option>
+      <option value="terrace" data-en="Hillside exits">山城分流</option>
+      <option value="lagoon" data-en="The longer way">海湾远路</option>
+      <option value="portfolio" data-en="Hillside dispatch">山城调度</option>
+      <option value="lights" data-en="Bay lights">海湾灯影</option>
+      <option value="drift" data-en="Courtyard moves">庭院迁居</option>
+      <option value="queue" data-en="Who goes first?">先后之别</option>
+      <option value="harbor" data-en="Tidal village">潮湾聚落</option><option value="terraces" data-en="Hex terraces">六角梯田</option>
+      <option value="crossroads" data-en="Square district">方格街区</option><option value="triangle" data-en="Odd cycle">奇环挑战</option>
+      <option value="custom" data-en="Custom" disabled>自定义</option>
+    </select>
+    <a id="biome-link" href="biosphere.html" target="_blank" rel="noopener" data-en="Open terrain in Living worlds ↗">带入生态演化 ↗</a>
+    <button id="universe-link" type="button" data-en="Send terrain to Universe ↗">送入宇宙台 ↗</button>
+  </div>
+    <div class="tray" id="sequence">
+      <button id="tour" data-en="Play stages" class="fill">分阶段播放</button>
+      <button id="decision" data-en="Next choice" class="fill">下次选择</button>
+    </div>
+  <section class="pile map-only">
+    <div class="pair">
+      <label><span data-en="Tiling">拼接</span><select id="tiling"><option value="voronoi" data-en="Voronoi">不规则多边形</option><option value="hex" data-en="Hexagons">六边形</option><option value="square" data-en="Squares">方格</option></select></label>
+      <label><span data-en="Seed">随机种子</span><input type="number" id="seed" min="0" max="999999" step="1" value="64"></label>
+    </div>
+    <div id="sliders" class="pile">
+      <label><span data-en="Side length">每边格数</span><output class="value" id="side-value"></output><input id="side" class="wide" type="range" min="5" max="23"></label>
+      <label><span data-en="Sea level">水位</span><output class="value" id="sea-value"></output><input type="range" min="0" max="75" id="sea"></label>
+      <label><span data-en="Housing weight">建筑权重</span><output class="value" id="density-value"></output><input type="range" min="0" max="100" id="density"></label>
+    </div>
+    <div class="tray"><button id="generate" class="go fill" data-en="Generate">生成全图</button><button id="shuffle" data-en="New seed">换种子</button></div>
+  </section>
+  <section class="pile algorithm-only" id="program">
+    <div class="tray between"><strong data-en="Pseudocode">伪代码</strong>
+      <button id="compare" data-en="Compare 9">九组对照</button>
+      <button id="apply-strategy" data-en="Apply & restart">应用并复位</button></div>
+    <div class="pair">
+      <label><span data-en="v ← select cell">v ← 选格</span><select id="order">
+        <option value="entropy" data-en="Min entropy">最小熵</option><option value="fewest" data-en="Fewest choices">最少候选</option><option value="scan" data-en="Lowest ID">按编号</option>
+      </select></label>
+      <label><span data-en="draw ← select tile">取值 ← 抽选方式</span><select id="draw">
+        <option value="weighted" data-en="Weighted">按权重抽取</option><option value="uniform" data-en="Uniform">等概率抽取</option><option value="first" data-en="Lowest type">最小编号</option>
+      </select></label>
+    </div>
+    <div class="tray between"><strong data-en="Events">求解事件</strong><span class="dim" data-en="Click a row to pause there">点行设断点</span></div>
+    <div id="program-lines"></div>
+    <div class="tray between">
+      <button id="next-stop" class="fill" data-en="Next break">下一断点</button>
+      <button id="reset-stops" data-en="Clear stops">清除断点</button>
+    </div>
+    <div id="debug-values">
+      <div class="tray between"><strong data-en="Variables">变量</strong><output id="depth"></output></div>
+      <output id="formula"></output><output id="bits"></output>
+      <a id="open-step" target="_blank" rel="noopener" hidden data-en="Edit & run this step ↗">编辑并运行本步代码 ↗</a>
+    </div>
+    <div class="tray between">
+      <label for="watched" data-en="Watch cell">监视地块</label><input id="watched" type="number" min="0" step="1" placeholder="#">
+      <button id="follow-cell" data-en="Use selection">选中格</button>
+    </div>
+    <div class="tray between">
+      <label><input id="on-change" type="checkbox"> <span data-en="Pause on change">变化时暂停</span></label>
+      <div class="tray"><button id="watch-prev" data-en="Previous">上次</button><button id="watch-next" data-en="Next">下次</button></div>
+    </div>
+    <output id="observed"></output>
+  </section>
+  <section class="pile net-only" id="town-panel" hidden>
+    <div class="tray between"><strong id="town-clock"></strong><div class="tray"><button id="res-toggle"></button><button id="town-end" data-en="Finish">建成</button></div></div>
+    <div id="res-panel" class="pile" hidden>
+      <div class="pair" id="res-plans">
+        <button id="res-a" aria-pressed="true"><span></span><b></b><small></small></button>
+        <button id="res-b" aria-pressed="false"><span></span><b></b><small></small></button>
+      </div>
+      <div id="strategy-tools" hidden>
+        <div id="strategy-buttons">
+          <button id="policy-open" class="go" data-en="Code B">编写 B 案</button>
+          <button id="trial-bound" data-en="Capacity">全局分配</button>
+          <button id="trial-open" data-en="Compare">多轮比较</button>
+        </div>
+        <div class="tray"><select id="ink-mode" aria-label="数据着色" data-label="Data palette">
+          <option value="" data-en="Original">原色</option>
+          <option value="traffic" data-en="Traffic">流量光带</option>
+          <option value="pressure" data-en="Load">负载等值环</option>
+          <option value="migration" data-en="Moves">迁移轨迹</option>
+        </select>
+        <input type="color" id="ink-low" aria-label="色标起点" data-label="Low color">
+        <input type="color" id="ink-mid" aria-label="色标中点" data-label="Mid color">
+        <input type="color" id="ink-high" aria-label="色标终点" data-label="High color"></div>
+        <details id="ink-settings"><summary id="ink-label"></summary>
+          <div class="tray"><input id="ink-curve" aria-label="色标函数" data-label="Color curve" maxlength="512" spellcheck="false">
+            <button id="ink-graph" data-en="Graph">规则图</button><button id="ink-apply" data-en="Apply">应用</button><button id="ink-reset" data-en="Reset">还原</button></div>
+          <small data-en="x ranges from 0 to 1. Try x*x or 1-x.">x 取 0 至 1。可试 x*x 或 1-x。</small>
+          <output id="ink-error" role="status"></output>
+        </details>
+      </div>
+      <section id="spare-panel" hidden>
+        <div class="tray between"><strong id="spare-title"></strong><button id="spare-toggle" aria-pressed="false"></button></div>
+        <div id="spare-details">
+          <select id="spare-event" aria-label="按发生顺序选择一次寻路" data-label="Choose a search in order"></select>
+          <output id="spare-result"></output>
+          <div id="spare-controls" hidden>
+            <div id="spare-need" role="group" aria-label="试算通行户数，不改入住结果" data-label="Try a group size without changing occupancy">
+              <button data-need="0" data-en="Actual">实况</button>
+              <button data-need="1" data-en="Try 1">试 1 户</button>
+              <button data-need="2" data-en="Try 2">试 2 户</button>
+              <button data-need="3" data-en="Try 3">试 3 户</button>
+            </div>
+            <div class="tray"><button id="spare-back" aria-label="上一步" data-label="Previous step">−</button>
+              <input id="spare-step" type="range" min="0" value="0" aria-label="已查看的格子数" data-label="Cells inspected">
+              <button id="spare-next" aria-label="下一步" data-label="Next step">+</button></div>
+            <output id="spare-status" aria-live="polite"></output>
+          </div>
+          <div class="tray between"><a id="spare-program" target="_blank" rel="noopener" data-en="Edit search ↗">修改寻路程序 ↗</a><button id="spare-log" data-en="Steps CSV ↓">步骤 CSV ↓</button></div>
+        </div>
+      </section>
+      <div id="res-trace">
+        <div class="tray between"><span id="res-range"></span><span id="res-depth-key" hidden></span><span id="res-key"><span data-en="Demand">需求</span> · <span style="color:#79e1c4">A</span> / <span style="color:#ffc380">B</span> <span data-en="housed">入住</span></span></div>
+        <svg id="res-chart" viewBox="0 0 312 66" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M4 19H308 M4 39H308 M4 60H308" stroke="#344c5c"></path>
+          <polyline stroke="#b7c8d4" stroke-dasharray="3 4"></polyline><polyline stroke="#79e1c4"></polyline><polyline stroke="#ffc380" stroke-dasharray="6 4"></polyline>
+          <line y1="4" y2="62" stroke="#fcf6de" opacity=".6"></line>
+        </svg>
+      </div>
+      <div id="earth-panel" hidden>
+        <div class="tray between"><b id="earth-title"></b><a id="earth-program" target="_blank" rel="noopener" data-en="Next flow ↗">复算下一步 ↗</a></div>
+        <output id="earth-values"></output>
+        <div class="tray"><select id="earth-diff" aria-label="选择水深不同的格子" data-label="Depth differences"></select><select id="earth-paths" aria-label="选择绕行住宅" data-label="Rerouted homes"></select></div>
+        <div class="tray between"><button id="earth-graph" aria-pressed="false"></button><button id="earth-log" data-en="Cell CSV ↓">单格 CSV ↓</button></div>
+        <details id="earth-edit">
+          <summary data-en="Edit ground &amp; routes">编辑地形与通道</summary>
+          <div id="earth-choices">
+            <div class="tray">
+              <button data-earth="look" aria-pressed="true" data-en="Pan">观察</button>
+              <button data-earth="fill" aria-pressed="false" data-en="Raise">填高</button>
+              <button data-earth="dig" aria-pressed="false" data-en="Dig">开挖</button>
+              <button data-earth="erase" aria-pressed="false" data-en="Erase">擦除</button>
+            </div>
+            <div class="pair">
+              <label><span data-en="Brush · 1–16">挖填高差 · 1–16</span><input type="number" min="1" max="16" required id="earth-amount" value="6"></label>
+              <label><span data-en="New exit lift · 0–16">新路垫高 · 0–16</span><input type="number" min="0" max="16" required id="earth-lift" value="0"></label>
+            </div>
+            <div class="tray between">
+              <label><input id="earth-detour" type="checkbox"><span data-en="Allow detours">积水时绕行</span></label>
+              <button id="earth-clear" data-en="Clear brush marks">清除挖填</button>
+            </div>
+            <label><input id="earth-spare" type="checkbox"><span data-en="Search for spare capacity">余量不足时另找通道</span></label>
+            <output id="earth-marks"></output>
+            <div class="dim" data-en="Paint on land. Release to recalculate the selected plan. Shift-drag to rotate in Pan.">在陆地上点选或拖画。松开后重算所选方案。切回观察可平移画面。</div>
+          </div>
+        </details>
+        <output id="earth-notice" role="status"></output>
+      </div>
+      <div id="ext-panel" hidden>
+        <div id="ext-status"></div>
+        <div class="tray"><select id="ext-events" aria-label="回看拓路与撤离" data-label="Replay extensions and evacuations"></select>
+          <a id="ext-program" target="_blank" rel="noopener" data-en="Test standard rule ↗">复算标准规则 ↗</a></div>
+        <div id="ext-scores"></div>
+      </div>
+      <output id="res-totals"></output>
+      <div class="tray" id="res-diff">
+        <button id="res-first"></button><select id="res-lot" data-label="Houses with different occupancy or height" aria-label="入住或层数不同的地块"></select>
+      </div>
+      <div class="tray between"><a id="res-program" target="_blank" rel="noopener" data-en="Run this balance ↗">复算本轮收支 ↗</a><button id="res-table" data-en="A/B CSV ↓">两案 CSV ↓</button></div>
+      <details id="res-panel-rules">
+        <summary data-en="Edit rules &amp; demand">修改规则与需求</summary>
+        <label><span data-en="Demand by round · repeat up to 24 values">逐轮需求 · 最多 24 项，循环使用</span><input id="res-demand" maxlength="215" autocomplete="off"></label>
+        <div class="pair">
+          <label><span data-en="Materials / round">每轮建材</span><input type="number" id="res-budget" min="0" max="1587" required></label>
+          <label><span data-en="Homes per lane / exit">每格巷道及出口容量</span><input type="number" id="res-capacity" min="1" max="1587" required></label>
+          <label><span data-en="A · Priority">A · 优先次序</span><select id="res-rule-a"></select></label>
+          <label><span data-en="B · Priority">B · 优先次序</span><select id="res-rule-b"></select></label>
+        </div>
+        <label><span data-en="Custom score · highest first">自定义评分 · 高分优先</span><input id="res-formula" spellcheck="false" maxlength="512" autocomplete="off"></label>
+        <div class="dim" data-en="x steps, y water, t round, n previous occupants, alive built, env rise. Example: 3*n - x - y.">x 距路步数，y 水深，t 轮次，n 上轮户数，alive 已建，env 高差。可试 3*n - x - y。</div>
+        <label><span data-en="Roads &amp; water">道路与水文</span><select id="ext-mode">
+          <option value="off" data-en="Fixed layout">固定路网与水位</option>
+          <option value="dry" data-en="Extend roads · fixed water">拓路 · 固定水位</option>
+          <option value="wet" data-en="Extend roads · advance water">拓路 · 每轮推演水文</option>
+          <option value="works" data-en="Earthworks &amp; detours">地形工程与积水绕行</option>
+        </select></label>
+        <div id="ext-rules" hidden>
+          <label><span data-en="A · Lane score">A · 拓路评分</span><input id="ext-a" autocomplete="off" spellcheck="false" maxlength="512"></label>
+          <label><span data-en="B · Lane score">B · 拓路评分</span><input id="ext-b" autocomplete="off" spellcheck="false" maxlength="512"></label>
+          <div class="dim" data-en="x previous load, y depth, n consecutive rounds at capacity with a queue, t round, env previous queue. Highest positive score wins. Use 0 to keep roads fixed.">x 上轮通行户数，y 水深，n 出口连续满载且有人等候的轮数，t 轮次，env 上轮等候户数。取最高正分，填 0 保持原路网。</div>
+        </div>
+        <div class="tray"><button id="res-js" data-en="JS lot weights">JS 地块加分</button><button id="res-clear" data-en="Clear weights">清除加分</button></div>
+        <div class="tray"><button id="res-apply" class="go fill" data-en="Apply from round 0">应用并从第 0 轮开始</button></div>
+        <div class="dim" data-en="One household per floor. First floor costs 2, an extra floor costs 1. Two rounds with spare space and no arrivals remove one floor. Replanning restarts both trials.">每层一户。首层耗材 2，加层耗材 1。连续两轮有空层且无人迁入，减去一层。变更规划会重启两案。</div>
+      </details>
+      <output id="res-error" role="status"></output>
+    </div>
+    <div id="town-stats">
+      <div><b id="town-houses"></b><span data-en="Houses">住宅</span></div>
+      <div><b id="town-levels"></b><span data-en="Floors">总层数</span></div>
+      <div><b id="town-lanes"></b><span data-en="Lane cells">巷格</span></div>
+      <div><b id="town-new"></b><span data-en="Changed">本轮变化</span></div>
+    </div>
+    <div id="town-fields">
+      <label><span data-en="Max steps">距路步数</span><select id="town-depth"><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
+      <label><span data-en="Floor cap">层数上限</span><select id="town-floors"><option>1</option><option>2</option><option>3</option></select></label>
+      <label><span data-en="Max depth">允许水深</span><input id="town-water" type="number" min="0" max="30" required></label>
+    </div>
+    <div class="tray between"><label><input type="checkbox" id="town-trees"><span data-en="Keep trees">保留乔木</span></label><button id="town-pin"></button><button id="town-csv" data-en="Plots CSV ↓">地块 CSV ↓</button></div>
+    <select id="town-house" aria-label="选择住宅追溯出入口" data-label="Select a house to trace its entrance"></select>
+    <output id="town-why" aria-live="polite"></output>
+    <a id="town-program" target="_blank" rel="noopener" data-en="Edit &amp; run this route ↗">编辑并复算这条通道 ↗</a>
+    <div id="town-diff" hidden>
+      <output id="town-change"></output>
+      <select id="town-changes" data-label="Houses and routes that differ" aria-label="有变化的住宅和通道"></select>
+      <output id="town-previous"></output>
+      <span class="dim" data-en="This page only · Compares finished plans.">仅本页保留，对照建成方案。</span>
+    </div>
+  </section>
+  <section class="pile net-only">
+    <div class="tray between"><strong data-en="Build a network">路网创作</strong><output id="net-time"></output></div>
+    <div id="net-brush" class="tray">
+      <button data-brush="look" data-en="Pan">观察</button><button data-brush="sites" data-en="Site">设站</button>
+      <button data-brush="preferred" data-en="Prefer">优先</button><button data-brush="blocked" data-en="Block">禁行</button>
+      <button data-brush="erase" data-en="Erase">擦除</button>
+    </div>
+    <output id="net-hint" class="dim"></output>
+    <div id="net-weights">
+      <label><span data-en="Slope ×">高差 ×</span><input type="number" min="0" max="9" required id="net-slope"></label>
+      <label><span data-en="Water ×">积水 ×</span><input type="number" min="0" max="9" required id="net-water"></label>
+      <label><span data-en="Plants ×">植被 ×</span><input type="number" min="0" max="9" required id="net-plants"></label>
+      <label><span data-en="Bridge">桥价</span><input type="number" min="0" max="99" required id="net-bridge"></label>
+    </div>
+    <div class="tray between"><button id="net-sea"></button><button id="net-scatter" data-en="Auto sites">自动选站</button>
+      <button id="net-clear" data-en="Clear">清空画笔</button></div>
+    <details id="net-rules">
+      <summary data-en="Create with coordinates">用坐标表达式创作</summary>
+      <div class="tray">
+        <select id="net-sample" data-label="Formula templates" aria-label="表达式范例">
+          <option value="lines" data-en="Nine sites">九站方阵</option><option value="ring" data-en="Ring">环形绿道</option>
+          <option value="waves" data-en="Waves">波形走廊</option><option value="custom" data-en="Custom" disabled>自定义</option>
+        </select>
+        <button id="net-apply" class="go" data-en="Redraw">按式重绘</button>
+      </div>
+      <label><span data-en="Sites">设站</span><input id="expr-sites" maxlength="512" spellcheck="false"></label>
+      <label><span data-en="Prefer">优先</span><input id="expr-preferred" maxlength="512" spellcheck="false"></label>
+      <label><span data-en="Block">禁行</span><input id="expr-blocked" maxlength="512" spellcheck="false"></label>
+      <span class="dim" id="net-coords"></span>
+      <span class="dim" data-en="Redraw replaces all three layers on land. Blank clears a layer. Undo restores it.">重绘会替换陆地上的三层标记，留空即清除。可撤销。</span>
+    </details>
+    <button id="net-js" aria-haspopup="dialog" data-en="Draw with JavaScript">用 JavaScript 绘图</button>
+    <output role="status" id="net-problem"></output>
+  </section>
+  <section class="pile net-only">
+    <div class="tray between"><strong data-en="Kruskal · Join or skip">Kruskal · 取舍</strong><button id="net-end" data-en="Result">查看结果</button></div>
+    <div id="net-totals">
+      <div><b id="net-sites"></b><span data-en="Sites">站点</span></div><div><b id="net-groups"></b><span data-en="Groups">分量</span></div>
+      <div><b id="net-links"></b><span data-en="Chosen">入选</span></div><div><b id="net-built"></b><span data-en="Built">实铺代价</span></div>
+    </div>
+    <select id="net-events" aria-label="候选边与代价" data-label="Candidates and costs"></select>
+    <output id="net-verdict"></output>
+    <output id="net-ledger"></output>
+    <div class="tray between"><a id="net-program" target="_blank" rel="noopener" data-en="Edit &amp; run this graph ↗">编辑并运行这张图 ↗</a>
+      <button id="net-csv">CSV ↓</button></div>
+  </section>
+  <section class="pile net-only">
+    <div id="net-output"><input id="net-title" maxlength="60" aria-label="作品名称" data-label="Work title">
+      <button class="go" id="net-publish" data-en="Save exhibit">导出展页</button></div>
+    <span class="dim" data-en="One offline HTML with three views and a reusable session.">单个离线 HTML，含三种视图与可复算现场。</span>
+  </section>
+  <section class="pile route-only">
+    <div class="tray between"><strong data-en="Endpoints">起点与终点</strong><output id="route-time"></output></div>
+    <div id="route-points">
+      <div><button id="route-start" data-label="Place A on the map" aria-label="在地图上设起点">A</button><input id="start-id" type="number" min="0" required data-label="Start cell" aria-label="起点格号"></div>
+      <button id="route-swap" data-label="Swap endpoints" aria-label="交换起终点">⇄</button>
+      <div><button id="route-goal" data-label="Place B on the map" aria-label="在地图上设终点">B</button><input id="goal-id" type="number" min="0" required data-label="Goal cell" aria-label="终点格号"></div>
+    </div>
+    <output id="route-hint" class="dim"></output>
+    <div class="tray" id="route-switches">
+      <label><input type="checkbox" id="use-roads"><span data-en="Roads only">仅沿道路</span></label>
+      <label><input type="checkbox" id="use-slope"><span data-en="Slope">高差</span></label>
+      <label><input type="checkbox" id="use-water"><span data-en="Water">积水</span></label>
+      <label><input type="checkbox" id="use-plants"><span data-en="Plants">植被</span></label>
+    </div>
+    <output id="route-area"></output>
+  </section>
+  <section class="pile route-only">
+    <div class="tray between"><strong data-en="Route comparison">路线对照</strong><button id="route-data" data-en="CSV ↓">CSV ↓</button></div>
+    <table id="route-result">
+      <thead><tr><th data-en="Algorithm">算法</th><th data-en="Steps">步数</th><th data-en="Cost">代价</th><th data-en="Visited">展开格</th></tr></thead>
+      <tbody><tr><td><button id="via-bfs" data-via="bfs">BFS</button></td><td></td><td></td><td></td></tr>
+      <tr><td><button id="via-dijkstra" data-via="dijkstra">Dijkstra</button></td><td></td><td></td><td></td></tr>
+      <tr><td><button id="via-astar" data-via="astar">A*</button></td><td></td><td></td><td></td></tr></tbody>
+    </table>
+    <div class="tray between"><output id="route-progress"></output><button id="route-end" data-en="Result">查看结果</button></div>
+    <progress id="route-meter" data-label="Search progress" aria-label="搜索进度"></progress>
+    <output id="route-cell"></output>
+  </section>
+  <section class="pile route-only">
+    <div class="tray between"><strong data-en="Cost per edge">分段代价</strong><output id="route-entry"></output></div>
+    <svg viewBox="0 0 280 54" id="route-bars" role="img" aria-labelledby="route-colors route-edge"></svg>
+    <div class="tray" id="route-colors"><span data-en="Slope">高差</span><span data-en="Water">积水</span><span data-en="Plants">植被</span><small data-en="Base 1">基础 1</small></div>
+    <input type="range" id="route-step" min="1" value="1" max="1" data-label="Route segment" aria-label="选择路段">
+    <output id="route-edge"></output>
+    <a id="route-editor" target="_blank" rel="noopener" data-en="Edit &amp; run this edge ↗">编辑并运行本段代码 ↗</a>
+  </section>
+  <section class="pile eco-only" id="eco-settings">
+    <div class="tray between"><strong data-en="Seed sources">种源</strong><output id="eco-tick"></output></div>
+    <div class="tray">
+      <select id="seed-mode" aria-label="种源" data-label="Seed source">
+        <option value="single" data-en="One tree">单株乔木</option>
+        <option value="groves" data-en="Map groves">原有树林</option>
+      </select>
+      <label># <input id="seed-cell" type="number" min="0" max="528" required></label>
+      <button id="plant-here" class="fill" data-en="Use pick">用选中格</button>
+    </div>
+    <div class="pair">
+      <label><span data-en="Spread">传播率</span><output id="spread-value" class="value"></output>
+        <input id="spread" type="range" min="0" max="100"></label>
+      <label><span data-en="Shade">遮阴</span><output id="shade-value" class="value"></output>
+        <input id="shade" type="range" min="0" max="100"></label>
+    </div>
+    <div class="tray between">
+      <label><input id="compete" type="checkbox"> <span data-en="Competition">邻株竞争</span></label>
+      <button class="go" id="eco-apply" data-en="Apply &amp; reset">应用并复位</button>
+      <button id="eco-add" data-en="+16 steps">推演 16 步</button>
+    </div>
+    <output id="eco-note" class="dim"></output>
+    <div class="tray between"><output id="eco-weather" class="dim"></output><button id="eco-rain" data-en="Rain settings">调整降雨</button></div>
+  </section>
+  <section class="pile eco-only" id="eco-census">
+    <div class="tray between"><strong data-en="Living cover">植被覆盖</strong><output id="cover"></output></div>
+    <div id="eco-pop" data-live-view></div>
+    <div id="eco-line" data-live-view>
+      <svg id="eco-trend" viewBox="0 0 280 64" role="img" aria-labelledby="eco-range"></svg>
+      <div class="tray between"><output id="eco-range" class="dim"></output><button id="eco-data" data-en="CSV ↓">CSV ↓</button></div>
+    </div>
+  </section>
+  <section class="pile eco-only" id="eco-observe">
+    <div class="tray between">
+      <strong id="eco-at"></strong><label><input type="checkbox" id="eco-stop"> <span data-en="Pause on change">变化时暂停</span></label>
+    </div>
+    <output id="eco-local"></output>
+    <details id="eco-next"><summary data-en="Predict one step">预测下一步</summary><output id="eco-compute"></output></details>
+    <a id="eco-editor" target="_blank" rel="noopener" data-en="Edit &amp; run this cell ↗">编辑并运行本格代码 ↗</a>
+    <div class="tray"><button id="eco-back" class="fill" data-en="Prev. change">上次变化</button>
+    <button id="eco-forward" class="fill" data-en="Next change">下次变化</button></div>
+  </section>
+  <section id="rain-lab" class="pile flow-only">
+    <div class="tray between"><strong data-en="Rainfall">降雨</strong><output id="wave-step"></output></div>
+    <div class="tray"><select id="rain-source" aria-label="降雨范围" data-label="Rain area">
+      <option value="one" data-en="One cell">单格降雨</option><option value="all" data-en="All land">全陆地降雨</option></select>
+      <label># <input id="rain-cell" type="number" min="0" max="528" required></label>
+      <button id="use-cell" data-en="Use pick">用选中格</button>
+    </div>
+    <div class="pair"><label><span data-en="Rain / step">每步雨量</span><output class="value" id="rain-value"></output>
+      <input type="range" min="1" max="16" id="rain-amount"></label>
+      <label><span data-en="Steps · 0 nonstop">持续步数 · 0 连续</span><input id="rain-steps" type="number" min="0" max="256" required></label></div>
+    <div class="tray between">
+      <select id="rain-route" aria-label="分流算法" data-label="Routing"><option value="split" data-en="Proportional">按落差分流</option><option value="steep" data-en="Steepest">沿最大落差</option></select>
+      <label><input type="checkbox" id="rain-wear"><span data-en="Erosion &amp; deposition">冲刷与沉积</span></label>
+    </div>
+    <output id="run-policy" class="dim"></output>
+    <div class="tray"><button id="rain-apply" class="fill go" data-en="Apply &amp; reset">应用并复位</button>
+      <button id="rain-advance" data-en="+16 steps">推演 16 步</button><button id="rain-csv" data-en="CSV ↓">CSV ↓</button></div>
+  </section>
+  <section id="ledger" class="pile flow-only">
+    <div id="totals">
+      <output id="water-budget"></output>
+      <output id="earth-budget"></output>
+    </div>
+    <div class="tray between"><strong id="transect"></strong><button id="river-png" data-en="PNG ↓">PNG ↓</button></div>
+    <output id="river-inspect"></output>
+    <details id="forecast"><summary data-en="Predict the next outflow">预测下一步分流</summary>
+      <output id="prediction"></output>
+      <table><thead><tr><th data-en="Cell">邻格</th><th data-en="Head">雨后水头</th><th data-en="Drop">正落差</th><th data-en="Outflow">分配量</th></tr></thead>
+        <tbody id="shares"></tbody></table>
+    </details>
+    <a id="open-flow" target="_blank" rel="noopener" data-en="Edit &amp; run next outflow ↗">编辑并运行下一步分流代码 ↗</a>
+    <svg id="cut" viewBox="0 0 280 90" role="img" aria-labelledby="cut-label"></svg>
+    <output id="cut-label"></output>
+  </section>
+  <details id="trials" class="flow-only">
+    <summary data-en="Four trials on this map">同图四组对照</summary>
+    <div class="tray between"><label><span data-en="From step 0 to">从初始到第</span> <input type="number" min="1" max="96" id="horizon" value="32" required> <span data-en="steps">步</span></label>
+    <button id="compare-rain" class="fill" data-en="Calculate">计算</button></div>
+    <span id="trial-key" class="dim" data-en="Same rain. Curves show cumulative discharge. Open a trial to replay it.">降雨条件相同。曲线表示累计入海量，点选结果可回看。</span>
+    <div id="trial-grid"></div>
+    <button id="trials-csv" hidden data-en="All steps · CSV ↓">四组逐步数据 CSV ↓</button>
+  </details>
+  <section class="pile material-only" id="materials" data-live-view>
+    <div class="tray between"><strong data-en="Scene elements">场景素材</strong><button id="material-reset" data-en="Defaults">恢复默认</button></div>
+    <div id="kit"></div>
+    <label class="tray"><input type="checkbox" id="boats"> <span data-en="Sailboats">帆船</span></label>
+    <div class="tray between"><button id="reveal" class="go fill" data-en="Show village">查看完整聚落</button><button id="picture" data-en="PNG ↓">PNG ↓</button></div>
+    <output id="material-info" class="dim"></output>
+  </section>
+  <section class="pile" id="trace-box">
+    <div class="tray between"><strong data-en="WFC trace">求解过程</strong><output id="state-line"></output></div>
+    <div id="progress"><span id="bar"></span></div>
+    <output id="event"></output>
+    <div class="tray"><button id="replay" class="fill" data-en="Replay">从头回放</button><button class="fill" id="finish" data-en="Result">查看结果</button>
+      <button id="trace" data-en="CSV ↓">CSV ↓</button></div>
+
+    <button id="study-switch" hidden></button>
+  </section>
+  <section class="pile map-only">
+    <div class="tray between"><strong id="site-title" data-en="Inspect">地块</strong><select id="scope" aria-label="Radius">
+      <option value="1" data-en="1 ring">一圈</option><option value="2" selected data-en="2 rings">两圈</option>
+      <option value="3" data-en="3 rings">三圈</option><option value="0" data-en="Whole map">全图</option>
+    </select></div>
+    <output id="inspect"></output><div id="candidate"></div>
+    <div class="tray"><button id="rule-open" class="fill" data-en="Adjacency">邻接规则</button><button id="release" data-en="Solve globally">全图重算</button></div>
+  </section>
+  <section class="pile" id="view-box" data-live-view>
+    <label><span data-en="Camera tilt">视角倾斜</span><output id="pitch-value" class="value"></output><input type="range" id="pitch" min="0" max="62" value="49"></label>
+    <div class="dim" data-en="Drag to pan · Wheel or pinch to zoom · Shift + drag to rotate">拖动平移 · 滚轮或双指缩放 · Shift 拖动旋转</div>
+    <a class="dim" id="study-link" href="#guide" data-en="Study notes ↗" target="_blank" rel="noopener">实验说明 ↗</a>
+  </section>
+</aside>
+<dialog id="trial-box" aria-labelledby="trial-title">
+  <div class="tray between"><h2 id="trial-title"></h2><button id="trial-close" data-en="Close">关闭</button></div>
+  <p id="trial-note"></p>
+  <div id="trial-bar" class="tray">
+    <label><span data-en="Rounds">轮数</span> <input type="number" id="trial-rounds" value="300" min="1" max="1000" required></label>
+    <button class="go" id="trial-run" data-en="Run all four">同时推演</button>
+    <button id="trial-stop" data-en="Cancel" hidden>停止</button>
+    <select id="trial-metric" aria-label="纵轴" data-label="Chart metric"><option value="8" data-en="Total waiting">累计等候户次</option><option value="2" data-en="Housed">入住户数</option><option value="3" data-en="Waiting">本轮等候</option><option value="5" data-en="Departures">迁出</option></select>
+    <output id="trial-status" role="status"></output>
+  </div>
+  <svg id="trial-chart" viewBox="0 0 700 194" hidden></svg>
+  <div id="trial-inspect" hidden><input id="trial-cursor" type="range" min="1" aria-label="比较轮次" data-label="Round to inspect"><output id="trial-values"></output></div>
+  <div id="trial-data"><table id="trial-table"></table></div>
+  <div class="tray between" id="trial-actions">
+    <button id="trial-csv" data-en="Download CSV ↓">下载明细 CSV ↓</button>
+    <button id="trial-use" class="go" data-en="Open spare vs custom">载入余量寻路与自编方案</button>
+  </div>
+</dialog>
+<dialog id="net-code" aria-labelledby="net-code-title">
+  <div class="tray between"><h2 id="net-code-title" data-en="Draw with JavaScript">用 JavaScript 绘图</h2>
+    <button id="net-code-close" data-en="Cancel">取消</button></div>
+  <p id="net-variables" data-en="size is the side length. Cell ID = y × size + x. bed is height (0 at sea), depth is water depth, stage is the plant stage array or null. neighbors[id] lists adjacent IDs. t is the environment step.">size 为边长，格号 = y × size + x。bed 为高度（海面取 0），depth 为水深，stage 为植被阶段数组或 null。neighbors[id] 列出相邻格号，t 为环境步数。</p>
+  <p id="res-info" hidden data-en="Use size, bed, depth and neighbors to compute one integer per cell from −999 to 999. Call publishCells(array). Run to save the weights and start B with the custom score. Weights stay attached to cell IDs until cleared or recalculated.">使用 size、bed、depth、neighbors 为每格计算一个 −999 至 999 的整数，调用 publishCells(数组)。运行后保存加分，B 采用自定义评分从头推演。加分按格号保留，可清除或重新计算。</p>
+  <div id="policy-info" hidden>
+    <p data-en="Drag up to add a toll, down to reduce it. Gold marks exits. Preview code to update the map. Applying restarts B at the current round, or both plans at zero after round 96.">上拖节点增加代价，下拖减少。金色为出口。改代码后按“试算”更新图。应用后重算 B 案，超过 96 轮时两案从头开始。</p>
+    <div class="tray"><button id="cost-graph" data-en="Cost graph">代价规则图</button>
+      <button id="priority-graph" data-en="Priority graph">优先评分图</button>
+      <span class="dim" data-en="Trace the current request in B.">查看 B 案本轮申请的运算过程。</span></div>
+    <details><summary data-en="Route costs, priority and input variables">通行代价、优先次序与变量</summary>
+      <p data-en="Each lane or exit costs 1 + weights[id] + cost. For cost ≥ 0, x is reserved traffic, y depth, n free capacity, alive an exit, env requested households. Weights are integers 0–999.">每进入巷道或出口一格，代价为 1 + weights[id] + cost。cost 非负，x 已预约户数，y 水深，n 余量，alive 是否出口，env 同行户数。各格权重取 0 至 999 的整数。</p>
+      <p data-en="Higher priority goes first. x steps, y depth, n previous occupants, alive built, env rise. Both use t for the round. JavaScript receives size, bed, depth and neighbors at setup. Run only after review.">priority 数值高的住宅先申请，x 距路步数，y 水深，n 上轮户数，alive 有楼，env 高差。两式均以 t 表示轮次。JavaScript 可读取初始 size、bed、depth、neighbors。请审阅后运行。</p>
+    </details>
+  </div>
+  <div id="program-grid">
+    <div id="node-panel" hidden>
+      <svg id="node-map" aria-label="地块通行代价图" data-label="Lane cost graph"></svg>
+      <div class="tray"><select id="node-id" aria-label="节点编号" data-label="Node"></select>
+        <label><span data-en="Toll">附加代价</span> <input id="node-weight" type="number" min="0" max="999" required></label>
+        <button id="node-preview" data-en="Preview">试算</button></div>
+    </div>
+    <div><div id="net-editor"></div>
+    <textarea id="net-text" aria-label="JavaScript" spellcheck="false"></textarea></div>
+  </div>
+  <p id="net-publish-help" data-en="Read the current layers from marks. Publish three land ID lists using publishCells({sites, preferred, blocked}). Review the code before running. A successful run saves the code and replaces the layers.">用 marks 读取原图层。用 publishCells({sites, preferred, blocked}) 提交陆地格号。请先检查代码，运行成功后保留源码并替换三层标记。</p>
+  <output id="net-status" role="status"></output>
+  <div class="tray between"><div class="tray"><button id="node-base" hidden data-en="By distance">步数优先</button><button id="node-flow" hidden data-en="Avoid traffic">避开拥挤</button>
+      <button id="node-load" hidden data-en="Open JS">载入 JS</button><input id="node-file" type="file" accept=".js,.txt" hidden>
+      <button id="node-unset" hidden data-en="Remove policy">取消自编策略</button>
+      <button id="node-save" hidden data-en="Code ↓">代码 ↓</button><button id="net-rosette" data-en="Ring &amp; spokes">环形放射网</button>
+      <button id="res-river" hidden data-en="High ground">高地优先</button><button id="res-center" hidden data-en="Center">中心优先</button>
+      <button id="net-coast" data-en="Coastal mail">潮汐邮路</button></div>
+    <button id="net-run" class="go" data-en="Run in isolation &amp; redraw">隔离运行并重绘</button></div>
+</dialog>
+<dialog id="eco-pair" aria-labelledby="pair-name">
+  <div class="tray between"><h2 id="pair-name" data-en="Two runs · identical rainfall">同一场雨，两组实验</h2>
+    <button id="pair-close" data-en="Close">关闭</button></div>
+  <div class="tray">
+    <label><span data-en="Change">改变因素</span>
+      <select id="factor">
+        <option value="competition" data-en="Competition">邻株竞争</option>
+        <option value="spread" data-en="Spread">传播率</option>
+        <option value="shade" data-en="Shade">遮阴</option>
+      </select>
+    </label>
+    <label id="other-label"><span data-en="B value">B 组数值</span> <input id="other" type="number" min="0" max="100" required></label>
+    <label><span data-en="Steps">推演步数</span> <input type="number" min="1" max="96" id="pair-steps" value="48" required></label>
+    <button id="pair-run" class="go" data-en="Calculate">计算</button>
+  </div>
+  <output id="pair-msg" role="status"></output>
+  <div id="pair-result" hidden>
+    <div id="pair-groups" class="tray between"></div>
+    <svg id="pair-chart" viewBox="0 0 580 165" role="img" aria-labelledby="pair-groups"></svg>
+    <div class="dim" data-en="Step × number of tree cells. A solid, B dashed. All counts include the initial trees.">横轴为步数，纵轴为乔木格数。A 组实线，B 组虚线，均计入初始乔木。</div>
+    <input id="pair-index" type="range" min="0" step="1" aria-label="对照步数" data-label="Comparison step">
+    <table><thead><tr id="pair-head"></tr></thead><tbody id="pair-body"></tbody></table>
+    <output id="pair-diff"></output>
+    <div class="tray"><button id="pair-first" data-en="First difference">首次差异</button>
+      <button id="pair-a" data-en="Open A">查看 A</button><button id="pair-b" data-en="Open B">查看 B</button>
+      <button id="pair-csv" data-en="CSV ↓">CSV ↓</button></div>
+  </div>
+</dialog>
+<dialog id="comparisons" aria-labelledby="comparison-title">
+  <div class="tray between"><h2 id="comparison-title" data-en="Nine strategies · same starting map">同一张地图，九种策略</h2><button id="compare-close" data-en="Close">关闭</button></div>
+  <p id="baseline"></p>
+  <div id="table-view"><table><thead><tr>
+    <th data-en="Cell">选格</th><th data-en="Draw">取值</th><th data-en="Result">结果</th><th data-en="Events">事件</th><th data-en="Conflicts">冲突</th>
+    <th data-en="Buildings">建筑</th><th data-en="Tiles changed">终图差异</th><th data-en="First change">首次差异</th>
+  </tr></thead><tbody id="comparison-rows"></tbody></table></div>
+  <div class="tray between"><span class="dim" data-en="Open a step to see the first changed event. Undo returns to the reference run.">点击步数查看首次变化的事件。撤销可回到原实验。</span>
+  <button id="comparison-csv" data-en="CSV ↓">CSV ↓</button></div>
+</dialog>
+<dialog id="rules-panel" aria-labelledby="matrix-title">
+  <h2 id="matrix-title" data-en="Allowed neighbors">允许相邻的地块</h2>
+  <p class="dim" data-en="✓ allows two types to share an edge. Pairs work both ways. Applying rules retains pins and releases the local boundary.">✓ 表示允许两类地块共边。调整一侧会同步另一侧。应用后保留固定条件，在全图重新求解。</p>
+  <div id="matrix"></div>
+  <div class="tray between"><button id="matrix-reset" data-en="Defaults">默认规则</button><button id="matrix-close" data-en="Cancel">取消</button><button id="matrix-apply" class="go" data-en="Apply">应用规则</button></div>
+</dialog>
+</div>
+<article id="guide" data-explain>
+<h1 data-en="How does a village grow from local rules?">一座聚落如何从局部规则中生成？</h1>
+<p data-en="Start with First grid. Press Next choice to see cell 5 become a grove at step 14. Which buildings can still occupy cell 12 directly below it? Step once. Two and three floors are removed, while one floor remains possible. Inspect the grove row under Adjacency.">从“方格推演”开始。按“下次选择”，停在第 14 步。5 号格已确定为树林，正下方的 12 号格还能建几层？先作预测，再按“单步”。二层和三层被排除，一层仍然可选。打开“邻接规则”，检查树林这一行。</p>
+<p data-en="Play stages follows one trace from candidate numbers through symbols, relief and construction sites to a village. These are five views of one computation. Select any tab to hold that view while the algorithm continues. Switch between Daylight, Lanterns and Ink at the same step. Use Appearance to export a PNG.">“分阶段播放”沿同一条记录依次呈现候选、图块、地形、营造与聚落。五种形态展示同一次计算。点选任一页签可固定画面形式，继续推演。营造与聚落阶段可在晴湾、灯火、水墨之间切换，从“外观”导出 PNG。</p>
+<p data-en="A number after # identifies a plot. The seven colored numbers identify tile types. In Tiles, a horizontal bar on an orange, red or purple plot represents one floor. Height numbers refer to ground elevation.">带 # 的编号标识地块。彩色圆点中的数字对应七种候选。图块阶段，橙、红、紫色地块中的每道横线表示一层楼。地形阶段的数字表示地面高程。</p>
+<h2 data-en="01　Which cells are neighbors?">01　哪些地块彼此相邻？</h2>
+<p data-en="Two polygons are neighbors when they share an edge of positive length. A shared corner is insufficient. Try all three tilings. Compare the number of neighbors of an interior cell and a boundary cell.">两块多边形共享一段长度大于零的边时，才算相邻。只在顶点相遇的两块地不算相邻。试着在三种拼接中分别选择内部和边界上的一块地，比较邻地数量。</p>
+<p data-en="A seed determines the sites and terrain. Elevation is measured from the water surface. Each land parcel can carry vegetation, a path or one to three floors. Changing elevation on dry land preserves the selected tile. Raising a site out of water starts a new land tile.">随机种子决定布点与地貌。高程以水面为基准，陆地上可以有植被、道路或一至三层建筑。陆地升降时保留所选地块的类型与楼层。水面升为陆地时重新选取类型。选择同一地块，依次试用“升地”和“加层”，分别核对高程与楼层。</p>
+<h2 data-en="02　Which decision comes first?">02　算法会先决定哪一格？</h2>
+<p data-en="In this tiled Wave Function Collapse experiment, each cell starts with a set of possible tiles. Remove incompatible choices along every edge. Among undecided cells, select one with the lowest weighted Shannon entropy, then sample a remaining type by weight. Propagate each change.">在这个图块式波函数坍缩实验中，每个地块先拥有一组可能的类型。沿共边排除不相容的选择。在仍有多个候选的地块里，优先选取加权香农熵最小的一格，再依据权重抽取一个候选，继续传播约束。</p>
+<p><code>pᵢ = wᵢ / Σwⱼ　　 H = −Σ pᵢ log₂ pᵢ</code></p>
+<p data-en="Two equally likely choices give 1 bit. A single choice gives 0. An empty set means a contradiction. The solver reverses decisions to try alternatives. Reaching the event budget leaves the question open.">两个等可能的候选对应 1 比特，只有一个候选时为 0。没有候选表示矛盾，算法回退到仍有备选的决定处。达到事件预算时，是否有解仍待判断。</p>
+<p data-en="Open Algorithm and compare nine strategies. Change either the cell selection order or the tile draw. Ties in entropy or candidate count use the seed. Lowest ID always takes the first option. Editing the drop-downs changes the pseudocode after Apply & restart. The map and pins stay fixed.">进入“算法”，用下拉框编辑选格与取值两条指令，按“应用并复位”。最小熵和最少候选遇到并列时，按种子伪随机选择。按编号选格时，从编号最小的未定格开始。切换策略会保留原来的地形和固定条件。</p>
+<p data-en="On First grid with seed 135, keep the weighted draw. Compare minimum entropy with the fewest choices. Predict when the runs will first differ. Select the step in the table, then undo to return. The first change compares event type, endpoints and candidate masks. The final change counts different tiles in two solved maps.">在种子 135 的方格推演中，固定按权重抽取，比较最小熵与最少候选。你预计两次运行何时出现差异？打开“九组对照”，点击步数，再撤销。首次差异比较事件类型、起止格与变化前后的候选。终图差异统计两张已解地图中类型不同的地块数。</p>
+<p data-en="D[v] is the set of options at cell v. N(D[u]) combines all neighbors allowed by the options at u. At step 15, 126 &amp; 31 = 30 keeps the bits present in both masks. Open Edit &amp; run this step to check the calculation in Studio.">D[v] 表示目标格 v 的候选集合。N(D[u]) 表示来源格 u 所有候选允许的邻居类型的并集。第 15 步中，126 &amp; 31 = 30。按位与只保留两个掩码中同时为 1 的位。选择“编辑并运行本步代码”，在图文编辑器里复算。</p>
+<h2 data-en="03　Can two colors cover a triangle?">03　两种颜色能给三角形着色吗？</h2>
+<p data-en="Choose Odd cycle. Sites 12, 13 and 17 are pairwise adjacent. They must have different colors. Pause after step 1. Site 17 is violet. Predict the colors of 12 and 13. Which edge will cause a conflict? At step 9, site 17 is orange. Why does the same issue recur? Add a third color to find a solution.">选择“奇环挑战”。12、13、17 号地块两两相邻，要求相邻地块异色。定位到第 1 步。17 号是紫色，12 和 13 号还可以选什么颜色？哪条边会发生冲突？再看第 9 步，17 号改为橙色，为什么仍有同样的问题？允许第三种颜色，寻找一种可行的安排。</p>
+<p><a id="odd-link" href="world-lab.html?mode=demo&amp;preset=triangle" target="_blank" rel="noopener" data-en="Open the odd cycle ↗">打开奇环挑战 ↗</a>　<small><span data-en="Note · ">注 · </span><a data-method="cases" href="index.html#methods/cases" data-en="Cases and enumeration">分情况与穷举</a></small></p>
+<p data-en="Click an event row to pause immediately after that event. Set a conflict breakpoint and play from the start. On backtracking the on-screen set may be larger than the untried set. Watch cell 12 and select Pause on change to follow its history.">点事件行设置断点，播放会在该事件完成后暂停。在冲突行设置断点，从头播放。回退时注意区分恢复的候选与尚未试过的候选。输入地块编号 12，勾选“变化时暂停”，即可追踪该格的每次改动。</p>
+<h2 data-en="04　How far does a change travel?">04　改动一格，会影响多远？</h2>
+<p data-en="In a solved map choose one ring and add a floor. The outer cells are held fixed. Try two rings or a global solve. A local contradiction can be caused by the frozen boundary. A valid tiling alone does not guarantee a connected road network.">在已完成的地图中选“一圈”，加一层楼。边界以外的地块保持原状。再试两圈或全图重算。若局部无解，可能是冻结的外围条件限制了选择。检查所有共边都合规后，试着另行判断道路是否连通。</p>
+<p><small><span data-en="Notes · ">注 · </span><a data-method="model" href="index.html#methods/model" data-en="Modelling and representation">建模与表征</a>　<a data-method="experiment" href="index.html#methods/experiment" data-en="Controlled comparisons and reproduction">控制变量与复现</a></small></p>
+<p data-en="CSV columns show event number, action, affected site, source site (−1 if none), candidate masks before and after, and entropy in bits. Bits 0–6 represent water, grass, grove, path and buildings of one to three floors. In Odd cycle bits 3, 4 and 5 stand for teal, orange and violet.">CSV 逐步列出序号、操作、目标地块、来源地块（−1 表示无来源）、变化前后的候选掩码和熵值。二进制第 0 至 6 位依次表示水面、草地、树林、道路、一层、二层和三层。例如 48 = 16 + 32，表示一层和二层两种候选。奇环挑战中第 3、4、5 位分别代表青、橙、紫。</p>
+<p data-en="The remaining CSV columns show decision depth, untried options, the source and support masks, the resulting entropy, cell order and tile draw. Empty optional fields are not applicable.">CSV 后续列记录决策深度、尚未试过的候选掩码、来源掩码、允许相邻的类型掩码、变化后的熵和两项策略。不适用的字段留空。</p>
+<h2 data-en="05　What changes when the artwork changes?">05　换一种画法，哪些量保持不变？</h2>
+<p data-en="In Tidal village, open Art. Keep the same frame, switch to spires, blossoms and stone paving, then hide the sailboats. Check the number of buildings, groves and paths. Export the image, then save the session to share the material choices, breakpoints and watch cell.">打开“潮湾聚落”的“素材”。保持同一帧，依次换成尖塔、花树和石板路，再隐藏帆船。核对建筑、树林和道路的数量。导出画面后，另存现场可保留素材选择、断点和监视格。</p>
+<h2 data-en="06　Where will rain on the ridge go?">06　山顶的雨流向哪里？</h2>
+<p><a id="rain-link" href="world-lab.html?mode=demo&amp;preset=river" data-en="Open Ridge rain ↗">打开山巅一滴雨 ↗</a></p>
+<p data-en="Start at cell 24. Small # labels identify cells. Large numbers show the surface level, called head here. Each elevation unit is divided into 16 parts. Add 12 units of rain to the bed at 64. Which neighbors can receive water at a head of 76? Predict the shares, then expand the calculation and try Step.">先看 24 号格。小号的 # 数字标识地块，中央的数字表示水头。把原来的每级高程细分成 16 份。地表为 64，降雨 12 单位，水头升至 76。哪些邻格可以接收水？先写出分配量，再展开“预测下一步分流”并按“单步”核查。</p>
+<p data-en="Rain reaches all designated cells first. Compute outflow from their new heads. Only lower neighbors qualify. Cap the outflow at the least of water on hand, 16 and half the largest positive drop rounded down. The steepest route sends everything to one neighbor. The split route uses shares proportional to drops. Round down, then distribute spare units by largest remainder. Smaller cell IDs win ties.">每步先向指定地块加雨，再按同一时刻的水头计算流量。水只流向水头更低的邻格。总流出量取可用水量、16、最大正落差的一半三者中的最小值，向下取整。没有正落差时流量为零。“沿最大落差”只选一个邻格。“按落差分流”先按正落差的比例分配，取整数部分，再按余数从大到小各补一单位。并列时编号小的优先。</p>
+<p data-en="For cell 24 the drops to 17, 23, 25 and 31 are 28, 28, 28 and 44. Multiply each by 12/128. The integer parts sum to 10. Cells 17 and 23 get the two remaining units. Change split in the code editor and check the new result. All transfers settle together. Incoming water can move again only on the next step.">24 号格到 17、23、25、31 号格的落差依次是 28、28、28、44。各乘 12/128，整数部分相加得 10。剩下两单位为什么分别给了 17 和 23 号格？在编辑器中修改 split，运行后比较。这一步的流入和流出统一结算，收到的水要等下一步才能再流动。</p>
+<h2 data-en="07　Can the flow reshape the land?">07　水流能改变地形吗？</h2>
+<p data-en="With erosion on, a cell sending at least 2 units over a maximum drop of at least 8 loses one unit of bed. Otherwise it deposits one unit of available sediment. The land bed stays between 1 and 96. Up to one sediment unit per unit of outgoing water travels in proportion to the actual flows. The sea collects both water and sediment.">开启冲淤后，若流出量至少为 2 且最大落差至少为 8，地表降低一单位，转入悬沙。其余情况下，若有悬沙则沉积一单位。陆地地表始终在 1 到 96 之间。每单位流出的水最多携带一单位泥沙，按各方向的实际流量分配。海面接收水和泥沙。</p>
+<p data-en="Run Four trials on the same map. Each curve runs from step 0 to the chosen step. The top is the total rain for the trial. Read net changes relative to the original bed. Net loss across lowered cells equals gain across raised cells plus suspended and exported sediment. A section follows a shortest path in the graph to the sea. Follow the arrows for actual flow.">打开“四组对照”，固定地形和降雨。横轴从第 0 步延伸到指定步，纵轴从 0 到这次实验的累计雨量。比较四条入海曲线。冲刷区的地表净减量等于淤积区净增量、悬沙与入海泥沙之和。剖面选取到海面跨边最少的一条路径，实际水流请看箭头。</p>
+<p data-en="All cells have equal capacity even on irregular polygons. Outer boundaries are closed. There is no evaporation or infiltration. This is a discrete classroom model. Buildings, roads and trees do not impede flow. The artwork emphasizes major historical channels. Streams shows only the last transfers.">这里采用离散教学模型。即使多边形面积不同，每格容量系数仍相同，图外边界封闭，忽略蒸发和下渗。房屋、道路和植被仅参与绘制。画作突出累计流量较大的河道，汇流视图展示本步水流。比较两个视图，找一条此刻已经没有水流的河道。</p>
+<p data-en="Play stages shows head, streams, bed change and artwork through step 32. Continue with Run water. A duration of 0 keeps the rain on. The last 96 transitions can be rewound. Save a session for playback, a setup for a fresh run or a CSV for the current cell ledger.">“分阶段播放”从第 0 步开始，依次展示水头、汇流、冲淤和画作，到第 32 步暂停。点“推演水流”可以接续。持续步数设为 0 时一直降雨。最近 96 步可回看。保存现场可续推，保存条件可从头复算，CSV 可核对逐格收支。修改地图会重新开始水文实验，可用撤销返回。</p>
+<h2 data-en="08　Where will the next seed sprout?">08　下一株幼苗会在哪里出现？</h2>
+<p><a id="plant-link" href="world-lab.html?mode=demo&amp;preset=seedling" data-en="Open One seed ↗">打开种子的旅程 ↗</a></p>
+<p data-en="One tree starts on cell 38. Watch cell 37. Predict the first seedling, expand the calculation, then try Next change. A shared edge allows seeds to travel. Water, buildings and roads are excluded. Cover counts vegetated cells among grassland and grove sites, with equal weight per cell.">38 号格有一株乔木。先观察 37 号格，预测它能否萌发，再展开计算，按“下次变化”。种子沿共边传播，水面、道路和建筑不参与演替。覆盖率按可生长格中有植被的格数计算，草地与树林均可生长，每格权重相同。</p>
+<p data-en="The stages are bare (0), seedling (1), meadow (2), shrub (3) and tree (4). Stage age counts steps spent in the current stage. Each step settles rainfall and flow first. Each plant then reads the new water and the previous vegetation. All plant changes take effect together.">五个阶段依次为裸地（0）、幼苗（1）、草甸（2）、灌木（3）和乔木（4）。阶段龄是停留在当前阶段的步数，一旦变化就归零。每步先结算水流，再结合新的水文状态和上一步植被计算所有地块的变化，最后同步更新。</p>
+<p data-en="Moisture begins at 50. Use whole numbers and round each division down. The target moisture is the smaller of 100 and 12 + 16 × rain + 6 × water depth + shade / 5. New moisture is (3 × old moisture + target) / 4. Shade retains moisture but reduces the light available to plants.">湿度从 50 开始，下列除法都向下取整。目标湿度取 100 与“12 ＋ 16 × 雨量 ＋ 6 × 水深 ＋ 遮阴 / 5”中的较小值。新湿度为“（3 × 旧湿度 ＋ 目标湿度）/ 4”。遮阴既能保留水分，也会减少光照。</p>
+<p data-en="Start suitability at 100. Subtract twice the distance from moisture 50, half the largest absolute bed difference with a neighbor, half the shade, and the competition penalty. The result is at least 0. Competition costs 6 for each adjacent shrub or tree, up to 36.">适宜度从 100 起，依次减去湿度偏离 50 的绝对值的两倍、相邻地表最大绝对高差的一半、遮阴的一半及竞争扣分。最低为 0。开启竞争后，每个相邻的灌木或乔木格扣 6 分，最多扣 36 分。</p>
+<p data-en="When suitability reaches 35, a bare cell can sprout. Its chance in percent is spread × suitability × seeding neighbors / 100, capped at 100. Meadows, shrubs and trees supply seeds. A draw from 0 to 99 must be strictly smaller than the chance. The map seed, cell ID and step fix the draw for controlled comparisons.">适宜度达到 35 的裸地可以萌发。萌发率的百分数为“传播率 × 适宜度 × 供种邻格数 / 100”，上限为 100。草甸、灌木和乔木可以供种。抽样值在 0 至 99 之间，严格小于萌发率的百分数才萌发。地图种子、格号和步数决定抽样值，便于复算。</p>
+<p data-en="A seedling, meadow or shrub advances after at least 2, 3 or 4 steps at a suitability of at least 35, 55 or 70 on the decision step. Moisture below 15 or above 85 takes priority and causes a one-stage decline. So does suitability below 20 for a seedling or meadow, 30 for a shrub or 44 for a tree.">幼苗、草甸、灌木晋级分别需要停留至少 2、3、4 步，判定当步的适宜度分别至少为 35、55、70。先判退化。湿度低于 15 或高于 85 时退一级。幼苗、草甸的适宜度低于 20，灌木低于 30，乔木低于 44，也会退一级。</p>
+<h2 data-en="09　Can two runs disagree and then meet again?">09　两组实验出现差异后，还会重新一致吗？</h2>
+<p data-en="Compare competition on and off. Drag the slider to steps 6, 12 and 48. Which differences are hidden when you count trees alone? Open either run or the first changed cell. Undo returns to your original state. The comparison starts from the same map at step zero.">选择“同图对照”，只切换邻株竞争。拖动滑块查看第 6、12、48 步。只数乔木会漏掉哪些变化？点击“首次差异”进入 B 组的对应地块，或从选定时刻打开任一组。撤销可回到原实验。两组从第 0 步起，共用同一份逐步水文数据。</p>
+<p data-en="Water and ecology share a clock. Applying changes restarts both. When opening ecology on a long water run, planting starts at the oldest retained frame. Reset to sow at step zero. Next change advances up to 96 steps. A session stores the retained window. A setup starts at zero.">水文和植被共用时间轴，应用参数后从头计算。长时间推演水文后首次进入生态，在回看窗口的起点播种。复位可从第 0 步播种。“下次变化”最多向前查找 96 步。保存现场保留回看窗口，保存条件从第 0 步开始。</p>
+<p data-en="The numbers are classroom choices for a discrete model. Vegetation reads the water without changing it. Seasonal light, foliage and snow in Forest are artistic treatments. Switch seasons on one frame to check which quantities stay constant.">这些阈值是离散教学模型的设定。植被读取水文数据，不改变水流。林境中的季节光线、叶色和积雪仅参与绘画。在同一步切换四季，核对哪些量保持不变。</p>
+<h2 data-en="10　Over the ridge or around it?">10　翻山还是绕行？</h2>
+<p><a id="route-link" href="world-lab.html?mode=demo&amp;preset=hops" data-en="Open the ridge experiment ↗">打开方格寻路实验 ↗</a></p>
+<p data-en="Try A = 21 and B = 34. Reset and advance one expansion at a time. Teal cells have been visited. Gold cells await expansion. A coral path leads to the current cell. Inspect a bar to check that segment, then change one cost in the editor.">从 21 号格到 34 号格。先预测最少步数，复位后单步展开。青绿色表示已经展开的格，赭黄色表示待展开的格，珊瑚红连线通向当前格。点选柱形图核对每段代价，再到编辑器修改其中一项。</p>
+<p data-en="Move between land cells that share an edge. Roads only allows the two endpoints and road cells. A component is a maximal connected set of passable cells. From A counts all reachable cells, including A, out of all passable cells. Is every road accessible?">共边陆地之间可以通行。勾选“仅沿道路”时，除了起终点，只能经过道路格。彼此可达且无法再扩大的地块集合称为连通分量。“起点可达”统计从 A 能到达的地块数，包含 A，分母为允许通行的地块总数。所有道路都能从 A 走到吗？</p>
+<p data-en="Each step costs 1 plus enabled charges. Slope costs the absolute bed difference divided by 8, rounded up. Water costs the destination depth capped at 8. Bare ground, shoots, meadows, shrubs and trees cost 0, 0, 1, 2 and 4. Without a plant simulation, only grove tiles cost 4. These are teaching weights.">每步基础代价为 1。高差项取两格地表高度差的绝对值，除以 8 后向上取整。积水项取落脚格的水深，最多计 8。植被项按落脚格的裸地、幼苗、草甸、灌木、乔木依次计 0、0、1、2、4。尚未启动生态推演时，只有树林格计 4。这些权重供课堂实验使用。</p>
+<p data-en="BFS expands a queue in discovery order for the fewest steps. Dijkstra takes the smallest cost so far, g. A* takes the smallest g + h. Here h is the straight-line distance to B divided by the longest edge between neighboring cell centers, rounded down. Why can this estimate never exceed the remaining cost?">BFS 按发现顺序展开队列，寻找步数最少的路线。Dijkstra 优先展开累计代价 g 最小的格。A* 优先展开 g ＋ h 最小的格。这里把到 B 的直线距离除以整张图中最长的相邻格中心距离，再向下取整，得到 h。想一想，为什么这个估计不会超过实际剩余代价？</p>
+<p data-en="The table and CSV describe all three completed searches. Playback shows a single search until the goal is expanded or the frontier is empty. A water or plant frame stays fixed during the search. Advance the environment in its own tab, then return to recompute. Saving a setup keeps the environment and resets search. A session keeps the precise expansion and segment.">对照表和 CSV 展示三种算法的完整结果。时间轴回放选中算法的搜索过程，直到终点出队或待选集合为空。搜索期间环境保持不变。到水文或生态页继续推演，再回到寻路页重新计算。保存条件会保留环境并从头搜索，保存现场会保留搜索进度和选中路段。</p>
+<h2 data-en="11　Which link can we leave out?">11　哪条线路可以省去？</h2>
+<p><a id="net-link" href="world-lab.html?mode=demo&amp;preset=knots" data-en="Open Five stations ↗">打开五站一网 ↗</a></p>
+<p data-en="Pause at step 4. Trace a route from 2 to 13 via 24. Would adding the link of cost 11 bring a new station into the group? Inspect step 5, then switch between Graph, Plan and Atlas. Follow the very same link through all three views.">停在第 4 步。从 2 号站出发，经 24 号站能走到 13 号站吗？此时增加代价为 11 的连线，能让新站接入吗？再走一步，依次切换抽象图、规划图和实景图，找出同一条新增线路。</p>
+<p data-en="Multi-source Dijkstra assigns reachable cells to their nearest station by cost. At each border, keep the cheapest crossing route for that pair of territories. Kruskal visits candidates from cheapest to dearest. Join separate groups and skip cycles. Isolated groups remain separate when no route exists.">多源 Dijkstra 算法让各站同时向外搜索，按最小代价划分可达区域。两个区域相邻时，保留经过交界处、连接两站且代价最低的一条候选线路。Kruskal 算法按代价从小到大逐条考察，连接不同分量，跳过会成环的边。互不可达的站点会留在不同分量中。</p>
+<p data-en="Why take the cheapest edge out of a group? If a minimum tree omits it, add it. In the new cycle another edge must leave the group. Removing that edge preserves connectivity without raising the total. Here the total is 40. Counting shared segments only once gives 39. Minimizing the first total need not minimize the second.">为什么可以选取离开一个分量的最便宜的边？若某棵最小生成树没有它，把它添上便形成一个环。环里还有一条边跨过同一分界，删去这条边，图仍连通，总代价也不会增加。本例最小生成树的边权之和为 40。共用路段只计一次，实铺代价为 39。要让实铺代价也达到最小，还需另行求解。</p>
+<p data-en="On land the base cost is 1 when both ends are a station, road or preferred cell, and 3 otherwise. Add the slope term from section 10, the greater depth capped at 8 and the greater plant charge, each times its multiplier. Each edge touching sea costs only the bridge fee. Zero closes those edges. Change the fee in Across the strait. When do the shores connect?">陆地边的两端若各自属于站点、道路或优先区，基础代价为 1，其他情况为 3。加上第 10 节的高差项、两端较大水深（最多计 8）、两端较高植被代价，三项各乘对应系数。接触海格的每条边只收桥价，设为 0 就禁止通行。在“海峡两岸”改变桥价，观察两岸何时连通。</p>
+<h2 data-en="12　Can you design your own network?">12　怎样设计自己的路网？</h2>
+<p><a id="slate-link" href="world-lab.html?mode=demo&amp;preset=slate" data-en="Start a blank blueprint ↗">打开我的图纸 ↗</a></p>
+<p data-en="Paint two stations. Drag a barrier between them. Open the coordinate panel and redraw Nine sites. The formula x = y marks a diagonal. Can you make an X? x and y are column and row indices starting at zero, even on irregular tiles. env is ground height, n counts neighbors, t is the environment step, and alive marks a road.">用画笔点出两个站，再拖出一道禁行带。展开坐标表达式，按式重绘“九站方阵”。优先区用 x = y 标出一条对角线，怎样画出两条？x 和 y 是从 0 起算的列号和行号，在不规则拼接中仍按编号取值。env 表示地表高度，n 是邻格数，t 是环境步数，alive 标记道路。</p>
+<p data-en="Run the JavaScript ring example. Change the radius, then test the same program on an island. Use neighbors[id] for the actual adjacency of each cell. Programs run only on request. Use Edit &amp; run this graph to change the decision algorithm separately in Studio.">打开 JavaScript 绘图，运行环形放射网。改动半径，再把同一段程序用在群岛上。用 neighbors[id] 读取实际相邻的地块。载入现场后，绘图程序要手动运行。若想改变选边算法，点击“编辑并运行这张图”，在图文编辑器里另做实验。</p>
+<p><a id="ring-link" href="world-lab.html?mode=demo&amp;preset=slate&amp;drawing=rosette" data-en="Edit Ring &amp; spokes ↗">改绘环形放射网 ↗</a>　·　<a id="coast-link" href="world-lab.html?mode=demo&amp;preset=beacons&amp;drawing=coast" data-en="Edit Coastal mail ↗">改绘潮汐邮路 ↗</a></p>
+<p data-en="Coastal mail lists all land cells sharing an edge with the sea in ID order. Take every sixth, starting with the first. What happens if you set spacing to 4? How would you measure spacing along the shore instead?">“潮汐邮路”按格号列出与海面共边的陆地，从第一格起，每六格取一站。把 spacing 改为 4，结果会有什么变化？若想让各站沿海岸分布得更均匀，该怎样测量间隔？</p>
+<p data-en="Export an exhibit at the step you want to discuss. It opens offline with three pictures and a decision table. Download its session, load it in World growth, and alter one condition. CSV contains all steps. Save a session before starting a different map.">停在想讨论的一步，给作品命名并导出展页。离线打开就能换图、查表。从展页下载现场，在“世界生成”载入文件，改动一个条件再试。CSV 包含全部决策。换地图前，请先保存现场。</p>
+<h2 data-en="13　Which plot must stay open?">13　哪一格必须留作巷道？</h2>
+<p><a id="courtyard-link" href="world-lab.html?mode=demo&amp;preset=courtyard" data-en="A lane to every door ↗">巷口人家 ↗</a>　·　<a id="hilltown-link" href="world-lab.html?mode=demo&amp;preset=hilltown" data-en="Hillside streets ↗">山坡上的街巷 ↗</a>　·　<a id="tideway-link" href="world-lab.html?mode=demo&amp;preset=tideway" data-en="Tidal town ↗">潮湾新镇 ↗</a></p>
+<p data-en="Select house 16 on the square map. Follow 16 → 27 → 38 → 49 → 60. Reset and step forward. At what point can someone walk home? Save a comparison, block 27 and inspect the changed houses. Which can change routes within four steps?">在方格图选中 16 号住宅，沿 16 → 27 → 38 → 49 → 60 走到站点。复位后逐轮观察。巷道何时开通？住宅何时建成？点“留作对照”，再用“禁行”标记 27 号格。逐个查看变化的住宅，哪些能在四步内改走别的路？</p>
+<p data-en="Pause a network at any link. Grow town keeps the current links. Stations, land on built routes and existing roads connected to them are starting cells. Other roads remain reserved. Breadth-first search counts shared edges to the nearest starting cell. Sea, blocked cells, water above the limit and protected trees stop expansion. The town layer replaces earlier buildings only in this view.">路网选边可停在任意一步。点“沿路建镇”沿用已选线路。站点、已铺线路上的陆地和与它们相连的原有道路作为起点。其他原有道路留空。广度优先搜索按跨越共边的次数确定距路步数。海面、禁行格、水深超限的地块和受保护的乔木阻止扩展。营建视图在原地形上重新安排房屋，原地图保留。</p>
+<p data-en="For each band, consider possible entrances one step closer to the road. Use the entrance serving the most unassigned cells first. Break ties by smaller ID. Assigned entrances become lanes unless they are already starting cells. This local rule can leave room for a better design. Can you serve the same plots with fewer lanes?">每一圈地块都从靠近主路的上一圈寻找入口。先选能服务最多未分配地块的入口，数量相同时取编号较小者。选中的入口除起点外均留作支巷。这种局部选择未必最省地。能否用更少的巷格服务同样的地块？</p>
+<p data-en="Open lanes from near to far, then start one band of homes each round, skipping empty bands. Each home gains one floor per round. Begin with a cap of three. Subtract one for each of these conditions — at least three steps, entrance height difference above 16, water depth at least four. Keep at least one floor and apply your floor cap. Compare 33 and 46 on the hillside.">先由近及远开巷，再每轮启动一圈住宅，跳过没有住宅的圈。每栋每轮增加一层。限高从三层算起，距路至少三步、入口高差超过 16、本格水深至少 4，每满足一项减一层，最低一层，再取与设定层数上限的较小值。比较山坡上的 33 号和 46 号住宅，找出起作用的条件。</p>
+<p data-en="Compare plans keeps the finished layout on this page for the same map. Change a rule or advance Water once, then return to Build. The menu lists changed floor counts and routes, including houses that disappeared. In Tidal town, why did plot 117 become a road even though it got drier?">“留作对照”暂存当前地图的建成方案。改一项条件，或到水文单步后返回路网。变化列表包括楼层变化、通道改线、新增和消失的住宅。在潮湾新镇，为什么 117 号格水浅了，却改成了主路？</p>
+<p data-en="Saving conditions keeps the chosen road step and starts construction at round zero. A session keeps the exact round. The comparison is temporary. Exhibit pages offer a replay of all rounds. The plots CSV uses paths from each cell to the road and records both the plan and current height.">保存条件会保留选边进度，营建从第 0 轮开始。保存现场还会保留当前轮次。对照方案只在本页暂存。导出的展页可逐轮回看，地块 CSV 按从地块到主路的顺序列出路径，并分别记录规划限高和当前层数。</p>
+<h2 data-en="14　Which houses will fill first?">14　哪些住宅会先住满？</h2>
+<p><a id="doorstep-link" href="world-lab.html?mode=demo&amp;preset=doorstep" data-en="A busy crossroads ↗">巷口的容量 ↗</a>　·　<a id="switchback-link" href="world-lab.html?mode=demo&amp;preset=switchback" data-en="Building uphill ↗">山城加层 ↗</a>　·　<a id="inlet-link" href="world-lab.html?mode=demo&amp;preset=inlet" data-en="The changing bay ↗">潮湾迁居 ↗</a></p>
+<p data-en="Choose Households on your own plan. The lanes are open at round 0. A and B share the map, demand, material budget and route capacity. Click either panel to see that plan. The chart shows total demand and both housed counts. Overlapping lines can hide differences. Compare the two values for lot 16 or jump to the first difference in the retained range.">在自己的路网上选“沿路建镇”，再选“入住实验”。第 0 轮巷道已开通。两案共用同一张地图、需求表、每轮建材和通道容量。点击 A 或 B 切换画面。曲线表示需求和两案入住户数。曲线重合时，比较 16 号地块，或跳到回看范围内最早出现差异的一轮。</p>
+<p data-en="Each entry is the total demand for one round. The list repeats. Rank the plots before any moves. If demand drops, households leave the lowest-ranked homes first. Otherwise admit at most one new household per plot, highest score first. Break ties by lower cell ID. Each occupied floor uses one place along every lane cell on its path and at the exit. A full cell blocks new admissions along that route.">需求表逐轮列出需要安置的总户数，循环使用。每轮先按上轮状态为地块评分。需求降低时从低分住宅开始迁出。需要安置时从高分地块开始，每格每轮至多迁入一户。同分时，格号小的优先入住。每层住一户，沿途每格支巷和出口各占一个名额。有一处满载，就无法沿这条路径再安置新住户。</p>
+<p data-en="Each first floor costs two units. Each additional floor costs one. Reusing a vacant floor costs nothing. Materials expire each round. After two rounds with spare space and no arrivals, one unused floor is removed and the idle counter resets. A household that leaves frees its route immediately.">新建首层消耗两份建材，加层消耗一份，使用空层不耗材。建材逐轮发放，剩余部分不结转。连续两轮有空层且无人迁入，退去一层并重新计时。住户迁出时立即释放通道名额。</p>
+<p data-en="Nearest scores by negative distance. Reuse scores a building with room 2, a full building 1, and a vacant lot 0. Shuffle uses the round and cell ID for repeatable scores. For Custom try 2*n - y - x. Compare this with -y - x. Which lots benefit when a prior occupant adds two points? A JavaScript sketch can publish fixed cell weights. Only an explicit run executes it.">“就近”以距路步数的相反数评分。“利用现房”给有空层的住宅 2 分，住满的住宅 1 分，空地 0 分。“随机次序”按轮次与格号生成可复算的随机分数。自定义评分可比较 2*n - y - x 和 -y - x。每位原住户增加两分，哪些地块受益？还可用 JavaScript 生成固定地块加分，须手动运行。</p>
+<p data-en="Check housed = previous housed + arrivals − departures. Compare total waiting across a cycle, not only the final count. Save a session to keep both policies, the selected side and the latest 96 transitions. The exhibit shows both plans for up to four rounds through the saved position. Changing the network or housing limits restarts both plans.">核对“本轮入住总户数 = 上轮总户数 + 迁入 − 迁出”。记录一个周期内逐轮等候户数之和，再与最后一轮的结果比较。保存现场保留两案、当前所选方案和最近 96 次转移。展页收录截至保存位置最近四轮以内的两案画面。路网或建房条件改变后，两案从头推演。</p>
+<h2 data-en="15　Where should the road extend?">15　主路应向何处延伸？</h2>
+<p><a id="artery-link" href="world-lab.html?mode=demo&amp;preset=artery" data-en="A new exit ↗">巷道延伸 ↗</a>　·　<a id="recede-link" href="world-lab.html?mode=demo&amp;preset=recede" data-en="After the rain ↗">雨后回迁 ↗</a>　·　<a id="cascade-link" href="world-lab.html?mode=demo&amp;preset=cascade" data-en="Rain on the hillside ↗">山城雨季 ↗</a>　·　<a id="causeway-link" href="world-lab.html?mode=demo&amp;preset=causeway" data-en="Routes by the bay ↗">潮湾选路 ↗</a></p>
+<p data-en="In A new exit, rewind to round 4. Exit 60 was full with a queue for two rounds. Predict the next exit from the previous traffic in the four lanes. Step once and select home 70. Where do the two routes end? A wide line marks a road extension, a gold diamond a new exit, blue waves a closure and a red ring a full route cell.">在“巷道延伸”回到第 4 轮。60 号出口已连续两轮满载且有人等候。根据四条支巷的通行户数预测下一处出口。单步后选中 70 号住宅，两案回家的路分别从哪里开始？宽线表示主路延伸，金色菱形表示本轮新出口，蓝色波纹表示暂停入住，红圈表示通行满载。</p>
+<p data-en="Only lanes that carried people and lead directly to an exit at capacity with a queue can compete. Check the new water depth at both ends first. The highest positive score wins, ties go to the smaller ID. The standard score (n&gt;=2)*x requires two consecutive qualifying rounds n and ranks by previous load x. Compare with 0 or x - y/2 where y is depth. Each round has its own allowance for one permanent extension, separate from housing materials. A route ends at its first exit.">先检查本轮水深。支巷上轮有住户通行、直接连接满载且有人等候的出口、两端水深均未超限，才参与评分。最高正分胜出，同分取小格号。标准式 (n&gt;=2)*x 要求出口连续满足条件至少两轮，再按上轮通行户数 x 排序。试着改成 0 或 x - y/2，其中 y 为本轮水深。每轮有独立额度将一格支巷永久升为出口，住宅建材另计。每条通道在遇到的第一个出口结束。</p>
+<p data-en="Enable water in Edit rules. Both trials advance identical copies of the starting water state, one step before scoring. The original map and planting plan stay fixed. If any cell from home through exit exceeds the depth limit, its households leave. Evacuations count as departures and households can move elsewhere immediately. In After the rain, inspect home 38 in rounds 1–3. What happens exactly at the limit?">在“修改规则与需求”中选择每轮推演水文。两案从相同水文状态起步，每轮评分前各前进一步，原图和植被规划保留。住宅到出口任一格水深超限，住户撤离，计入迁出，本轮即可另行安置。在“雨后回迁”逐轮检查 38 号住宅，水深恰好达到上限时会怎样？</p>
+<p data-en="The editor tests the standard rule on the current candidates. In A/B CSV each candidate records cell, previous load, depth, streak and the actual score, separated by colons. Compare new exits, waiting and evacuations over the same rounds. In Routes by the bay, what else limits admissions?">“复算标准规则”将当轮候选送入编辑器。两案 CSV 中每个候选按格号、上轮通行户数、水深、连续满载且有人等候的轮数、实际评分排列，各项用冒号分隔。比较相同轮次的新增出口、等候和撤离。在“潮湾选路”中，还有哪些条件限制入住？</p>
+<h2 data-en="16　How does a road change a watershed?">16　道路如何改变水流？</h2>
+<p><a id="levee-link" href="world-lab.html?mode=demo&amp;preset=levee" data-en="Raise the exit ↗">抬高出口 ↗</a>　·　<a id="ditch-link" href="world-lab.html?mode=demo&amp;preset=ditch" data-en="Dig a channel ↗">开挖支渠 ↗</a>　·　<a id="embank-link" href="world-lab.html?mode=demo&amp;preset=embank" data-en="Roads and runoff ↗">路基与水流 ↗</a>　·　<a id="ridge-link" href="world-lab.html?mode=demo&amp;preset=ridge" data-en="Hillside drainage ↗">山道分水 ↗</a>　·　<a id="refuge-link" href="world-lab.html?mode=demo&amp;preset=refuge" data-en="A way around ↗">潮湾绕行 ↗</a></p>
+<p data-en="Compare the first two maps at round 2. Both changes reduce depth at exit 60 from 7 to 2. Inspect lane 49 and home 38. Where did the water go? Select land to plot both depths and calculate the next outflow. Cell CSV covers both trials from the start of the replay window through this round and lists actual outflows for each completed round.">比较前两幅图的第 2 轮。两处不同的改动都使 60 号出口的水深从 7 降至 2。检查 49 号支巷和 38 号住宅，水流向了哪里？选中一格陆地，切换水深曲线，按当前地形复算下一步的分流。单格 CSV 收录从回看窗口起点到当前轮的两案数据，其中流出栏记录本轮已经发生的分流。</p>
+<p data-en="In Edit rules, select Earthworks &amp; detours and apply. Choose A or B and edit the ground. Each stroke sets a signed change from the original bed. Drag across several cells and release to recalculate from the original rainfall. Undo restores the previous trial. After the starting round leaves the replay window, save the session and reset before drawing.">在“修改规则与需求”中选择“地形工程与积水绕行”，应用后点 A 或 B 编辑该案。画笔设置相对自然地表的高差，重复涂同一格保持同一数值。拖过多格，松开后从起始水文状态重算。撤销可恢复前一次实验。第 0 轮移出回看范围后，先保存现场并复位，再修改工程。</p>
+<p data-en="Ground height equals the natural bed plus earthworks and any road lift, limited to 1–96 on land. Sea stays at 0. Rain and water depth add to this height to give the head before flow. A new exit affects the next water step. Added structures are kept separate from natural sediment. Roads, homes and planting sites start from the same plan.">自然地表加挖填高差，再加新出口路基高度，得到工程后的地表高度。陆地限制在 1 至 96，海面固定为 0。再加原有水深和本步降雨，得到流动前的水头。新出口从下一次推演水文时影响汇流。工程用料与自然泥沙分别核算。两案沿用共同的地块、巷道和植被规划。</p>
+<p data-en="If a home route floods, search from every open exit at once. Cross only open lanes, never another home. A shortest path wins, with the smaller next ID breaking ties. Households with intact routes keep their places first. A route can be open but full. Trace home 109 in A way around.">住宅原通道积水超限时，从所有可用出口同时向外按步数搜索，只经过水深合格的支巷，不穿越其他住宅。取最少步数，下一格同距时取小格号。原通道畅通的住户优先保留名额。能找到通道时仍可能满载。请在“潮湾绕行”查找 109 号住宅的回家路线。</p>
+<h3 data-en="What if the nearest exit is full?">最近的出口满了，接下来走哪条路？</h3>
+<p><a id="portfolio-link" href="world-lab.html?mode=demo&amp;preset=portfolio" data-en="Hillside dispatch ↗">山城调度 ↗</a>　·　<a id="lights-link" href="world-lab.html?mode=demo&amp;preset=lights" data-en="Bay lights ↗">海湾灯影 ↗</a>　·　<a id="drift-link" href="world-lab.html?mode=demo&amp;preset=drift" data-en="Courtyard moves ↗">庭院迁居 ↗</a></p>
+<p data-en="In Hillside dispatch, vary the cost of lane 185. Compare the routes for home 169. Hold the buildings fixed for the capacity check. Then run 300 rounds with construction enabled. Which policy saves the most household-rounds of waiting?">在山城调度中调整 185 号格的代价，比较 169 号住宅的路线。先固定楼层核对容量，再允许建设，比较 300 轮里各方案累计等候的户次。两次比较分别回答了什么问题？</p>
+<p><a id="crossing-link" href="world-lab.html?mode=demo&amp;preset=crossing" data-en="After the rain ↗">雨后巷口 ↗</a>　·　<a id="junction-link" href="world-lab.html?mode=demo&amp;preset=junction" data-en="Three together ↗">三户同行 ↗</a>　·　<a id="terrace-link" href="world-lab.html?mode=demo&amp;preset=terrace" data-en="Hillside exits ↗">山城分流 ↗</a>　·　<a id="lagoon-link" href="world-lab.html?mode=demo&amp;preset=lagoon" data-en="The longer way ↗">海湾远路 ↗</a>　·　<a id="queue-link" href="world-lab.html?mode=demo&amp;preset=queue" data-en="Who goes first? ↗">先后之别 ↗</a></p>
+<p data-en="In After the rain, select plan B, then Trace search. Predict the next cell. Move the slider one step at a time. The search tests nearby lanes first, breaking ties by ID. A lane must be dry enough and have room for the whole home. Stop at the first usable exit.">在“雨后巷口”选 B 案，点“逐步寻路”。先预测下一格，再移动滑块。搜索从住宅出发，按步数由近及远，同一格的邻格按编号从小到大检查。只有水深合格、余量足够整栋住户通过的巷道才加入队列。找到第一个可用出口即停止。</p>
+<p data-en="A detours around floods. B also looks for spare capacity. Each home uses one route. When retaining residents, B tries smaller groups if this keeps more of them housed. Try one, two or three households with other reservations fixed. These trials leave occupancy unchanged. The editor uses the free slots at the time of that search. Try changing the number of households. Does a better route for one home always help the town?">A 案遇到积水时绕行。B 案还会在余量不足时另找通道。每栋住宅共用一条路。安置原住户时，若全员无法通行，会尝试减少户数，尽量多留住几户。点“试 1 户”至“试 3 户”可固定当时的余量，比较不同需求下的最短路线。试算不改入住记录。编辑器使用当次搜索时的余量。修改户数再运行。一栋住宅有了新路，全镇一定能安置更多人吗？</p>
+</article>
+</main>
+<script src="coordinates.js"></script>
+<script src="rule-graph.js"></script>
+<script src="editor-runner.js"></script>
+<script src="world-grid.js"></script>
+<script src="world-wfc.js"></script>
+<script src="world-flow.js"></script>
+<script src="world-eco.js"></script>
+<script src="world-route.js"></script>
+<script src="world-network.js"></script>
+<script src="world-settlement.js"></script>
+<script src="world-allocation.js"></script>
+<script src="world-trial.js"></script>
+<script id="world-model">
+"use strict";
+const World=(()=>{
+  const types=["water","meadow","grove","path","cottage","hall","tower"];
+  const links=[15,63,31,127,62,122,104];
+  /** @typedef {{id:number,tile:number,level:number}} Pin */
+  /** @typedef {{center:number,radius:number,prior:number[]}} Boundary */
+  /** @typedef {{version:string,kind:"voronoi"|"hex"|"square",seed:number,size:number,sea:number,density:number,allowed:number[],pins:Pin[],boundary:Boundary|null,study:number,strategy?:ReturnType<typeof WorldWFC.strategy>}} Setup */
+  /** @param {string} id @returns {Setup} */
+  function preset(id){
+    const standard={version:"occ-world-2",strategy:WorldWFC.strategy(),allowed:links.slice(),pins:[],boundary:null,study:0};
+    if(id==="primer")return {...standard,kind:"square",seed:135,size:7,sea:18,density:65};
+    if(id==="terraces")return {...standard,kind:"hex",seed:735,size:15,sea:21,density:33};
+    if(id==="crossroads")return {...standard,kind:"square",seed:1475,size:13,sea:13,density:74};
+    if(id==="triangle")return {...standard,kind:"hex",seed:41,size:5,sea:25,density:50,study:2};
+    return {...standard,kind:"voronoi",seed:64,size:15,sea:34,density:78};
+  }
+  /** @param {number} n @param {number} low @param {number} high */
+  function integer(n,low,high){return Number.isInteger(n)&&n>=low&&n<=high;}
+  /** @param {Setup} input */
+  function validate(input){
+    const {version,kind,seed,size,sea,density,pins,boundary,allowed,study}=input;
+    const legacy=version==="occ-world-1";
+    if((legacy?input.strategy!==undefined:version!=="occ-world-2"||input.strategy===undefined)||!["square","hex","voronoi"].includes(kind)||
+      !integer(seed,0,999999)||!integer(size,5,23)||!integer(sea,0,75)||!integer(density,0,100)||
+      ![0,2,3].includes(study)||!Array.isArray(pins)||pins.length>size*size||
+      !Array.isArray(allowed)||allowed.length!==types.length||allowed.some(m=>!integer(m,0,127)))
+      throw new Error("Invalid world");
+    for(let i=0;i<7;i++)for(let j=0;j<i;j++){
+      if(((allowed[i]>>j)&1)!==((allowed[j]>>i)&1))throw new Error("Invalid rule pair");
+    }
+    if(study&&(kind!=="hex"||size!==5||pins.length||boundary!==null))throw new Error("Invalid study");
+    const seen=new Set();
+    const fixed=pins.map(({id,tile,level})=>{
+      if(!integer(id,0,size*size-1)||seen.has(id)||!integer(tile,-1,6)||!integer(level,0,6)||
+        (tile===0&&level!==0)||(tile>0&&!level))throw new Error("Invalid pin");
+      seen.add(id);
+      return {id,tile,level};
+    });
+    let local=null;
+    if(boundary!==null){
+      const {center,radius,prior}=boundary;
+      if(!integer(center,0,size*size-1)||!integer(radius,1,3)||!Array.isArray(prior)||
+         prior.length!==size*size||prior.some(tile=>!integer(tile,0,6)))throw new Error("Invalid boundary");
+      local={center,radius,prior:prior.slice()};
+    }
+    return {version:"occ-world-2",kind,seed,size,sea,density,allowed:allowed.slice(),study,pins:fixed,boundary:local,strategy:WorldWFC.strategy(input.strategy)};
+  }
+  /** @param {number} seed */
+  function relief(seed){
+    const random=WorldGrid.random(seed);
+    const knots=Array.from({length:121},()=>random());
+    /** @param {number} a @param {number} b @param {number} t */
+    const blend=(a,b,t)=>a+(b-a)*t*t*(3-2*t);
+    /** @param {number} x @param {number} y */
+    function field(x,y){
+      const i=Math.floor(x),j=Math.floor(y),p=i+11*j;
+      return blend(blend(knots[p],knots[p+1],x-i),blend(knots[p+11],knots[p+12],x-i),y-j);
+    }
+    /** @param {number} x @param {number} y @param {number} sea */
+    return (x,y,sea)=>{
+      const r=Math.hypot((x-.5)*1.55,(y-.5)*1.65);
+      const noise=.52*field(x*4,y*4)+.23*field(x*9,y*9);
+      return Math.max(0,Math.min(5,Math.ceil(6*(.59+noise-r-sea/100))));
+    };
+  }
+  /** @param {number[][]} neighbors @param {number} start @param {number} radius */
+  function ring(neighbors,start,radius){
+    const reached=new Set([start]);
+    let wave=[start];
+    for(let n=0;n<radius;n++){
+      const next=[];
+      for(const id of wave)for(const j of neighbors[id])if(!reached.has(j)){next.push(j);reached.add(j);}
+      wave=next;
+    }
+    return reached;
+  }
+  /** @param {number} mask */
+  function tile(mask){return mask>0&&!(mask&(mask-1))?31-Math.clz32(mask):-1;}
+  const limit=18000;
+  /** @param {Setup} input */
+  function generate(input){
+    const setup=validate(input);
+    const {size,kind,seed,sea,density,pins,boundary,study}=setup;
+    const grid=WorldGrid.make(kind,size,seed);
+    const neighbors=grid.cells.map(c=>c.neighbors);
+    const field=relief(seed^7351);
+    const levels=grid.cells.map(c=>study?1:field(c.x/grid.width,c.y/grid.height,sea));
+    const fixed=new Map(pins.map(p=>[p.id,p]));
+    const region=boundary?ring(neighbors,boundary.center,boundary.radius):null;
+    const weights=study?[1,1,1,1,1,1,1]:[1,24,21,13,1+density*.34,1+density*.28,1+density*.085];
+    const allowed=setup.allowed.slice();
+    const loop=[12,13,17];
+    if(study){
+      allowed.fill(127);
+      for(const i of [3,4,5])allowed[i]&=~(1<<i);
+    }
+    const domains=levels.map((height,id)=>{
+      if(study)return loop.includes(id)?(study===2?48:56):2;
+      const pin=fixed.get(id);
+      const z=levels[id]=pin?.level??height;
+      if(boundary&&region&&!region.has(id)){
+        const t=boundary.prior[id];
+        if((t===0)!==(z===0)||(pin&&pin.tile>=0&&pin.tile!==t))throw new Error("Broken boundary");
+        return 1<<t;
+      }
+      if(pin&&pin.tile>=0)return 1<<pin.tile;
+      if(!z)return 1;
+      if(z>=5)return 14;
+      return density===0?14:126;
+    });
+    const solution=WorldWFC.solve({neighbors,domains,allowed,weights,seed,limit,strategy:setup.strategy});
+    return {setup,grid,neighbors,levels,region,fixed,domains,allowed,weights,solution,loop};
+  }
+  /** @typedef {ReturnType<typeof generate>} Run */
+  /** @param {Run} run @param {number} index */
+  function replay(run,index){
+    const {events}=run.solution;
+    if(!integer(index,0,events.length))throw new Error("Invalid replay");
+    const values=run.domains.slice();
+    for(let i=0;i<index;i++)values[events[i].cell]=events[i].after;
+    return values;
+  }
+  /** @param {Run} run @param {number} id @param {string} tool @param {number} radius */
+  function edit(run,id,tool,radius){
+    const {levels,setup,solution}=run;
+    if(setup.study||!integer(id,0,levels.length-1)||!integer(radius,0,3))throw new Error("Invalid edit");
+    const prev=run.fixed.get(id),current=tile(solution.domains[id]);
+    let level=levels[id],value=prev?.tile??-1;
+    if(tool==="raise"||tool==="lower"){
+      level=Math.max(0,Math.min(6,level+(tool==="raise"?1:-1)));
+      if(!level)value=0;
+      else if(!levels[id])value=-1;
+      else if(solution.status==="solved")value=current;
+    }else if(tool==="down"){
+      value=current>4?current-1:level?1:0;
+    }else if(tool==="stack"){
+      value=Math.min(6,Math.max(4,current+1));
+      level=Math.max(1,level);
+    }else if(tool!=="free"){
+      value=types.indexOf(tool);
+      if(value<0)throw new Error("Invalid tile");
+      level=value===0?0:Math.max(1,level);
+    }
+    const pins=setup.pins.filter(p=>p.id!==id);
+    if(tool!=="free")pins.push({id,level,tile:value});
+    if(radius&&solution.status!=="solved"&&setup.boundary&&setup.boundary.center!==id)
+      throw new Error("Resolve the pinned cell first");
+    const boundary=!radius?null:solution.status==="solved"?{center:id,radius,prior:solution.domains.map(tile)}:setup.boundary;
+    return generate({...setup,pins,boundary});
+  }
+  const kinds=["reduce","conflict","backtrack","select"];
+  /** @typedef {{pane:string,stops:string[],cell:number,pause:boolean}} Probe */
+  /** @param {Probe} input @param {number} count */
+  function probe(input,count){
+    const {pane,stops,cell,pause}=input;
+    if(!["map","algorithm","material","flow","eco","route","network"].includes(pane)||!Array.isArray(stops)||stops.length>kinds.length||
+       !stops.every(kind=>kinds.includes(kind))||stops.length!==new Set(stops).size||
+       !integer(cell,-1,count-1)||typeof pause!=="boolean"||pause&&cell<0)throw new Error("Invalid trace controls");
+    return {pane,stops:stops.slice(),cell,pause};
+  }
+  /** @param {Run["solution"]["events"][number]} event @param {Probe} probe */
+  function matches(event,probe){
+    return probe.stops.includes(event.kind)||probe.pause&&event.cell===probe.cell;
+  }
+  /** @param {Run} run @param {number} index @param {number[]} masks */
+  function explain(run,index,masks){
+    const event=run.solution.events[index-1];
+    if(!event)return null;
+    const {cell,from,before,after,choices}=event;
+    const source=from<0?null:masks[from];
+    const support=source===null?null:WorldWFC.support(source,run.allowed);
+    const entropy=after?WorldWFC.entropy(after,run.weights):null;
+    return {cell,source,support,choices,removed:before&~after,restored:after&~before,entropy};
+  }
+  /** @param {Run} run @param {number} index @param {number[]} masks */
+  function stepKey(run,index,masks){
+    const e=run.solution.events[index-1];
+    if(!e||e.from<0)return "";
+    return [index,run.setup.study,e.from,e.cell,masks[e.from],e.before,...run.allowed].join("-");
+  }
+  /** @param {Run} run */
+  function csv(run){
+    const masks=run.domains.slice();
+    const rows=["step,event,cell,from,before_mask,after_mask,entropy_bits,depth,untried_mask,source_mask,allowed_mask,entropy_after_bits,order,draw"];
+    for(const [i,e] of run.solution.events.entries()){
+      masks[e.cell]=e.after;
+      const info=explain(run,i+1,masks);
+      rows.push([i+1,e.kind,e.cell,e.from,e.before,e.after,e.entropy,e.depth,e.choices,
+        info?.source,info?.support,info?.entropy,run.setup.strategy.order,run.setup.strategy.draw].join(","));
+    }
+    return rows.join("\r\n")+"\r\n";
+  }
+  /** @param {Run} run @param {ReturnType<typeof WorldWFC.strategy>} strategy */
+  function compare(run,strategy){
+    strategy=WorldWFC.strategy(strategy);
+    const {neighbors,domains,allowed,weights,setup,solution:base}=run;
+    const reference=setup.strategy.order===strategy.order&&setup.strategy.draw===strategy.draw;
+    const result=reference?base:WorldWFC.solve({neighbors,domains,allowed,weights,seed:setup.seed,limit,strategy});
+    let first=0;
+    for(let i=0;i<Math.max(base.events.length,result.events.length);i++){
+      const a=base.events[i],b=result.events[i];
+      if(!a||!b||a.kind!==b.kind||a.cell!==b.cell||a.from!==b.from||a.before!==b.before||a.after!==b.after){
+        first=i+1;break;
+      }
+    }
+    const solved=result.status==="solved";
+    const different=solved&&base.status==="solved"?result.domains.filter((m,i)=>m!==base.domains[i]).length:null;
+    const buildings=solved&&!setup.study?result.domains.filter(mask=>tile(mask)>=4).length:null;
+    const conflicts=result.events.filter(event=>event.kind==="conflict").length;
+    return {strategy,reference,status:result.status,events:result.events.length,conflicts,buildings,different,first};
+  }
+  return {preset,generate,validate,ring,replay,edit,types,links,tile,probe,matches,explain,kinds,stepKey,csv,compare};
+})();
+</script>
+<script id="river-model">
+"use strict";
+const River=(()=>{
+  /** @typedef {ReturnType<typeof World.generate>} Run */
+  /** @typedef {ReturnType<typeof WorldFlow.start>} Frame */
+  /** @typedef {ReturnType<typeof WorldEco.start>} PlantFrame */
+  /** @typedef {{frames:PlantFrame[],view:string,season:string}} Vegetation */
+  /** @typedef {{frames:Frame[],index:number,view:string,eco?:Vegetation}} Timeline */
+  /** @typedef {{base:Frame,span:number,index:number,view:string,eco?:{base:PlantFrame,view:string,season:string}}} Snapshot */
+  const ecoViews=["growth","fitness","forest"],seasons=["spring","summer","autumn","winter"];
+  /** @param {Run} run @param {number} i */
+  const land=(run,i)=>WorldEco.eligible(run,i);
+  /** @param {Run} run */
+  function seedSource(run){
+    const {domains}=run.solution;
+    return domains.includes(4)?-1:domains.indexOf(2);
+  }
+  /** @param {Run} run @param {Timeline} timeline @param {PlantFrame} base @param {string} view @param {string} season */
+  function grow(run,timeline,base,view,season){
+    if(!ecoViews.includes(view)||!seasons.includes(season)||base.tick!==timeline.frames[0].tick||
+       !run.solution.domains.some((_,i)=>land(run,i)))
+      throw new Error("Invalid vegetation view");
+    const frames=[base];
+    for(let i=1;i<timeline.frames.length;i++)frames.push(WorldEco.step(run,timeline.frames[i],frames[i-1]));
+    timeline.eco={frames,view,season};
+    return timeline;
+  }
+  /** @param {Run} run @param {Timeline} timeline @param {PlantFrame["options"]} options @param {string} [view] @param {string} [season] */
+  function plant(run,timeline,options,view="growth",season="summer"){
+    return grow(run,timeline,WorldEco.start(run,timeline.frames[0],options),view,season);
+  }
+  /** @param {Run} run @param {Timeline} timeline @param {number} id */
+  function predictPlant(run,timeline,id){
+    const {frames,index,eco}=timeline;
+    if(!eco||!land(run,id))return null;
+    const next=frames[index+1]??WorldFlow.step(frames[index],run.neighbors);
+    const prev=eco.frames[index],{spread,shade,competition}=prev.options;
+    const info=WorldEco.explain(run,next,prev,id);
+    const {tick,rain,water,slope,seeds,mature,draw}=info;
+    const key=[id,tick,prev.stage[id],prev.age[id],prev.moisture[id],rain,water,slope,seeds,mature,spread,shade,Number(competition),draw].join("-");
+    return {info,key};
+  }
+  /** @param {Run} run @param {PlantFrame} eco */
+  function census(run,eco){
+    const counts=[0,0,0,0,0];
+    for(const [i,s] of eco.stage.entries())if(land(run,i))counts[s]++;
+    return counts;
+  }
+  /** @param {Run} run @param {Timeline} timeline @param {PlantFrame["options"]} options */
+  function comparePlants(run,timeline,options){
+    if(!timeline.eco||timeline.frames[0].tick!==0)throw new Error("Start trials at zero");
+    const a=timeline.eco.frames;
+    const b=plant(run,{...timeline},options).eco;
+    if(!b)throw new Error("Missing comparison");
+    let first=-1,cell=-1;
+    const rows=a.map((base,i)=>{
+      const other=b.frames[i];
+      /** @param {number[]} left @param {number[]} right */
+      const changes=(left,right)=>left.reduce((n,s,id)=>n+Number(s!==right[id]),0);
+      const different=changes(base.stage,other.stage);
+      if(different&&first===-1){first=i;cell=base.stage.findIndex((s,id)=>s!==other.stage[id]);}
+      return {tick:i,a:census(run,base),b:census(run,other),different,
+        ageDiff:changes(base.age,other.age),fitnessDiff:changes(base.fitness,other.fitness)};
+    });
+    return {rows,cell,first};
+  }
+  const views=["head","stream","change","delta"];
+  const spanLimit=96;
+  /** @param {Run} run */
+  const ready=run=>!run.setup.study&&run.solution.status==="solved"&&run.levels.some(z=>z>0);
+  /** @param {Run} run */
+  const peak=run=>run.levels.indexOf(Math.max(...run.levels));
+  /** @param {Run} run @param {Frame} base @param {string} view @param {number} span @param {number} index @returns {Timeline} */
+  function build(run,base,view,span,index){
+    if(!ready(run)||!views.includes(view)||!Number.isInteger(span)||span<0||span>spanLimit||
+       !Number.isInteger(index)||index<0||index>span)throw new Error("Invalid water timeline");
+    const frames=[base];
+    for(let i=0;i<span;i++)frames.push(WorldFlow.step(frames[i],run.neighbors));
+    return {frames,index,view};
+  }
+  /** @param {Run} run @param {Frame["options"]} [options] @param {string} [view] @param {number} [steps] */
+  function start(run,options={source:peak(run),rain:12,duration:16,route:"split",wear:true},view="head",steps=0){
+    return build(run,WorldFlow.start(run.levels,options),view,steps,steps);
+  }
+  /** @param {Timeline} river @returns {Snapshot} */
+  function snapshot({frames,index,view,eco}){
+    return {base:structuredClone(frames[0]),index,span:frames.length-1,view,
+      ...(eco?{eco:{base:structuredClone(eco.frames[0]),view:eco.view,season:eco.season}}:{})};
+  }
+  /** @param {Run} run @param {Snapshot} data */
+  function restore(run,{base,index,span,view,eco}){
+    const water=build(run,WorldFlow.restore(run.levels,run.neighbors,base),view,span,index);
+    if(eco===undefined)return water;
+    return grow(run,water,WorldEco.restore(run,water.frames[0],eco.base),eco.view,eco.season);
+  }
+  /** @param {Timeline} river */
+  function current({frames,index}){return frames[index];}
+  /** @param {Run} run @param {Timeline} river */
+  function advance(run,river){
+    const {index,frames,eco}=river;
+    if(index===frames.length-1){
+      const next=WorldFlow.step(frames[index],run.neighbors);
+      if(eco)eco.frames.push(WorldEco.step(run,next,eco.frames[index]));
+      frames.push(next);
+    }
+    if(frames.length>spanLimit+1){frames.shift();eco?.frames.shift();}
+    else river.index++;
+  }
+  /** @param {Run} run @param {Frame} frame @param {number} id @param {number[]} [offset] */
+  function forecast(run,frame,id,offset){
+    const {options,bed,water,tick}=frame;
+    /** @param {number} i */
+    const amount=i=>water[i]+WorldFlow.rainAt(options,tick+1,i,bed[i]);
+    const head=bed[id]+(offset?.[id]??0)+amount(id);
+    /** @type {[number,number][]} */
+    const neighbors=run.neighbors[id].map(j=>[j,bed[j]+(offset?.[j]??0)+amount(j)]);
+    const flows=WorldFlow.share(head,amount(id),neighbors,options.route);
+    const key=[Number(options.route==="split"),id,head,amount(id),...neighbors.flat()].join("-");
+    return {head,flows,key,neighbors};
+  }
+  /** @param {Run} run @param {Frame} frame */
+  function balance(run,frame){
+    let loss=0,gain=0;
+    for(const [i,h] of frame.bed.entries()){
+      const change=h-16*run.levels[i];
+      if(change<0)loss-=change;else gain+=change;
+    }
+    return {loss,gain,held:frame.water.reduce((s,v)=>s+v,0),suspended:frame.load.reduce((s,v)=>s+v,0)};
+  }
+  /** @param {Run} run @param {number} id */
+  function section(run,id){
+    const queue=[id],parent=new Map([[id,-1]]);
+    for(const cell of queue){
+      if(!run.levels[cell]){
+        const path=[];
+        for(let i=cell;i!==-1;i=parent.get(i)??-1)path.unshift(i);
+        return path;
+      }
+      for(const n of run.neighbors[cell])if(!parent.has(n)){
+        parent.set(n,cell);queue.push(n);
+      }
+    }
+    return [];
+  }
+  return {ready,peak,start,snapshot,restore,current,advance,forecast,balance,section,spanLimit,
+    seedSource,land,plant,predictPlant,census,comparePlants};
+})();
+</script>
+<script id="route-model">
+"use strict";
+const Trip=(()=>{
+  /** @typedef {ReturnType<typeof World.generate>} Run */
+  /** @typedef {ReturnType<typeof River.start>} Timeline */
+  /** @typedef {ReturnType<typeof WorldRoute.build>} Network */
+  /** @typedef {Parameters<typeof WorldRoute.replay>[1]} Method */
+  /** @typedef {{options:Network["options"],method:Method,view:string,index:number,segment:number}} Saved */
+  /** @type {Method[]} */
+  const methods=["bfs","dijkstra","astar"];
+  /** @param {Run} run @param {Timeline} river @param {Network["options"]} options */
+  function build(run,river,options){
+    const frame=River.current(river),eco=river.eco?.frames[river.index]??null;
+    const result=WorldRoute.build(run,frame,eco,options);
+    return {result,frame,eco,domains:run.solution.domains};
+  }
+  /** @typedef {ReturnType<typeof build>} MapFrame */
+  /** @param {MapFrame} map @param {number[]} path */
+  function ledger({result,frame,eco,domains},path){
+    let total=0;
+    return path.slice(1).map((to,i)=>{
+      const from=path[i],{options}=result;
+      const edge=WorldRoute.edge(frame,eco,domains,options,from,to);
+      const stage=eco?eco.stage[to]:domains[to]===4?4:0;
+      const args=[from,to,frame.bed[from],frame.bed[to],frame.water[to],stage,+options.slope,+options.water,+options.plants,total];
+      total+=edge.cost;
+      return {from,to,...edge,total,args};
+    });
+  }
+  /** @param {MapFrame} map @param {Method} method @param {number} index */
+  function trace(map,method,index){
+    const state=WorldRoute.replay(map.result,method,index);
+    return {...state,index,method,done:index===map.result[method].events.length,steps:ledger(map,state.path)};
+  }
+  /** @param {MapFrame} map @param {Method} [method] @param {string} [view] @param {number} [index] @param {number} [segment] */
+  function at(map,method="astar",view="search",index=map.result[method].events.length,segment=0){
+    if(!["search","atlas"].includes(view))throw new Error("Invalid route view");
+    const step=trace(map,method,index);
+    if(!Number.isInteger(segment)||segment<0||segment>step.steps.length)throw new Error("Invalid route segment");
+    return {...map,...step,view,segment};
+  }
+  /** @param {MapFrame} map @param {Method} method @param {string} view @param {URLSearchParams} params */
+  function launch(map,method,view,params){
+    const via=methods.find(key=>key===params.get("via"))??method;
+    const index=Number(params.get("segment"));
+    const segment=Number.isInteger(index)&&index>0&&index<map.result[via].path.length?index:0;
+    return at(map,via,view,map.result[via].events.length,segment);
+  }
+  /** @param {ReturnType<typeof at>} trip @returns {Saved} */
+  function save({result:{options},method,view,index,segment}){
+    return {options:{...options},method,view,index,segment};
+  }
+  /** @param {Run} run @param {Timeline} river @param {Saved} data */
+  function restore(run,river,data){
+    if(!data||Reflect.ownKeys(data).length!==5||!methods.includes(data.method)||typeof data.view!=="string"||
+        !Number.isInteger(data.index)||!Number.isInteger(data.segment))throw new Error("Invalid route");
+    return at(build(run,river,data.options),data.method,data.view,data.index,data.segment);
+  }
+  /** @param {Run} run @param {MapFrame} map */
+  function csv(run,map){
+    const {result,frame}=map,{options}=result;
+    const rows=["seed,kind,size,tick,start,goal,roads_only,slope_on,water_on,plants_on,algorithm,reachable,passable,components,expanded,found,steps,cost,segment,from,to,bed_from,bed_to,depth,stage,slope_cost,water_cost,plant_cost,edge_cost,cumulative"];
+    for(const method of methods){
+      const {events,path,cost}=result[method],found=path.length>0;
+      const prefix=[run.setup.seed,run.setup.kind,run.setup.size,frame.tick,options.start,options.goal,+options.roads,
+        +options.slope,+options.water,+options.plants,method,result.reachable,result.total,result.components,
+        events.length,+found,found?path.length-1:"",found?cost:""];
+      if(path.length<2)rows.push(prefix.join(",")+",".repeat(12));
+      ledger(map,path).forEach((e,i)=>rows.push([...prefix,i+1,...e.args.slice(0,6),e.slope,e.water,e.plants,e.cost,e.total].join(",")));
+    }
+    return rows.join("\r\n")+"\r\n";
+  }
+  return {methods,build,at,launch,save,restore,csv};
+})();
+</script>
+<script id="network-model">
+"use strict";
+const Studio=(()=>{
+  /** @typedef {ReturnType<typeof World.generate>} Run */
+  /** @typedef {ReturnType<typeof River.start>} Timeline */
+  /** @typedef {ReturnType<typeof WorldNetwork.build>} Result */
+  /** @typedef {Result["options"]} Layout */
+  /** @typedef {"sites"|"preferred"|"blocked"} Layer */
+  /** @typedef {Record<Layer,string>} Rules */
+  /** @typedef {ReturnType<typeof WorldSettlement.build>} Plan */
+  /** @typedef {Plan["options"]} Zoning */
+  /** @typedef {ReturnType<typeof WorldResidence.start>} Runbook */
+  /** @typedef {ReturnType<typeof WorldTrial.style>} Artwork */
+  /** @typedef {{a:Runbook,b:Runbook,side:"a"|"b",source:string,art?:Artwork}} Pair */
+  /** @typedef {{a:ReturnType<typeof WorldResidence.save>,b:ReturnType<typeof WorldResidence.save>,side:"a"|"b",source:string,art?:Artwork}} PairData */
+  /** @typedef {{plan:Plan,state:ReturnType<typeof WorldSettlement.replay>,active:boolean,pair?:Pair}} Village */
+  /** @typedef {{options:Layout,rules:Rules,title:string,view:string,index:number,brush:string,source?:string,village?:{options:Zoning,round:number,active:boolean,pair?:PairData}}} Saved */
+  /** @typedef {NonNullable<NonNullable<Runbook["options"]["adaptive"]>["engineering"]>} Engineering */
+  /** @param {Plan} plan @param {Runbook["options"]} options @param {string} other @param {"a"|"b"} [side] @param {string} [source] @param {string} [roadB] @param {Engineering} [worksB] @returns {Pair} */
+  function compare(plan,options,other,side="a",source="",roadB=options.adaptive?.rule,worksB=options.adaptive?.engineering){
+    const b={...options,policy:other};
+    if(options.adaptive){
+      b.adaptive={...options.adaptive,rule:roadB??"0"};
+      if(worksB)b.adaptive.engineering=worksB;
+    }
+    if(!!options.adaptive?.engineering!==!!worksB)throw new TypeError("Missing earthworks");
+    return {a:WorldResidence.start(plan,options),b:WorldResidence.start(plan,b),side,source};
+  }
+  /** @param {Plan} plan @param {Pair} pair */
+  function restart(plan,{a,b,side,source,art}){
+    return {...compare(plan,a.options,b.options.policy,side,source,b.options.adaptive?.rule,b.options.adaptive?.engineering),...art&&{art}};
+  }
+  /** @param {Plan} plan @param {Pair} pair @param {Engineering} input */
+  function grade(plan,pair,input){
+    const {side}=pair,track=pair[side],adaptive=track.options.adaptive;
+    if(!adaptive?.engineering)throw new TypeError("Engineering is off");
+    const next=WorldResidence.start(plan,{...track.options,adaptive:{...adaptive,engineering:input}});
+    const tick=WorldResidence.current(track).tick;
+    if(track.frames[0].tick>0)throw new RangeError("Reset before editing a long run");
+    for(let i=0;i<tick;i++)WorldResidence.advance(plan,next);
+    const other=side==="a"?"b":"a",peer=pair[other];
+    return {...pair,[side]:next,[other]:{...peer,frames:peer.frames.slice(0,peer.index+1)}};
+  }
+  /** @param {Engineering} works @param {number[]} cells @param {number} change @returns {Engineering} */
+  function sketch(works,cells,change){
+    const marks=new Map(works.edits);
+    for(const id of cells){
+      if(change)marks.set(id,change);
+      else marks.delete(id);
+    }
+    return {...works,edits:Array.from(marks).sort(([a],[b])=>a-b)};
+  }
+  /** @param {Pair} pair @param {boolean} setup @returns {PairData} */
+  function snapshot({a,b,side,source,art},setup){
+    return {a:WorldResidence.save(a,setup),b:WorldResidence.save(b,setup),side,source,...art&&{art:WorldTrial.style(art)}};
+  }
+  /** @param {Plan} plan @param {PairData} data @returns {Pair} */
+  function recover(plan,data){
+    if(!data||Object.keys(data).length!==(Object.hasOwn(data,"art")?5:4)||!["a","b"].includes(data.side)||typeof data.source!=="string"||data.source.length>8192)
+      throw new TypeError("Invalid comparison");
+    const a=WorldResidence.restore(plan,data.a),b=WorldResidence.restore(plan,data.b);
+    const x=a.options,y=b.options,left=x.adaptive?.engineering,right=y.adaptive?.engineering;
+    const sameGround=!left?.lift&&!right?.lift&&JSON.stringify(left?.edits)===JSON.stringify(right?.edits);
+    const f=a.frames[0].adaptive?.flow,g=b.frames[0].adaptive?.flow;
+    if(a.index!==b.index||a.frames.length!==b.frames.length||a.frames[0].tick!==b.frames[0].tick||
+        x.adaptive?.rain!==y.adaptive?.rain||!!left!==!!right||f?.tick!==g?.tick||f?.rainTotal!==g?.rainTotal||
+        (sameGround&&JSON.stringify(f)!==JSON.stringify(g))||
+        x.budget!==y.budget||x.capacity!==y.capacity||x.formula!==y.formula||
+        JSON.stringify(x.bonus)!==JSON.stringify(y.bonus)||JSON.stringify(x.demand)!==JSON.stringify(y.demand))
+      throw new TypeError("Mismatched trials");
+    return {a,b,side:data.side,source:data.source,...Object.hasOwn(data,"art")&&{art:WorldTrial.style(/** @type {Artwork} */(data.art))}};
+  }
+  /** @param {Plan} plan @param {Pair} pair @param {number} [tick] */
+  function advance(plan,pair,tick){
+    // Advance both cursors together. A formula can fail after several valid rounds.
+    const a={...pair.a,frames:pair.a.frames.slice()},b={...pair.b,frames:pair.b.frames.slice()};
+    for(const track of [a,b]){
+      if(tick===undefined)WorldResidence.advance(plan,track);
+      else WorldResidence.seek(track,tick);
+    }
+    pair.a=a;pair.b=b;
+  }
+  /** @param {Runbook} run */
+  function balance(run){
+    const s=WorldResidence.current(run);
+    return [s.demand,s.served-s.arrived+s.left,s.arrived,s.left,s.built,s.retired,s.floors-s.built+s.retired].join("-");
+  }
+  /** @param {Pair} pair */
+  function differences({a,b}){
+    const x=WorldResidence.current(a),y=WorldResidence.current(b);
+    const lots=x.heights.flatMap((h,i)=>h!==y.heights[i]||x.occupied[i]!==y.occupied[i]?[i]:[]);
+    const first=a.frames.find((s,j)=>j<=a.index&&s.heights.some((h,i)=>h!==b.frames[j].heights[i]||s.occupied[i]!==b.frames[j].occupied[i]));
+    return {lots,first:first?.tick};
+  }
+  /** @param {NonNullable<Runbook["frames"][number]["adaptive"]>} district */
+  function extension({candidates}){
+    return candidates.map(c=>[c.id,c.usage,c.depth,c.pressure].join("-")).join("_");
+  }
+  /** @param {Plan} plan @param {Runbook} run @param {number} index @param {number} [trial] */
+  function inspection(plan,run,index,trial){
+    const frame=WorldResidence.current(run),a=frame.adaptive;
+    const event=a?.engineering?.diversions?.[index];
+    if(!a||!event)throw new RangeError("Select a search");
+    const {capacity}=run.options,{id}=event;
+    const {steps,load,threshold,to}=WorldResidence.search(plan,frame,capacity,index,trial);
+    // The worksheet can change the threshold. Keep dry lanes beyond today's bottleneck.
+    const exits=new Set(a.roads),role=plan.plots.map((p,i)=>i===id?0:a.flow.water[i]>plan.options.water?-1:
+      p.distance===0||exits.has(i)?2:p.kind==="lane"?1:-1);
+    const cells=new Set([id]);
+    for(const i of cells)if(role[i]!==2)for(const j of plan.neighbors[i])if(role[j]>=0)cells.add(j);
+    const graph=Array.from(cells).sort((i,j)=>i-j).map(i=>{
+      const links=plan.neighbors[i].filter(j=>cells.has(j)&&!(role[i]===2&&role[j]===2)).sort((x,y)=>x-y);
+      return [i,role[i],capacity-load[i],...links].join("-");
+    });
+    const blocked=trial===undefined?event.blocked:event.from.slice(1).find(i=>capacity-load[i]<trial)??-1;
+    return {...event,to,blocked,threshold,steps,key:[threshold+"-"+id,...graph].join("_")};
+  }
+  /** @param {Plan} plan @param {Runbook} run @param {number} index @param {number} [trial] */
+  function searchLog(plan,run,index,trial){
+    const f=WorldResidence.current(run),q=inspection(plan,run,index,trial);
+    const rows=["round,search,home,need,threshold,blocked,original,chosen,kept,step,id,parent,depth,free,state,mode"+(run.options.adaptive?.engineering?.strategy?",cost":"")];
+    const prefix=[f.tick,index+1,q.id,q.need,q.threshold,q.blocked<0?"":q.blocked,q.from.join(" "),q.to.join(" "),trial===undefined?q.kept:""];
+    for(const [i,s] of q.steps.entries())rows.push([...prefix,i+1,s.id,s.parent,s.depth,s.free,s.state,trial===undefined?"actual":"trial",...run.options.adaptive?.engineering?.strategy?[s.cost??""]:[]].join(","));
+    return rows.join("\r\n")+"\r\n";
+  }
+  /** @param {Plan} plan @param {Pair} pair @param {number} id */
+  function profile(plan,pair,id){
+    if(!Number.isInteger(id)||!plan.levels[id])throw new RangeError("Select land");
+    const rows=["round,plan,id,flow_tick,bed,offset,effective_bed,water,limit,closed,detour,occupied,load,path,opened_here,outflow"];
+    for(let i=0;i<=pair.a.index;i++)for(const key of /** @type {const} */(["a","b"])){
+      const f=pair[key].frames[i],a=f.adaptive,w=a?.engineering;
+      if(!a||!w)throw new TypeError("Inactive earthworks");
+      const {bed,water,flows,tick}=a.flow;
+      rows.push([f.tick,key.toUpperCase(),id,tick,bed[id],w.offset[id],bed[id]+w.offset[id],water[id],plan.options.water,
+        +a.closed.includes(id),+w.rerouted.includes(id),f.occupied[id],f.load[id],plan.plots[id].distance<0?"":w.paths[id].join(" "),
+        +(a.opened===id),f.tick?flows.filter(([u])=>u===id).map(([,j,q])=>j+":"+q).join(" "):""].join(","));
+    }
+    return rows.join("\r\n")+"\r\n";
+  }
+  /** @param {Pair} pair */
+  function series({a,b}){
+    const works=a.options.adaptive?.engineering?",rerouted_homes,displaced_by_capacity,held,drained,raised,cut":"";
+    const routing=a.options.adaptive?.engineering?.spare||b.options.adaptive?.engineering?.spare;
+    const extra=a.options.adaptive?",flow_tick,opened,usage,pressure,score,exits,closed,evacuated,candidates"+works:"";
+    const rows=["round,plan,policy,demand,served,waiting,arrived,left,built,retired,floors,vacant,spent,budget,capacity"+extra+(routing?",spare,searches,successes":"")];
+    for(let i=0;i<=a.index;i++)for(const run of [a,b]){
+      const s=run.frames[i],p=run.options,d=s.adaptive;
+      const row=[s.tick,run===a?"A":"B",p.policy,s.demand,s.served,s.waiting,s.arrived,s.left,s.built,s.retired,s.floors,s.vacant,s.spent,p.budget,p.capacity];
+      if(d)row.push(d.flow.tick,d.opened,d.usage,d.pressure,d.value,d.roads.length,d.closed.length,d.evacuated,
+        d.candidates.map(c=>[c.id,c.usage,c.depth,c.pressure,c.score].join(":")).join(" "));
+      if(d?.engineering){
+        const {offset,rerouted,displaced}=d.engineering;
+        row.push(rerouted.length,displaced,d.flow.rainTotal-d.flow.drained,d.flow.drained,
+          offset.reduce((sum,v)=>sum+Math.max(0,v),0),offset.reduce((sum,v)=>sum+Math.max(0,-v),0));
+      }
+      if(routing){
+        const attempts=d?.engineering?.diversions??[];
+        row.push(Number(!!p.adaptive?.engineering?.spare),attempts.length,attempts.filter(q=>q.to.length).length);
+      }
+      rows.push(row.join(","));
+    }
+    return rows.join("\r\n")+"\r\n";
+  }
+  /** @type {Layer[]} */
+  const layers=["sites","preferred","blocked"];
+  const views=["graph","plan","atlas"],brushes=["look",...layers,"erase"];
+  const blank=()=>({sites:"",preferred:"",blocked:""});
+  /** @param {Run} run */
+  function defaults(run){
+    return {sites:WorldNetwork.defaults(run),blocked:[],preferred:[],slope:1,water:1,plants:1,bridge:0};
+  }
+  /** @param {Rules} rules */
+  function validate(rules){
+    if(!rules||Reflect.ownKeys(rules).length!==3||!layers.every(key=>Object.hasOwn(rules,key)&&
+        typeof rules[key]==="string"&&rules[key].length<=512))throw new TypeError("Invalid formulas");
+    return {...rules};
+  }
+  /** @param {Run} run @param {Timeline} water @param {Layout} options @param {Rules} rules */
+  function stamp(run,water,options,rules){
+    const input=validate(rules),frame=River.current(water),size=run.setup.size;
+    /** @type {Record<Layer,number[]>} */
+    const chosen={sites:[],blocked:[],preferred:[]};
+    for(const key of layers){
+      if(!input[key].trim())continue;
+      const read=occCoordinates.numeric(input[key]);
+      for(const [i,z] of run.levels.entries())if(z){
+        const n=read(i%size,Math.floor(i/size),frame.tick,run.neighbors[i].length,run.solution.domains[i]===8,frame.bed[i]);
+        if(!Number.isFinite(n))throw new RangeError("Undefined cell value");
+        if(n)chosen[key].push(i);
+      }
+    }
+    if(chosen.blocked.some(i=>chosen.sites.includes(i)))throw new RangeError("Blocked station");
+    chosen.preferred=chosen.preferred.filter(i=>!chosen.blocked.includes(i));
+    return {...options,...chosen};
+  }
+  /** @param {Layout} options @param {string} brush @param {number[]} cells */
+  function draw(options,brush,cells){
+    if(!brushes.includes(brush)||brush==="look")throw new Error("Choose a brush");
+    const selected=new Set(cells),next={...options};
+    for(const key of layers){
+      if(brush===key)next[key]=[...new Set([...options[key],...cells])].sort((a,b)=>a-b);
+      else if(brush==="erase"||brush==="blocked"||key==="blocked")next[key]=options[key].filter(i=>!selected.has(i));
+    }
+    return next;
+  }
+  /** @param {Run} run @param {Timeline} water @param {Layout} options @param {string} [view]
+   * @param {string} [brush] @param {Rules} [rules] @param {string} [title] @param {number} [index] @param {string} [source] */
+  function make(run,water,options,view="plan",brush="look",rules=blank(),title="",index,source){
+    if(source!==undefined&&(typeof source!=="string"||source.length>8192))throw new TypeError("Invalid program");
+    if(!views.includes(view)||!brushes.includes(brush)||typeof title!=="string"||title.length>60||/[\r\n]/.test(title))
+      throw new Error("Invalid network view");
+    const frame=River.current(water),eco=water.eco?.frames[water.index]??null;
+    const result=WorldNetwork.build(run,frame,eco,options);
+    return {run,result,frame,eco,village:/** @type {Village|null} */(null),view,brush,source,rules:validate(rules),title,index:index??result.events.length,state:WorldNetwork.replay(result,index)};
+  }
+  /** @typedef {ReturnType<typeof make>} Work */
+  /** @param {Work} work @param {Zoning} options @param {number} [round] @param {boolean} [active] */
+  function develop(work,options,round,active=true){
+    const plan=WorldSettlement.build(work.run,work.frame,work.eco,work.result,work.index,options);
+    const state=WorldSettlement.replay(plan,round);
+    const old=work.village?.pair;
+    work.village={plan,state,active,...(old?{pair:restart(plan,old)}:{})};
+  }
+  /** @param {Work} work @param {number} index */
+  function seek(work,index){
+    const state=WorldNetwork.replay(work.result,index);
+    work.index=index;work.state=state;
+    if(work.village)develop(work,work.village.plan.options,undefined,work.village.active);
+  }
+  /** @param {Work} work @param {Work} next */
+  function replan(work,next){
+    const v=work.village;
+    if(v){
+      develop(next,v.plan.options,undefined,v.active);
+      if(v.pair&&next.village)next.village.pair=restart(next.village.plan,v.pair);
+    }
+    return next;
+  }
+  /** @param {Work} work @param {boolean} [setup] @returns {Saved} */
+  function save({result,rules,title,view,index,brush,source,village},setup=false){
+    const town=village&&(!setup||village.active)?{village:{active:village.active,options:{...village.plan.options},
+      round:setup?0:village.state.round,...(village.pair?{pair:snapshot(village.pair,setup)}:{})}}:{};
+    return {options:structuredClone(result.options),rules:{...rules},title,view:setup?"plan":view,
+      index:setup&&!village?.active?0:index,brush,...(source===undefined?{}:{source}),...town};
+  }
+  /** @param {Run} run @param {Timeline} water @param {Saved} data */
+  function restore(run,water,data){
+    const fields=["options","rules","title","view","index","brush"];
+    if(!data||!fields.every(k=>Object.hasOwn(data,k))||
+        Reflect.ownKeys(data).length!==6+Number(data.source!==undefined)+Number(data.village!==undefined)||
+        !Number.isSafeInteger(data.index)||typeof data.view!=="string"||typeof data.brush!=="string"||typeof data.title!=="string")
+      throw new TypeError("Invalid network");
+    const work=make(run,water,data.options,data.view,data.brush,validate(data.rules),data.title,data.index,data.source);
+    const v=data.village;
+    if(v!==undefined){
+      if(!v||Reflect.ownKeys(v).length!==3+Number(v.pair!==undefined)||typeof v.active!=="boolean"||!Number.isSafeInteger(v.round)||v.active&&data.view==="graph")
+        throw new TypeError("Invalid settlement");
+      develop(work,v.options,v.round,v.active);
+      if(work.village&&v.pair!==undefined)work.village.pair=recover(work.village.plan,v.pair);
+    }
+    return work;
+  }
+  /** @param {Village} village @param {number} id */
+  function lesson(village,id){
+    const p=village.plan.plots[id],s=village.state;
+    if(p?.kind!=="house")return "";
+    return WorldSettlement.path(village.plan,id).join("-")+"_"+[s.heights[id],p.limit,p.first,s.round].join("-");
+  }
+  /** @param {number} size @param {number[]} bed */
+  function ring(size, bed) {
+    const sites = [], preferred = [];
+    const c = Math.floor(size / 2);
+    const r = Math.max(1, c - 1);
+    const d = Math.round(r / Math.SQRT2);
+    for (let id = 0; id < bed.length; id++) {
+      if (!bed[id]) continue;
+      const x = Math.abs(id % size - c);
+      const y = Math.abs(Math.floor(id / size) - c);
+      const spoke = x === 0 || y === 0;
+      const radius = Math.hypot(x, y);
+      if (spoke && (radius === r || !radius) || x === d && y === d)
+        sites.push(id);
+      if (spoke || Math.abs(radius - r) < 0.68) preferred.push(id);
+    }
+    return {sites, preferred, blocked: []};
+  }
+  /** @param {number[]} bed @param {number[]} depth @param {number[][]} neighbors */
+  function shoreline(bed, depth, neighbors) {
+    const coast = bed.flatMap((h, i) =>
+      h && neighbors[i].some(j => bed[j] === 0) ? [i] : []
+    );
+    const spacing = 6;
+    const sites = coast.filter((id, k) => k % spacing === 0);
+    const blocked = depth.flatMap((w, id) =>
+      w >= 8 && !coast.includes(id) ? [id] : []
+    );
+    return {sites, preferred: coast, blocked};
+  }
+  const rosette=ring.toString().replaceAll("\n  ","\n")+"\npublishCells(ring(size, bed));";
+  const coast=shoreline.toString().replaceAll("\n  ","\n")+"\npublishCells(shoreline(bed, depth, neighbors));";
+  /** @param {Run} run @param {Work} work @param {string} source */
+  function script(run,work,source){
+    const {frame,eco,result:{options:{sites,preferred,blocked}}}=work;
+    const inputs={size:run.setup.size,t:frame.tick,bed:frame.bed,depth:frame.water,stage:eco?.stage??null,
+      neighbors:run.neighbors,marks:{sites,preferred,blocked}};
+    return '"use strict";\nconst {'+Object.keys(inputs).join(",")+'}='+JSON.stringify(inputs)+';\n'+source;
+  }
+  /** @param {Layout} options @param {string} payload @returns {Layout} */
+  function redraw(options,payload){
+    const data=JSON.parse(payload);
+    if(!data||Object.keys(data).length!==layers.length||!layers.every(k=>Object.hasOwn(data,k)&&Array.isArray(data[k])))
+      throw new TypeError("Missing layers");
+    return {...options,sites:data.sites,preferred:data.preferred,blocked:data.blocked};
+  }
+  /** @param {Result} result */
+  function program({options,events}){
+    return [options.sites.join("-"),...events.map(e=>[e.from,e.to,e.cost].join("-"))].join("_");
+  }
+  /** @param {Work} work @param {string} [mode] @param {number} [focus] */
+  function overlay({result,state,index,view,village},mode=view,focus=-1){
+    const {sites,blocked,preferred}=result.options;
+    const map={sites,blocked,preferred,view:mode,index,owner:result.owner,candidates:result.events,segments:state.segments};
+    if(!village?.active||mode==="graph")return map;
+    const {plan,pair}=village;
+    if(pair){
+      const track=pair[pair.side],s=WorldResidence.current(track);
+      const art=pair.art;
+      const residents={occupied:s.occupied,load:s.load,capacity:track.options.capacity,adaptive:s.adaptive,
+        ...art&&{art:{...art,previous:s.prior?.occupied??s.occupied,map:WorldTrial.transform(art)}}};
+      return {...map,village:{...WorldSettlement.replay(plan),heights:s.heights,changed:s.changed,plots:plan.plots,focus,residents}};
+    }
+    return {...map,village:{...village.state,plots:plan.plots,focus}};
+  }
+  /** @param {Run} run @param {Work} work */
+  function csv(run,{result,frame}){
+    const {sites,blocked,preferred,slope,water,plants,bridge}=result.options;
+    const rows=["seed,grid,size,tick,sites,blocked,preferred,slope,water,plants,bridge,step,from,to,cost,accepted,added,components,nominal_total,unique_total,path"];
+    const prefix=[run.setup.seed,run.setup.kind,run.setup.size,frame.tick,sites.join(" "),blocked.join(" "),preferred.join(" "),slope,water,plants,bridge];
+    rows.push([...prefix,0,"","","","","",sites.length,0,0,""].join(","));
+    let total=0,unique=0;
+    for(const [i,e] of result.events.entries()){
+      if(e.accepted)total+=e.cost;
+      unique+=e.added;
+      rows.push([...prefix,i+1,e.from,e.to,e.cost,+e.accepted,e.added,e.groups,total,unique,e.path.join(" ")].join(","));
+    }
+    return rows.join("\r\n")+"\r\n";
+  }
+  return {layers,views,blank,defaults,stamp,draw,make,seek,save,restore,program,overlay,csv,develop,replan,lesson,ring,rosette,shoreline,coast,script,redraw,compare,restart,advance,series,balance,extension,differences,grade,sketch,profile,inspection,searchLog};
+})();
+</script>
+<script src="world-view.js"></script>
+<script src="world-presets.js"></script>
+<script src="world-ui-core.js"></script>
+<script src="world-ui-town.js"></script>
+<script src="world-ui-network.js"></script>
+<script src="universe-bridge.js"></script>
+<script src="tour.js"></script>
+<script src="world-ui.js"></script>
+<script src="records.js" data-lab="world"></script>
+</body>
+</html>

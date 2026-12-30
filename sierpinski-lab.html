@@ -1,0 +1,1306 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>谢尔宾斯基三角形 · 四种生成法 | OCC</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#152c37;--red:#ad3723;--soft:#53625f;--line:#c8c7ba;--sheet:#fffef8;--teal:#14665e}
+body{margin:0;color:var(--ink);background:#f8f5ec;font:16px/1.65 system-ui,"Microsoft YaHei",sans-serif}
+main{max-width:1080px;margin:auto;padding:16px clamp(14px,4vw,42px) 36px}
+header,nav,.bar,.controls,label,figcaption,.numbers,form{display:flex;align-items:center;gap:10px}
+header,figcaption,.bar,.numbers{justify-content:space-between}
+header{font:650 12px/1.4 system-ui;letter-spacing:.1em;border-bottom:1px solid var(--ink);padding-bottom:10px}
+header a{color:var(--red);text-decoration:none}
+header a:hover{text-decoration:underline}
+nav,.controls,form,.bar{flex-wrap:wrap}
+h1,h2,figure,p{margin:0}
+h1{font:700 clamp(30px,4vw,52px)/1.2 Georgia,"Songti SC",SimSun,serif;letter-spacing:.01em;margin:19px 0 9px}
+h2{font-size:18px}
+em{font-style:normal;color:var(--red)}
+.note,footer,.numbers,figcaption small{color:var(--soft);font-size:14px}
+button,input,select{font:inherit;font-size:14px;color:var(--ink);min-height:44px;border:1px solid #a2aaa3;border-radius:4px;background:transparent;padding:7px 12px;min-width:0}
+button,select,input[type=range]{cursor:pointer}
+button:hover,select:hover{border-color:var(--ink);background:#e6e7df}
+button:disabled{opacity:.4;cursor:default}
+button[aria-pressed=true],button.primary{background:var(--ink);border-color:var(--ink);color:white}
+button.primary{background:var(--red);border-color:var(--red)}
+input[type=range]{padding:0;border:none;margin:0;width:100%;accent-color:var(--red)}
+input[type=number],select{background:var(--sheet);font-variant-numeric:tabular-nums}
+input[type=number]{width:8em}
+:focus-visible{outline:3px solid #157994;outline-offset:3px}
+.bar{margin:17px 0 12px}
+.controls,nav{gap:6px}
+.bar label{gap:6px;font-size:15px;font-weight:650}
+#depth{width:clamp(94px,12vw,150px)}
+#depthValue{color:var(--red);font:700 25px Georgia,serif;min-width:1ch}
+.boards{display:grid;grid-template-columns:1fr 1fr;gap:clamp(8px,2vw,18px)}
+figure{min-width:0;border:1px solid var(--line);background:var(--sheet)}
+figcaption,.numbers{padding:9px 14px;flex-wrap:wrap;gap:4px;line-height:1.5}
+figcaption{border-bottom:1px solid var(--line)}
+figcaption small{color:var(--teal)}
+.numbers{border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+canvas{display:block;width:100%;height:auto;aspect-ratio:1.42;cursor:crosshair;touch-action:manipulation}
+#scatter{display:flex;flex-wrap:wrap;gap:10px 18px}
+#scatter label{gap:6px;font-size:14px}
+#inspector,#scatter{padding:8px 0}
+#inspector .controls{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+#inspector label{gap:12px;font-size:14px}
+#inspector output{width:4.5em;flex:none;font-variant-numeric:tabular-nums}
+#cell,#coverage,#feedback{overflow-wrap:anywhere}
+#rules{display:inline-flex;align-items:center;min-height:44px;color:var(--red);font-weight:650;text-underline-offset:4px}
+#central{font-weight:650;color:var(--teal);font-variant-numeric:tabular-nums}
+#verdict{color:var(--teal);font-weight:650}
+.challenge{background:#f1e9d7;border-left:4px solid var(--red);margin:8px 0 17px;padding:13px 16px}
+.challenge form{margin-top:8px}
+.challenge label{font-size:14px}
+#feedback{margin-top:6px}
+details{padding:14px 0;border-top:1px solid var(--line)}
+summary{cursor:pointer;font-weight:650}
+details p{margin-top:9px;max-width:82ch}
+.formula{font:18px/1.8 Georgia,serif;overflow-wrap:anywhere}
+footer{padding-top:14px;border-top:1px solid var(--line)}
+html:lang(en) details [lang="zh-CN"],html:lang(zh) details [lang="en"],[hidden]{display:none!important}
+@media screen{
+  html.occ-demo main{--ink:var(--desk-text);--soft:var(--desk-dim);--sheet:var(--desk-panel);--line:var(--desk-line);--teal:var(--desk-accent);--red:var(--desk-warm)}
+  html.occ-demo .bar{margin:0;padding:8px 14px}
+  html.occ-demo .bar h2{display:none}
+  html.occ-demo #depth{width:clamp(136px,24vw,430px)}
+  html.occ-demo .boards{gap:12px;padding:0 14px}
+  html.occ-demo figure{border-radius:8px;overflow:hidden}
+  html.occ-demo .numbers,html.occ-demo figcaption{font-size:clamp(14px,1.1vw,18px);padding:7px 14px}
+  html.occ-demo figcaption small{font-size:inherit}
+  html.occ-demo canvas{background:var(--desk-bg)}
+  html.occ-demo #cell{font-variant-numeric:tabular-nums;font-size:clamp(16px,1.2vw,20px);line-height:1.45}
+  html.occ-demo #inspector,html.occ-demo #scatter{padding:6px 16px}
+  html.occ-demo #inspector input{min-height:30px}
+  html.occ-demo #feedback:empty{margin:0}
+  html.occ-demo .challenge{margin:0;border:0;border-top:1px solid var(--line);background:var(--sheet);padding:7px 14px}
+  html.occ-demo .challenge h2{font-size:clamp(16px,1.25vw,20px)}
+  html.occ-demo #feedback:not(:empty){font-size:15px;color:var(--desk-accent);line-height:1.4;margin:0}
+  html.occ-demo #band{margin:10px 14px}
+  html.occ-demo #band:not([hidden])~*{display:none!important}
+  #band canvas{cursor:default}
+  #plots{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);min-height:0}
+  #band:not([data-pair=true]) .paired{display:none}
+  #band:not([data-pair=true]) .readout:first-child{display:contents}
+  #band[data-pair=true] #plots,#band[data-pair=true] #bandStats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0}
+  #twin{border-left:1px solid var(--line)}
+  #band[data-pair=true] #bandStats{padding:0;align-items:stretch}
+  .readout{display:grid;align-content:start;gap:2px;padding:6px clamp(6px,1vw,16px)}
+  #readoutB{border-left:1px solid var(--line)}
+  .paired.scale{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:38px;color:var(--ink)}
+  .scale select{min-height:36px;padding:4px}
+  .scale label{gap:5px;font-weight:700}
+  .scale svg{width:min(45%,176px);min-width:0;height:32px;stroke:var(--red);stroke-width:4;border-bottom:1px solid var(--line)}
+  #band:not([data-pair=true]) #bandRange{order:-1}
+  #band[data-pair=true] #bandRange,#pairGap{padding:6px clamp(6px,1vw,16px);border-top:1px solid var(--line)}
+  #band[data-pair=true] #bandChange,#changeB{color:var(--red)}
+  @media(max-width:720px){
+    html.occ-demo #band[data-pair=true]{min-height:0;grid-template-rows:auto clamp(160px,45vw,320px) auto}
+    #band[data-pair=true] #bandStats{font-size:12px}
+    #band .paired.scale{flex-wrap:wrap;align-content:start}
+    #band .scale svg{width:100%;height:24px}
+    #band .scale b{line-height:36px}
+  }
+  #band .numbers{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+  #band strong{color:var(--teal)}
+  #bandChange{color:var(--red)}
+  html.occ-demo.occ-focus .bar,html.occ-demo.occ-focus .challenge,html.occ-demo.occ-focus #inspector .controls,
+  html.occ-demo.occ-focus #scatter>:not(#central),html.occ-demo.occ-focus #jump{display:none}
+  html.occ-demo.occ-focus .boards{padding-top:10px}
+}
+@media screen and (min-width:900px){
+  html.occ-demo main{display:flex;flex-direction:column}
+  html.occ-demo .boards,html.occ-demo #band{flex:1;min-height:0}
+  html.occ-demo .boards{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:minmax(0,1fr)}
+  html.occ-demo figure{display:grid;grid-template-rows:auto minmax(0,1fr) auto;min-height:0}
+  html.occ-demo canvas{height:100%;width:100%;aspect-ratio:auto;min-height:0;min-width:0}
+  html.occ-demo .challenge{display:flex;align-items:center;gap:6px 20px;flex-wrap:wrap}
+  html.occ-demo .challenge form{margin:0}
+  html.occ-demo #scatter{gap:6px 14px;align-items:center}
+  html.occ-demo #scatter p.note{display:none}
+  html.occ-demo.occ-focus #band figcaption{display:none}
+  html.occ-demo.occ-focus #band{grid-template-rows:minmax(0,1fr) auto}
+}
+@media screen and (max-width:899px){
+  html.occ-demo .bar #depth{width:100%}
+  html.occ-demo #band{display:grid;min-height:calc(var(--desk-h) - 20px);grid-template-rows:auto minmax(175px,1fr) auto}
+  html.occ-demo #band canvas{height:100%;min-height:0;min-width:0;contain:size;aspect-ratio:auto}
+}
+@media(max-width:720px){
+  header{letter-spacing:.04em;font-size:11px}.series{display:none}
+  .bar{gap:7px}.bar nav{width:100%}nav button{flex:1;padding:6px 3px;font-size:13px}
+  .bar .controls{width:100%}.bar label{flex:1}#depth{width:100%}.bar label span{white-space:nowrap}
+  figcaption,.numbers{padding:6px 7px;align-content:start;font-size:13px}
+  figcaption small,.numbers span{width:100%;font-size:12px}
+  canvas{aspect-ratio:1.03}
+  #inspector .controls{grid-template-columns:1fr;gap:0}
+  #inspector input{min-height:38px}
+  .challenge{padding:10px 12px}.challenge form{gap:7px}
+  #scatter{gap:7px 12px}#scatter label{flex-wrap:wrap}
+  input[type=number]{width:6.7em}
+}
+@media print{
+  body{background:white;color:black;font-size:11pt}main{padding:0}
+  nav,button,input,select,form,.bar .controls,#inspector .controls,#scatter label,.interactive{display:none!important}
+  .series{display:block}header a{color:inherit}h1{font-size:25pt}
+  .boards,.challenge,details{break-inside:avoid}canvas{aspect-ratio:1.42}
+  figcaption,.numbers{font-size:10pt;padding:6px}.bar{margin:0}
+  details{padding:8px 0}details p{margin-top:4px}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <a id="home" href="index.html" data-en="← OCC　/　Classroom">← OCC　/　回到课堂</a>
+  <span class="series">SIERPIŃSKI　·　△</span>
+  <button type="button" id="lang">English</button>
+</header>
+<figure id="band" data-demo-only hidden>
+  <figcaption><b id="runTitle"></b>
+    <div class="controls"><button type="button" id="jump"></button>
+      <button type="button" id="compareBatch" data-live-view aria-pressed="false" hidden data-en="Compare ratios">同源对照</button>
+      <button type="button" id="closeBand" data-en="Back to settings">返回设置</button></div></figcaption>
+  <div id="plots">
+    <canvas id="strip" role="img" aria-describedby="bandRange rowCount bandChange"></canvas>
+    <canvas id="twin" class="paired" role="img" aria-describedby="bandRange countB changeB"></canvas>
+  </div>
+  <div class="numbers" id="bandStats">
+    <div class="readout">
+      <div class="paired scale"><b id="ratioA"></b><svg viewBox="0 0 96 100" preserveAspectRatio="none" role="img" id="historyA"><path id="trendA"/></svg></div>
+      <strong id="rowCount"></strong><span id="bandChange"></span>
+    </div>
+    <div class="paired readout" id="readoutB">
+      <div class="paired scale"><label>B<select id="ratioB" data-live-view>
+        <option value="0.35">35%</option><option value="0.5">50%</option><option value="0.65">65%</option>
+      </select></label><svg viewBox="0 0 96 100" preserveAspectRatio="none" role="img" id="historyB"><path id="trendB"/></svg></div>
+      <strong id="countB"></strong><span id="changeB"></span>
+    </div>
+    <span id="bandRange"></span><span class="paired" id="pairGap"></span>
+  </div>
+</figure>
+<h1 data-explain><span data-en="Four paths ">四种方法，</span><em data-en="to one triangle?">同一幅图？</em></h1>
+<p class="note" data-explain data-en="The Sierpiński triangle starts with a cut. Change the rule on the right. Which patterns match cell for cell?">左边剪出谢尔宾斯基三角形，右边换一种规则。哪些图案能一格不差地对上？</p>
+<div class="bar">
+  <h2 data-demo-only data-en="Sierpiński triangle">谢尔宾斯基三角形</h2>
+  <div class="controls">
+    <button type="button" id="less">−</button>
+    <label><span data-en="Depth">层数</span> <output id="depthValue" for="depth">4</output><input type="range" id="depth" min="0" max="7" value="4"></label>
+    <button type="button" id="more">＋</button>
+  </div>
+  <nav id="modes">
+    <button type="button" id="pascal" aria-pressed="true" data-en="Pascal">杨辉三角</button>
+    <button type="button" id="rule" aria-pressed="false" data-en="Rule 90">规则 90</button>
+    <button type="button" id="chaos" aria-pressed="false" data-en="Chaos game">混沌游戏</button>
+  </nav>
+</div>
+<section class="boards">
+  <figure>
+    <figcaption><b data-en="A　Recursive cuts">A　递归切分</b><small data-en="Keep three corners">每次留下三个角</small></figcaption>
+    <canvas id="left" role="img" aria-describedby="counts cell"></canvas>
+    <div class="numbers" id="counts"><span id="retained"></span><span id="area"></span></div>
+  </figure>
+  <figure>
+    <figcaption><b id="method"></b><small id="legend"></small></figcaption>
+    <canvas id="right" role="img" aria-describedby="metrics"></canvas>
+    <div class="numbers" id="metrics"><span id="window"></span><span id="verdict"></span></div>
+  </figure>
+</section>
+<section id="inspector">
+  <div class="controls">
+    <label><output id="nValue" for="n"></output><input id="n" type="range" min="0" max="15" value="5"></label>
+    <label><output id="kValue" for="k"></output><input id="k" type="range" min="0" max="5" value="2"></label>
+  </div>
+  <p id="cell" aria-live="polite"></p>
+  <p id="explain" class="note" data-explain></p>
+  <a id="rules" class="interactive" href="rules-lab.html" hidden data-explain data-en="Explore Rule 90 in the cellular automata lab →">进入元胞自动机实验，继续探索规则 90 →</a>
+</section>
+<section id="scatter" hidden>
+  <label><span data-en="Seed">种子</span><input id="seed" type="number" min="0" max="999999" step="1" value="31415"></label>
+  <button type="button" id="newSeed" data-en="Next seed">换个种子</button>
+  <label><span data-en="Points">点数</span><select id="samples">
+    <option>32</option><option>256</option><option>2048</option><option selected>8192</option><option>32768</option>
+  </select></label>
+  <label><span data-en="Move by">前进比例</span><select id="ratio">
+    <option value="0.35">35%</option><option value="0.5" selected>50%</option><option value="0.65">65%</option>
+  </select></label>
+  <button type="button" id="compareChaos" data-demo-only data-en="Compare ratios">同源对照</button>
+  <p id="central"></p>
+  <p id="coverage" aria-live="polite" data-explain></p>
+  <p class="note" data-demo-only data-en="Start at the centroid · P → P + r(V − P) · Skip 8 moves">从重心起步 · P → P + r(V − P) · 略去前 8 步</p>
+  <p class="note" data-explain data-en="Start at the centroid. Pick a vertex V and move from P to P + r(V − P). Discard eight moves. A fixed seed replays the same vertex choices, even when r changes.">从重心起步。每次选一个顶点 V，从 P 移到 P + r(V − P)，前 8 步不画。固定种子只改 r，顶点选择顺序保持不变。</p>
+</section>
+<section class="challenge">
+  <h2 id="question"></h2>
+  <form id="prediction">
+    <label><span data-en="Odd entries">奇数个数</span><input id="guess" type="number" min="0" max="129" step="1" required></label>
+    <button class="primary" type="submit" data-en="Check">核验</button>
+    <button id="expand" type="button" hidden data-en="Locate that row">在图中看这一行</button>
+  </form>
+  <p id="predictionHint" data-explain data-en="Count from row 0. Start by checking the parity of the row above.">从第 0 行开始数。试着先看上一行的奇偶。</p>
+  <p id="feedback" aria-live="polite"></p>
+</section>
+<details data-explain class="interactive">
+  <summary data-en="Try a starting point · Three challenges">载入示范 · 三个挑战</summary>
+  <p><button id="demoPascal" type="button" data-en="Pascal · Row 7">杨辉三角 · 第 7 行</button>
+    <span data-en="Why are all eight entries odd? Predict row 8, then check it. Which other rows behave like row 7?">为什么这八个数都是奇数？预测第 8 行，再核验。还有哪些行和第 7 行相似？</span></p>
+  <p><button id="demoRule" type="button" data-en="Rule 90 · Time 7">规则 90 · 第 7 代</button>
+    <span data-en="At time 8, which two neighbours determine x = 0? Enter Present and step once. Compare the lit sites with row 8.">第 8 代 x = 0 的状态由哪两个邻格决定？进入演示，单步一次，比较亮格和杨辉三角第 8 行。</span></p>
+  <p><button id="demoChaos" type="button" data-en="Chaos game · 35%">混沌游戏 · 35%</button>
+    <span data-en="Keep seed 31415 and 256 points. Switch to 50%, then 65%. Does an empty center imply the same pattern? Add batches in Present to test your idea.">固定种子 31415 和 256 点，改用 50% 和 65%。中央都空着就说明图案相同吗？进入演示逐批加点，检验你的判断。</span></p>
+</details>
+<div id="record"></div>
+<details data-explain>
+  <summary data-en="01　Pencil and paper · Make eight rows">01　纸笔任务 · 八行数能剪出什么？</summary>
+  <div lang="zh-CN">
+    <p>把第 0 行写成一个 1。每个新数等于左上和右上两个数之和，边界外补 0。写到第 7 行，只给奇数涂色。前 2、4、8 行分别有多少个奇数？另一人把正三角形的三边中点相连，剪掉中央倒三角，对三个角重复，共做三层。每层对一下数目。</p>
+    <p>在方格纸上单独点亮原点。每一轮都另起一行，上一行左右两邻不同就点亮，相同就留白，不看正上方。画到第 7 轮。圈出第 5 行第 2 列对应的位置，解释为什么 10 留白。行、列都从 0 开始。</p>
+  </div>
+  <div lang="en">
+    <p>Start row 0 with a single 1. Add the two numbers above each new entry, using zeros beyond the edges. Write through row 7 and shade the odd numbers. How many are there in the first 2, 4 and 8 rows? Ask a partner to join the side midpoints of a triangle and cut out the middle triangle. Repeat in the corners for three rounds in all. Compare counts at each depth.</p>
+    <p>On graph paper light just the origin. Draw each new generation on a fresh line. Light a cell when its left and right neighbours above differ. Ignore the cell directly above. Go through generation 7. Locate row 5, column 2 and explain why the entry 10 is blank. Count from zero.</p>
+  </div>
+</details>
+<details data-explain>
+  <summary data-en="02　Why do three methods agree at every depth?">02　三种图为什么能逐格对上？</summary>
+  <div lang="zh-CN">
+    <p>第 d 层的边长分成 N = 2ᵈ 份。只比较朝上的小三角形，共 N 行。第 n 行有 n + 1 个位置。杨辉三角也叫帕斯卡三角，记第 n 行第 k 列为 C(n,k)。两个数的和是奇数，恰好当其中一个是奇数。</p>
+    <p>规则 90 在无限直线上从一个亮格开始，左右两邻做异或，所有格同步更新。第 n 轮，只有与 n 同奇偶的横坐标可能点亮。取 x = 2k − n，上轮的 x − 1、x + 1 对应第 k − 1、k 列。初始行相同，递推相同，所以每一行都相同。</p>
+    <p>再看切分。把第 n 行的数当作 (1 + z)ⁿ 的系数，只保留奇偶。平方时交叉项系数为偶数。反复平方，若 h 是 2 的幂，便有 (1 + z)ʰ ≡ 1 + zʰ。对 0 ≤ j &lt; h，有</p>
+  </div>
+  <div lang="en">
+    <p>At depth d, divide each side into N = 2ᵈ parts. Compare only upright triangles, in rows 0 through N − 1. Row n has n + 1 positions. In Pascal’s triangle, also called Yang Hui’s triangle, the entry at (n, k) is C(n,k). A sum is odd exactly when one addend is odd and the other even.</p>
+    <p>Rule 90 starts with one lit cell on an infinite line. Update all cells together by taking the XOR of the two neighbours. At time n only sites of the same parity as n can be lit. At x = 2k − n the neighbours x − 1 and x + 1 correspond to columns k − 1 and k in the previous row. The initial state and update agree, so every row matches.</p>
+    <p>To explain the cuts, read row n as the coefficients of (1 + z)ⁿ modulo 2. In a square the cross terms vanish modulo 2. Repeated squaring gives (1 + z)ʰ ≡ 1 + zʰ for every power of two h. For 0 ≤ j &lt; h,</p>
+  </div>
+  <p class="formula">(1 + z)<sup>h+j</sup> ≡ (1 + z)<sup>j</sup> + z<sup>h</sup>(1 + z)<sup>j</sup>　(mod 2).</p>
+  <p lang="zh-CN">第 h + j 行放了两份互不重叠的第 j 行，后一份右移 h 列。加上原来顶部的 h 行，正好是三个角。从一格开始，每层保留 3ᵈ 格，每格面积是原来的 1/4ᵈ，总面积比例为 (3/4)ᵈ。</p>
+  <p lang="en">Row h + j holds two disjoint copies of row j, the second shifted h columns to the right. Together with the first h rows these are the three corners. Starting with one cell gives 3ᵈ cells, each with area 1/4ᵈ of the original. The area fraction is (3/4)ᵈ.</p>
+</details>
+<details data-explain>
+  <summary data-en="03　Chaos game · Can points fill every gap?">03　混沌游戏 · 点数够多就能填满吗？</summary>
+  <div lang="zh-CN">
+    <p>前进一半时，一步把整个三角形缩到所选的角里。最近 d 步的选择就给出一个第 d 层的小三角形，最后一步决定最大的角。图中统计出现过多少种这样的选择序列。同一序列可以反复出现。即使每个角都到过，有限个点也没有填满任何一块面积。</p>
+    <p>理想模型中，若每一步独立、等概率选顶点，给定的 d 步序列在一组里出现的概率为 1/3ᵈ。取 m 组不重叠的 d 步，全都错过它的概率为 (1 − 1/3ᵈ)ᵐ，趋向 0。因此对任一固定正层数，所有序列最终都出现的概率为 1。网页只生成有限的伪随机样本。</p>
+    <p>从重心出发，第 t 步与从某一顶点按相同序列出发的点相距至多原边长的 2⁻ᵗ。后者始终在极限集合上。持续缩小的三角形解释了远期点列怎样逼近分形。样本里的早期点可以落在更细一层的空洞里。</p>
+  </div>
+  <div lang="en">
+    <p>At one half, each step shrinks the whole triangle into the chosen corner. The last d choices identify a depth-d triangle. The most recent choice picks the largest corner. We count distinct sequences, including repeated visits only once. Even a visit to every cell leaves just finitely many dots.</p>
+    <p>In the ideal model, independent uniform choices give a specified length-d sequence probability 1/3ᵈ per block. The chance of missing it in m disjoint blocks is (1 − 1/3ᵈ)ᵐ, which tends to zero. For any fixed positive depth all sequences eventually occur with probability one. The display uses a finite pseudorandom sample.</p>
+    <p>After t moves from the centroid, the distance to a point that started at a vertex and followed the same choices is at most 2⁻ᵗ times the original side length. The latter point stays in the limiting set. This contraction explains the approach to the fractal. Early samples can still fall into finer holes.</p>
+  </div>
+</details>
+<details data-explain>
+  <summary data-en="04　For teachers · Change one condition">04　教师追问 · 只改一个条件</summary>
+  <p lang="zh-CN">先问“第 7 行全是奇数，第 8 行呢？”再让一组把规则 90 改成原地从左到右更新，指出哪一个格子先读了新值。另一组固定种子，只改前进比例。向顶点走 35% 时，剩余距离乘 0.65，三个角相互重叠。走 65% 时，剩余距离乘 0.35，角之间会分离。</p>
+  <p lang="en">Ask what follows the all-odd row 7. Let one group update Rule 90 in place from left to right. Which cell first reads a newly written value? Keep the seed fixed in another group and vary only the move fraction. Moving 35% leaves a scale factor of 0.65 and overlapping corners. Moving 65% leaves 0.35 and separates them.</p>
+  <p lang="zh-CN">离堂条　画出第 2 层，写一个坐标对应关系和一个需要无限过程的结论。给出同伴复现实验需要的层数、种子、比例和点数。</p>
+  <p lang="en">Exit ticket　Draw depth 2. Give one coordinate correspondence and one claim about an infinite process. Record the depth, seed, move fraction and sample size so a partner can repeat the experiment.</p>
+</details>
+<footer data-en="OCC　/　Creative Computing · Complex Systems　·　Runs offline. Record your settings before closing.">OCC　/　创意计算 · 复杂系统　·　离线可用，关闭前请记下实验参数。</footer>
+</main>
+<script id="sierpinski-model">
+"use strict";
+/** @param {unknown} value @returns {value is Record<string,unknown>} */
+function isRecord(value){
+  return typeof value==="object"&&value!==null&&!Array.isArray(value);
+}
+/** @param {unknown} value @param {number} max */
+function integer(value,max){
+  if(typeof value!=="number"||!Number.isInteger(value)||value<0||value>max)
+    throw new RangeError("Invalid Sierpinski integer");
+  return value===0?0:value;
+}
+/** @param {unknown} value @param {string[]} keys */
+function fields(value,keys){
+  if(!isRecord(value)||Object.keys(value).length!==keys.length||!keys.every(key=>Object.hasOwn(value,key)))
+    throw new TypeError("Invalid Sierpinski record");
+  return value;
+}
+/** @param {unknown} input */
+function validateExperiment(input){
+  const value=fields(input,["version","mode","depth","n","k","seed","samples","ratio","guess","checked"]);
+  const {version,mode,samples,ratio,checked}=value;
+  if(version!=="occ-sierpinski-1"||(mode!=="pascal"&&mode!=="rule"&&mode!=="chaos")||
+     typeof samples!=="number"||![32,256,2048,8192,32768].includes(samples)||
+     (ratio!==0.35&&ratio!==0.5&&ratio!==0.65)||typeof checked!=="boolean"||(checked&&value.guess===null))
+    throw new TypeError("Invalid Sierpinski settings");
+  const depth=integer(value.depth,7);
+  const n=integer(value.n,2**depth-1),k=integer(value.k,n);
+  const guess=value.guess===null?null:integer(value.guess,2**depth+1);
+  return {version,mode,depth,n,k,seed:integer(value.seed,999999),samples,ratio,guess,checked};
+}
+/** @param {number} depth */
+function cutRows(depth){
+  const size=2**depth;
+  const rows=Array.from({length:size},(_,n)=>new Uint8Array(n+1));
+  /** @param {number} n @param {number} k @param {number} side */
+  function cut(n,k,side){
+    if(side===1){rows[n][k]=1;return}
+    const half=side/2;
+    cut(n,k,half);
+    cut(n+half,k,half);
+    cut(n+half,k+half,half);
+  }
+  cut(0,0,size);
+  return rows;
+}
+/** @param {number} size */
+function pascalRows(size){
+  const rows=[Uint8Array.of(1)];
+  for(let n=1;n<size;n++){
+    const prev=rows[n-1];
+    const row=new Uint8Array(n+1);
+    for(let k=0;k<=n;k++)row[k]=((prev[k-1]??0)+(prev[k]??0))%2;
+    rows.push(row);
+  }
+  return rows;
+}
+/** @param {number} n */
+function oddCount(n){
+  return pascalRows(n+1)[n].reduce((sum,b)=>sum+b,0);
+}
+/** @param {number} size */
+function rule90Rows(size){
+  const rows=[new Uint8Array(2*size+1)];
+  rows[0][size]=1;
+  for(let n=1;n<size;n++){
+    const prev=rows[n-1];
+    const row=new Uint8Array(prev.length);
+    for(let x=-n;x<=n;x++)row[size+x]=prev[size+x-1]^prev[size+x+1];
+    rows.push(row);
+  }
+  return rows;
+}
+/** @param {number} n @param {number} k */
+function combinations(n,k){
+  if(k<0||k>n)return 0n;
+  let value=1n;
+  for(let i=1;i<=Math.min(k,n-k);i++)value=value*BigInt(n-i+1)/BigInt(i);
+  return value;
+}
+/** @param {Uint8Array[]} cuts @param {Uint8Array[]} other @param {boolean} isRule */
+function compareRows(cuts,other,isRule){
+  let kept=0,checked=0,different=0;
+  cuts.forEach((row,n)=>row.forEach((cell,k)=>{
+    kept+=cell;
+    checked++;
+    if(cell!==other[n][isRule?cuts.length+2*k-n:k])different++;
+  }));
+  return {kept,checked,different};
+}
+const multiplier=1664525,increment=1013904223;
+/** @param {number} seed @param {bigint} steps */
+function skipChoices(seed,steps){
+  // Compose the affine update modulo 2^32, one binary digit of the step count at a time.
+  let a=multiplier,b=increment;
+  while(steps>0n){
+    if(steps&1n)seed=(Math.imul(a,seed)+b)>>>0;
+    b=(Math.imul(a,b)+b)>>>0;
+    a=Math.imul(a,a)>>>0;
+    steps>>=1n;
+  }
+  return seed;
+}
+/** @typedef {{state:number,x:number,y:number,address:number,total:bigint,central:bigint,visited:number[]}} CloudStart */
+/** @param {number} seed @param {number} ratio @param {number} depth @param {number} [limit] @param {CloudStart} [start] */
+function chaosCloud(seed,ratio,depth,limit=32768,start){
+  const vertices=[[0.5,0],[0,1],[1,1]];
+  let state=start?.state??seed,x=start?.x??0.5,y=start?.y??2/3,address=start?.address??0;
+  /** @type {{x:number,y:number,address:number}[]} */
+  const points=[];
+  const seen=new Set(start?.visited);
+  const place=3**(depth-1);
+  function move(){
+    state=(Math.imul(multiplier,state)+increment)>>>0;
+    const choice=Math.floor(state*3/4294967296);
+    const [u,v]=vertices[choice];
+    x+=ratio*(u-x);
+    y+=ratio*(v-y);
+    // The last move chooses the outermost corner.
+    if(depth>0)address=choice*place+Math.floor(address/3);
+  }
+  if(!start)for(let step=0;step<8;step++)move();
+  const cloud={points,depth,ratio,seed,total:start?.total??0n,central:start?.central??0n,visited:seen.size};
+  function position(){return [x,y,String(cloud.central)];}
+  function coverage(){return Array.from({length:3**depth},(_,i)=>seen.has(i)?"1":"0").join("");}
+  /** @param {number} count */
+  function advance(count){
+    let hits=0;
+    for(let step=0;step<count;step++){
+      move();
+      seen.add(address);
+      // The three sides of the first central triangle are y=1/2, x=y/2 and x=1-y/2.
+      if(y>0.5&&x>y/2&&x<1-y/2)hits++;
+      points.push({x,y,address});
+    }
+    if(points.length>limit)points.splice(0,points.length-limit);
+    cloud.total+=BigInt(count);
+    cloud.central+=BigInt(hits);
+    cloud.visited=seen.size;
+  }
+  return {cloud,advance,position,coverage};
+}
+/** @param {number} seed @param {number} count @param {number} ratio @param {number} depth */
+function sampleChaos(seed,count,ratio,depth){
+  const {cloud,advance}=chaosCloud(seed,ratio,depth,count);
+  advance(count);
+  return {points:cloud.points,visited:cloud.visited,central:Number(cloud.central)};
+}
+const batchSize=256,trendLength=16,lookback=128,ratios=[.35,.5,.65];
+/** @param {number} seed @param {number} ratio @param {number} depth @param {number} initial @param {CloudStart} [start] */
+function chaosTimeline(seed,ratio,depth,initial,start){
+  const visible=lookback*batchSize;
+  // One extra screen of points keeps even the earliest review frame complete.
+  const {cloud,advance,position,coverage}=chaosCloud(seed,ratio,depth,visible*2,start);
+  let current=start?(start.total-BigInt(initial))/BigInt(batchSize):0n,max=current;
+  /** @type {{total:bigint,central:bigint,visited:number,hits:bigint}[]} */
+  const records=[];
+  /** @param {number} count */
+  function append(count){
+    const previous=cloud.central;
+    advance(count);
+    const {total,central,visited}=cloud;
+    records.push({total,central,visited,hits:central-previous});
+    if(records.length>lookback+trendLength)records.shift();
+  }
+  append(start?0:initial);
+  function history(){return {min:max>BigInt(lookback)?max-BigInt(lookback):0n,current,max};}
+  /** @param {bigint} batch */
+  function seek(batch){
+    if(typeof batch!=="bigint"||batch<history().min||batch>max)throw new RangeError("Invalid batch");
+    current=batch;
+  }
+  function step(){
+    if(current===max){append(batchSize);max++;}
+    current++;
+  }
+  function frame(){
+    const back=Number(max-current);
+    const end=cloud.points.length-back*batchSize;
+    const stop=records.length-back;
+    const record=records[stop-1];
+    const trend=records.slice(stop-Number(current<BigInt(trendLength)?current:BigInt(trendLength)),stop).map(r=>r.hits);
+    return {...record,trend,points:cloud.points.slice(Math.max(0,end-visible),end),current,seed,depth,ratio};
+  }
+  return {step,seek,history,frame,position,coverage};
+}
+/** @param {number} seed @param {number} ratio @param {number} depth @param {number} initial @param {CloudStart[]} [starts] */
+function syncedChaos(seed,ratio,depth,initial,starts){
+  // Keep the three fixed choices in step so switching after a long run never replays the entire sequence.
+  const tracks=ratios.map((r,i)=>chaosTimeline(seed,r,depth,initial,starts?.[i]));
+  const history=tracks[0].history;
+  function mark(){
+    return [String(history().max),tracks[0].coverage(),...tracks.flatMap(t=>t.position())];
+  }
+  // Two windows after the oldest checkpoint rebuild a full screen even at the earliest review position.
+  const checkpoints=starts?[mark()]:[];
+  return {
+    history,
+    step(){
+      const {current,max}=history();
+      for(const track of tracks)track.step();
+      if(current===max&&(max+1n)%BigInt(lookback)===0n){
+        checkpoints.push(mark());
+        if(checkpoints.length>3)checkpoints.shift();
+      }
+    },
+    /** @param {bigint} batch */
+    seek(batch){for(const track of tracks)track.seek(batch);},
+    frame(r=ratio){return tracks[ratios.indexOf(r)].frame();},
+    capture(){
+      const {current,max}=history();
+      return {current:String(current),max:String(max),anchor:checkpoints.length===3?[...checkpoints[0]]:null,tail:mark()};
+    }
+  };
+}
+/** @param {unknown} value */
+function sessionIndex(value){
+  if(typeof value!=="string"||!/^(0|[1-9][0-9]{0,99})$/.test(value))
+    throw new TypeError("Invalid Sierpinski index");
+  return BigInt(value);
+}
+/** @param {unknown} anchor @param {bigint} batch @param {ReturnType<typeof validateExperiment>} settings */
+function readAnchor(anchor,batch,{seed,samples,depth}){
+  if(!Array.isArray(anchor)||anchor.length!==2+3*ratios.length||anchor[0]!==String(batch)||
+     typeof anchor[1]!=="string"||anchor[1].length!==3**depth||/[^01]/.test(anchor[1]))
+    throw new TypeError("Invalid Sierpinski checkpoint");
+  const bits=anchor[1];
+  /** @type {number[]} */
+  const visited=[];
+  for(let i=0;i<bits.length;i++)if(bits[i]==="1")visited.push(i);
+  const total=BigInt(samples)+batch*BigInt(batchSize);
+  const state=skipChoices(seed,total+8n),prefix=skipChoices(seed,total-256n);
+  return ratios.map((r,i)=>{
+    const x=anchor[2+3*i],y=anchor[3+3*i],count=anchor[4+3*i];
+    // The last 128 contractions bound roundoff. Resume with the original binary64 coordinates.
+    const {cloud,advance}=chaosCloud(prefix,r,depth);
+    advance(128);
+    const before=cloud.central;
+    advance(128);
+    const points=cloud.points,hits=cloud.central-before;
+    const last=points[points.length-1];
+    if(!Number.isFinite(x)||!Number.isFinite(y)||Math.abs(x-last.x)>1e-14||Math.abs(y-last.y)>1e-14||
+       points.some(p=>bits[p.address]!=="1")||typeof count!=="string"||!/^(0|[1-9][0-9]{0,102})$/.test(count))
+      throw new TypeError("Invalid Sierpinski trajectory");
+    const central=BigInt(count);
+    if(central<hits||central>total-128n+hits||(r>.5&&central!==0n))
+      throw new RangeError("Invalid Sierpinski count");
+    return {state,x,y,address:last.address,total,central,visited};
+  });
+}
+/** @param {unknown} value */
+function prepareSession(value){
+  const data=fields(value,["settings","run"]);
+  const settings=validateExperiment(data.settings);
+  if(data.run===null)return {settings};
+  const chaos=settings.mode==="chaos";
+  const run=fields(data.run,chaos?["current","max","paired","ratioB","anchor","tail"]:["current","max"]);
+  const current=sessionIndex(run.current),max=sessionIndex(run.max);
+  if(current>max)throw new RangeError("Invalid Sierpinski cursor");
+  if(!chaos){
+    if(max<=BigInt(settings.n))throw new RangeError("Invalid Sierpinski extent");
+    return {settings,band:parityBand(current,settings.mode==="rule"),max};
+  }
+  const width=BigInt(lookback);
+  if(max-current>width||typeof run.paired!=="boolean"||typeof run.ratioB!=="number"||!ratios.includes(run.ratioB))
+    throw new RangeError("Invalid Sierpinski comparison");
+  const tail=run.tail;
+  if(!Array.isArray(tail)||tail.length!==2+3*ratios.length||tail[0]!==run.max)
+    throw new TypeError("Invalid Sierpinski endpoint");
+  const batch=max>=3n*width?max-max%width-2n*width:0n;
+  if(!batch&&run.anchor!==null)throw new TypeError("Unexpected Sierpinski checkpoint");
+  const starts=batch?readAnchor(run.anchor,batch,settings):undefined;
+  const {seed,ratio,depth,samples}=settings;
+  const stream=syncedChaos(seed,ratio,depth,samples,starts);
+  for(let i=batch;i<max;i++)stream.step();
+  if(stream.capture().tail.some((v,i)=>v!==tail[i]))
+    throw new TypeError("Invalid Sierpinski endpoint");
+  stream.seek(current);
+  return {settings,stream,paired:run.paired,ratioB:run.ratioB};
+}
+/** @param {bigint} part @param {bigint} total */
+function hitRate(part,total){
+  const tenths=(part*1000n+total/2n)/total;
+  if(tenths===0n&&part>0n)return "<0.1%";
+  if(tenths===1000n&&part<total)return ">99.9%";
+  return Number(tenths)/10+"%";
+}
+/** @param {{n:bigint,rows:Uint8Array[],rule:boolean}} band */
+function nextParityRow(band){
+  const last=band.rows[band.rows.length-1],row=new Uint8Array(last.length);
+  // In the moving Rule 90 frame j = x + t, the two parents are j − 2 and j.
+  const stride=band.rule?2:1;
+  for(let j=0;j<row.length;j++)row[j]=(last[j-stride]??0)^last[j];
+  band.rows.push(row);
+  if(band.rows.length>96)band.rows.shift();
+  band.n++;
+}
+/** @param {bigint} n */
+function parityBand(n,rule=false){
+  if(n<0n)throw new RangeError("Invalid row");
+  const start=n>95n?n-95n:0n;
+  const row=new Uint8Array(rule?384:192);
+  for(let k=0;k<192;k++)row[rule?2*k:k]=Number((BigInt(k)&start)===BigInt(k));
+  const band={n:start,rows:[row],rule};
+  while(band.n<n)nextParityRow(band);
+  return band;
+}
+/** @param {bigint} n */
+function rowPopulation(n){
+  let total=1n;
+  while(n>0n){n&=n-1n;total*=2n;}
+  return total;
+}
+</script>
+<script>
+"use strict";
+const id=name=>document.getElementById(name);
+const captions=Array.from(document.querySelectorAll("[data-en]"),el=>[el,el.textContent]);
+const left=id("left"),right=id("right");
+const depth=id("depth"),nInput=id("n"),kInput=id("k");
+const paperColors={ink:"#152c37",teal:"#14665e",red:"#ad3723",blank:"#e5e5d8",paper:"#fffef8",soft:"#53625f",
+  edge:"#dadccf",cross:"#b44a35",grid:"#edeee4",off:"#b5bfb7"};
+const screenColors={ink:"#eaf1f8",teal:"#62dfc1",red:"#ffb673",blank:"#2a394a",paper:"#0d141d",soft:"#bfd1e0",
+  edge:"#536e84",cross:"#e8a36a",grid:"#243547",off:"#617389"};
+let palette=paperColors,printing=false,grid;
+function textColor(color){
+  const [r,g,b]=[1,3,5].map(i=>{
+    const c=parseInt(color.slice(i,i+2),16)/255;
+    return c<=.04045?c/12.92:((c+.055)/1.055)**2.4;
+  });
+  return .2126*r+.7152*g+.0722*b>.179?"#000000":"#ffffff";
+}
+function choosePalette(){
+  const demo=!printing&&document.documentElement.classList?.contains("occ-demo");
+  grid=demo?window.occGrid:undefined;
+  palette=demo?screenColors:paperColors;
+  if(!grid)return;
+  const tone=textColor(grid.background)==="#000000"?0:255;
+  const shade=weight=>"#"+[1,3,5].map(i=>{
+    const base=parseInt(grid.background.slice(i,i+2),16);
+    return Math.round(base+(tone-base)*weight).toString(16).padStart(2,"0");
+  }).join("");
+  const blank=shade(.15);
+  palette={paper:grid.background,ink:grid.secondary,teal:grid.primary,red:grid.accent,grid:grid.color,
+    blank,soft:textColor(blank),edge:shade(.35),off:shade(.45),cross:grid.accent,
+    onText:textColor(grid.primary),selectedText:textColor(grid.accent)};
+  if(grid.temporal){
+    palette.colors=grid.colors;
+    palette.labels=grid.colors.map(textColor);
+  }
+}
+function markTime(name,index){
+  const color=palette.colors?.[Number(index%6n)],style=id(name).style;
+  style.borderInlineStart=color?"4px solid "+color:"";
+  style.paddingInlineStart=color?".5em":"";
+}
+let mode="pascal",english=new URLSearchParams(location.search).get("lang")==="en";
+let checkedGuess=null,seed=Number(id("seed").value);
+let liveBand=null,liveCloud=null,lastRow=0n,paired=false;
+const text=(zh,en)=>english?en:zh;
+function set(name,zh,en){id(name).textContent=text(zh,en)}
+function label(name,zh,en){id(name).setAttribute("aria-label",text(zh,en))}
+function trialSettings(){
+  return {mode,depth:Number(depth.value),seed,samples:Number(id("samples").value),ratio:Number(id("ratio").value)};
+}
+function readExperiment(){
+  const guess=id("guess");
+  return validateExperiment({
+    version:"occ-sierpinski-1",...trialSettings(),n:Number(nInput.value),k:Number(kInput.value),
+    guess:guess.validity.valid?guess.valueAsNumber:null,checked:checkedGuess!==null
+  });
+}
+function readSetup(){
+  return {...readExperiment(),guess:null,checked:false};
+}
+function restoreSetup(value){
+  restoreExperiment(value,true);
+}
+function restoreExperiment(value,setupOnly=false){
+  const next=validateExperiment(value);
+  mode=next.mode;
+  closeBand();
+  depth.value=next.depth;
+  nInput.max=2**next.depth-1;
+  nInput.value=next.n;
+  kInput.max=next.n;
+  kInput.value=next.k;
+  seed=next.seed;
+  id("seed").value=seed;
+  id("samples").value=next.samples;
+  id("ratio").value=next.ratio;
+  id("guess").value=setupOnly?"":next.guess??"";
+  checkedGuess=!setupOnly&&next.checked?next.guess:null;
+  render();
+}
+function measureTrial({mode,depth:d,seed,samples:count,ratio}){
+  const cuts=cutRows(d),size=2**d;
+  const retained=kept=>["第 "+d+" 层 · "+kept+" 格","Depth "+d+" · "+kept+" cells"];
+  if(mode==="chaos"){
+    const {points,visited,central}=sampleChaos(seed,count,ratio,d);
+    const coverage=visited+" / "+3**d,move=Math.round(ratio*100)+"%";
+    return {cuts,points,visited,labels:{
+      retained:retained(3**d),legend:["种子 "+seed,"Seed "+seed],
+      window:[count+" 点 · 前进 "+move,count+" dots · move "+move],
+      central:["首层中央倒三角内（虚线边界除外） "+central+" / "+count,
+        "Inside the first central triangle (dashed edges excluded) "+central+" / "+count],
+      verdict:ratio===.5?["到访 "+coverage,coverage+" visited"]:["另一个比例","Ratio changed"]
+    }};
+  }
+  const rule=mode==="rule",rows=rule?rule90Rows(size):pascalRows(size);
+  const {kept,checked,different}=compareRows(cuts,rows,rule);
+  return {cuts,rows,labels:{
+    retained:retained(kept),
+    window:["第 0–"+(size-1)+(rule?" 轮":" 行"),(rule?"Times ":"Rows ")+"0–"+(size-1)],
+    verdict:["核对 "+checked+" 格，差异 "+different,checked+" checked · "+different+" differ"]
+  }};
+}
+function captureEvidence(){
+  const trial=readExperiment();
+  const {mode,depth,n,k,ratio,guess,checked}=trial;
+  const {labels}=measureTrial(trial);
+  const [button,zh]=captions.find(([el])=>el.id===mode);
+  const parts=[[zh,button.dataset.en],labels.retained];
+  if(mode==="chaos"){
+    parts.push(labels.legend,labels.window,labels.central);
+    if(ratio===.5)parts.push(labels.verdict);
+  }else{
+    parts.push(labels.verdict,"C("+n+", "+k+") = "+combinations(n,k));
+    if(mode==="rule")parts.push("x = "+(2*k-n));
+  }
+  if(guess!==null){
+    const size=2**depth,observed=oddCount(size);
+    parts.push(["第 "+size+" 行预测 "+guess+" 个奇数","Row "+size+" prediction "+guess+" odd"],
+      checked?["实测 "+observed,"Observed "+observed]:["待核验","Unchecked"]);
+  }
+  return ()=>parts.map(part=>typeof part==="string"?part:text(...part)).join(" · ");
+}
+function experimentEvidence(){return captureEvidence()();}
+function translate(){
+  document.documentElement.lang=english?"en":"zh-CN";
+  document.title=text("谢尔宾斯基三角形 · 四种生成法 | OCC","Sierpiński triangle · Four methods | OCC");
+  captions.forEach(([el,zh])=>{el.textContent=text(zh,el.dataset.en)});
+  id("home").href=english?"index.html?lang=en":"index.html";
+  id("rules").href=english?"rules-lab.html?lang=en":"rules-lab.html";
+  set("lang","English","中文");
+  id("lang").lang=english?"zh-CN":"en";
+  label("modes","右图生成方法","Method on the right");
+  label("less","减少一层","Decrease depth");
+  label("more","增加一层","Increase depth");
+  label("depth","递归层数","Recursion depth");
+  label("n","行，从零开始","Row, starting at zero");
+  label("k","列，从零开始","Column, starting at zero");
+  label("left","每次切分，保留三个角上的小三角形","Three corner triangles survive each cut");
+}
+function frame(canvas,size){
+  const w=canvas.clientWidth,h=canvas.clientHeight;
+  const side=Math.max(1,Math.min(w-26,(h-26)*2/Math.sqrt(3))),height=side*Math.sqrt(3)/2;
+  const u=side/size,v=height/size,mid=w/2,top=(h-height)/2;
+  return {w,h,side,height,u,v,mid,top,X:(n,k)=>mid+(k-n/2)*u,Y:n=>top+(n+2/3)*v};
+}
+function drawingContext(canvas,w,h){
+  const scale=Math.min(window.devicePixelRatio||1,3);
+  canvas.width=Math.round(w*scale);
+  canvas.height=Math.round(h*scale);
+  const ctx=canvas.getContext("2d");
+  ctx.scale(scale,scale);
+  if(grid){
+    ctx.globalAlpha=1;
+    ctx.fillStyle=grid.background;
+    ctx.fillRect(0,0,w,h);
+  }
+  return ctx;
+}
+function gridLines(ctx,w,h,x,y,dx,dy,triangular){
+  if(!grid?.visible||!w||!h||dx<=0||dy<=0)return;
+  // Keep the grid anchored to the first cell, omitting intermediate lines when they merge.
+  const every=2**Math.max(0,Math.ceil(Math.log2(Math.max(5,3*grid.width)/Math.min(dx,dy))));
+  const sx=dx*every,sy=dy*every,top=y-dy*(triangular?2/3:1/2);
+  ctx.beginPath();
+  for(let row=top%sy;row<h;row+=sy){
+    ctx.moveTo(0,row);ctx.lineTo(w,row);
+  }
+  for(const slope of triangular?[-dx/(2*dy),dx/(2*dy)]:[0]){
+    const origin=x-(triangular?top*slope:dx/2),shift=slope*h;
+    const first=origin+Math.ceil((Math.min(0,-shift)-origin)/sx)*sx;
+    for(let col=first;col<w+Math.max(0,-shift);col+=sx){
+      ctx.moveTo(col,0);ctx.lineTo(col+shift,h);
+    }
+  }
+  ctx.lineWidth=grid.width;ctx.strokeStyle=grid.color;ctx.globalAlpha=grid.opacity;ctx.stroke();
+  ctx.globalAlpha=1;
+}
+function drawCell(ctx,x,y,side){
+  const r=side/2;
+  const shape=grid?.shape;
+  if(!shape||shape==="square"){ctx.fillRect(x-r,y-r,side,side);return;}
+  if(shape==="dash"){ctx.fillRect(x-r,y-r*.56,side,side*.56);return;}
+  ctx.beginPath();
+  if(shape==="circle")ctx.arc(x,y,r,0,Math.PI*2);
+  else if(shape==="round"&&ctx.roundRect)ctx.roundRect(x-r,y-r,side,side,r*.52);
+  else if(shape==="ink"){
+    ctx.moveTo(x-r,y);
+    ctx.quadraticCurveTo(x-r,y-r*.96,x+r*.18,y-r);
+    ctx.quadraticCurveTo(x+r,y-r*.77,x+r,y+r*.16);
+    ctx.quadraticCurveTo(x+r*.69,y+r,x-r*.12,y+r);
+    ctx.quadraticCurveTo(x-r,y+r*.8,x-r,y);
+  }else if(shape==="brush"){
+    ctx.moveTo(x-r,y+r*.86);ctx.lineTo(x-r*.7,y-r*.58);
+    ctx.lineTo(x+r,y-r);ctx.lineTo(x+r*.73,y+r*.57);
+    ctx.lineTo(x-r*.36,y+r*.72);ctx.lineTo(x-r*.7,y+r);ctx.closePath();
+  }else{
+    ctx.moveTo(x,y-r);ctx.lineTo(x+r,y);ctx.lineTo(x,y+r);ctx.lineTo(x-r,y);ctx.closePath();
+  }
+  ctx.fill();
+}
+function start(canvas,f,rule=false){
+  const ctx=drawingContext(canvas,f.w,f.h);
+  ctx.lineJoin="round";
+  ctx.beginPath();
+  ctx.moveTo(f.mid,f.top);
+  ctx.lineTo(f.mid-f.side/2,f.top+f.height);
+  ctx.lineTo(f.mid+f.side/2,f.top+f.height);
+  ctx.closePath();
+  ctx.strokeStyle=palette.edge;
+  ctx.lineWidth=1;
+  ctx.stroke();
+  if(grid?.visible){
+    ctx.save();ctx.clip();
+    gridLines(ctx,f.w,f.h,f.mid,f.Y(0),rule?f.u/2:f.u,f.v,!rule);
+    ctx.restore();
+  }
+  return ctx;
+}
+function markCell(ctx,f,n,k){
+  const x=f.X(n,k),y=f.Y(n);
+  const r=Math.max(5,Math.min(f.u*0.52,23));
+  ctx.beginPath();
+  ctx.moveTo(5,y);ctx.lineTo(Math.max(x-r-3,5),y);
+  ctx.moveTo(Math.min(x+r+3,f.w-5),y);ctx.lineTo(f.w-5,y);
+  ctx.setLineDash([3,4]);ctx.lineWidth=1;ctx.strokeStyle=palette.cross;ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.beginPath();
+  ctx.arc(x,y,r,0,Math.PI*2);
+  ctx.strokeStyle=palette.paper;ctx.lineWidth=4;ctx.stroke();
+  ctx.strokeStyle=palette.red;ctx.lineWidth=2;ctx.stroke();
+}
+function drawCuts(cuts,n,k){
+  const f=frame(left,cuts.length),ctx=start(left,f);
+  cuts.forEach((row,i)=>row.forEach((kept,j)=>{
+    if(!kept&&(grid||f.u<8))return;
+    const x=f.X(i,j),y=f.top+i*f.v;
+    ctx.beginPath();
+    ctx.moveTo(x,y);ctx.lineTo(x-f.u/2,y+f.v);ctx.lineTo(x+f.u/2,y+f.v);ctx.closePath();
+    if(kept){
+      ctx.fillStyle=mode==="chaos"?palette.ink:palette.colors?.[i%6]??(i===n&&j===k?palette.red:palette.ink);
+      ctx.fill();
+    }else{
+      ctx.strokeStyle=palette.grid;ctx.lineWidth=.7;ctx.stroke();
+    }
+  }));
+  if(mode!=="chaos")markCell(ctx,f,n,k);
+}
+function drawDiscrete(rows,n,k){
+  const size=rows.length,rule=mode==="rule";
+  const f=frame(right,size),ctx=start(right,f,rule);
+  const diameter=Math.min(rule?f.u*.46:f.u*.69,36);
+  ctx.textAlign="center";ctx.textBaseline="middle";
+  const fontScale=rule&&["diamond","brush","dash"].includes(grid?.shape) ? .54 : .77;
+  ctx.font="600 "+Math.min(17,diameter*fontScale)+"px system-ui";
+  for(let i=0;i<size;i++){
+    for(let j=0;j<=i;j++){
+      const on=rows[i][rule?size+2*j-i:j],x=f.X(i,j),y=f.Y(i);
+      const selected=i===n&&j===k;
+      ctx.fillStyle=on?palette.colors?.[i%6]??(selected?palette.red:palette.teal):palette.blank;
+      if(rule){
+        drawCell(ctx,x,y,diameter);
+        if(j<i&&diameter>3){
+          ctx.fillStyle=palette.off;
+          ctx.fillRect(x+f.u/2-1,y-1,2,2);
+        }
+      }else{
+        ctx.beginPath();ctx.arc(x,y,diameter/2,0,Math.PI*2);ctx.fill();
+      }
+      if(diameter>=13){
+        const ink=palette.labels?.[i%6]??(selected?palette.selectedText:palette.onText);
+        ctx.fillStyle=on?(ink??palette.paper):palette.soft;
+        ctx.fillText(String(on),x,y);
+      }
+    }
+  }
+  markCell(ctx,f,n,k);
+}
+function plotCloud(canvas,d,points,recent=0,current=0n){
+  const f=frame(canvas,2**d),ctx=start(canvas,f),count=points.length;
+  let width=Math.min(3.4,Math.max(1,1.1*f.side/Math.sqrt(count)));
+  // Count batches back from the cursor. The first sample can be larger than one batch or partly clipped.
+  const capacity=BigInt(Math.floor(count/batchSize)),batches=current<capacity?current:capacity;
+  let next=count-Number(batches)*batchSize,phase=Number((current-batches)%6n);
+  const colors=palette.colors;
+  ctx.fillStyle=colors?.[0]??(recent||grid?palette.teal:palette.red);
+  ctx.globalAlpha=count>2048 ? .65 : .92;
+  for(let j=0;j<count;j++){
+    if(colors&&j===next){
+      phase=(phase+1)%6;
+      ctx.fillStyle=colors[phase];
+      next+=batchSize;
+    }
+    if(j===count-recent){
+      if(!colors)ctx.fillStyle=palette.red;
+      else if(current)width*=1.18;
+      ctx.globalAlpha=1;
+    }
+    const {x,y}=points[j];
+    ctx.fillRect(f.mid+(x-.5)*f.side-width/2,f.top+y*f.height-width/2,width,width);
+  }
+  ctx.globalAlpha=1;
+  ctx.beginPath();
+  ctx.moveTo(f.mid-f.side/4,f.top+f.height/2);
+  ctx.lineTo(f.mid+f.side/4,f.top+f.height/2);
+  ctx.lineTo(f.mid,f.top+f.height);
+  ctx.closePath();
+  ctx.setLineDash([4,4]);
+  if(grid){ctx.strokeStyle=palette.paper;ctx.lineWidth=3;ctx.stroke();}
+  ctx.strokeStyle=grid?grid.secondary:palette.teal;ctx.lineWidth=1.25;ctx.stroke();
+}
+function drawChaos({depth:d,ratio},{points,visited}){
+  plotCloud(right,d,points);
+  set("method","B　混沌游戏","B　Chaos game");
+  if(ratio===.5){
+    set("coverage","每个点按截至该步的最近 "+d+" 次选择定位。全部样本共到访第 "+d+" 层 "+3**d+" 个小三角形中的 "+visited+" 个。试试减少点数，哪个角最先空出来？",
+      "Locate each point by its last "+d+" choices. Together the samples visit "+visited+" of "+3**d+" triangles at level "+d+". Reduce the sample size. Which corners empty first?");
+  }else{
+    set("coverage","每次移动后，距离变为原来的 "+Math.round(100*(1-ratio))+"%。左图仍然每次折半，两图的角已不再逐格对应。",
+      "Each move leaves "+Math.round(100*(1-ratio))+"% of the distance. The left diagram still halves each side, so its cells no longer match the corner maps.");
+  }
+  label("right","随机选顶点，向它前进固定比例得到的点云","Samples from repeated moves towards pseudorandomly chosen vertices");
+}
+function inspect(rows,n,k){
+  const rule=mode==="rule",x=2*k-n,size=rows.length;
+  set("nValue","行 "+n,"Row "+n);
+  set("kValue","列 "+k,"Col "+k);
+  set("method",rule?"B　规则 90":"B　杨辉三角",rule?"B　Rule 90":"B　Pascal");
+  set("legend",rule?"方块 · 左右不同则亮":"圆点 · 奇 1 偶 0",rule?"Squares · XOR":"Dots · odd 1, even 0");
+  label("right",rule?"规则 90 的时空图":"杨辉三角的奇偶分布",rule?"Space-time plot for Rule 90":"Odd and even entries of Pascal’s triangle");
+  const c=combinations(n,k),bit=Number(c%2n);
+  const entry="C("+n+", "+k+") = "+c;
+  const ending=text(bit?"奇数，左图保留。":"偶数，左图留空。",bit?"odd, retained on the left.":"even, omitted on the left.");
+  if(rule){
+    const prev=rows[n-1];
+    const read=n?prev[size+x-1]+" ⊕ "+prev[size+x+1]+" = "+rows[n][size+x]:text("初始亮格","initial live cell");
+    set("cell","第 "+n+" 轮，x = "+x+"　"+read+"。"+entry+"，"+ending,
+      "Time "+n+", x = "+x+"　"+read+". "+entry+" is "+ending);
+    set("explain","点选两图或拖动滑块。第 n 行第 k 列对应 x = 2k − n。方块之间的小点标出另一类格位，它们始终不亮。",
+      "Tap either figure or use the sliders. Row n, column k maps to x = 2k − n. Small dots between squares mark sites of the opposite parity, always off.");
+  }else{
+    const parents=n?combinations(n-1,k-1)+" + "+combinations(n-1,k)+" = ":"";
+    const value="C("+n+", "+k+") = "+parents+c;
+    set("cell",value+"。"+ending,value+" is "+ending);
+    set("explain","点选两图或拖动滑块，红圈会同步移动。行、列从 0 开始。右图只画奇偶，边界外的数当作 0。",
+      "Tap either figure or use the sliders to move both rings. Rows and columns start at zero. The dots show parity only. Values outside the row are zero.");
+  }
+}
+function showPrediction(size){
+  set("question","杨辉三角第 "+size+" 行有几个奇数？","How many odd entries are in Pascal’s row "+size+"?");
+  id("guess").max=size+1;
+  id("expand").hidden=checkedGuess===null||depth.value===depth.max;
+  id("predictionHint").hidden=checkedGuess!==null;
+  if(checkedGuess===null){
+    id("feedback").textContent="";
+    return;
+  }
+  const answer=oddCount(size);
+  const correct=checkedGuess===answer;
+  set("feedback",(correct?"猜中了！":"你猜了 "+checkedGuess+" 个。")+"第 "+size+" 行有 "+answer+" 个奇数。上一行全是奇数，内部两两相加得偶数，只有两端各留下一个 1。",
+    (correct?"Exactly! ":"You predicted "+checkedGuess+". ")+"Row "+size+" has "+answer+" odd entries. The row above is all odd. Each inside pair gives an even sum, leaving a 1 at each end.");
+}
+function paintCloud(state,second){
+  const {points,central,total,visited,depth,ratio,hits,current,trend}=state;
+  const canvas=id(second?"twin":"strip"),count=second?"countB":"rowCount",change=second?"changeB":"bandChange";
+  const cumulative=central+" / "+total+" ("+hitRate(central,total)+")",coverage=visited+" / "+3**depth;
+  set(count,"累计落入中央 "+cumulative+(!paired&&ratio===.5?" · 到访 "+coverage+" 格":""),
+    "Inside center "+cumulative+(!paired&&ratio===.5?" · "+coverage+" cells visited":""));
+  if(current){
+    const batch=hits+" / "+batchSize+" ("+hitRate(hits,BigInt(batchSize))+")";
+    set(change,"本批落入中央 "+batch,"This batch in center "+batch);
+  }else set(change,"初始样本","Initial sample");
+  const percent=Math.round(ratio*100)+"%";
+  label(canvas.id,"前进 "+percent+"，虚线框出中央倒三角","Move "+percent+", dashed central triangle");
+  if(paired){
+    const side=second?"B":"A";
+    const bars=trend.map((v,i)=>"M"+(6*(trendLength-trend.length+i)+3)+" 100V"+(99-Number(v)*99/batchSize));
+    id("trend"+side).setAttribute("d",bars.join(""));
+    const values=trend.map(h=>hitRate(h,BigInt(batchSize))).join(", ");
+    label("history"+side,"各批中央落点占比 "+values,"Batch shares in center "+values);
+  }
+  markTime(change,current);
+  if(canvas.clientWidth&&canvas.clientHeight)plotCloud(canvas,depth,points,current?batchSize:points.length,current);
+}
+function paintBand(){
+  choosePalette();
+  id("band").setAttribute("data-pair",String(paired));
+  id("jump").hidden=!!liveCloud;
+  id("compareBatch").hidden=!liveCloud;
+  id("compareBatch").setAttribute("aria-pressed",String(paired));
+  if(liveCloud){
+    const a=liveCloud.frame(),percent=Math.round(a.ratio*100)+"%";
+    if(paired){
+      const b=liveCloud.frame(Number(id("ratioB").value));
+      set("runTitle","种子 "+a.seed+" · 相同顶点序列","Seed "+a.seed+" · Same vertex sequence");
+      id("ratioA").textContent="A　"+percent;
+      label("ratioB","B 组前进比例","Move ratio for B");
+      const gap=a.central-b.central,delta=gap>0n?"+"+gap:String(gap);
+      const n=a.trend.length;
+      set("pairGap","累计中央落点差 A − B　"+delta,"Center count A − B　"+delta);
+      set("bandRange","各显示最近 "+a.points.length+" 点"+(n?" · 近 "+n+" 批中央占比":""),
+        "Last "+a.points.length+" points each"+(n?" · Center share, last "+n+(n===1?" batch":" batches"):""));
+      paintCloud(b,true);
+    }else{
+      set("runTitle","混沌游戏 · 种子 "+a.seed+" · 前进 "+percent,"Chaos game · Seed "+a.seed+" · Move "+percent);
+      set("bandRange","显示最近 "+a.points.length+" 点","Last "+a.points.length+" points");
+    }
+    paintCloud(a,false);
+    return;
+  }
+  const canvas=id("strip"),w=canvas.clientWidth,h=canvas.clientHeight;
+  if(!liveBand)return;
+  const {n,rows,rule}=liveBand;
+  markTime("bandChange",n);
+  const first=n-BigInt(rows.length-1),last=rows[rows.length-1];
+  const stride=rule?2:1;
+  const columns=n<192n?stride*Number(n)+1:last.length;
+  const on=last.reduce((sum,digit)=>sum+digit,0);
+  const total=rowPopulation(n);
+  if(n){
+    const delta=total-rowPopulation(n-1n);
+    const change=(delta>0n?"+":"")+delta;
+    set("bandChange",(rule?"亮格数变化 ":"奇数个数变化 ")+change,
+      (rule?"Change in lit cells ":"Change in odd entries ")+change);
+  }else set("bandChange",rule?"初代":"首行",rule?"Initial generation":"First row");
+  if(rule){
+    const span="x = "+(-n)+" … "+(BigInt(columns-1)-n);
+    set("runTitle","规则 90 · 左右邻格异或","Rule 90 · Left XOR right");
+    set("jump","跳至第 2⁶⁰ − 1 代","Jump to time 2⁶⁰ − 1");
+    set("bandRange","代 "+first+"–"+n+" · 最新一代 "+span,"Times "+first+"–"+n+" · Latest "+span);
+    set("rowCount","第 "+n+" 代 · 窗口内 "+on+" 个亮格 · 全部 "+total+" 个",
+      "Time "+n+" · "+on+" lit in view · "+total+" lit in total");
+    label("strip","规则 90 时空图，突出显示最新一代亮格","Rule 90 space-time diagram with the newest live cells highlighted.");
+  }else{
+    set("runTitle","杨辉三角奇偶图 · 左缘","Pascal parity · Left edge");
+    set("jump","跳至第 2⁶⁰ − 1 行","Jump to row 2⁶⁰ − 1");
+    set("bandRange","行 "+first+"–"+n+" · 列 0–"+(columns-1),"Rows "+first+"–"+n+" · Columns 0–"+(columns-1));
+    set("rowCount","第 "+n+" 行 · 窗口内 "+on+" 个奇数 · 全行 "+total+" 个",
+      "Row "+n+" · "+on+" odd in view · "+total+" odd in total");
+    label("strip","奇数分布图，突出显示最新行中的奇数","Odd entries with the newest row highlighted.");
+  }
+  if(!w||!h)return;
+  const ctx=drawingContext(canvas,w,h);
+  const beyond=n>191n?n-191n:0n;
+  const span=columns-1+Number(beyond>95n?95n:beyond)*stride/2;
+  const ratio=rule?1:Math.sqrt(3)/2;
+  const pitch=Math.min((w-16)/Math.max(16*stride,span+1),(h-16)/Math.max(14,rows.length*ratio));
+  const dy=pitch*ratio;
+  const top=(h-dy*(rows.length-1))/2;
+  const origin=first?(w-span*pitch)/2:w/2;
+  const phase=Number(first%6n);
+  gridLines(ctx,w,h,origin+(first?rows.length-1:0)*stride*pitch/2,top,pitch,dy,!rule);
+  for(let j=0;j<rows.length;j++){
+    const x0=origin+(first?rows.length-1-j:-j)*stride*pitch/2;
+    const latest=j===rows.length-1;
+    const side=Math.max(1,pitch*(palette.colors&&latest ? .94 : .78));
+    ctx.fillStyle=palette.colors?.[(phase+j)%6]??(latest?palette.red:palette.teal);
+    for(let k=0;k<columns;k++){
+      if(rows[j][k])drawCell(ctx,x0+k*pitch,top+j*dy,side);
+    }
+  }
+}
+function ensureCloud(){
+  if(liveCloud)return;
+  const ratio=Number(id("ratio").value);
+  liveCloud=syncedChaos(seed,ratio,Number(depth.value),Number(id("samples").value));
+  id("ratioB").value=ratio===.35 ? .5 : .35;
+}
+function closeBand(){
+  paired=false;
+  liveBand=null;liveCloud=null;lastRow=0n;id("band").hidden=true;
+  window.occStream.invalidate?.();
+}
+window.occSession={
+  patterns(){
+    if(liveCloud||mode==="chaos"){
+      const groups=liveCloud?[liveCloud.frame()]:[sampleChaos(seed,Number(id("samples").value),Number(id("ratio").value),Number(depth.value))];
+      if(liveCloud&&paired)groups.push(liveCloud.frame(Number(id("ratioB").value)));
+      return groups.map(({points},i)=>{
+        const index=v=>Math.max(0,Math.min(22,Math.floor(v*23)));
+        const bins=new Set(points.map(p=>index(p.x)+index(p.y)*23));
+        return {name:"AB"[i]+" · "+points.length+" → 23 × 23",bits:experimentLog.pattern((x,y)=>bins.has(x+23*y))};
+      });
+    }
+    const rule=liveBand?liveBand.rule:mode==="rule",size=2**Number(depth.value);
+    const rows=liveBand?liveBand.rows.slice(-23):rule?rule90Rows(size):pascalRows(size);
+    const offset=rule&&!liveBand?size-11:0;
+    const end=liveBand?liveBand.n:BigInt(Math.min(22,size-1));
+    const start=end-BigInt(Math.min(23,rows.length)-1);
+    return [{name:(rule?"90":"Pascal")+" · "+start+"–"+end+" · 23 × 23",
+      bits:experimentLog.pattern((x,y)=>rows[y]?.[x+offset])}];
+  },
+  capture(){
+    const settings=readExperiment();
+    const run=liveCloud?{...liveCloud.capture(),paired,ratioB:Number(id("ratioB").value)}:
+      liveBand?{current:String(liveBand.n),max:String(lastRow)}:null;
+    if(run)sessionIndex(run.max);
+    return {settings,run};
+  },
+  restore(data){
+    const next=prepareSession(data);
+    restoreExperiment(next.settings);
+    if(next.stream){
+      liveCloud=next.stream;
+      paired=next.paired;
+      id("ratioB").value=next.ratioB;
+    }else if(next.band){
+      liveBand=next.band;
+      lastRow=next.max;
+    }else return;
+    id("band").hidden=false;
+    paintBand();
+    window.occStream.refresh?.();
+  }
+};
+window.occStream={
+  get label(){
+    return mode==="chaos"?["逐批加点","Add points"]:mode==="rule"?["逐代演化","Evolve cells"]:["逐行生成","Generate rows"];
+  },
+  get delay(){return mode==="chaos"?180:105;},
+  history(){
+    if(liveCloud)return {...liveCloud.history(),unit:["批","Batch"]};
+    if(liveBand)return {min:0n,current:liveBand.n,max:lastRow,unit:liveBand.rule?["代","Generation"]:["行","Row"]};
+    return null;
+  },
+  seek(step){
+    const bounds=this.history();
+    if(!bounds||typeof step!=="bigint"||step<bounds.min||step>bounds.max)return;
+    if(liveCloud)liveCloud.seek(step);
+    else liveBand=parityBand(step,liveBand.rule);
+    paintBand();
+  },
+  step(){
+    if(mode==="chaos"){
+      ensureCloud();
+      liveCloud.step();
+    }else{
+      if(!liveBand)liveBand=parityBand(BigInt(nInput.value),mode==="rule");
+      nextParityRow(liveBand);
+      if(liveBand.n>lastRow)lastRow=liveBand.n;
+    }
+    id("band").hidden=false;
+    paintBand();
+  },
+  reset(){closeBand();render();}
+};
+id("compareChaos").addEventListener("click",()=>{
+  ensureCloud();
+  paired=true;
+  id("band").hidden=false;
+  paintBand();
+  window.occStream.refresh?.();
+  id("compareBatch").focus();
+});
+id("compareBatch").addEventListener("click",()=>{paired=!paired;paintBand();});
+id("ratioB").addEventListener("input",paintBand);
+id("jump").addEventListener("click",()=>{
+  if(!liveBand)return;
+  window.occStream.pause?.();
+  liveBand=parityBand((1n<<60n)-1n,mode==="rule");
+  if(liveBand.n>lastRow)lastRow=liveBand.n;
+  paintBand();
+  window.occStream.refresh?.();
+});
+id("closeBand").addEventListener("click",()=>{closeBand();render()});
+function render(){
+  if((liveBand||liveCloud)&&!printing&&id("strip").clientWidth){paintBand();return;}
+  choosePalette();
+  const trial=trialSettings(),d=trial.depth,size=2**d;
+  id("depthValue").textContent=d;
+  id("less").disabled=d===0;
+  id("more").disabled=d===Number(depth.max);
+  nInput.max=size-1;
+  const n=Number(nInput.value);
+  kInput.max=n;
+  const k=Number(kInput.value);
+  const chaos=mode==="chaos",rule=mode==="rule";
+  for(const button of id("modes").children)button.setAttribute("aria-pressed",String(button.id===mode));
+  id("inspector").hidden=chaos;
+  id("rules").hidden=!rule;
+  id("scatter").hidden=!chaos;
+  left.style.cursor=right.style.cursor=chaos?"default":"crosshair";
+  left.setAttribute("aria-describedby",chaos?"counts":"counts cell");
+  const measured=measureTrial(trial);
+  for(const [name,pair] of Object.entries(measured.labels))set(name,...pair);
+  drawCuts(measured.cuts,n,k);
+  const fraction=(100*.75**d).toFixed(2).replace(/\.00$/,"")+"%";
+  set("area","面积约 "+fraction,"Area ≈ "+fraction);
+  if(chaos){
+    drawChaos(trial,measured);
+  }else{
+    drawDiscrete(measured.rows,n,k);
+    inspect(measured.rows,n,k);
+  }
+  showPrediction(size);
+}
+function changeDepth(value){
+  closeBand();
+  depth.value=value;
+  checkedGuess=null;
+  id("guess").value="";
+  render();
+}
+function pick(canvas,event){
+  if(mode==="chaos")return;
+  const size=2**Number(depth.value),f=frame(canvas,size);
+  const rect=canvas.getBoundingClientRect();
+  const n=Math.round((event.clientY-rect.top-f.top)/f.v-2/3);
+  if(n<0||n>=size)return;
+  const k=Math.round((event.clientX-rect.left-f.mid)/f.u+n/2);
+  if(k<0||k>n)return;
+  closeBand();
+  nInput.value=n;kInput.max=n;kInput.value=k;
+  render();
+}
+for(const canvas of [left,right])canvas.addEventListener("click",event=>pick(canvas,event));
+for(const button of id("modes").children)button.addEventListener("click",()=>{mode=button.id;closeBand();render()});
+for(const input of [nInput,kInput,id("samples"),id("ratio")])input.addEventListener("input",()=>{closeBand();render()});
+depth.addEventListener("input",()=>changeDepth(depth.value));
+id("more").addEventListener("click",()=>changeDepth(Number(depth.value)+1));
+id("less").addEventListener("click",()=>changeDepth(Number(depth.value)-1));
+id("lang").addEventListener("click",()=>{english=!english;translate();render()});
+id("seed").addEventListener("input",event=>{
+  if(event.target.value!==""&&event.target.validity.valid){seed=event.target.valueAsNumber;closeBand();render()}
+});
+id("seed").addEventListener("change",()=>{id("seed").value=seed});
+id("newSeed").addEventListener("click",()=>{seed=(seed+1)%1000000;id("seed").value=seed;closeBand();render()});
+const firstRows={depth:3,n:7,k:3};
+const firstBatch={mode:"chaos",depth:4,n:5,k:2,seed:31415,samples:256};
+window.occPresets={
+  pascal:()=>restoreSetup({...readSetup(),...firstRows,mode:"pascal"}),
+  rule:()=>restoreSetup({...readSetup(),...firstRows,mode:"rule"}),
+  chaos:()=>restoreSetup({...readSetup(),...firstBatch,ratio:.35}),
+  midpoint:()=>restoreSetup({...readSetup(),...firstBatch,ratio:.5})
+};
+for(const [key,name] of [["demoPascal","pascal"],["demoRule","rule"],["demoChaos","chaos"]]){
+  id(key).addEventListener("click",()=>{
+    window.occPresets[name]();
+    id(mode).focus();
+    left.closest(".boards").scrollIntoView({block:"center"});
+  });
+}
+window.occChallenge={id:"center",start(step){window.occPresets.chaos();paired=true;step();}};
+id("prediction").addEventListener("submit",event=>{
+  event.preventDefault();
+  checkedGuess=id("guess").valueAsNumber;
+  showPrediction(2**Number(depth.value));
+});
+id("guess").addEventListener("input",()=>{checkedGuess=null;showPrediction(2**Number(depth.value))});
+id("expand").addEventListener("click",()=>{
+  const d=Number(depth.value);
+  mode="pascal";
+  nInput.max=2**(d+1)-1;
+  nInput.value=2**d;kInput.value=0;
+  changeDepth(d+1);
+  id("pascal").focus();
+  left.closest(".boards").scrollIntoView({block:"center"});
+});
+let closed=[];
+window.addEventListener("beforeprint",()=>{
+  printing=true;
+  closed=Array.from(document.querySelectorAll("details:not([open])"));
+  closed.forEach(el=>{el.open=true});
+  render();
+});
+window.addEventListener("afterprint",()=>{printing=false;closed.forEach(el=>{el.open=false});render()});
+window.addEventListener("resize",render);
+if(window.ResizeObserver){
+  const observer=new window.ResizeObserver(()=>{
+    if(!printing&&document.documentElement.classList.contains("occ-demo")) render();
+  });
+  for(const canvas of [left,right,id("strip")])observer.observe(canvas);
+}
+translate();
+render();
+window.occAppearance={
+  redraw:render,
+  canvases(){
+    const active=(liveBand||liveCloud)&&!printing&&!id("band").hidden&&document.documentElement.classList?.contains("occ-demo");
+    const visible=active?(paired?[id("strip"),id("twin")]:[id("strip")]):[left,right];
+    return visible.filter(canvas=>canvas.clientWidth&&canvas.clientHeight);
+  }
+};
+window.occNotebook={readExperiment,restoreExperiment,experimentEvidence,validateExperiment,captureEvidence};
+</script>
+<script src="records.js" data-lab="sierpinski"></script>
+</body>
+</html>

@@ -1,0 +1,47 @@
+OCC · 康威生命游戏 / Conway’s Game of Life
+
+这些构型用于研究 B3/S23 规则。OCC 以整数格点表示有限初态，x 轴向右，y 轴向上。
+坐标、朝向和代数从页面显示的第 0 代算起。下面的观测均可离线重算。
+经典名称和发现归原研究者。OCC 的代码与探究材料采用项目许可，外部网站和图文各有其许可。
+The examples use finite integer coordinates on a B3/S23 plane, with positive y up.
+Counts refer to the starting phase shown in OCC. The program recomputes them locally.
+Credits for historical patterns remain with their discoverers. External texts and images retain their own terms.
+
+基本构型 / Foundations
+滑翔机、静物、振荡器与长寿构型可从这里查阅名称和历史。
+Names and history of gliders, still lifes, oscillators and methuselahs
+https://conwaylife.com/ref/lexicon/
+
+轻型飞船 / Lightweight spaceship
+OCC 选择向右移动的方向。第 4 代与第 0 代相差一个平移。
+The ship faces right. Translate generation 0 to compare it with generation 4.
+https://conwaylife.com/wiki/Lightweight_spaceship
+
+双滑翔机碰撞 / Glider collision
+用两个绕原点互为中心对称的滑翔机组成初态。改变一方的起点，再看结局。
+This OCC arrangement uses two gliders related by a half turn. Move just one and compare the outcome.
+https://conwaylife.com/wiki/Two-glider_collision
+
+脉冲星 / Pulsar
+比较每次复原时的位置和活格数。Check every cell when the pattern returns.
+https://conwaylife.com/wiki/Pulsar
+
+十五项全能 / Pentadecathlon
+从十二个活格出发，寻找整个图案第一次复原的时刻。
+Begin with twelve live cells and look for the first return of the entire pattern.
+https://playgameoflife.com/lexicon/pentadecathlon
+
+顽强者 / Diehard
+留意最后两个活格能否存活。Follow the final two live cells.
+https://conwaylife.com/wiki/Die_hard
+
+十格增长 / Ten-cell growth
+Paul Callahan 的十格初态。比较第 576、864、1152 代的全场活格与孤立方块。
+Count live cells and isolated blocks in Paul Callahan’s ten-cell pattern at generations 576, 864 and 1152.
+https://conwaylife.com/wiki/Linear-growth_pattern
+https://conwaylife.com/wiki/Block-laying_switch_engine
+
+高斯帕滑翔机枪 / Gosper glider gun
+Bill Gosper。每隔 30 代核对发射器所占区域，再改用全景检查发射出的滑翔机。
+Compare the gun’s starting area every 30 generations. Fit the entire grid to see the outgoing gliders.
+https://playgameoflife.com/lexicon/Gosper_glider_gun

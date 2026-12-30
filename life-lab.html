@@ -1,0 +1,1753 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>康威生命游戏 · OCC</title>
+<style>
+*{box-sizing:border-box}
+body{margin:auto;width:min(1140px,94%);background:#f8f5ec;color:#152c37;font:16px/1.55 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+header,.row,.meters{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header{justify-content:space-between;padding:13px 0;border-bottom:1px solid #152c37}
+a{color:#0e6360;text-underline-offset:4px}
+header a{font-weight:650;text-decoration:none}
+h1,h2,p{margin:0}
+h1,h2{font-family:Georgia,SimSun,serif;line-height:1.35}
+h1{font-size:clamp(26px,3vw,40px);margin:20px 0 6px}
+h2{font-size:21px}
+button{cursor:pointer;border:1px solid #9aafa9;border-radius:5px;background:#fffdf7;color:inherit;min-height:36px;font:inherit;padding:6px 11px}
+button:hover{background:#e4ebe5}
+button[aria-pressed=true]{color:white;background:#19445a}
+:focus-visible{outline:3px solid #0ca995;outline-offset:2px}
+.board{display:grid;grid-template-columns:minmax(0,1fr) 286px;margin-top:16px;border:1px solid #bfcac5}
+.field{display:grid;grid-template-rows:auto minmax(0,1fr) auto;min-height:420px;min-width:0;background:#0d141d;color:#eaf1f8}
+.meters,.tools{font-size:14px;padding:10px 16px;gap:8px 18px;background:#121e2a}
+.meters output{font-weight:650;font-size:18px;color:#62dfc1}
+#compare,#phase{margin-left:auto;color:#ffbd83}
+#phase{display:none}
+.meters>span,#pair,#range,.tools>span{min-width:0;overflow-wrap:anywhere}
+#growth,#growthA,#gapChange{font-size:14px;color:#aec0d0}
+#popA{color:#ffbd83}
+#aRead:not([hidden])+span #pop{color:#86b7ff}
+#difference{color:#eaf1f8}
+#legend:not([hidden]){display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px}
+#legend span::before{content:"";display:inline-block;width:10px;height:10px;background:var(--life-both,#62dfc1);margin-right:5px}
+#legend #onlyA::before{background:var(--life-a,#ffb673)}
+#legend #onlyB::before{background:var(--life-b,#86b7ff)}
+#branchInfo{color:#8a461c}
+#probe,#ruleText{white-space:pre-line;overflow-wrap:anywhere}
+.tools #contrast{color:#b9f5e7}
+.tools #contrast[aria-pressed=true]{color:#ffdaae;border-color:#ad7d49;background:#382c25}
+#anchor{display:block;overflow-wrap:anywhere}
+#anchor:empty{display:none}
+#result{font-weight:650;color:#0e6360}
+#pair,#range{font-size:13px}
+#pair:empty{display:none}
+#watch{display:grid;gap:3px}
+#watch strong{margin:0}
+#milestones .row{margin-top:6px}
+#milestones button{flex:1;font-variant-numeric:tabular-nums}
+#rule-tools{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px}
+#rule-tools button{padding:5px 7px;font-size:13px;line-height:1.25}
+#formula-open{color:#98eedc;background:#173337}
+#life-graph{color:#0b2928;background:#71dcc1;font-weight:650}
+#rule-tools button:disabled{cursor:default;opacity:.55}
+#formula-state:not(:empty){display:block;font-size:13px;color:#ffd295;padding-top:6px}
+#formula-box{color:#edf6fc;background:#12202d;border:1px solid #425464;padding:20px;border-radius:12px;
+ width:min(660px,95vw);max-height:92dvh;overflow:auto;font:15px/1.55 system-ui}
+#formula-box::backdrop{background:#050b13ad}
+#formula-box .row{margin-bottom:12px;justify-content:space-between}
+#formula-box .row:last-child{margin:15px 0 0}
+#formula-box :is(button,select,input,textarea){font:inherit;border:1px solid #405466;color:inherit;background:#203043;padding:6px 10px;border-radius:6px}
+#formula-radius{width:76px}
+#formula-box #formula-examples{justify-content:flex-start;font-size:13px}
+#formula-code{overflow:hidden;border-radius:6px}
+#formula-code .cm-editor{height:230px}
+#formula-box textarea{width:100%;min-height:100px;font:16px/1.6 ui-monospace,monospace}
+#formula-help{color:#bbcfdf;margin:10px 0;font-size:14px}
+#formula-info{color:#ffca8a}
+#formula-box #formula-apply{background:#64e0c3;color:#0b2928;font-weight:650}
+#formula-box textarea{min-height:68px;resize:vertical}
+#formula-box .rule-line{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0 3px;color:#a9cbd8;font-weight:600;font-size:13px}
+#formula-box .rule-line button{color:#95ead3;flex:none;min-height:30px;padding:3px 9px}
+#formula-box [hidden],#split-card [hidden],#shade-panel [hidden]{display:none!important}
+#formula-box #formula-env{width:100%;font:15px/1.6 ui-monospace,monospace}
+#formula-box #formula-source,#formula-box #formula-a{display:block}
+#formula-box .rule-name{font-size:13px;color:#a2b7c9}
+#shade-panel,#split-card{display:grid;gap:8px;font-size:13px;line-height:1.55}
+#shade-panel[hidden],#split-card[hidden]{display:none}
+#split-card{background:#111d2a;border:1px solid #31475b;border-radius:9px;padding:12px}
+#split-card strong,#shade-panel strong{margin:0}
+.split-head{justify-content:space-between}
+#split-step{color:#ffcf96;font-weight:700}
+#split-evidence{white-space:pre-line;font-variant-numeric:tabular-nums;color:#c6d8e9}
+#split-option{display:flex;align-items:center;gap:6px}
+#split-links button{flex:1;min-width:0;padding:5px}
+#split-links button,#shade-panel button{font-size:13px;min-height:32px}
+#shade-toggle[aria-pressed=true]::before{content:"●";margin-right:6px;font-size:10px}
+#shade-read{font-size:12px;color:#adbed0}
+#shade-ramp{height:7px;border-radius:4px;margin:1px 0 3px}
+#shade-position{overflow-wrap:anywhere;flex:1;text-align:center}
+#shade-form{display:grid;gap:7px}
+#shade-form input[type=text]{min-width:0;width:100%;padding:7px;font:14px/1.6 ui-monospace,monospace}
+#shade-form input[type=color]{vertical-align:middle;width:62px;height:30px;padding:2px;cursor:pointer}
+#shade-form input[type=range]{margin:0;width:100%;cursor:pointer}
+#shade-panel .shade-choices{gap:4px}
+#shade-panel .shade-choices button{flex:1;padding:3px 5px}
+#shade-status{color:#f9c28d}
+#shade-status:empty{display:none}
+#rule-demos{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+#travel{grid-column:1/-1}
+#rule-demos[hidden]{display:none}
+#rule-demos button{font-weight:500;font-size:13px;padding:5px;color:#cde2f8}
+#formula-box #formula-compare{color:#90fde3}
+#fast-row{display:grid;grid-template-columns:1fr auto;gap:6px;align-items:center}
+#formula-domain{display:flex;align-items:center;gap:6px;font-size:14px}
+#instruments{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#instruments button,#measure-panel button,#branch-panel button{font-size:13px;padding:5px 7px;min-height:32px}
+#measure-panel,#branch-panel{display:grid;gap:8px;font-size:13px;line-height:1.55}
+#measure-panel[hidden],#branch-panel[hidden]{display:none}
+#measure-panel strong,#branch-panel strong{margin:0}
+#measure-panel .row,#branch-panel .row{justify-content:space-between;gap:5px}
+#measure-panel input,#branch-panel :is(select,input){min-width:0;width:100%;font:inherit;padding:6px;border-radius:5px}
+#measure-panel input{font-variant-numeric:tabular-nums}
+#measure-fields{display:grid;grid-template-columns:1fr 1fr 3.25rem;gap:5px}
+#measure-fields label{min-width:0}
+#measure-fields[data-wide=true]{grid-template-columns:minmax(0,1fr);gap:4px}
+#measure-fields[data-wide=true] label{display:grid;grid-template-columns:18px minmax(0,1fr);align-items:center}
+#measure-read,#branch-origin{white-space:pre-line;font-variant-numeric:tabular-nums;color:#cee1f4}
+#measure-line{display:block;width:100%;height:26px;background:#09131f;border-radius:4px}
+#measure-range{display:flex;justify-content:space-between;gap:4px;color:#aebfd1;font-size:12px}
+#region-plot{display:block;width:100%;height:43px;background:#0a1522;border-radius:4px}
+#region-plot path{fill:none;stroke-width:1.7;vector-effect:non-scaling-stroke}
+#region-span{font-size:12px;color:#bccee1}
+#region-links button{flex:1}
+#area-pop{color:#ffe28c}
+#measure-error,#branch-note{color:#ffcb91}
+#measure-error:empty,#branch-note:empty{display:none}
+#branch-name{flex:1}
+#measure-toggle[aria-pressed=true],#branch-toggle[aria-pressed=true],#measure-pick[aria-pressed=true]{background:#174342;border-color:#4bcdb5}
+#world[data-picking=true]{outline:2px solid #6ddbc8;outline-offset:-2px!important}
+#fast-row label{grid-column:1/-1;display:flex;justify-content:space-between;font-weight:600}
+#fast-count{padding:6px 10px;width:100%;min-width:0;font:inherit}
+#fast-state{color:var(--desk-accent);font-weight:400}
+#population-chart{padding-top:10px}
+#population-chart .row{justify-content:space-between;font-size:13px}
+#population-chart strong{margin:0}
+#series-save{font-size:12px;padding:3px 9px;min-height:29px}
+#series-plot{display:block;width:100%;height:79px;margin-block:6px;background:#101a26;border-radius:4px}
+#series-plot path{stroke-width:2;fill:none;vector-effect:non-scaling-stroke}
+#series-plot #series-guides{stroke-width:1}
+#series-span{font-size:12px;font-variant-numeric:tabular-nums}
+#series-key[hidden]{display:none}
+#series-key{font-size:12px;background:#101a26;color:#eaf1f8;padding:2px 6px;gap:9px;border-radius:4px}
+#series-key span:first-child{color:#ffb673}
+#series-key span:nth-child(2){color:#86b7ff}
+@media print{#population-chart{display:none}}
+.paper{position:relative;min-height:0}
+canvas{position:absolute;width:100%;height:100%;display:block;touch-action:none;cursor:crosshair;outline-offset:-3px!important}
+.tools{justify-content:space-between;gap:6px;color:#aec0d0}
+.tools button{color:#eaf1f8;border:1px solid #405368;background:#1c2938;min-width:36px;font-weight:600}
+.tools button:hover,.tools button[aria-pressed=true]{background:#205455}
+aside{min-width:0;overflow-wrap:anywhere;background:#fffdf7;padding:17px;display:flex;flex-direction:column;gap:14px;font-size:14px}
+aside section{border-top:1px solid #bfcac5;padding-top:13px}
+aside strong{display:block;margin-bottom:7px}
+.presets{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.presets button{padding:6px 3px}
+.presets #empty{grid-column:1/-1}
+.hint{font-size:13px;color:#49606b}
+#probe{font-variant-numeric:tabular-nums}
+#feedback{position:absolute;top:12px;left:50%;transform:translateX(-50%);background:#55351e;padding:6px 12px;border-radius:5px;color:#ffe4ba}
+#feedback:empty{display:none}
+.lesson{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:24px}
+.lesson p{margin-top:7px}
+@media screen{
+ .occ-demo .board{height:100%;min-height:390px;border:0;margin:0;grid-template-columns:minmax(0,1fr) clamp(270px,21vw,328px)}
+ .occ-demo .field{min-height:0}
+ .occ-demo aside{background:var(--desk-panel);border-left:1px solid var(--desk-line);overflow:auto}
+ .occ-demo aside section{border-color:var(--desk-line)}
+ .occ-demo .hint{color:var(--desk-dim)}
+ .occ-demo #result{color:var(--desk-accent)}
+ .occ-demo #branchInfo{color:#ffbd83}
+ .occ-demo .meters{border-bottom:1px solid var(--desk-line)}
+ .occ-demo .tools{border-top:1px solid var(--desk-line)}
+ .occ-demo:is(.occ-fold,.occ-focus) aside{display:none}
+ .occ-demo:is(.occ-fold,.occ-focus) #phase:not(:empty){display:block}
+ .occ-demo:is(.occ-fold,.occ-focus) #phase:not(:empty)+#compare{display:none}
+ @media(min-width:901px){.occ-demo.occ-history #range{display:none}}
+ .occ-demo:is(.occ-fold,.occ-focus) .board{grid-template-columns:1fr}
+ .occ-demo.occ-focus .tools{display:none}
+}
+@media(max-width:850px){
+ .board,.occ-demo .board,.lesson{grid-template-columns:1fr;height:auto}
+ .field,.occ-demo .field{min-height:370px;height:var(--desk-h,60vh)}
+ .meters{gap:4px 12px}
+ .tools,.meters{padding:7px 9px}
+ #compare,#phase{margin-left:0}
+ .tools>.row{gap:5px}
+ .tools button{padding-inline:8px}
+ .occ-demo #phase:not(:empty){display:block}
+ .occ-demo #phase:not(:empty)+#compare{display:none}
+}
+@media print{header,.tools,aside button,aside label,.row button,[data-demo-only]{display:none}.board{break-inside:avoid}.field{min-height:320px;print-color-adjust:exact}}
+</style>
+<header><a id="home" href="index.html">OCC</a><button id="lang">English</button></header>
+<main>
+<div data-explain><h1 id="heading"></h1><p id="intro"></p></div>
+<div class="board">
+  <div class="field">
+    <div class="meters"><span><span id="genLabel"></span> <output id="gen"></output></span>
+      <span id="aRead" hidden>A <output id="popA"></output><output id="growthA"></output></span>
+      <span><span id="popLabel"></span> <output id="pop"></output><output id="growth"></output></span>
+      <span id="gapRead" hidden><span id="gapLabel"></span> <output id="difference"></output><output id="gapChange"></output></span>
+      <span id="legend" hidden><span id="onlyA"></span><span id="onlyB"></span><span id="shared"></span></span>
+      <span id="viewRead"><span id="viewLabel"></span> <output id="visible"></output></span>
+      <span id="area-pop" data-demo-only hidden></span>
+      <span id="phase"></span><span id="compare"></span></div>
+    <div class="paper"><canvas id="world" tabindex="0"></canvas><span role="status" id="feedback"></span></div>
+    <div class="row tools"><div class="row"><button id="out">−</button><button id="in">+</button><button id="fit"></button><button id="follow"></button><button id="contrast" type="button"></button></div><span id="position"></span></div>
+  </div>
+  <aside>
+    <div data-demo-only><div id="rule-tools">
+      <button id="formula-open" type="button" aria-haspopup="dialog"></button>
+      <button id="life-graph" type="button" aria-haspopup="dialog"></button>
+    </div>
+      <span id="formula-state" role="status"></span>
+      <div id="rule-demos"><button id="barrier"></button><button id="ripples"></button><button id="travel"></button></div></div>
+    <div id="instruments" data-demo-only>
+      <button id="measure-toggle" aria-controls="measure-panel" aria-pressed="false"></button>
+      <button id="branch-toggle" aria-controls="branch-panel" aria-pressed="false"></button>
+    </div>
+    <section data-demo-only id="measure-panel" hidden>
+      <div class="row"><strong id="measure-title"></strong><button id="measure-save">CSV ↓</button></div>
+      <div id="measure-fields">
+        <label>x<input id="measure-x" type="text" inputmode="text" maxlength="17"></label>
+        <label>y<input id="measure-y" type="text" inputmode="text" maxlength="17"></label>
+        <label>R<input id="measure-radius" type="number" min="0" max="96" value="2"></label>
+      </div>
+      <div class="row"><button id="measure-pick" aria-pressed="false"></button><button id="measure-apply"></button><button id="measure-center"></button></div>
+      <small id="measure-error" role="status"></small>
+      <output id="measure-read"></output>
+      <svg id="measure-line" role="img" preserveAspectRatio="none" viewBox="0 0 5 2" xmlns="http://www.w3.org/2000/svg">
+        <path id="line-a" fill="#ffb673"></path><path id="line-b" fill="#86b7ff"></path>
+        <path id="line-cross" stroke="#ffffff" stroke-width="1" vector-effect="non-scaling-stroke"></path>
+      </svg>
+      <div id="measure-range"><span id="measure-left"></span><span id="measure-y-label"></span><span id="measure-right"></span></div>
+      <span id="region-span"></span>
+      <svg id="region-plot" role="img" viewBox="0 0 232 43" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+        <path id="region-b" stroke="#62dfc1"></path><path id="region-a" stroke="#ffb673" stroke-dasharray="4,3"></path>
+      </svg>
+      <div class="row" id="region-links"><button id="measure-first"></button><button id="measure-core"></button></div>
+    </section>
+    <section data-demo-only id="branch-panel" hidden>
+      <div class="row"><strong id="branch-title"></strong><button id="branch-new"></button></div>
+      <select id="branch-list" aria-labelledby="branch-title"></select>
+      <div id="branch-origin"></div>
+      <div class="row"><input id="branch-name" type="text" maxlength="36"><button id="branch-rename"></button></div>
+      <small id="branch-note" role="status"></small>
+    </section>
+    <section id="split-card" data-demo-only hidden>
+      <div class="row split-head"><strong id="split-title"></strong><output id="split-step"></output></div>
+      <div id="split-evidence"></div>
+      <div class="row" id="split-links"><button id="split-before"></button><button id="split-jump"></button></div>
+      <label id="split-option"><input type="checkbox" id="split-pause" checked><span id="split-auto"></span></label>
+    </section>
+    <div id="fast-row" data-demo-only>
+      <label for="fast-count"><span id="fast-label"></span><span id="fast-state" role="status"></span></label>
+      <input id="fast-count" type="text" value="1000" maxlength="100" inputmode="numeric" autocomplete="off">
+      <button id="fast-go" type="button"></button>
+    </div>
+    <section id="shade-panel" data-demo-only>
+      <div class="row split-head"><button id="shade-toggle" type="button" aria-pressed="false"></button>
+        <button id="shade-edit" type="button" aria-expanded="false" aria-controls="shade-form"></button></div>
+      <div id="shade-read" hidden><div id="shade-ramp"></div><div class="row split-head"><span>0</span><span id="shade-position"></span><span>1</span></div></div>
+      <div id="shade-form" hidden>
+        <label id="shade-label" for="shade-source"></label>
+        <input id="shade-source" type="text" maxlength="512" spellcheck="false">
+        <div class="row shade-choices"><button id="shade-env">env</button><button id="shade-wave"></button><button id="shade-density">n / 8</button></div>
+        <div class="row split-head"><label>0 <input type="color" id="shade-low"></label><label>1 <input type="color" id="shade-high"></label></div>
+        <label class="row" for="shade-alpha"><span id="shade-opacity"></span><output id="shade-level"></output></label>
+        <input type="range" id="shade-alpha" min="0" max="100" step="1">
+        <div class="row split-head"><button id="shade-reset"></button><button id="shade-apply"></button></div>
+        <small id="shade-status" role="status"></small>
+      </div>
+    </section>
+    <div id="branchInfo" hidden><strong id="anchor"></strong><span id="editingB"></span></div>
+    <div id="seed-list"><strong id="seeds"></strong><div class="presets">
+      <button id="glider"></button><button id="blinker"></button><button id="block"></button><button id="r"></button>
+      <button id="acorn"></button><button id="beacon"></button><button id="empty"></button>
+    </div>
+    <details id="morePatterns">
+      <summary id="morePatternsLabel"></summary>
+      <div class="presets">
+        <button id="lwss"></button><button id="collision"></button>
+        <button id="pulsar"></button><button id="pentadecathlon"></button>
+        <button id="lattice"></button><button id="diehard"></button><button id="ten-cell"></button><button id="gosper"></button>
+      </div>
+    </details></div>
+    <div class="row" data-explain><button id="one"></button><button id="again"></button></div>
+    <div id="milestones" data-demo-only hidden>
+      <strong id="milestone-label"></strong>
+      <div class="row"><button id="stage0"></button><button id="stage1"></button><button id="stage2"></button></div>
+    </div>
+    <label id="ghostOption"><input type="checkbox" id="ghost" checked> <span id="overlay"></span></label>
+    <section id="population-chart" hidden>
+      <div class="row"><strong id="series-heading"></strong><button id="series-save" type="button">CSV ↓</button></div>
+      <svg id="series-plot" role="img" viewBox="0 0 240 80" preserveAspectRatio="none">
+        <path id="series-guides" stroke="#35485c" d="M0 5H240M0 40H240M0 75H240"></path>
+        <path id="series-a" stroke="#ffb673"></path><path id="series-b" stroke="#86b7ff"></path>
+        <path id="series-gap" stroke="#eaf1f8" stroke-dasharray="4 3"></path>
+      </svg>
+      <div class="row" id="series-key" hidden><span>━ A</span><span>━ B</span><span id="gap-key"></span></div>
+      <div id="series-span"></div>
+    </section>
+    <section id="watch"><strong id="watchTitle"></strong><span id="result"></span>
+      <span id="pair"></span><span id="range" class="hint"></span></section>
+    <section id="standard-rule"><strong id="rules">B3 / S23</strong><p id="ruleText"></p></section>
+    <section><strong id="probeTitle"></strong><p id="probe"></p></section>
+    <p class="hint" id="tips"></p>
+  </aside>
+</div>
+<div class="lesson" data-explain>
+  <section><h2 id="ask"></h2><p id="predict"></p><p id="check"></p><p id="comparison"></p></section>
+  <section><h2 id="challenge"></h2><p id="try"></p><p id="infer"></p></section>
+  <section><h2 id="equal"></h2><p id="sameCount"></p><p><a id="removeOne"></a></p></section>
+  <section><h2 id="diverge"></h2><p id="observe"></p><p><a id="addOne"></a></p></section>
+</div>
+<div id="record"></div>
+</main>
+<dialog id="formula-box" aria-labelledby="formula-title">
+  <div class="row"><strong id="formula-title"></strong><button id="formula-close" type="button"></button></div>
+  <div class="row"><select id="formula-mode"><option value="plot"></option><option value="expression"></option><option value="compare" id="formula-compare"></option><option value="js">JavaScript</option></select>
+    <label id="formula-bounds">R　<input id="formula-radius" type="number" min="1" max="96" step="1" value="24"></label></div>
+  <label id="formula-domain" hidden><input type="checkbox" id="formula-active"><span id="formula-domain-label"></span></label>
+  <div class="row" id="formula-examples"></div>
+  <div id="formula-field" hidden><div class="rule-line"><label for="formula-env" id="formula-env-label"></label>
+    <button type="button" id="formula-graph-env" aria-haspopup="dialog"></button></div>
+    <input id="formula-env" maxlength="512" spellcheck="false" value="0"></div>
+  <div id="formula-control" hidden><div class="rule-line"><label for="formula-a" id="formula-a-label"></label>
+    <button type="button" id="formula-graph-a" aria-haspopup="dialog"></button></div>
+    <textarea id="formula-a" maxlength="512" spellcheck="false"></textarea></div>
+  <div class="rule-line" id="formula-output"><label id="formula-b-label" for="formula-source"></label>
+    <button type="button" id="formula-graph" aria-haspopup="dialog"></button></div>
+  <textarea id="formula-source" spellcheck="false" maxlength="32768"></textarea>
+  <div id="formula-code" hidden></div>
+  <p id="formula-help"></p>
+  <output id="formula-info" role="status"></output>
+  <div class="row"><button type="button" id="formula-default"></button><button type="button" id="formula-save"></button><button type="button" id="formula-apply"></button></div>
+</dialog>
+<script src="coordinates.js"></script>
+<script src="rule-graph.js"></script>
+<script src="field.js"></script>
+<script id="life-model">
+"use strict";
+const Life=(()=>{
+  const glider=[[0,1],[1,0],[-1,-1],[0,-1],[1,-1]];
+  const maxCoord=Number.MAX_SAFE_INTEGER-1;
+  const pulsar=[-6,-1,1,6].flatMap(a=>[-4,-3,-2,2,3,4].flatMap(b=>[[a,b],[b,a]]));
+  const blinker=[[-1,0],[0,0],[1,0]];
+  function lattice(){
+    const petals=[pulsar,next(pulsar)];
+    petals.push(next(petals[1]));
+    const cells=[];
+    for(let x=-2;x<=2;x++)for(let y=-1;y<=1;y++){
+      const phase=(2+Math.abs(x)+Math.abs(y))%3;
+      for(const [a,b] of petals[phase])cells.push([a+22*x,b+22*y]);
+    }
+    for(let x=-33;x<=33;x+=22)for(let y=-11;y<=11;y+=22){
+      for(const offset of [-3,3])for(const [a] of blinker){
+        cells.push([x+a,y+offset],[x+offset,y+a]);
+      }
+    }
+    return cells;
+  }
+  const presets={
+    glider,
+    blinker,block:[[0,0],[1,0],[0,1],[1,1]],
+    r:[[0,1],[1,1],[-1,0],[0,0],[0,-1]],
+    acorn:[[-3,0],[-2,0],[-2,2],[0,1],[1,0],[2,0],[3,0]],
+    beacon:[[-1,2],[0,2],[-1,1],[0,1],[1,0],[2,0],[1,-1],[2,-1]],
+    lwss:[[-2,2],[1,2],[2,1],[-2,0],[2,0],[-1,-1],[0,-1],[1,-1],[2,-1]],
+    collision:glider.flatMap(([x,y])=>[[x-5,y+5],[5-x,-5-y]]),
+    pulsar,lattice:lattice(),
+    pentadecathlon:[-5,-4,-3,-2,-1,0,1,2,3,4].flatMap(x=>x===-3||x===2?[[x,1],[x,-1]]:[[x,0]]),
+    diehard:[[-3,0],[-2,0],[-2,-1],[2,-1],[3,-1],[4,-1],[3,1]],
+    "ten-cell":[[-3,-2],[-1,-2],[-1,-1],[1,0],[1,1],[1,2],[3,1],[3,2],[3,3],[4,2]],
+    gosper:[
+      [-17,0],[-16,0],[-17,-1],[-16,-1],[17,2],[18,2],[17,1],[18,1],
+      [-7,0],[-7,-1],[-7,-2],[-6,1],[-6,-3],[-5,2],[-5,-4],[-4,2],[-4,-4],
+      [-3,-1],[-2,1],[-2,-3],[-1,0],[-1,-1],[-1,-2],[0,-1],
+      [3,0],[3,1],[3,2],[4,0],[4,1],[4,2],[5,3],[5,-1],[7,4],[7,3],[7,-1],[7,-2]
+    ],
+    empty:[]
+  };
+  /** @param {unknown} n @returns {n is number} */
+  function coordinate(n){return typeof n==="number"&&Number.isSafeInteger(n)&&Math.abs(n)<=maxCoord;}
+  /** @param {unknown} n @returns {n is number|string} */
+  function generation(n){
+    if(typeof n==="number")return Number.isSafeInteger(n)&&n>=0;
+    return typeof n==="string"&&n.length<=100&&/^[1-9][0-9]+$/.test(n)&&BigInt(n)>BigInt(Number.MAX_SAFE_INTEGER);
+  }
+  /** @param {number|string} step */
+  function increment(step){
+    return typeof step==="number"&&step<Number.MAX_SAFE_INTEGER?step+1:String(BigInt(step)+1n);
+  }
+  /** @typedef {{version:string,step:number|string,seed:number[][],reference?:number[][],origin?:number|string}} Snapshot */
+  /** @param {unknown} seed */
+  function cellsOf(seed){
+    if(!Array.isArray(seed))throw new TypeError("Invalid cells");
+    const seen=new Set();
+    const cells=[];
+    for(const pair of seed){
+      if(!Array.isArray(pair)||pair.length!==2||!coordinate(pair[0])||!coordinate(pair[1]))
+        throw new TypeError("Invalid coordinate");
+      const [x,y]=pair,key=x+","+y;
+      if(seen.has(key))throw new TypeError("Duplicate cell");
+      seen.add(key);
+      cells.push([x,y]);
+    }
+    return cells;
+  }
+  /** @param {unknown} input @returns {Snapshot} */
+  function validate(input){
+    if(!input||typeof input!=="object"||!("version" in input&&"step" in input&&"seed" in input))
+      throw new TypeError("Invalid snapshot");
+    const {version,step,seed}=input;
+    const keys=Reflect.ownKeys(input);
+    if(version!=="occ-life-1"||!generation(step)||!["version","step","seed"].every(key=>keys.includes(key)))
+      throw new RangeError("Invalid generation");
+    const state={version,step,seed:cellsOf(seed)};
+    if(keys.length===3)return state;
+    if(keys.length!==5||!keys.includes("reference")||!keys.includes("origin")||
+       !("reference" in input&&"origin" in input&&generation(input.origin)))throw new TypeError("Invalid comparison");
+    return {...state,reference:cellsOf(input.reference),origin:input.origin};
+  }
+  /** @param {Snapshot} state */
+  function absolute(state){
+    const step=BigInt(state.origin??0)+BigInt(state.step);
+    return step<=Number.MAX_SAFE_INTEGER?Number(step):String(step);
+  }
+  /** @param {Snapshot} state @param {number} [previous] */
+  function overlay(state,previous){
+    if(!state.reference)return null;
+    const left=new Map(state.reference.map(p=>[p.join(","),p]));
+    const both=[],onlyB=[];
+    for(const p of state.seed){
+      if(left.delete(p.join(",")))both.push(p);
+      else onlyB.push(p);
+    }
+    const onlyA=Array.from(left.values()),difference=onlyA.length+onlyB.length;
+    return {both,onlyA,onlyB,difference,growth:previous===undefined?null:difference-previous};
+  }
+  /** @param {Snapshot} state */
+  function population(state){return state.seed.length+(state.reference?.length??0);}
+  /** @param {boolean} live @param {number} count */
+  function survives(live,count){return count===3||(live&&count===2);}
+  /** @param {number[][]} cells
+   * @param {(x:number,y:number,n:number,alive:boolean)=>boolean} [accept] */
+  function next(cells,accept){
+    /** @typedef {{x:number,y:number,counts:Uint8Array,used:number[]}} Tile */
+    /** @type {Map<number,Map<number,Tile>>} */
+    const columns=new Map();
+    for(const [a,b] of cells){
+      for(let dx=-1;dx<=1;dx++){
+        const x=a+dx,left=Math.floor(x/16)*16;
+        let column=columns.get(left);
+        if(!column){column=new Map();columns.set(left,column);}
+        for(let dy=-1;dy<=1;dy++){
+          const y=b+dy,bottom=Math.floor(y/16)*16;
+          let tile=column.get(bottom);
+          if(!tile){
+            tile={x:left,y:bottom,counts:new Uint8Array(256),used:[]};
+            column.set(bottom,tile);
+          }
+          const i=(x-left)+(y-bottom)*16;
+          if(!tile.counts[i])tile.used.push(i);
+          tile.counts[i]+=dx===0&&dy===0?16:1;
+        }
+      }
+    }
+    const result=[];
+    for(const column of columns.values())for(const {x,y,counts,used} of column.values()){
+      for(const i of used){
+        const n=counts[i],a=x+(i&15),b=y+(i>>4);
+        if(!(accept?accept(a,b,n&15,n>=16):survives(n>=16,n&15)))continue;
+        if(!coordinate(a)||!coordinate(b))throw new RangeError("Unsafe neighbor");
+        result.push([a,b]);
+      }
+    }
+    return result;
+  }
+  /** @param {Snapshot} prev @returns {Snapshot} */
+  function successor(prev){
+    const state={version:prev.version,step:increment(prev.step),seed:next(prev.seed)};
+    return prev.reference?{...state,reference:next(prev.reference),origin:prev.origin}:state;
+  }
+  /** @param {number[][]} cells @param {number} x @param {number} y */
+  function inspect(cells,x,y){
+    let count=0,live=false;
+    for(const [a,b] of cells){
+      if(a===x&&b===y)live=true;
+      else if(Math.abs(a-x)<=1&&Math.abs(b-y)<=1)count++;
+    }
+    return {live,count,after:survives(live,count)};
+  }
+  /** @param {unknown} value */
+  function validateProbe(value){
+    if(!value||typeof value!=="object"||Array.isArray(value)||Reflect.ownKeys(value).length!==3||
+       !["x","y","radius"].every(key=>Object.hasOwn(value,key)))throw new TypeError("Invalid probe");
+    const {x,y,radius}=/** @type {Record<string,unknown>} */(value);
+    if(!coordinate(x)||!coordinate(y)||typeof radius!=="number"||!Number.isInteger(radius)||
+       radius<0||radius>96||Math.max(Math.abs(x),Math.abs(y))>maxCoord-radius)
+      throw new RangeError("Probe outside coordinate range");
+    return {x,y,radius};
+  }
+  /** @param {Snapshot} state @param {ReturnType<typeof validateProbe>} probe */
+  function measure(state,probe){
+    const {x,y,radius}=validateProbe(probe),width=2*radius+1;
+    /** @type {Set<number>|null} */
+    const different=state.reference?new Set():null;
+    /** @param {number[][]} cells */
+    function sample(cells){
+      const {live,count:neighbors}=inspect(cells,x,y);
+      const row=Array.from({length:width},()=>0);
+      let count=0;
+      for(const [u,v] of cells){
+        const dx=u-x,dy=v-y;
+        if(Math.abs(dx)>radius||Math.abs(dy)>radius)continue;
+        count++;
+        if(!dy)row[dx+radius]=1;
+        if(different){
+          const key=(dy+radius)*width+dx+radius;
+          if(!different.delete(key))different.add(key);
+        }
+      }
+      return {live,neighbors,count,row};
+    }
+    const a=state.reference?sample(state.reference):null,b=sample(state.seed);
+    return {a,b,difference:different?.size??null};
+  }
+  /** @param {number[][]} cells */
+  function bounds(cells){
+    let left=Infinity,right=-Infinity,top=-Infinity,bottom=Infinity;
+    for(const [x,y] of cells){
+      left=Math.min(left,x);right=Math.max(right,x);top=Math.max(top,y);bottom=Math.min(bottom,y);
+    }
+    return cells.length?{left,right,top,bottom}:{left:0,right:0,top:0,bottom:0};
+  }
+  /** @param {number[][]} cells @param {ReturnType<typeof bounds>} box */
+  function matcher(cells,box){
+    /** @type {Set<string>|undefined} */
+    let target;
+    /** @param {number[][]} other @param {ReturnType<typeof bounds>} start */
+    return function match(other,start){
+      if(!other.length||other.length!==cells.length)return null;
+      const dx=box.left-start.left,dy=box.bottom-start.bottom;
+      if(!Number.isSafeInteger(dx)||!Number.isSafeInteger(dy)||
+         start.right+dx!==box.right||start.top+dy!==box.top)return null;
+      const live=target??=new Set(cells.map(([x,y])=>x+","+y));
+      return other.every(([x,y])=>live.has((x+dx)+","+(y+dy)))?[dx,dy]:null;
+    };
+  }
+  /** @param {number[][]} a @param {number[][]} b */
+  function shift(a,b){
+    return matcher(b,bounds(b))(a,bounds(a));
+  }
+  /** @typedef {{from:number|string, period:number, offset:number[]}} Cycle */
+  /** @typedef {{state:ReturnType<typeof validate>,box:ReturnType<typeof bounds>,
+   * growth:number|null,offset:number[]|null,cycle:Cycle|null,
+   * layer:ReturnType<typeof overlay>,growthA:number|null}} Frame */
+  /** @typedef {{step:number|string,x:number,y:number,a:boolean,b:boolean,nA:number|null,nB:number|null,count:number}} Difference */
+  /** @param {Snapshot} state @param {Frame["layer"]} layer @param {Snapshot} [previous] @returns {Difference|null} */
+  function divergence(state,layer,previous){
+    if(!layer?.difference)return null;
+    let x=Infinity,y=Infinity,a=false;
+    for(const group of [layer.onlyA,layer.onlyB]){
+      for(const [u,v] of group)if(v<y||(v===y&&u<x)){
+        x=u;y=v;a=group===layer.onlyA;
+      }
+    }
+    return {step:state.step,x,y,a,b:!a,
+      nA:previous?.reference?inspect(previous.reference,x,y).count:null,
+      nB:previous?inspect(previous.seed,x,y).count:null,count:layer.difference};
+  }
+  /** @param {Snapshot} initial @param {Snapshot} [first] @param {Difference|null} [archived] */
+  function timeline(initial,first=initial,archived=null){
+    const origin=bounds(initial.seed);
+    /** @type {Frame[]} */
+    let frames=[{state:first,box:bounds(first.seed),growth:null,offset:first.step===initial.step?null:shift(initial.seed,first.seed),
+      cycle:null,layer:overlay(first),growthA:null}];
+    let cursor=0;
+    let earliest=archived??divergence(first,frames[0].layer);
+    function firstDifference(){
+      return earliest&&BigInt(earliest.step)<=BigInt(frames[cursor].state.step)?{...earliest}:null;
+    }
+    function advance(){
+      const prev=frames[cursor].state;
+      if(!population(prev))return false;
+      append(successor(prev));
+      return true;
+    }
+    /** @param {Snapshot} state */
+    function append(state){
+      const prev=frames[cursor].state,{seed}=state;
+      if(state.version!==prev.version||!!state.reference!==!!prev.reference||
+         state.origin!==prev.origin||state.step!==increment(prev.step))throw new Error("Invalid frame sequence");
+      // Keep at least the preceding generation, even for a large sparse world.
+      let first=cursor,retained=population(state)+population(prev);
+      while(first>0&&cursor-first+2<512&&retained+population(frames[first-1].state)<=131072){
+        retained+=population(frames[--first].state);
+      }
+      const box=bounds(seed),match=matcher(seed,box);
+      let cycle=null;
+      for(let i=cursor;i>=first;i--){
+        const candidate=frames[i];
+        const offset=match(candidate.state.seed,candidate.box);
+        if(offset){
+          cycle={from:candidate.state.step,period:cursor+1-i,offset};
+          break;
+        }
+      }
+      const branch=frames.slice(first,cursor+1);
+      const layer=overlay(state,frames[cursor].layer?.difference);
+      branch.push({state,box,growth:seed.length-prev.seed.length,offset:match(initial.seed,origin),cycle,layer,
+        growthA:state.reference&&prev.reference?state.reference.length-prev.reference.length:null});
+      if(!earliest||(cursor<frames.length-1&&BigInt(earliest.step)>BigInt(prev.step)))
+        earliest=divergence(state,layer,prev);
+      frames=branch;
+      cursor=frames.length-1;
+      return true;
+    }
+    function history(){
+      return {min:BigInt(frames[0].state.step),current:BigInt(frames[cursor].state.step),
+        max:BigInt(frames[frames.length-1].state.step)};
+    }
+    /** @param {bigint} step */
+    function seek(step){
+      const index=step-BigInt(frames[0].state.step);
+      if(index<0n||index>=frames.length)return false;
+      cursor=Number(index);
+      return true;
+    }
+    function series(){
+      const points=[];
+      for(let i=0;i<=cursor;i++){
+        const {state,layer}=frames[i];
+        points.push({step:state.step,a:state.reference?.length??null,b:state.seed.length,difference:layer?.difference??null});
+      }
+      return points;
+    }
+    function checkpoint(){
+      return {first:frames[0].state,count:frames.length,cursor,firstDifference:firstDifference()};
+    }
+    function snapshots(){return frames.map(frame=>frame.state);}
+    function births(){
+      const ages=new Map();
+      const remaining=new Set(frames[cursor].state.seed.map(String));
+      for(let i=cursor;i>=0&&remaining.size;i--){
+        const {seed,step}=frames[i].state;
+        const keys=new Set(seed.map(String));
+        for(const key of remaining){
+          if(keys.has(key))ages.set(key,Number(BigInt(step)%6n));
+          else remaining.delete(key);
+        }
+      }
+      return ages;
+    }
+    return {advance,append,history,seek,series,checkpoint,snapshots,births,
+      get current(){return frames[cursor];},get firstDifference(){return firstDifference();}};
+  }
+  const evidenceKeys=/** @type {const} */(["step","x","y","a","b","nA","nB","count"]);
+  /** @param {unknown} n @returns {n is number|null} */
+  function neighborCount(n){return n===null||(typeof n==="number"&&Number.isInteger(n)&&n>=0&&n<=8);}
+  /** @param {unknown} value @param {Snapshot} base @param {Snapshot} first @param {number} cursor @returns {Difference|null} */
+  function readDifference(value,base,first,cursor){
+    if(value===null)return null;
+    if(!base.reference||!value||typeof value!=="object"||Array.isArray(value)||
+       Reflect.ownKeys(value).length!==evidenceKeys.length||!evidenceKeys.every(k=>Object.hasOwn(value,k)))
+      throw new Error("Invalid difference");
+    const {step,x,y,a,b,nA,nB,count}=/** @type {Record<string,unknown>} */(value);
+    // At the first split, both boards still had identical neighborhoods one step earlier.
+    if(!generation(step)||BigInt(step)<BigInt(base.step)||BigInt(step)>BigInt(first.step)+BigInt(cursor)||
+       !coordinate(x)||!coordinate(y)||typeof a!=="boolean"||typeof b!=="boolean"||a===b||
+       typeof count!=="number"||!Number.isSafeInteger(count)||count<1||
+       !neighborCount(nA)||!neighborCount(nB)||nA!==nB)
+      throw new Error("Invalid difference evidence");
+    return {step,x,y,a,b,nA,nB,count};
+  }
+  /** @param {Difference|null} actual @param {Difference|null} reported */
+  function verifyDifference(actual,reported){
+    if(actual===reported)return;
+    if(!actual||!reported||evidenceKeys.some(k=>actual[k]!==reported[k]))
+      throw new Error("Inconsistent first difference");
+  }
+  /** @param {Snapshot} base @param {unknown} value @param {unknown} [saved] */
+  function reopen(base,value,saved){
+    if(!value||typeof value!=="object"||Array.isArray(value)||!("first" in value&&"count" in value&&"cursor" in value))
+      throw new Error("Invalid timeline");
+    const keys=Reflect.ownKeys(value);
+    if(!["first","count","cursor"].every(k=>keys.includes(k))||keys.length!==(Object.hasOwn(value,"firstDifference")?4:3))
+      throw new Error("Invalid checkpoint fields");
+    base=validate(base);
+    const {count,cursor}=value,first=validate(value.first);
+    if(typeof count!=="number"||typeof cursor!=="number"||!Number.isInteger(count)||count<1||count>512||
+       !Number.isInteger(cursor)||cursor<0||cursor>=count||first.origin!==base.origin||
+       first.version!==base.version||!!first.reference!==!!base.reference||
+       BigInt(first.step)<BigInt(base.step)||population(first)>131072||
+       (first.step===base.step&&JSON.stringify(first)!==JSON.stringify(base)))throw new Error("Invalid checkpoint");
+    if(saved!==undefined&&(!Array.isArray(saved)||saved.length!==count-1))throw new Error("Missing frames");
+    const reported="firstDifference" in value?readDifference(value.firstDifference,base,first,cursor):undefined;
+    // Older files only record the retained window. Do not infer a missing prefix.
+    const archived=reported&&BigInt(reported.step)<=BigInt(first.step)?reported:null;
+    if(archived?.step===base.step)verifyDifference(divergence(base,overlay(base)),archived);
+    else if(archived?.step===first.step){
+      const previous=archived.nA!==null&&first.step===increment(base.step)?base:undefined;
+      const observed=divergence(first,overlay(first),previous);
+      // The first retained frame may have lost its predecessor.
+      if(observed&&!previous){observed.nA=archived.nA;observed.nB=archived.nB;}
+      verifyDifference(observed,archived);
+    }
+    const run=timeline(base,first,archived);
+    for(let i=1;i<count;i++){
+      if(Array.isArray(saved)){
+        const snapshot=validate(saved[i-1]);
+        if(population(snapshot)>131072)throw new Error("Custom frame exceeds budget");
+        run.append(snapshot);
+      }else if(!run.advance())throw new Error("History after extinction");
+      if(run.history().min!==BigInt(first.step)||!generation(run.current.state.step))throw new Error("History exceeds budget");
+    }
+    if(!run.seek(BigInt(first.step)+BigInt(cursor)))throw new Error("Cursor outside history");
+    if(reported!==undefined)verifyDifference(run.firstDifference,reported);
+    return run;
+  }
+  return {presets,maxCoord,validate,validateProbe,measure,next,inspect,bounds,shift,increment,timeline,absolute,population,successor,reopen,overlay};
+})();
+</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id),canvas=$("world"),ctx=canvas.getContext("2d");
+let en=new URLSearchParams(location.search).get("lang")==="en";
+const t=(zh,english)=>en?english:zh;
+let base=Life.validate({version:"occ-life-1",step:0,seed:Life.presets.glider}),track=Life.timeline(base);
+let program=null;
+let selected="glider",cx=0,cy=0,u=42,follow=false,point=null,original=null;
+const frame=()=>({cx,cy,u,w:canvas.clientWidth,h:canvas.clientHeight});
+let travelView=false;
+function travelScale(){return Math.min(34,Math.max(1,Math.min(canvas.clientWidth,canvas.clientHeight)/27));}
+function center(fit){
+  travelView=false;
+  const {box,state}=track.current;
+  let {left,right,top,bottom}=box;
+  if(state.reference?.length){
+    const a=Life.bounds(state.reference);
+    if(!state.seed.length)({left,right,top,bottom}=a);
+    else{
+      left=Math.min(left,a.left);right=Math.max(right,a.right);
+      top=Math.max(top,a.top);bottom=Math.min(bottom,a.bottom);
+    }
+  }
+  const {w,h}=frame();
+  cx=(left+right)/2;cy=(top+bottom)/2;
+  const unit=Math.min(w/(right-left+6),h/(top-bottom+6));
+  if(unit>0)u=Math.min(fit?48:u,unit);
+}
+function change({x,y,unit}){
+  travelView=false;
+  const clamp=v=>Math.min(Life.maxCoord,Math.max(-Life.maxCoord,v));
+  cx=clamp(x);cy=clamp(y);u=unit;follow=false;point=null;render();
+}
+let plotted=null;
+function chart(){
+  if(plotted===track.current)return;
+  plotted=track.current;
+  const data=track.series(),paired=data[0].a!==null;
+  $("population-chart").hidden=data.length<2;
+  if(data.length<2)return;
+  const max=Math.max(1,...data.map(p=>Math.max(p.a??0,p.b,p.difference??0)));
+  const trace=key=>data.map((p,i)=>(i?"L":"M")+(240*i/(data.length-1)).toFixed(2)+" "+(75-70*p[key]/max).toFixed(2)).join(" ");
+  $("series-a").setAttribute("d",paired?trace("a"):"");
+  $("series-b").setAttribute("d",trace("b"));
+  $("series-b").setAttribute("stroke",paired?"#86b7ff":"#62dfc1");
+  $("series-gap").setAttribute("d",paired?trace("difference"):"");
+  $("series-key").hidden=!paired;
+  $("gap-key").textContent=t("┄ 差异格","┄ Difference");
+  const a=data[0].step,b=data.at(-1).step;
+  const title=paired?t("活格与差异","Live cells and differences"):t("活格数变化","Population");
+  const span=t("第 "+a+"–"+b+" 代 · 纵轴 0–"+max+" 格","Gen "+a+"–"+b+" · Scale 0–"+max);
+  $("series-heading").textContent=title;
+  $("series-span").textContent=span;
+  $("series-plot").setAttribute("aria-label",title+" · "+span);
+  $("series-save").title=t("下载图中逐代数据","Download the plotted generations");
+}
+function seriesCsv(){
+  const {origin}=track.current.state;
+  const header=origin===undefined?"generation,live":"generation,elapsed,live_a,live_b,different";
+  const rows=track.series().map(({step,a,b,difference})=>origin===undefined?[step,b]:
+    [BigInt(origin)+BigInt(step),step,a,b,difference]);
+  return [header,...rows.map(row=>row.join(","))].join("\r\n")+"\r\n";
+}
+$("series-save").onclick=()=>experimentLog.download(new Blob([seriesCsv()],{type:"text/csv;charset=utf-8"}),"occ-life.csv");
+let station=null,picking=false,readingCache=new WeakMap();
+function pickCell(enabled){
+  picking=enabled;
+  $("measure-pick").setAttribute("aria-pressed",String(enabled));
+  $("measure-pick").textContent=enabled?t("取消选点","Cancel"):t("选点","Pick");
+  canvas.setAttribute("data-picking",String(enabled));
+}
+function fitCoordinates(){
+  const wide=["x","y"].some(axis=>$("measure-"+axis).value.length>7);
+  $("measure-fields").setAttribute("data-wide",String(wide));
+}
+$("measure-fields").oninput=fitCoordinates;
+function pin(value){
+  station=value;
+  chartFrame=null;
+  $("area-pop").hidden=!value;
+  readingCache=new WeakMap();
+  pickCell(false);
+  $("measure-panel").hidden=!value;
+  $("measure-toggle").setAttribute("aria-pressed",String(!!value));
+  $("measure-error").textContent="";
+  if(!value)return;
+  for(const key of ["x","y","radius"])$("measure-"+key).value=String(value[key]);
+  fitCoordinates();
+}
+function setProbe(x,y,radius){
+  try{pin(Life.validateProbe({x,y,radius}));}
+  catch{
+    $("measure-error").textContent=t("请输入整数坐标，R 取 0 至 96，区域须在坐标范围内。","Use whole coordinates and R from 0 to 96 within grid limits.");
+    return;
+  }
+  render();
+}
+function measureValue(key){
+  const text=$("measure-"+key).value.trim();
+  return /^-?\d+$/.test(text)?Number(text):NaN;
+}
+$("measure-toggle").onclick=()=>{
+  if(station){pin(null);render();return;}
+  const [x,y]=point||[Math.round(cx),Math.round(cy)];
+  const radius=Math.min(2,Life.maxCoord-Math.max(Math.abs(x),Math.abs(y)));
+  setProbe(x,y,radius);
+};
+$("measure-apply").onclick=()=>setProbe(measureValue("x"),measureValue("y"),measureValue("radius"));
+$("measure-fields").onkeydown=event=>{if(event.key==="Enter"){event.preventDefault();$("measure-apply").click();}};
+$("measure-pick").onclick=()=>{pickCell(!picking);if(picking)canvas.focus();};
+$("measure-center").onclick=()=>{
+  const {x,y,radius}=station;
+  change({x,y,unit:Math.min(64,Math.min(canvas.clientWidth,canvas.clientHeight)/(2*radius+5))});
+};
+function observation(state){
+  if(readingCache.has(state))return readingCache.get(state);
+  const result=Life.measure(state,station);
+  const time=Number(Life.absolute(state));
+  const env=program?.field&&Number.isSafeInteger(time)?occRules.valueAt(program,station.x,station.y,time):NaN;
+  const entry={...result,env};
+  readingCache.set(state,entry);
+  return entry;
+}
+function measuredFrames(){
+  const {current,min}=track.history();
+  return track.snapshots().slice(0,Number(current-min)+1);
+}
+function probeCsv(){
+  const {x,y,radius}=station;
+  const rows=["generation,step,x,y,radius,env,alive_a,neighbors_a,count_a,delta_a,row_a,alive_b,neighbors_b,count_b,delta_b,row_b,different"];
+  let last;
+  for(const state of measuredFrames()){
+    const entry=observation(state);
+    function column(side){
+      const value=entry[side];
+      if(!value)return ["","","","",""];
+      return [Number(value.live),value.neighbors,value.count,last?value.count-last[side].count:"",value.row.join(" ")];
+    }
+    rows.push([Life.absolute(state),state.step,x,y,radius,Number.isFinite(entry.env)?entry.env:"",
+      ...column("a"),...column("b"),entry.difference].join(","));
+    last=entry;
+  }
+  return rows.join("\r\n")+"\r\n";
+}
+$("measure-save").onclick=()=>experimentLog.download(new Blob([probeCsv()],{type:"text/csv;charset=utf-8"}),"occ-life-probe.csv");
+let chartFrame=null;
+function firstVisit(center){
+  return measuredFrames().find(frame=>{
+    const {a,b}=observation(frame);
+    return center?a?.live||b.live:a?.count||b.count;
+  });
+}
+for(const [key,center] of [["first",false],["core",true]]){
+  $("measure-"+key).onclick=()=>{
+    window.occStream.pause?.();
+    const target=firstVisit(center);
+    if(target&&window.occStream.seek(BigInt(target.step)))window.occStream.refresh?.();
+  };
+}
+function regionChart(state){
+  if(chartFrame===state)return;
+  chartFrame=state;
+  const frames=measuredFrames();
+  const rows=frames.map(observation);
+  const max=Math.max(1,...rows.map(v=>Math.max(v.b.count,v.a?.count??0)));
+  const plot=key=>rows.map((row,i)=>(i?"L":"M")+(i*232/Math.max(1,rows.length-1)).toFixed(2)+" "+(39-35*row[key].count/max).toFixed(2)).join(" ");
+  $("region-a").setAttribute("d",state.reference?plot("a"):"");
+  $("region-b").setAttribute("d",plot("b"));
+  $("region-b").setAttribute("stroke",state.reference?"#86b7ff":"#62dfc1");
+  const title=t("区内活格","Area count")+" · "+frames[0].step+"–"+state.step+" · 0–"+max;
+  $("region-span").textContent=title;
+  $("region-plot").setAttribute("aria-label",title);
+  for(const [id,center,label] of [["first",false,t("区内首见","First in area")],["core",true,t("中心首见","First at center")]]){
+    const match=firstVisit(center),button=$("measure-"+id);
+    button.disabled=!match;
+    button.textContent=label+" "+(match?.step??"—");
+    const title=center?t("回看范围内中心格首次存活","First live center in retained history"):
+      t("回看范围内首次出现区内活格","First live cell in retained area history");
+    button.title=title;
+    button.setAttribute("aria-label",title+" · "+(match?.step??"—"));
+  }
+}
+function showMeasurement(state,X,Y){
+  if(!station)return;
+  const {x,y,radius}=station,width=2*radius+1;
+  const {a,b,difference,env}=observation(state);
+  regionChart(state);
+  $("area-pop").textContent=t("区内 ","Area ")+(a?"A "+a.count+" · B ":"")+b.count;
+  const previous=measuredFrames().at(-2),last=previous&&observation(previous);
+  function summary(data,prev){
+    const delta=prev?data.count-prev.count:null;
+    const shift=delta===null?"":" ("+(delta>0?"+":"")+delta+")";
+    const live=data.live?t("中心活格","Live"):t("中心死格","Dead");
+    return live+t(" · 邻居 "," · Neighbors ")+data.neighbors+t(" · 区内 "," · Area ")+data.count+shift;
+  }
+  $("measure-read").textContent=(a?"A  "+summary(a,last?.a)+"\nB  ":"")+summary(b,last?.b)+
+    (a?"\n"+t("区内差异 ","Differences ")+difference:"")+(Number.isFinite(env)?"\nenv = "+env.toFixed(3):"");
+  function strip(row,top){
+    return row.map((live,i)=>live?"M"+(i+.05)+" "+top+"h.9v.84h-.9Z":"").join("");
+  }
+  const line=$("measure-line");
+  line.setAttribute("viewBox","0 0 "+width+" "+(a?2:1));
+  line.setAttribute("aria-label",t("横截面","Cross section")+" y="+y+" · "+(a?"A "+a.row.join("")+" B ":"")+b.row.join(""));
+  $("line-a").setAttribute("d",a?strip(a.row,.08):"");
+  $("line-b").setAttribute("d",strip(b.row,a?1.08:.08));
+  $("line-b").setAttribute("fill",a?"#86b7ff":"#62dfc1");
+  $("line-cross").setAttribute("d","M"+(radius+.5)+" 0V2");
+  const relative=Math.max(Math.abs(x)+radius,Math.abs(y))>=100000;
+  $("measure-left").textContent=relative?-radius:x-radius;
+  $("measure-y-label").textContent=relative?"Δx":"y = "+y;
+  $("measure-right").textContent=relative?"+"+radius:x+radius;
+  $("measure-range").title="x = "+(x-radius)+" … "+(x+radius)+" · y = "+y;
+  const px=X(x),py=Y(y),side=Math.max(5,width*u);
+  if(px+side/2<0||py+side/2<0||px-side/2>canvas.clientWidth||py-side/2>canvas.clientHeight)return;
+  ctx.strokeStyle="#ffe28c";ctx.lineWidth=1.5;
+  ctx.strokeRect(px-side/2,py-side/2,side,side);
+  const center=Math.max(4,u*.64);
+  ctx.strokeRect(px-center/2,py-center/2,center,center);
+}
+const landmarks={lattice:[1,3,6],lwss:[1,2,4],collision:[14,15,24],pulsar:[1,2,3],pentadecathlon:[3,10,15],
+  diehard:[128,129,130],"ten-cell":[576,864,1152],gosper:[30,60,90]};
+for(let i=0;i<3;i++)$("stage"+i).onclick=()=>{
+  const stream=window.occStream,target=BigInt(landmarks[selected][i]);
+  stream.pause();
+  const {min,max,current}=track.history();
+  if(target<min)return;
+  if(target<=max){stream.seek(target);stream.refresh();}
+  else stream.fast(target-current);
+};
+function milestones(){
+  const targets=landmarks[selected];
+  $("milestones").hidden=!targets||!!base.reference;
+  if($("milestones").hidden)return;
+  const {min,current}=track.history();
+  $("milestone-label").textContent=$(selected).textContent+t(" · 观察代数"," · Generations");
+  targets.forEach((n,i)=>{
+    const button=$("stage"+i);
+    button.textContent=String(n);
+    button.disabled=n<min;
+    button.title=button.disabled?t("复位后可查看","Reset to view"):t("第 "+n+" 代","Generation "+n);
+    button.setAttribute("aria-pressed",String(BigInt(n)===current));
+  });
+}
+const defaultShade={source:"env",low:"#143452",high:"#af542c",opacity:.7,visible:false};
+let inspected=null,shadeCache=null;
+function setShade(value){
+  if(window.occAppearance.setShader)window.occAppearance.setShader(value);
+  else{window.occGrid={...window.occGrid,shader:value};render();}
+}
+function initialShade(){return program?.field?defaultShade:{...defaultShade,source:"n/8"};}
+function shadeConfig(){return window.occGrid?.shader??initialShade();}
+function shadeFields(){
+  const data=shadeConfig();
+  for(const key of ["source","low","high"])$("shade-"+key).value=data[key];
+  $("shade-alpha").value=Math.round(100*data.opacity);
+  $("shade-level").textContent=$("shade-alpha").value+"%";
+  $("shade-status").textContent="";
+}
+$("shade-toggle").onclick=()=>{
+  const data=shadeConfig();
+  setShade({...data,visible:!data.visible});
+};
+$("shade-edit").onclick=()=>{
+  const form=$("shade-form");
+  form.hidden=!form.hidden;
+  $("shade-edit").setAttribute("aria-expanded",String(!form.hidden));
+  if(!form.hidden)shadeFields();
+};
+$("shade-alpha").oninput=()=>$("shade-level").textContent=$("shade-alpha").value+"%";
+for(const [name,text] of [["env","env"],["density","n/8"],["wave","0.5+0.5*sin((x+y-t)/4)"]]){
+  $("shade-"+name).onclick=()=>{$("shade-source").value=text;$("shade-apply").click();};
+}
+$("shade-reset").onclick=()=>{setShade(initialShade());shadeFields();};
+$("shade-apply").onclick=()=>{
+  const source=$("shade-source").value;
+  try{
+    occCoordinates.numeric(source);
+    setShade({source,low:$("shade-low").value,high:$("shade-high").value,
+      opacity:Number($("shade-alpha").value)/100,visible:true});
+    $("shade-status").textContent="";
+  }catch(error){
+    $("shade-status").textContent=t("检查第 "+(error.position+1)+" 个字符。","Check character "+(error.position+1)+".");
+    $("shade-source").focus();
+  }
+};
+function shadeLayer(state,time){
+  const data=shadeConfig();
+  $("shade-toggle").setAttribute("aria-pressed",String(data.visible));
+  $("shade-read").hidden=!data.visible;
+  if(!data.visible)return;
+  const readout=$("shade-position");
+  if(!Number.isSafeInteger(time)){
+    readout.textContent=t("代号超出精确范围","Time out of range");return;
+  }
+  if(!shadeCache||shadeCache.state!==state||shadeCache.data!==data||shadeCache.program!==program){
+    const values=occRules.sampler(program,state,data.source);
+    shadeCache={data,state,program,values};
+  }
+  const {radius,sample}=shadeCache.values;
+  const [x,y]=point||[Math.round(cx),Math.round(cy)];
+  const {left,right,bottom,top}=occViewport.shadeBounds(frame(),radius);
+  const value=x>=left&&x<=right&&y>=bottom&&y<=top?sample(x,y):NaN;
+  $("shade-ramp").style.background="linear-gradient(90deg,"+data.low+","+data.high+")";
+  readout.textContent="("+x+", "+y+") · "+(Number.isFinite(value)?Math.min(1,Math.max(0,value)).toFixed(3):"—");
+  return ()=>occViewport.shade(ctx,frame(),{...data,radius,sample,time});
+}
+function splitReadout(){
+  const active=!!program?.compare;
+  $("split-card").hidden=!active;
+  if(!active)return;
+  const visible=track.firstDifference;
+  const hit=visible||inspected;
+  const {min}=track.history();
+  $("split-links").hidden=!hit;
+  $("split-step").textContent=visible?"+"+visible.step:t("待观察","Pending");
+  $("split-evidence").textContent="";
+  if(!hit)return;
+  const when=BigInt(hit.step);
+  $("split-before").disabled=when<=min;
+  $("split-jump").disabled=when<min;
+  if(!visible)return;
+  const prior=BigInt(base.origin)+when-1n;
+  const field=prior>=0n&&prior<=BigInt(Number.MAX_SAFE_INTEGER)?
+    occRules.valueAt(program,hit.x,hit.y,Number(prior)):NaN;
+  const cell=b=>b?t("活","live"):t("死","dead");
+  let text="("+hit.x+", "+hit.y+")   A "+cell(hit.a)+"  ·  B "+cell(hit.b);
+  if(hit.nA!==null){
+    text+="\n"+t("上一代邻居 ","Previous neighbors ")+"A "+hit.nA+"  ·  B "+hit.nB;
+    if(program.field)text+="\nt = "+prior+"  ·  env = "+(Number.isFinite(field)?field.toFixed(3):"—");
+  }
+  if(when<min)text+="\n"+t("画面已移出回看范围","Frame outside history");
+  $("split-evidence").textContent=text;
+}
+function seekDifference(before){
+  const hit=track.firstDifference||inspected;
+  if(!hit)return;
+  const target=BigInt(hit.step)-(before?1n:0n);
+  window.occStream.pause();
+  inspected=hit;
+  if(!window.occStream.seek(target))return;
+  point=[hit.x,hit.y];cx=hit.x;cy=hit.y;follow=false;
+  u=Math.max(u,Math.min(54,Math.min(canvas.clientWidth,canvas.clientHeight)/10));
+  window.occStream.refresh();
+  render();
+}
+$("split-before").onclick=()=>seekDifference(true);
+$("split-jump").onclick=()=>seekDifference(false);
+function render(){
+  $("formula-open").textContent=t("坐标与规则","Coordinates & rules");
+  $("life-graph").textContent=t("规则图","Rule graph");
+  const pairedRule=!!program?.compare;
+  $("formula-open").disabled=!!base.reference&&!pairedRule;
+  $("life-graph").disabled=$("formula-open").disabled||program?.data.mode==="js";
+  $("contrast").disabled=!!program&&!pairedRule;
+  $("rule-demos").hidden=!!base.reference;
+  $("seed-list").hidden=pairedRule;
+  $("editingB").hidden=pairedRule;
+  const editButton=$("occ-edit");
+  if(editButton)editButton.disabled=pairedRule;
+  splitReadout();
+  const locked=program&&!program.armed;
+  const area=program?.data.domain==="active"?t("随活格扩展","Active tiles"):"R = "+program?.data.radius;
+  $("formula-state").textContent=!program?"":locked?t("外部规则待审阅。打开后确认启用。","Review the imported rule before enabling."):
+    pairedRule?t("双规则对照 · ","Rule pair · ")+area:program.match?t("逐格规则 · ","Cell rule · ")+area:"JavaScript";
+  $("standard-rule").hidden=!!program;
+  $("probeTitle").textContent=program?t("格点观察 · 当前","Cell probe · Now"):t("格点观察 · 当前 → 下一代","Cell probe · Now → next");
+  milestones();
+  chart();
+  const {state,growth,offset,cycle,layer,growthA}=track.current;
+  const {w,h}=frame();
+  if(!w||!h)return;
+  const style=window.occGrid;
+  const time=Number(Life.absolute(state));
+  const {X,Y,side}=occViewport.grid(ctx,frame(),style,shadeLayer(state,time));
+  const timed=!layer&&style?.temporal;
+  const births=timed&&style.birth?track.births():null;
+  const tone=timed?Number(BigInt(state.step)%6n):0;
+  let visible=0;
+  function paint(cells,color){
+    ctx.fillStyle=color;
+    for(const [a,b] of cells){
+      const x=X(a),y=Y(b);
+      if(x<0||x>=w||y<0||y>=h)continue;
+      visible++;
+      if(!layer&&(timed||style?.paint)){
+        const shade=Number.isSafeInteger(time)?style.paint?.(a,b,time):undefined;
+        ctx.fillStyle=shade??(timed?style.colors[births?.get(a+","+b)??tone]:color);
+      }
+      occViewport.tile(ctx,style,x,y,side,a,b);
+    }
+  }
+  if(layer){
+    paint(layer.both,style?.primary??"#62dfc1");
+    paint(layer.onlyA,style?.accent??"#ffb673");
+    paint(layer.onlyB,style?.secondary??"#86b7ff");
+  }else paint(state.seed,occViewport.ink(ctx,style,frame()));
+  if(!layer&&$("ghost").checked&&state.step!==base.step&&u>=4){
+    ctx.strokeStyle=style?.accent??"#ffb673";ctx.lineWidth=u>14?2:1;
+    for(const [a,b] of base.seed)ctx.strokeRect(X(a)-side/2,Y(b)-side/2,side,side);
+  }
+  if(pairedRule&&track.firstDifference?.step===state.step&&u>=4){
+    const {x,y}=track.firstDifference;
+    ctx.lineWidth=2;ctx.strokeStyle="#ffffff";
+    ctx.strokeRect(X(x)-u*.58,Y(y)-u*.58,u*1.16,u*1.16);
+  }
+  const [x,y]=point||[Math.round(cx),Math.round(cy)];
+  if(point&&u>=4){
+    ctx.strokeStyle=style?.accent??"#eaf1f8";ctx.lineWidth=1.5;
+    ctx.strokeRect(X(x)-u*1.5,Y(y)-u*1.5,3*u,3*u);
+    ctx.strokeRect(X(x)-u/2,Y(y)-u/2,u,u);
+  }
+  showMeasurement(state,X,Y);
+  function probe(seed){
+    const {count,live,after}=Life.inspect(seed,x,y);
+    const cell=b=>b?t("活","live"):t("死","dead");
+    return count+t(" 个活邻居"," live neighbors")+" · "+cell(live)+(program?"":" → "+cell(after));
+  }
+  $("probe").textContent="("+x+", "+y+")"+(layer?"\nA · "+probe(state.reference)+"\nB · ":" · ")+probe(state.seed);
+  $("gen").textContent=state.step;$("pop").textContent=state.seed.length;$("visible").textContent=visible;
+  const coordinate=v=>v.toFixed(1).replace(/^-0\.0$/,"0.0");
+  $("position").textContent=t("中心 ","Center ")+coordinate(cx)+", "+coordinate(cy)+" · "+(u<.01?u.toExponential(1):u.toFixed(u<1?2:1))+t(" px/格"," px/cell");
+  $("follow").setAttribute("aria-pressed",String(follow));
+  const changeLabel=d=>d===null?"":" ("+(d>0?"+":"")+d+")";
+  $("growth").textContent=changeLabel(growth);
+  if(layer){
+    $("popA").textContent=state.reference.length;
+    $("growthA").textContent=changeLabel(growthA);
+    $("difference").textContent=layer.difference;
+    $("gapChange").textContent=changeLabel(layer.growth);
+    $("onlyA").textContent=t("仅 A ","A only ")+layer.onlyA.length;
+    $("onlyB").textContent=t("仅 B ","B only ")+layer.onlyB.length;
+    $("shared").textContent=t("共有 ","Both ")+layer.both.length;
+  }
+  $("compare").textContent=!state.seed.length?t("空场","Empty"):state.step===base.step?t("起点","Start"):
+    offset?t("相对起点 · 位移 ","Shift from start · Δ ")+"("+offset.join(", ")+")":t("与起点形状不同","Shape differs from start");
+  const phase=cycle?cycleTitle(cycle):"";
+  $("phase").textContent=layer?"":phase;
+  $("result").textContent=cycle?phase:state.seed.length?
+    t("尚未重现","No repeat detected"):t("活格已清空","No live cells");
+  $("pair").textContent=cycle?t("第 "+cycle.from+" → "+state.step+" 代 · 全场吻合",
+    "Generations "+cycle.from+" → "+state.step+" · All cells match"):"";
+  const {min,max}=track.history();
+  $("range").textContent=t("观测第 "+min+"–"+max+" 代","Observed generations "+min+"–"+max);
+}
+function cycleTitle({period,offset:[dx,dy]}){
+  if(program)return t("形状重现 · 相隔 "+period+" 代","Shape repeated after "+period+" generations");
+  if(dx||dy)return t("平移周期 "+period+" · 位移 ","Translation period "+period+" · Δ ")+"("+dx+", "+dy+")";
+  return period===1?t("静止 · 周期 1","Still life · Period 1"):t("振荡 · 周期 ","Oscillator · Period ")+period;
+}
+function readExperiment(){return Life.validate(track.current.state);}
+function readSetup(){return readExperiment();}
+function restoreSetup(input){restoreExperiment(input);}
+function branchLabels(){
+  const paired=!!base.reference;
+  for(const id of ["aRead","gapRead","legend","branchInfo"])$(id).hidden=!paired;
+  for(const id of ["ghostOption","compare","viewRead"])$(id).hidden=paired;
+  $("contrast").textContent=paired?t("退出对照","Exit A/B"):t("对照 A/B","Compare A/B");
+  $("contrast").setAttribute("aria-pressed",String(paired));
+  $("anchor").textContent=paired?t("对照起点 · 第 "+base.origin+" 代","Comparison from generation "+base.origin):"";
+  $("genLabel").textContent=paired?t("相对代数","Elapsed"):t("代数","Generation");
+  $("popLabel").textContent=paired?"B":t("全场活格","Live cells");
+  $("watchTitle").textContent=(paired?"B · ":"")+t("周期观测","Pattern recurrence");
+  $("seeds").textContent=paired?t("更换 B 图案","Change pattern B"):t("起始图案","Starting pattern");
+  $("empty").textContent=paired?t("清空 B","Clear B"):t("清空画布","Clear grid");
+}
+function refreshBase(fit){
+  travelView=false;
+  if(picking)pickCell(false);
+  inspected=null;
+  window.occStream.invalidate?.();
+  $("feedback").textContent="";
+  window.occStream.delay=180;
+  for(const key of Object.keys(Life.presets))$(key).setAttribute("aria-pressed",String(key===selected));
+  branchLabels();
+  if(fit)center(true);
+  render();
+}
+function activateRule(next){
+  const source=program?.compare&&!isFork()?base:track.current.state;
+  if(next.data.domain==="active"&&source.seed.length>occRules.maxCells)
+    throw new RangeError("Expected at most 40000 cells");
+  next.armed=true;
+  if(program&&JSON.stringify(program.data)===JSON.stringify(next.data)){
+    program=next;
+    $("feedback").textContent="";
+    render();
+    return;
+  }
+  if(next.compare){
+    const start=Life.validate({version:source.version,step:0,origin:Life.absolute(source),
+      reference:source.seed,seed:source.seed});
+    replaceState(start,"",false,next);
+  }else replaceState(readSetup(),"",false,next);
+}
+function startTravel(){
+  const next=occRules.prepare(occRules.travel);
+  next.armed=true;
+  $("ghost").checked=false;
+  replaceState(Life.validate({version:"occ-life-1",seed:Life.presets.glider,step:0}),"",true,next);
+  $("fast-count").value="80";
+  pin({x:16,y:-16,radius:2});
+  change({x:10,y:-10,unit:travelScale()});
+  travelView=true;
+}
+function startBarrier(){
+  replaceState(Life.validate({version:"occ-life-1",seed:Life.presets.glider,step:0}),"glider",true);
+  activateRule(occRules.prepare(occRules.barrier));
+  setShade({...defaultShade,visible:true});
+  change({x:3,y:-3,unit:Math.min(42,Math.max(8,Math.min(canvas.clientWidth,canvas.clientHeight)/14))});
+  $("split-pause").checked=true;
+}
+function startRipples(){
+  const next=occRules.prepare(occRules.ripple);
+  next.armed=true;
+  const state={version:"occ-life-1",step:0,seed:[]};
+  state.seed=occRules.scan(next,{...state,step:-1});
+  $("ghost").checked=false;
+  replaceState(Life.validate(state),"",true,next);
+  setShade({...defaultShade,visible:true,low:"#0c2544",high:"#7550ad",opacity:.82});
+}
+function replaceState(next,id,fit,custom=null){
+  const run=Life.timeline(next);
+  if(next.reference&&!base.reference)original={base,track,selected,cx,cy,u,point,follow,program};
+  program=custom;
+  if(!next.reference)original=null;
+  base=next;track=run;selected=id;point=null;
+  if(!fit)follow=false;
+  refreshBase(fit);
+}
+$("contrast").onclick=()=>{
+  if(original){
+    ({base,track,selected,cx,cy,u,point,follow,program}=original);
+    original=null;
+    refreshBase(false);
+  }else{
+    const {state}=track.current;
+    replaceState(Life.validate({...state,origin:state.step,reference:state.seed,step:0}),"",false);
+  }
+};
+function writeCells(seed,id="",fit=false){
+  if(program?.compare)return false;
+  if(program?.data.domain==="active"&&!id&&seed.length>occRules.maxCells){
+    $("feedback").textContent=t("每盘最多 40,000 个活格。","Up to 40,000 live cells per board.");
+    return false;
+  }
+  const {state}=track.current;
+  const input={version:state.version,seed,step:isFork()&&!id&&!state.reference?state.step:0};
+  if(state.reference){
+    input.reference=state.reference;
+    input.origin=Life.absolute(state);
+  }
+  let next;
+  try{next=Life.validate(input);}
+  catch(error){
+    if(error instanceof RangeError)return limit();
+    if(!(error instanceof TypeError))throw error;
+    $("feedback").textContent=t("请检查活格坐标。","Check the cell coordinates.");
+    return false;
+  }
+  const keep=program&&(!id||id==="empty");
+  replaceState(next,keep?"":id,fit,keep?program:null);
+  return true;
+}
+function restoreExperiment(input){replaceState(Life.validate(input),"",true);}
+function captureEvidence(){
+  const {state:{step,seed,reference,origin},box:{left,top},cycle,layer}=track.current;
+  const b=seed.length;
+  if(layer){
+    const a=reference.length,{difference}=layer;
+    return ()=>t("起点 ","Start ")+origin+" · +"+step+" · A "+a+" · B "+b+
+      t(" · 差异格 "," · Different cells ")+difference;
+  }
+  return ()=>t("代数 ","Generation ")+step+t(" · 活格 "," · Live ")+b+
+    (b?t(" · 外框左上角 "," · Top left ")+"("+left+", "+top+")":"")+
+    (cycle?" · "+cycleTitle(cycle)+" ["+cycle.from+" → "+step+"]":"");
+}
+function experimentEvidence(){return captureEvidence()();}
+function limit(){
+  $("feedback").textContent=t("坐标精度或内存不足，已保留上一状态。","Coordinate precision or memory exhausted. Previous state kept.");
+  return false;
+}
+function edit(x,y){
+  if(picking){setProbe(x,y,measureValue("radius"));return;}
+  const {state}=track.current;
+  const seed=state.seed.filter(([a,b])=>a!==x||b!==y);
+  if(seed.length===state.seed.length)seed.push([x,y]);
+  if(Math.abs(x)>Life.maxCoord||Math.abs(y)>Life.maxCoord)return limit();
+  if(writeCells(seed)){point=[x,y];render();}
+}
+window.occEdit=()=>{
+  if(program?.compare)return;
+  const {seed,reference}=track.current.state;
+  occViewport.compose({boards:reference?[reference,seed]:[seed],locked:!!reference,limit:Life.maxCoord,
+    apply:boards=>writeCells(boards[boards.length-1],"",true)},t);
+};
+function ruleState(rule,run){
+  return rule?{rule:rule.data,states:run.snapshots().slice(1)}:{};
+}
+function saveView(view){
+  const {base,track,selected,cx,cy,u,follow}=view;
+  const history=track.checkpoint();
+  if(Life.population(history.first)>131072||String(track.history().max).length>100)throw new RangeError("Checkpoint too large");
+  return {base,history,selected,cx,cy,u,follow,...ruleState(view.program,track)};
+}
+function loadView(view,context=view){
+  const custom=context.rule===undefined?null:occRules.prepare(context.rule);
+  if(custom?custom.data.mode==="plot"||!Array.isArray(context.states):context.states!==undefined)
+    throw new Error("Invalid rule");
+  const {selected,cx,cy,u,follow}=view;
+  if(!(selected===""||typeof selected==="string"&&Object.hasOwn(Life.presets,selected))||
+     ![cx,cy].every(n=>Number.isFinite(n)&&Math.abs(n)<=Life.maxCoord)||
+     !Number.isFinite(u)||u<1e-18||u>120||typeof follow!=="boolean")throw new Error("Invalid view");
+  const base=Life.validate(view.base),track=Life.reopen(base,view.history,context.states);
+  if(custom&&(!!base.reference!==!!custom.compare||selected))throw new Error("Invalid rule state");
+  if(custom?.compare&&(base.step!==0||JSON.stringify(base.reference)!==JSON.stringify(base.seed)))
+    throw new Error("Different rule starts");
+  if(custom?.data.domain==="active"){
+    for(const frame of [base,...track.snapshots()]){
+      if(frame.seed.length>occRules.maxCells||frame.reference?.length>occRules.maxCells)
+        throw new Error("Active frame exceeds budget");
+    }
+  }else if(custom?.match){
+    const {radius}=custom.data,hit=track.firstDifference;
+    const outside=([x,y])=>Math.abs(x)>radius||Math.abs(y)>radius;
+    if(hit&&(outside([hit.x,hit.y])||hit.count>(2*radius+1)**2||hit.step===0))
+      throw new Error("Invalid rule evidence");
+    for(const state of track.snapshots()){
+      if(state.step!==base.step&&(state.seed.some(outside)||state.reference?.some(outside)))
+        throw new Error("Cell outside rule window");
+    }
+  }
+  if(selected&&Life.shift(Life.presets[selected],base.seed)===null&&
+     (base.seed.length||Life.presets[selected].length))throw new Error("Invalid pattern");
+  return {base,track,selected,cx,cy,u,follow,point:null,program:custom};
+}
+window.occAppearance={
+  theme:new URLSearchParams(location.search).get("preset")==="lattice"?2:0,
+  redraw(){
+    const palette=window.occGrid;
+    if(!$("shade-form").hidden)shadeFields();
+    for(const [id,key] of [["both","primary"],["a","accent"],["b","secondary"]])
+      $("legend").style.setProperty("--life-"+id,palette?.[key]??"");
+    render();
+  },
+  canvases:()=>[canvas]
+};
+function currentScene(){
+  return {current:{base,track,selected,cx,cy,u,point,follow,program},prior:original,station,
+    ghost:!!$("ghost").checked,more:!!$("morePatterns").open,pauseOnDifference:!!$("split-pause").checked};
+}
+function exportScene({current,prior,station,ghost,more,pauseOnDifference}){
+  const {program,...view}=current;
+  return {current:saveView(view),...ruleState(program,current.track),
+    ...(program?.compare?{pauseOnDifference}:{}),...(station?{probe:{...station}}:{}),
+    original:prior?saveView(prior):null,ghost,more};
+}
+function parseScene(data){
+  if(typeof data.ghost!=="boolean"||typeof data.more!=="boolean")throw new Error("Invalid display");
+  if(data.pauseOnDifference!==undefined&&typeof data.pauseOnDifference!=="boolean")throw new Error("Invalid pause flag");
+  const current=loadView(data.current,data);
+  const prior=data.original===null?null:loadView(data.original);
+  if(!!current.base.reference!==!!prior||prior?.base.reference)throw new Error("Invalid comparison");
+  return {current,prior,station:data.probe===undefined?null:Life.validateProbe(data.probe),
+    ghost:data.ghost,more:data.more,pauseOnDifference:data.pauseOnDifference??true};
+}
+function enterScene(scene,steps){
+  ({base,track,selected,cx,cy,u,point,follow,program}=scene.current);
+  original=scene.prior;
+  $("split-pause").checked=scene.pauseOnDifference;
+  $("ghost").checked=scene.ghost;
+  $("morePatterns").open=scene.more;
+  pin(scene.station);
+  refreshBase(false);
+  window.occStream.restoreCount?.(steps);
+  refreshBranches();
+}
+function mainBranch(){return {name:"",parent:null,at:null};}
+let branches=[mainBranch()],activeBranch=0;
+function isFork(){return branches[activeBranch].at!==null;}
+function branchName(index){
+  return branches[index].name||(index===0?t("主线","Main"):t("分支 ","Branch ")+index);
+}
+function refreshBranches(){
+  const current=branches[activeBranch],list=$("branch-list");
+  $("branch-toggle").textContent=t("分支","Branches")+(branches.length>1?" · "+branches.length:"");
+  list.replaceChildren(...branches.map((_,i)=>new Option(branchName(i),String(i))));
+  list.value=String(activeBranch);
+  list.disabled=branches.length===1;
+  const source=current.parent===null?t("独立分支","Standalone branch"):t("来自 ","From ")+branchName(current.parent);
+  $("branch-origin").textContent=isFork()?source+t(" · 第 "+current.at+" 代"," · Generation "+current.at):t("原始实验","Original run");
+  $("branch-name").value=current.name;
+  $("branch-name").placeholder=branchName(activeBranch);
+  $("branch-name").setAttribute("aria-label",t("分支名称","Branch name"));
+  $("branch-note").textContent="";
+}
+function branchPanel(open){
+  $("branch-panel").hidden=!open;
+  $("branch-toggle").setAttribute("aria-pressed",String(open));
+}
+$("branch-toggle").onclick=()=>branchPanel($("branch-panel").hidden);
+$("branch-rename").onclick=()=>{
+  const name=$("branch-name").value.trim();
+  if(name.length>36)return;
+  branches[activeBranch].name=name;
+  refreshBranches();
+};
+$("branch-name").onkeydown=e=>{if(e.key==="Enter")$("branch-rename").click();};
+function switchBranch(index){
+  const stream=window.occStream;
+  stream.pause?.();
+  if(index===activeBranch||!branches[index]?.scene)return;
+  const target=branches[index];
+  branches[activeBranch].scene=currentScene();
+  branches[activeBranch].steps=stream.readCount?.()??"0";
+  activeBranch=index;
+  enterScene(target.scene,target.steps);
+  delete target.scene;
+  delete target.steps;
+}
+$("branch-list").onchange=()=>switchBranch(Number($("branch-list").value));
+$("branch-new").onclick=()=>{
+  window.occStream.pause?.();
+  let scene;
+  try{
+    const data=exportScene(currentScene());
+    const history=data.current.history;
+    history.count=history.cursor+1;
+    if(data.states)data.states=data.states.slice(0,history.cursor);
+    scene=parseScene(data);
+  }catch{
+    $("branch-note").textContent=t("无法复制当前历史。请先保存条件。","Unable to copy this history. Save the setup first.");
+    return;
+  }
+  if(program)scene.current.program.armed=program.armed;
+  if(original?.program)scene.prior.program.armed=original.program.armed;
+  branches.push({name:"",parent:activeBranch,at:String(Life.absolute(track.current.state)),steps:"0",scene});
+  switchBranch(branches.length-1);
+};
+function readBranches(saved){
+  if(saved===undefined)return {items:[mainBranch()],active:0};
+  const {items,active}=saved;
+  if(!Array.isArray(items)||!Number.isInteger(active)||active<0||active>=items.length)throw new Error("Invalid branch index");
+  const list=items.map(({name,parent,at,state,steps},i)=>{
+    if(typeof name!=="string"||name.length>36||name!==name.trim()||
+       (i===0?parent!==null:!Number.isInteger(parent)||parent<0||parent>=i)||
+       ((i!==0||at!==null)&&(typeof at!=="string"||!/^(0|[1-9]\d{0,100})$/.test(at))))
+      throw new Error("Invalid branch origin");
+    if(i===active){
+      if(state!==undefined||steps!==undefined)throw new Error("Duplicate current branch");
+      return {name,parent,at};
+    }
+    if(!state||state.branches!==undefined||typeof steps!=="string"||!/^(0|[1-9]\d{0,99})$/.test(steps))
+      throw new Error("Invalid branch");
+    return {name,parent,at,steps,scene:parseScene(state)};
+  });
+  return {items:list,active};
+}
+window.occSession={
+  patterns(){
+    const {state}=track.current,x=Math.round(cx),y=Math.round(cy);
+    return (state.reference?[state.reference,state.seed]:[state.seed]).map((cells,i)=>{
+      const live=new Set(cells.map(p=>p.join(",")));
+      return {name:(state.reference?"AB"[i]+" · ":"")+"t "+Life.absolute(state)+" · ("+x+", "+y+") ±11",
+        bits:experimentLog.pattern((col,row)=>live.has([x+col-11,y+11-row].join(",")))};
+    });
+  },
+  hasBranches:()=>branches.length>1,
+  capture(single=false){
+    const data=exportScene(currentScene());
+    if(single){
+      const {name,at}=branches[activeBranch];
+      if(name||at!==null)data.branches={active:0,items:[{name:name||branchName(activeBranch),at,parent:null}]};
+    }else if(branches.length>1||branches[0].name||isFork()){
+      data.branches={active:activeBranch,items:branches.map(({name,parent,at,scene,steps},i)=>({
+        name,parent,at,...(i===activeBranch?{}:{steps,state:exportScene(scene)})}))};
+    }
+    return data;
+  },
+  restore(data){
+    const scene=parseScene(data),routes=readBranches(data.branches);
+    branches=routes.items;
+    activeBranch=routes.active;
+    branchPanel(branches.length>1||isFork()||!!branches[0].name);
+    enterScene(scene,"0");
+  }
+};
+function runWorker(){
+  let current;
+  self.onmessage=({data})=>{
+    if(data.state)current=data.state;
+    const start=performance.now(),batch=[];
+    let cells=0;
+    while(batch.length<data.count&&Life.population(current)){
+      current=Life.successor(current);
+      batch.push(current);
+      cells+=Life.population(current);
+      if(cells>=16384||performance.now()-start>=12)break;
+    }
+    self.postMessage(batch);
+  };
+}
+function fastForward(remaining,report){
+  if(program){
+    if(!program.armed){
+      $("feedback").textContent=t("请先在“坐标与规则”中审阅并启用规则。","Review and enable the rule in Coordinates & rules.");
+      return null;
+    }
+    $("feedback").textContent="";
+    return occRules.batch(program,remaining,report,()=>track.current.state,(seed,reference)=>{
+      const prev=track.current.state;
+      const pair=reference?{reference,origin:prev.origin}:{};
+      track.append(Life.validate({version:prev.version,step:Life.increment(prev.step),seed,...pair}));
+      inspected=null;
+      displayStep();
+      if(program.compare&&$("split-pause").checked&&track.firstDifference?.step===track.current.state.step)
+        window.occStream.pause?.();
+    },error=>{
+      $("feedback").textContent=error.message==="Expected at most 40000 cells"?
+        t("超过每盘 40,000 个活格，保留上一代。","Over 40,000 cells per board. Previous state retained."):
+        t("已停止，保留上一代。","Stopped. Previous state retained. ")+String(error.message).slice(0,120);
+    });
+  }
+  let worker=null,timeout=null,active=true;
+  const count=()=>remaining===null||remaining>128n?128:Number(remaining);
+  const cancel=()=>{
+    active=false;
+    worker?.terminate();
+    clearTimeout(timeout);
+  };
+  function accept(batch){
+    if(!active)return;
+    for(const state of batch)track.append(state);
+    if(remaining!==null)remaining-=BigInt(batch.length);
+    displayStep();
+    const done=remaining===0n||!Life.population(track.current.state);
+    report(batch.length,done);
+    if(active&&!done)request();
+  }
+  function request(){
+    if(worker)worker.postMessage({count:count()});
+    else timeout=setTimeout(()=>{
+      if(!active)return;
+      let next;
+      try{next=Life.successor(track.current.state);}
+      catch{limit();report(0,true);return;}
+      accept([next]);
+    },16);
+  }
+  function fallback(){
+    if(!active)return;
+    worker?.terminate();
+    worker=null;
+    $("fast-state").textContent=t("本页计算","On this page");
+    request();
+  }
+  if(!Life.population(track.current.state))return null;
+  try{
+    const source=new Blob([$("life-model").textContent,"\n(",runWorker.toString(),")();"],{type:"text/javascript"});
+    const url=URL.createObjectURL(source);
+    try{worker=new Worker(url);}finally{URL.revokeObjectURL(url);}
+    worker.onerror=e=>{e.preventDefault();fallback();};
+    worker.onmessage=e=>accept(e.data);
+    worker.postMessage({state:track.current.state,count:count()});
+    $("fast-state").textContent=t("后台计算","Worker");
+  }catch{fallback();}
+  return ()=>{cancel();$("fast-state").textContent="";};
+}
+function displayStep(){
+  point=null;
+  const live=Life.population(track.current.state);
+  if(follow&&live)center(false);
+  render();
+  if(!live&&!program)window.occStream.pause?.();
+}
+$("fast-go").onclick=()=>{
+  const n=$("fast-count").value.trim();
+  if(!/^[1-9]\d{0,99}$/.test(n)){
+    $("feedback").textContent=t("请填写正整数。","Enter a positive integer.");
+    return;
+  }
+  $("feedback").textContent="";
+  window.occStream.fast(BigInt(n));
+};
+window.occStream={
+  batch:fastForward,custom:()=>!!program,
+  label:["连续推演","Run"],delay:180,
+  history:()=>track.history(),
+  seek(step){
+    if(!track.seek(step))return false;
+    point=null;
+    $("feedback").textContent="";
+    if(follow&&Life.population(track.current.state))center(false);
+    render();
+    return true;
+  },
+  step(){
+    if(program)return false;
+    const start=performance.now();
+    try{
+      if(!track.advance())return false;
+    }catch(error){
+      if(error instanceof RangeError)return limit();
+      throw error;
+    }
+    displayStep();
+    window.occStream.delay=Math.max(180,(performance.now()-start)*2);
+  },
+  reset(){replaceState(base,selected,true,program);}
+};
+window.occNotebook={readExperiment,restoreExperiment,experimentEvidence,validateExperiment:Life.validate,captureEvidence};
+function language(){
+  plotted=null;chartFrame=null;
+  document.documentElement.lang=t("zh-CN","en");
+  document.title=t("康威生命游戏","Conway’s Game of Life")+" · OCC";
+  $("lang").textContent=t("English","中文");
+  $("removeOne").href="?mode=demo&preset=r-minus"+t("","&lang=en");
+  $("addOne").href="?mode=demo&preset=r-plus"+t("","&lang=en");
+  $("home").href="index.html"+t("","?lang=en")+"#demo";
+  const labels={
+    travel:["跨越边界的滑翔机","Glider across tiles"],
+    "measure-toggle":["测量","Measure"],"measure-title":["定点与区域","Point & area"],
+    "measure-apply":["应用","Apply"],"measure-center":["居中","Center"],
+    "branch-new":["新建分支","Fork here"],"branch-rename":["命名","Rename"],"branch-title":["当前分支","Branch"],
+    barrier:["滑翔机与阈值","Glider threshold"],ripples:["双源波纹","Twin ripples"],
+    "split-title":["首次分歧","First difference"],"split-before":["前一代","Previous"],"split-jump":["定位分歧","Go to cell"],
+    "split-auto":["首次分歧时暂停","Pause on first difference"],
+    "shade-toggle":["数值底图","Color field"],"shade-edit":["编辑底图","Edit field"],
+    "shade-label":["着色公式 · x, y, t, env, n, alive","Color formula · x, y, t, env, n, alive"],
+    "shade-wave":["波纹","Wave"],"shade-opacity":["不透明度","Opacity"],"shade-reset":["重置","Reset"],"shade-apply":["应用","Apply"],
+    "fast-label":["追加代数","Generations to add"],"fast-go":["快进","Advance"],
+    equal:["数量相同，位置也相同吗？","Equal counts, identical positions?"],
+    sameCount:["A 从 R 五连格出发。B 只删去 (0, 1)。预测第 4 代两图各有多少个活格。看到结果后，数一数有多少位置同时为活格。怎样用这个数算出两图不同的格数？","A starts with the R-pentomino. Remove (0, 1) in B. Predict the two populations at generation 4, then count their shared live cells. How does that give the number of cells that differ?"],
+    removeOne:["试验 · 减一格 →","Try removing one cell →"],
+    diverge:["差距会一直扩大吗？","Will the gap keep growing?"],
+    observe:["改在 B 的 (1, −1) 添一个活格。先看前 8 代，再推演到第 32 代。找出 B 的活格数少于 A 的一代。在折线图上找两次转折，下载数据核对。","Add (1, −1) to B instead. Watch the first 8 generations and continue to 32. Find a generation with fewer live cells in B than A. Identify two turning points and check the downloaded data."],
+    addOne:["试验 · 加一格 →","Try adding one cell →"],
+    heading:["生命游戏 · 五个活格能走多远？","Game of Life · How far can five cells travel?"],
+    intro:["每格只看周围八格，所有格子同时更新。画面是无限方格纸上的一扇窗。横轴向右，纵轴向上。","Each cell sees eight neighbors. All cells update together. The view is a window on an infinite grid. Right is +x, up is +y."],
+    viewLabel:["窗内","In view"],gapLabel:["差异格","Different cells"],
+    editingB:["点格或选图只改 B。两图从当前状态重新计代，退出后返回原实验。","Edit or choose a pattern for B. Both restart at step 0. Exit to restore the original run."],
+    comparison:["活格数旁的括号表示与上一代相比的增减。找出最近一次与当前图案完全重合的那一代，允许整体平移。两代相隔的代数就是周期。观测时核对全场的每个活格，回看范围随活格数量调整。","The number in parentheses is the change in population since the previous generation. Compare every live cell, allowing a single translation of the entire pattern. The interval to the most recent full match gives the period. The retained history depends on population size."],
+    follow:["跟随","Follow"],fit:["全景","Fit"],
+    glider:["滑翔机","Glider"],block:["方块","Block"],blinker:["闪烁器","Blinker"],r:["R 五连格","R-pentomino"],
+    acorn:["橡果","Acorn"],beacon:["信标","Beacon"],
+    morePatternsLabel:["更多经典构型","More classic patterns"],
+    lwss:["轻型飞船","Lightweight spaceship"],collision:["双滑翔机碰撞","Glider collision"],
+    pulsar:["脉冲星","Pulsar"],pentadecathlon:["十五项全能","Pentadecathlon"],
+    lattice:["星河花窗","Star lattice"],diehard:["顽强者","Diehard"],"ten-cell":["十格增长","Ten-cell growth"],gosper:["高斯帕滑翔机枪","Gosper glider gun"],
+    one:["单步","Step"],again:["复位","Reset"],overlay:["标出起始位置","Outline initial cells"],
+    ruleText:["恰有 3 个活邻居时诞生。活格有 2 或 3 个活邻居时存活，其余情况变为死格。","A dead cell with 3 live neighbors is born. A live cell survives with 2 or 3. All other cells are dead next generation."],
+    tips:["点格切换死活，编辑后从第 0 代开始。拖动平移，滚轮缩放。聚焦画布后可用方向键选格，回车切换。","Click to toggle a cell and start at generation 0. Drag to pan, scroll to zoom. Focus the grid, use arrows to select and Enter to toggle."],
+    ask:["数量相同，图案就相同吗？","Does equal population mean equal patterns?"],
+    predict:["选闪烁器。先看正中活格，再看它正上方的死格。各有几个活邻居？画下你猜的下一代，再走一步核对。","Choose Blinker. Count the live neighbors of the middle cell and the dead cell above it. Sketch the next generation before stepping."],
+    check:["再走一步。哪一代第一次恢复了全部活格的位置？换成方块，沿用同一个判断标准。","Step again. When do all live cells first return to their starting positions? Apply the same test to Block."],
+    challenge:["挑战 · 让图案自己移动","Challenge · Make a pattern travel"],
+    try:["选滑翔机，记下第 0 代。走四步，比较两次外框左上角。用这个位移逐格平移起点，是否全部重合？据此预测第 40 代。","Record Glider at generation 0. Take four steps and compare the top-left corners of the bounding boxes. Does translating every starting cell by that vector give the exact pattern? Predict generation 40."],
+    infer:["为什么整体平移不会改变邻居数？用这点解释下一组四步。再挪动一个活格，找出原推理中需要重新核验的条件。","Why does translation preserve neighbor counts? Use this to explain the next four steps. Move one cell and identify which premise needs checking again."]
+  };
+  for(const [id,text] of Object.entries(labels))$(id).textContent=t(...text);
+  branchLabels();
+  $("measure-save").title=t("导出当前代及以前的测量记录","Export measurements through this generation");
+  pickCell(picking);
+  refreshBranches();
+  for(const id of ["growthA","growth","gapChange"]){
+    const label=id==="gapChange"?t("差异格数比上一代的变化","Change in different cells since the previous generation"):
+      t("活格数比上一代的变化","Population change since the previous generation");
+    $(id).title=label;
+    $(id).setAttribute("aria-label",label);
+  }
+  $("in").setAttribute("aria-label",t("放大","Zoom in"));$("out").setAttribute("aria-label",t("缩小","Zoom out"));
+  canvas.setAttribute("aria-label",t("生命游戏方格，方向键选格，回车切换","Life grid. Select with arrows and toggle with Enter."));
+  render();
+}
+function compareR(seed){
+  const reference=Life.presets.r;
+  replaceState({version:base.version,seed:reference,step:0},"r",true);
+  restoreExperiment({version:base.version,seed,reference,origin:0,step:0});
+}
+window.occPresets={
+  barrier:startBarrier,ripples:startRipples,travel:startTravel,
+  "r-minus":()=>compareR(Life.presets.r.filter(([x,y])=>x!==0||y!==1)),
+  "r-plus":()=>compareR([...Life.presets.r,[1,-1]])
+};
+$("travel").onclick=startTravel;
+$("barrier").onclick=startBarrier;
+$("ripples").onclick=startRipples;
+for(const [id,seed] of Object.entries(Life.presets)){
+  const load=()=>{
+    if(id==="lattice")$("ghost").checked=false;
+    return writeCells(seed,id,true);
+  };
+  window.occPresets[id]=load;
+  $(id).onclick=load;
+}
+$("one").onclick=()=>$("occ-once").click();
+$("again").onclick=()=>$("occ-reset").click();
+$("fit").onclick=()=>{point=null;center(true);render();};
+$("follow").onclick=()=>{follow=!follow;point=null;if(follow)center(false);render();};
+$("in").onclick=()=>change(occViewport.zoom(frame(),1.5,.15,120));
+$("out").onclick=()=>change(occViewport.zoom(frame(),1/1.5,.15,120));
+$("ghost").onchange=render;
+$("lang").onclick=()=>{en=!en;language();};
+occViewport.bind(canvas,{frame,change,tap:edit,min:.15,max:120,
+  hover(x,y){if(!point||x!==point[0]||y!==point[1]){point=[x,y];render();}},
+  leave(){point=null;render();}
+});
+canvas.onkeydown=event=>{
+  if(event.ctrlKey||event.altKey||event.metaKey)return;
+  const [x,y]=point||[Math.round(cx),Math.round(cy)];
+  if(event.key==="Enter"){event.preventDefault();edit(x,y);return;}
+  const delta={ArrowUp:[0,1],ArrowDown:[0,-1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[event.key];
+  if(!delta)return;
+  event.preventDefault();point=[x+delta[0],y+delta[1]];
+  const {w,h}=frame();
+  if(Math.abs(point[0]-cx)*u>=w/2||Math.abs(point[1]-cy)*u>=h/2){[cx,cy]=point;follow=false;}
+  render();
+};
+new ResizeObserver(()=>{
+  if(follow)center(false);
+  else if(travelView)u=travelScale();
+  render();
+}).observe(canvas);
+language();$("glider").click();
+window.occChallenge={id:"glider",start(step){for(let n=0;n<4;n++)step();}};
+</script>
+<script src="editor-runner.js"></script>
+<script src="life-rules.js"></script>
+<script src="records.js" data-lab="life"></script>
+</html>

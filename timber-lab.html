@@ -1,0 +1,660 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>一块木头，四种纹路 · OCC</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#152c37;--red:#ad3723;--green:#05615e;--soft:#50615e;--edge:#c8c7ba;--sheet:#fffef8}
+body{margin:0;background:#f8f5ec;color:var(--ink);font:16px/1.55 system-ui,"Microsoft YaHei",sans-serif}
+main{max-width:1130px;margin:auto;padding:16px clamp(14px,3.5vw,42px) 32px}
+header,footer,.row,figcaption,.rail label,.reading,nav{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+header,footer,figcaption,.reading,.rail label,.spread{justify-content:space-between}
+header{font:650 13px/1.45 system-ui;letter-spacing:.04em;border-bottom:1px solid var(--ink);padding-bottom:10px}
+a{color:#036176;text-underline-offset:3px}
+header a{color:var(--red);text-decoration:none}
+header a:hover{text-decoration:underline}
+h1,h2,p,figure{margin:0}
+h1{font:700 clamp(31px,4.1vw,49px)/1.18 Georgia,"Songti SC",SimSun,serif;margin:16px 0 8px}
+h2{font-size:1.06rem}
+em{font-style:normal;color:var(--red)}
+.note,figcaption,footer{color:var(--soft);font-size:14px}
+button,input{font:inherit;cursor:pointer;touch-action:manipulation;font-size:14px;color:var(--ink)}
+button,input[type=number]{border:1px solid #97a29b;border-radius:4px;background:transparent;padding:7px 11px;min-height:42px}
+button:hover{border-color:var(--ink);background:#e8e8dc}
+button:disabled{opacity:.5;cursor:default}
+button[aria-pressed=true]{color:white;background:var(--ink);border-color:var(--ink)}
+button.primary{background:var(--red);color:white;border-color:var(--red)}
+:focus-visible{outline:3px solid #157994;outline-offset:3px}
+header button{min-height:36px}
+.lab{display:grid;grid-template-columns:minmax(0,1.62fr) minmax(310px,1fr);align-items:start;gap:clamp(16px,2.2vw,26px);margin:16px 0}
+.views{display:grid;grid-template-columns:minmax(0,3fr) minmax(103px,1fr);gap:12px;align-items:start}
+figure,.mini{border:1px solid var(--edge);background:var(--sheet)}
+figure{padding:9px 11px 11px}
+figcaption{margin-bottom:8px}
+figcaption button{min-height:35px;font-weight:650}
+.window{display:block;position:relative;isolation:isolate}
+canvas{display:block;width:100%;height:auto;aspect-ratio:1}
+#cut{cursor:crosshair;touch-action:manipulation}
+.cross{position:absolute;width:18px;height:18px;transform:translate(-50%,-50%);border:2px solid white;border-radius:50%;box-shadow:0 0 0 1.5px #152c37,inset 0 0 0 1.5px #152c37;pointer-events:none}
+.cross::after{content:"";position:absolute;width:4px;height:4px;left:50%;top:50%;transform:translate(-50%,-50%);border:1px solid #152c37;border-radius:50%;background:white}
+#cutMark{width:25px;height:25px}
+#cutMark::after{height:6px;width:6px}
+.reading{margin-top:9px;font-variant-numeric:tabular-nums;font-size:14px}
+.reading b{color:var(--green);font-size:16px}
+.reading output{font-weight:650}
+.triptych{display:grid;gap:7px}
+.mini{display:block;border-radius:2px;text-align:left;padding:4px 5px 3px;width:100%;line-height:1.4}
+.mini .row{gap:2px;font-size:12px;padding-top:3px}
+.mini[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--ink)}
+.guideline{position:absolute;inset:0;pointer-events:none;width:100%;height:100%}
+.field-note{font-size:13px;margin-top:8px}
+.rail{font-size:14px}
+.rail h2{border-bottom:1px solid var(--ink);padding:0 0 5px}
+.rail label{margin-top:9px}
+.rail output{color:var(--red);font-weight:700;font-variant-numeric:tabular-nums}
+input[type=range]{display:block;width:100%;min-width:0;margin:0;accent-color:var(--green);height:29px}
+input[type=number]{background:var(--sheet);width:7.3em;min-width:0;cursor:text;font-variant-numeric:tabular-nums}
+input:invalid{border-color:var(--red)}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.seed{margin:8px 0;gap:6px}
+.seed label{margin:0}
+.rail .row{gap:6px}
+.readings{margin:12px 0;background:#ece9dd;padding:8px 12px;font-size:14px}
+.readings strong{font:700 20px/1.35 Georgia,serif;color:var(--red);font-variant-numeric:tabular-nums}
+.readings svg{width:100%;height:35px;display:block;margin:4px 0}
+.challenge{background:#f1e9d7;border-left:4px solid var(--red);padding:12px 16px;margin:14px 0}
+.challenge p{margin:6px 0}
+.challenge .row{gap:6px}
+#feedback{font-size:15px;color:#2c4646}
+details,footer{border-top:1px solid var(--edge);padding:13px 0}
+summary{font-weight:650;cursor:pointer}
+details p{margin-top:8px;max-width:86ch}
+.formula{font:17px/1.6 Georgia,serif;overflow-wrap:anywhere}
+footer nav{gap:15px}
+html:lang(en) details [lang="zh-CN"],html:lang(zh) details [lang="en"],[hidden],.paper{display:none!important}
+@media(max-width:920px){
+ .views{grid-template-columns:minmax(0,1fr)}
+ .triptych{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .field-note{font-size:12px}
+ .mini .row{font-size:11px}
+}
+@media(max-width:715px){
+ main{padding-top:12px}
+ header{font-size:12px}
+ .series{display:none}
+ .lab{grid-template-columns:minmax(0,1fr);gap:14px}
+ .views{max-width:450px;margin:auto;gap:8px}
+ figure{padding:7px 9px 9px}
+ .reading{font-size:13px;gap:6px}
+ .reading b{font-size:14px}
+ .rail label{margin-top:6px}
+ .seed label{margin-top:0}
+ input[type=range]{height:35px}
+ .challenge{padding:9px 11px}
+ button{padding:6px 9px}
+ .triptych{gap:5px}
+ .mini{padding:4px}
+}
+@media screen{
+ html.occ-demo main{--edge:var(--desk-line);--ink:var(--desk-text);--red:var(--desk-warm);--soft:var(--desk-dim);--green:var(--desk-accent);--sheet:var(--desk-panel)}
+ html.occ-demo .lab{margin:0;gap:0;align-items:stretch}
+ html.occ-demo .views{gap:8px;padding:8px}
+ html.occ-demo figure,html.occ-demo .mini{background:var(--desk-panel);color:var(--desk-text)}
+ html.occ-demo .mini[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--desk-accent)}
+ html.occ-demo .rail{background:var(--desk-panel);padding:clamp(12px,1.2vw,22px);min-width:0;font-size:clamp(14px,1.1vw,18px)}
+ html.occ-demo .rail h2{border-color:var(--desk-line)}
+ html.occ-demo .rail label{margin-top:clamp(4px,1vh,12px)}
+ html.occ-demo .seed label{margin:0}
+ html.occ-demo .readings{margin:10px 0;background:#203040;font-size:inherit}
+ html.occ-demo #sweepBands{font-variant-numeric:tabular-nums;color:var(--green);font-weight:600}
+ html.occ-demo:not(.occ-focus) #cutPose{display:none}
+ html.occ-demo #cut{touch-action:none}
+ html.occ-demo.occ-focus .rail>:not(.readings),html.occ-demo.occ-focus figcaption,html.occ-demo.occ-fold .rail{display:none}
+}
+@media screen and (min-width:900px){
+ html.occ-demo .lab{height:100%;grid-template-columns:minmax(0,1fr) clamp(345px,30vw,488px)}
+ html.occ-demo .rail{overflow:auto}
+ html.occ-demo .lab>section:first-child{display:grid;place-items:center;min-height:0}
+ html.occ-demo .views{width:100%;grid-template-columns:minmax(0,1fr) clamp(142px,calc((var(--desk-h) - 94px)/3),322px);align-items:center}
+ html.occ-demo .triptych{grid-template-columns:1fr;gap:5px}
+ html.occ-demo .mini{padding:4px 5px 2px}
+ html.occ-demo figure{border:0;background:transparent;padding:0 4px;min-width:0}
+ html.occ-demo figure .window{width:min(100%,calc(var(--desk-h) - 100px));margin:auto}
+ html.occ-demo figcaption,html.occ-demo .reading{max-width:calc(var(--desk-h) - 100px);margin:5px auto}
+ html.occ-demo .reading{gap:5px;font-size:clamp(14px,1.12vw,19px)}
+ html.occ-demo.occ-focus .rail{display:grid;align-items:center;padding:8px}
+ html.occ-demo.occ-focus .lab{grid-template-columns:minmax(0,1fr) clamp(198px,16vw,268px)}
+ html.occ-demo.occ-focus figure .window{width:min(100%,calc(var(--desk-h) - 58px))}
+ html.occ-demo.occ-fold .lab{grid-template-columns:minmax(0,1fr)}
+ html.occ-demo.occ-fold .rail{display:none}
+ html.occ-demo:is(.occ-focus,.occ-fold) .views{max-width:calc(var(--desk-h)*1.36)}
+}
+@media screen and (max-width:899px){
+ html.occ-demo .lab{grid-template-columns:minmax(0,1fr)}
+ html.occ-demo .views{max-width:570px;margin:auto}
+}
+@media print{
+ @page{margin:12mm}
+ body{background:white;font:10pt/1.4 system-ui;print-color-adjust:exact}
+ main{padding:0}
+ h1{font-size:21pt;margin-top:0}
+ header,footer,.rail,.controls,details:not(#teacher){display:none!important}
+ .lab{display:block;margin:8px auto}
+ .views{grid-template-columns:3fr 1fr;max-width:480px;margin:auto}
+ .triptych{grid-template-columns:1fr}
+ .mini,.mini[aria-pressed=true],figcaption button[aria-pressed=true]{color:black;background:white;border:none;box-shadow:none}
+ .paper{display:block!important}
+ .challenge,.views,details{break-inside:avoid}
+ .challenge{margin:8px 0}
+ details{padding:7px 0}
+}
+</style>
+</head>
+<body>
+<main>
+<header><a id="home" href="index.html" data-en="← OCC / Classroom">← OCC　/　回到课堂</a>
+  <span class="series">M03　·　TIMBER</span><button id="lang" lang="en">English</button>
+</header>
+<h1 data-explain><span data-en="One block of wood, ">同一块木头，</span><em data-en="four different patterns?">四种纹路？</em></h1>
+<p class="note" data-explain data-en="Choose a point P in the large cut. Three perpendicular slices pass through it. Do their patterns put P in the same growth band?">在大图上点选 P。三个相互垂直的小切面都穿过 P。纹路不同，P 所在的年轮带会变吗？</p>
+<div class="lab">
+  <section>
+    <div class="views">
+      <figure>
+        <figcaption><button id="viewCut" data-view="cut" data-en="Slice · uv">切片 · uv</button><span id="dimensions"></span><span data-demo-only data-en="Small views · 100 mm">小图边长 100 mm</span></figcaption>
+        <div class="window"><canvas id="cut" width="480" height="480" role="img" aria-describedby="point readout"></canvas><span id="cutMark" class="cross"></span></div>
+        <div class="reading"><b id="point"></b><output id="band"></output></div>
+      </figure>
+      <div class="triptych">
+        <button class="mini" data-view="xy"><span class="window"><canvas id="xy" width="168" height="168"></canvas><span id="xyMark" class="cross"></span></span><span class="row spread"><b>xy</b><span id="xyBand"></span></span></button>
+        <button class="mini" data-view="xz"><span class="window"><canvas id="xz" width="168" height="168"></canvas><span id="xzMark" class="cross"></span></span><span class="row spread"><b>xz</b><span id="xzBand"></span></span></button>
+        <button class="mini" data-view="yz"><span class="window"><canvas id="yz" width="168" height="168"></canvas><svg class="guideline" aria-hidden="true" viewBox="0 0 100 100"><line id="trace" stroke="#fffdf3" stroke-width="1.7" stroke-dasharray="4 2"/></svg><span id="yzMark" class="cross"></span></span><span class="row spread"><b>yz</b><span id="yzBand"></span></span></button>
+      </div>
+    </div>
+    <p class="note field-note" data-explain data-en="Axes point right and up, in that order. The small slices span 100 mm. The dashed line in yz marks the tilt of the cut. Select a view to export it.">各图的两个坐标轴依次向右、向上。小图边长 100 mm，yz 图虚线标出切片方向。点击图名或小图可选作导出对象。</p>
+  </section>
+  <section class="rail">
+    <h2 data-en="Set the cut">调整切面</h2>
+    <label for="angle"><span data-en="Tilt θ from xy">与横切面的夹角 θ</span><output id="angleValue" for="angle"></output></label>
+    <input type="range" id="angle" min="0" max="90" step="1" value="30">
+    <label for="offset"><span data-en="Normal offset h">法向偏移 h</span><output id="offsetValue" for="offset"></output></label>
+    <input type="range" id="offset" min="-30" max="30" step="1" value="8">
+    <div class="pair">
+      <div><label for="u"><span data-en="Probe u">测点 u</span><output id="uValue" for="u"></output></label><input type="range" id="u" min="-40" max="40" step="1" value="12"></div>
+      <div><label for="v"><span data-en="Probe v">测点 v</span><output id="vValue" for="v"></output></label><input type="range" id="v" min="-40" max="40" step="1" value="16"></div>
+    </div>
+    <div class="pair">
+      <div><label for="spacing"><span data-en="Band width w">带宽 w</span><output id="spacingValue" for="spacing"></output></label><input type="range" id="spacing" min="2" max="10" step="1" value="5"></div>
+      <div><label for="bend"><span data-en="Pith bend a">髓心摆幅 a</span><output id="bendValue" for="bend"></output></label><input type="range" id="bend" min="0" max="10" step="1" value="6"></div>
+    </div>
+    <div class="row seed">
+      <label for="seed" data-en="Seed">种子</label><input type="number" id="seed" inputmode="numeric" min="0" max="999999" step="1" value="31415" required>
+      <button id="newSeed" data-en="Next seed">换个种子</button>
+      <button id="reset" data-en="Reset">重置</button>
+    </div>
+    <p id="seedError" class="note" role="alert" hidden data-en="Enter a whole number from 0 to 999999. The last valid seed is still in use.">请输入 0 至 999999 的整数。图中暂用上次有效种子。</p>
+    <div class="readings" id="readout" aria-live="polite">
+      <div id="cutPose" data-demo-only></div>
+      <div class="row spread"><span data-en="Pith distance r">到本层髓心的距离 r</span><strong id="radius"></strong></div>
+      <svg viewBox="0 0 300 32" preserveAspectRatio="none" aria-hidden="true">
+        <rect x="6" y="11" width="288" height="11" fill="#cfb998"/>
+        <path d="M6 6v20M294 6v20" stroke="#152c37" stroke-width="2"/>
+        <path id="meter" d="M-5 0h10l-5 8Z M0 9v19" fill="#ad3723" stroke="#ad3723" stroke-width="2"/>
+      </svg>
+      <div class="row spread"><span id="range"></span><span id="fraction"></span></div>
+      <p id="sweepBands" data-demo-only></p>
+    </div>
+    <div class="row"><button class="primary" id="export"></button><button id="print" data-en="Print teacher copy">打印教师版</button></div>
+    <p class="note" id="status" role="status"></p>
+  </section>
+</div>
+<div id="record"></div>
+<p class="paper" id="settings"></p>
+<section class="challenge" data-explain>
+  <h2 data-en="Predict · Tilt the cut, keep the mark">先猜一猜　斜切时，标记会移到第几带？</h2>
+  <p data-en="Use a straight pith, w = 5 mm and h = 0. At θ = 0°, the mark (u, v) = (0, 24) lies in band 5. Keep those two coordinates and tilt to 60°. Which band now?">直心木，带宽 5 mm，偏移为 0。横切时，切片上 (u, v) = (0, 24) 的点在第 5 带。保持这两个切片坐标，把夹角转到 60°，它会落在哪一带？</p>
+  <div class="row controls">
+    <button id="baseline" data-en="Set up at 0°">摆好横切样例</button>
+    <button data-guess="1" data-en="Band 1">第 1 带</button><button data-guess="3" data-en="Band 3">第 3 带</button><button data-guess="5" data-en="Band 5">第 5 带</button>
+    <button id="check" class="primary" data-en="Test at 60°">转到 60° 核验</button>
+  </div>
+  <p id="feedback" aria-live="polite"></p>
+</section>
+<details data-explain>
+  <summary data-en="01　What exactly are we measuring?">01　量的是哪一种距离？</summary>
+  <p lang="zh-CN">想象一块边长 100 mm 的立方木料，中心是原点，树干大致沿 z 轴。每一层高度 z 都有自己的髓心 C。P 与同层髓心的距离为 r。每隔 w 毫米画一条生长边界，从内往外数。恰在分界线上，归到外侧一带。</p>
+  <p lang="en">Picture a 100 mm cube centred on the origin. The trunk runs roughly along z. Each height has its own pith C. Measure r from P to the pith at that height. Mark boundaries every w millimetres, counting outwards. A point on a boundary belongs to the outer band.</p>
+  <p class="formula">C(z) = (a sin(z/18 + φ), a sin(z/13 + ψ), z)<br>r = √((x − Cₓ)² + (y − Cᵧ)²)　　k = ⌊r / w⌋ + 1</p>
+  <p lang="zh-CN">a 控制两个方向各自的摆幅。种子固定两个初相位 φ、ψ。横切、纵切、斜切都从同一个三维函数取值。小图的白圈以同一个空间点为中心。色深还有模拟纤维的细微起伏，不能单靠颜色判断带号。</p>
+  <p lang="en">The bend a controls the amplitude along each axis. The seed fixes the phases φ and ψ. Every slice samples the same 3D function. The white rings mark one spatial point. Fine variations suggest fibres, so colour alone cannot identify a band.</p>
+</details>
+<details data-explain>
+  <summary data-en="02　Why can the band change when the slice turns?">02　切面转了，为什么带号可能改变？</summary>
+  <p lang="zh-CN">从 xy 平面绕 x 轴旋转 θ，再沿切面的单位法向量移动 h。大图只截取边长 80 mm 的正方形。每个点由两个切片坐标 (u, v) 给出，长度单位都是毫米。</p>
+  <p lang="en">Rotate the xy plane around x by θ, then move it by h along its unit normal. The large view shows an 80 mm square. Each point has slice coordinates (u, v) in millimetres.</p>
+  <p class="formula">P = (u, v cos θ − h sin θ, v sin θ + h cos θ)</p>
+  <p lang="zh-CN">直心且 h = 0 时，边界满足 u² + v² cos² θ = (kw)²。横切可见圆弧，倾斜后可见椭圆弧，转到 90° 时成为平行直线。髓心随高度弯曲时，这个圆柱模型的结论一般不再成立。</p>
+  <p lang="en">With a straight pith and h = 0, boundaries obey u² + v² cos² θ = (kw)². Circles in the cross section become ellipses as the cut tilts, then parallel lines at 90°. A bending pith generally changes these shapes.</p>
+</details>
+<details id="teacher" data-explain>
+  <summary data-en="03　For teachers · A counterexample and a limit">03　教师追问 · 什么不变，什么在变？</summary>
+  <p lang="zh-CN">在基准题里，r 从 24 降到 12，带号从 5 变成 3。改变的是取样位置。固定空间点 P，只把它放到不同切面里观察，带号始终相同。让学生在方格纸上画同心圆，标出 (12, 5)。当 a = 0、w = 5 时，沿 z 移动，r 仍是 13，仍在第 3 带。增大 a 再试。</p>
+  <p lang="en">In the challenge, r falls from 24 to 12 and the band changes from 5 to 3. The sample point moved. Hold a point fixed and compare the slices through it instead. Its band stays the same. On squared paper mark (12, 5) among concentric circles. With a = 0 and w = 5, varying z leaves r = 13 in band 3. Try again with a larger bend.</p>
+  <p lang="zh-CN">这是等宽年轮的数学模型。真实木材会有不均匀生长、缺轮、假轮和节疤。画面带号只表示半径区间，不用来判树龄。导出的 PNG 只含截面纹理，复现时还需要实验参数。</p>
+  <p lang="en">This model assumes equally spaced rings. Real wood can have unequal growth, missing or false rings, and knots. A band index gives a radius interval, not a tree’s age. A PNG contains only the texture. Keep the experiment settings to reproduce it.</p>
+</details>
+<footer><nav><a id="sheet" href="index.html#teach/timber" data-en="Lesson sheet">课堂记录单</a><a id="note" href="index.html#note/timber" data-en="Journal">数学札记</a><a id="concept" href="index.html#concepts/section3d" data-en="Plane sections">三维切面</a></nav>
+<span data-en="Measured locally · mm">本机计算 · 单位 mm</span></footer>
+</main>
+<script id="timber-model">
+"use strict";
+function initialTimber() {
+  return {version:"occ-timber-1", angle:30, offset:8, u:12, v:16, spacing:5, bend:6, seed:31415,
+    view:"cut", guess:null, checked:false};
+}
+
+/** @param {Timber} start */
+function timberSweep(start) {
+  let angleStep=1, offsetStep=1;
+  let {angle,offset}=start;
+  let previous=measurePoint(start).band, low=previous, high=previous,changes=0n;
+  return () => {
+    if (angle+angleStep<0 || angle+angleStep>90) {
+      angleStep=-angleStep;
+      if (Math.abs(offset+offsetStep)>30) offsetStep=-offsetStep;
+      offset+=offsetStep;
+    } else angle+=angleStep;
+    const band=measurePoint({...start,angle,offset}).band;
+    if (band!==previous) changes++;
+    previous=band;
+    low=Math.min(low,band);
+    high=Math.max(high,band);
+    return {angle,offset,low,high,changes};
+  };
+}
+
+const timberChallenge = {angle:60, offset:0, u:0, v:24, spacing:5, bend:0};
+
+/** @param {unknown} input @returns {input is Record<string,unknown>} */
+function timberObject(input) {
+  return input !== null && typeof input === "object" && !Array.isArray(input);
+}
+
+/** @param {unknown} value @param {number} min @param {number} max */
+function timberNumber(value,min,max) {
+  if (typeof value !== "number" || !Number.isInteger(value) || value < min || value > max)
+    throw new RangeError("Invalid timber parameter");
+  return value === 0 ? 0 : value;
+}
+
+/** @param {unknown} value */
+function validateExperiment(value) {
+  const fields = Object.keys(initialTimber());
+  if (!timberObject(value) || Object.keys(value).length !== fields.length ||
+      !fields.every(key => Object.hasOwn(value,key))) throw new Error("Invalid timber record");
+  const {version,view,guess,checked} = value;
+  if (version !== "occ-timber-1" || (view !== "cut" && view !== "xy" && view !== "xz" && view !== "yz") ||
+      (guess !== null && guess !== 1 && guess !== 3 && guess !== 5) || typeof checked !== "boolean" ||
+      (checked && (guess === null || Object.entries(timberChallenge).some(([key,n]) => value[key] !== n))))
+    throw new Error("Invalid timber experiment");
+  return {version, angle:timberNumber(value.angle,0,90), offset:timberNumber(value.offset,-30,30),
+    u:timberNumber(value.u,-40,40), v:timberNumber(value.v,-40,40), spacing:timberNumber(value.spacing,2,10),
+    bend:timberNumber(value.bend,0,10), seed:timberNumber(value.seed,0,999999), view, guess, checked};
+}
+
+/** @typedef {ReturnType<typeof validateExperiment>} Timber */
+/** @param {Timber} state */
+function cutPoint(state,u=state.u,v=state.v) {
+  const radians = state.angle * Math.PI / 180;
+  const cos = state.angle === 90 ? 0 : Math.cos(radians), sin = Math.sin(radians);
+  return {x:u, y:v*cos - state.offset*sin, z:v*sin + state.offset*cos};
+}
+
+/** @param {Timber} state @param {string} view @param {number} s @param {number} t */
+function sectionPoint(state,view,s,t) {
+  if (view === "cut") return cutPoint(state,s,t);
+  const p = cutPoint(state);
+  if (view === "xy") return {x:s, y:t, z:p.z};
+  if (view === "xz") return {x:s, y:p.y, z:t};
+  if (view === "yz") return {x:p.x, y:s, z:t};
+  throw new Error("Unknown section");
+}
+
+/** @param {Timber} state @param {string} view */
+function projectPoint(state,view) {
+  const p = cutPoint(state);
+  if (view === "cut") return [state.u,state.v];
+  if (view === "xy") return [p.x,p.y];
+  if (view === "xz") return [p.x,p.z];
+  if (view === "yz") return [p.y,p.z];
+  throw new Error("Unknown section");
+}
+
+/** @param {Timber} state @param {number} z */
+function pith(state,z) {
+  const phi = 2*Math.PI*(state.seed*0.61803398875 % 1);
+  const psi = 2*Math.PI*(state.seed*0.41421356237 % 1);
+  return {x:state.bend*Math.sin(z/18+phi), y:state.bend*Math.sin(z/13+psi)};
+}
+
+/** @param {number} dx @param {number} dy @param {number} spacing */
+function ringCoordinate(dx,dy,spacing) {
+  const q = Math.sqrt(dx*dx + dy*dy)/spacing;
+  // Rotating a point on a boundary may put it a few ulps inside.
+  const nearest = Math.round(q);
+  return Math.abs(q-nearest) < 1e-12 ? nearest : q;
+}
+
+/** @param {Timber} state @param {ReturnType<typeof cutPoint>} point */
+function measurePoint(state,point=cutPoint(state)) {
+  const center = pith(state,point.z);
+  const q = ringCoordinate(point.x-center.x,point.y-center.y,state.spacing);
+  const index = Math.floor(q);
+  return {radius:q*state.spacing, band:index+1, fraction:q-index};
+}
+
+/** @param {string} view */
+function sectionSpan(view) { return view === "cut" ? 80 : 100; }
+
+/** @param {Timber} state @param {string} view @param {number} size */
+function renderPixels(state,view,size) {
+  const data = new Uint8ClampedArray(size*size*4);
+  const step = sectionSpan(view)/size;
+  const {sin,floor} = Math;
+  let cursor = 0;
+  for (let j=0; j<size; j++) {
+    // Each scanline stays at one height and varies along x, or y in the yz view.
+    const row = sectionPoint(state,view,0,(size/2-j-0.5)*step);
+    const center = pith(state,row.z);
+    for (let i=0; i<size; i++) {
+      const s = (i+0.5-size/2)*step;
+      const dx = (view === "yz" ? row.x : s) - center.x;
+      const dy = (view === "yz" ? s : row.y) - center.y;
+      const q = ringCoordinate(dx,dy,state.spacing);
+      const t = q-floor(q), t4 = t*t*t*t;
+      const fibre = 0.038*sin(2.9*dx+1.6*dy+row.z/16) + 0.023*sin(4.8*dy-1.1*dx+row.z/11);
+      const light = 0.927-0.28*t-0.48*t4*t4+fibre+0.036*sin(5.2*q);
+      data[cursor++] = 75 + 176*light;
+      data[cursor++] = 33 + 167*light;
+      data[cursor++] = 16 + 116*light;
+      data[cursor++] = 255;
+    }
+  }
+  return data;
+}
+</script>
+<script>
+"use strict";
+const byId = id => document.getElementById(id);
+const timberViews = ["cut","xy","xz","yz"];
+const sliders = ["angle","offset","u","v","spacing","bend"];
+const caption = [...document.querySelectorAll("[data-en]")].map(node => [node,node.textContent]);
+const drawn = new Map();
+const fromCover = /^#cut-(0|30|60|90)$/.exec(location.hash || "");
+let current = validateExperiment(fromCover
+  ? {...initialTimber(),...timberChallenge,angle:Number(fromCover[1]),view:"cut"}
+  : initialTimber());
+let english = new URLSearchParams(location.search).get("lang") === "en";
+let frame = 0;
+const say = (zh,en) => english ? en : zh;
+const bandName = (band,translate=say) => translate("第 "+band+" 带","Band "+band);
+const viewName = view => view === "cut" ? "uv" : view;
+const fixed = n => String(Number(n.toFixed(3)));
+const coordinates = p => "P ≈ ("+[p.x,p.y,p.z].map(fixed).join(", ")+") mm";
+
+function radiusLabel(radius,band) {
+  const outer = band*current.spacing;
+  return Number(fixed(radius)) === outer ? "< "+outer+" mm" : "≈ "+fixed(radius)+" mm";
+}
+
+function readExperiment() {
+  return validateExperiment(current);
+}
+
+function setupOnly(input) {
+  return {...validateExperiment(input),guess:null,checked:false};
+}
+
+function readSetup() {
+  if (!byId("seedError").hidden) throw new Error("Invalid seed");
+  return setupOnly(current);
+}
+
+function restoreSetup(input) {
+  restoreExperiment(setupOnly(input));
+}
+
+function restoreExperiment(value) {
+  const next = validateExperiment(value);
+  endSweep();
+  current = next;
+  byId("seed").value = next.seed;
+  byId("seedError").hidden = true;
+  updateTimber();
+}
+
+function experimentEvidence(translate=say) {
+  const {angle,offset,u,v,spacing,bend,seed,view} = current;
+  const {radius,band} = measurePoint(current);
+  return [viewName(view), "θ="+angle+"°", "h="+offset+" mm", "w="+spacing+" mm", "a="+bend+" mm",
+    translate("种子 ","Seed ")+seed, "(u, v) = ("+u+", "+v+") mm", coordinates(cutPoint(current)),
+    "r "+radiusLabel(radius,band), bandName(band,translate)].join(" · ");
+}
+
+function paint(canvas,state,view) {
+  const ctx = canvas.getContext("2d",{alpha:false});
+  const image = ctx.createImageData(canvas.width,canvas.height);
+  image.data.set(renderPixels(state,view,canvas.width));
+  ctx.putImageData(image,0,0);
+}
+
+function drawTimber() {
+  frame = 0;
+  const point = cutPoint(current);
+  const planes = {cut:[current.angle,current.offset], xy:point.z, xz:point.y, yz:point.x};
+  for (const view of timberViews) {
+    const key = [current.seed,current.bend,current.spacing,planes[view]].join("/");
+    if (drawn.get(view) === key) continue;
+    paint(byId(view),current,view);
+    drawn.set(view,key);
+  }
+}
+
+function updateMarkers() {
+  for (const view of timberViews) {
+    const [s,t] = projectPoint(current,view), span = sectionSpan(view);
+    const mark = byId(view+"Mark");
+    mark.style.left = 100*(0.5+s/span)+"%";
+    mark.style.top = 100*(0.5-t/span)+"%";
+    const reading = measurePoint(current,sectionPoint(current,view,s,t));
+    const label = bandName(reading.band);
+    byId(view === "cut" ? "band" : view+"Band").textContent = label;
+    byId(view).setAttribute("aria-label",viewName(view)+" · "+label);
+  }
+  for (const [i,v] of [[1,-40],[2,40]]) {
+    const p = cutPoint(current,current.u,v);
+    byId("trace").setAttribute("x"+i,50+p.y);
+    byId("trace").setAttribute("y"+i,50-p.z);
+  }
+}
+
+function updateChallenge() {
+  for (const node of document.querySelectorAll("[data-guess]"))
+    node.setAttribute("aria-pressed",Number(node.dataset.guess) === current.guess);
+  byId("check").disabled = current.guess === null;
+  const feedback = byId("feedback");
+  if (!current.checked) {
+    feedback.textContent = current.guess === null
+      ? say("先选一个带号，再点击核验。","Choose a band first, then test your prediction.")
+      : say("你的预测为","You predicted ")+bandName(current.guess)+say("。请核验。",". Test it now.");
+    return;
+  }
+  const result = measurePoint(current);
+  feedback.textContent = (current.guess === result.band
+    ? say("预测吻合。","Your prediction matches. ")
+    : say("再看看 y 坐标。","Look again at the y coordinate. "))+
+    say("y = 24 cos 60° = 12，r = 12 mm，落在第 3 带。切片坐标没变，空间位置变了。",
+        "y = 24 cos 60° = 12. Now r = 12 mm, in band 3. The slice coordinates stayed fixed while the point moved in space.");
+}
+
+function updateTimber() {
+  for (const id of sliders) {
+    byId(id).value = current[id];
+    byId(id+"Value").textContent = current[id]+(id === "angle" ? "°" : " mm");
+  }
+  for (const node of document.querySelectorAll("[data-view]"))
+    node.setAttribute("aria-pressed",node.dataset.view === current.view);
+  byId("dimensions").textContent = current.angle+"° · 80 × 80 mm";
+  byId("cutPose").textContent = "θ = "+current.angle+"° · h = "+current.offset+" mm";
+  byId("point").textContent = coordinates(cutPoint(current));
+  const {radius,band,fraction} = measurePoint(current);
+  byId("radius").textContent = radiusLabel(radius,band);
+  byId("range").textContent = (band-1)*current.spacing+" ≤ r < "+band*current.spacing+" mm";
+  byId("fraction").textContent = say("带内 ","Into band ")+Math.floor(fraction*100+1e-10)+"%";
+  byId("sweepBands").textContent = sweepReading
+    ? say("带号范围 ","Band range ")+sweepReading.low+"–"+sweepReading.high+say(" · 带号变化 "," · Band changes ")+sweepReading.changes
+    : "";
+  byId("meter").setAttribute("transform","translate("+(6+288*fraction)+" 1)");
+  byId("export").textContent = say("导出 ","Export ")+viewName(current.view)+" PNG";
+  byId("settings").textContent = experimentEvidence();
+  byId("status").textContent = "";
+  updateMarkers();
+  updateChallenge();
+  if (!frame) frame = requestAnimationFrame(drawTimber);
+}
+
+function languageTimber() {
+  document.documentElement.lang = say("zh-CN","en");
+  document.title = say("一块木头，四种纹路 · OCC","One block of wood, four patterns · OCC");
+  byId("lang").textContent = say("English","中文");
+  byId("lang").lang = say("en","zh-CN");
+  for (const [node,zh] of caption) node.textContent = say(zh,node.dataset.en);
+  const root = "index.html"+say("","?lang=en");
+  byId("home").href = root;
+  byId("sheet").href = root+"#teach/timber";
+  byId("note").href = root+"#note/timber";
+  byId("concept").href = root+"#concepts/section3d";
+  updateTimber();
+}
+
+function adjust(values) {
+  endSweep();
+  current = validateExperiment({...current,...values,checked:false,guess:null});
+  updateTimber();
+}
+
+byId("lang").onclick = () => {
+  english = !english;
+  languageTimber();
+};
+for (const id of sliders) {
+  const control = byId(id);
+  control.oninput = () => adjust({[id]:control.valueAsNumber});
+}
+byId("seed").oninput = event => {
+  const input = event.target;
+  endSweep();
+  byId("sweepBands").textContent = "";
+  byId("seedError").hidden = input.validity.valid;
+  if (input.validity.valid) adjust({seed:input.valueAsNumber});
+};
+byId("newSeed").onclick = () => restoreExperiment({...current,seed:(current.seed+1)%1000000});
+byId("reset").onclick = () => restoreExperiment(initialTimber());
+function placeProbe(event) {
+  const rect = event.currentTarget.getBoundingClientRect();
+  const toMark = ratio => Math.min(40,Math.max(-40,Math.round(80*(ratio-0.5))));
+  const u=toMark((event.clientX-rect.left)/rect.width);
+  const v=toMark(1-(event.clientY-rect.top)/rect.height);
+  if(u!==current.u||v!==current.v||current.view!=="cut")adjust({u,v,view:"cut"});
+}
+const cut=byId("cut");
+let probePointer=null;
+cut.onclick = event => {
+  if(!document.documentElement.classList.contains("occ-demo"))placeProbe(event);
+};
+cut.onpointerdown = event => {
+  if(!event.isPrimary||event.button!==0||!document.documentElement.classList.contains("occ-demo"))return;
+  cut.setPointerCapture(event.pointerId);
+  probePointer=event.pointerId;
+  placeProbe(event);
+};
+cut.onpointermove = event => {
+  if(probePointer===event.pointerId)placeProbe(event);
+};
+cut.onpointerup=cut.onpointercancel=cut.onlostpointercapture=event=>{
+  if(probePointer===event.pointerId)probePointer=null;
+};
+for (const node of document.querySelectorAll("[data-view]")) {
+  node.onclick = () => {
+    current = validateExperiment({...current,view:node.dataset.view});
+    updateTimber();
+  };
+}
+byId("baseline").onclick = () => restoreExperiment({...initialTimber(),...timberChallenge,
+  angle:0,seed:current.seed});
+for (const node of document.querySelectorAll("[data-guess]")) {
+  node.onclick = () => {
+    endSweep();
+    current = validateExperiment({...current,guess:Number(node.dataset.guess),checked:false});
+    updateTimber();
+  };
+}
+byId("check").onclick = () => {
+  if (current.guess !== null) restoreExperiment({...current,...timberChallenge,checked:true,view:"cut"});
+};
+byId("export").onclick = () => {
+  const state = readExperiment();
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = 1200;
+  paint(canvas,state,state.view);
+  canvas.toBlob(blob => {
+    if (!blob) {
+      byId("status").textContent = say("导出失败，请重试。","Export failed. Try again.");
+      return;
+    }
+    const name = "occ-timber-"+viewName(state.view)+"-"+state.seed+".png";
+    experimentLog.download(blob,name);
+    byId("status").textContent = say("已请求下载 ","Download requested for ")+name;
+  },"image/png");
+};
+let teacherOpen = false;
+byId("print").onclick = () => window.print();
+window.addEventListener("beforeprint",() => {
+  teacherOpen = byId("teacher").open;
+  byId("teacher").open = true;
+  if (frame) {
+    cancelAnimationFrame(frame);
+    drawTimber();
+  }
+});
+window.addEventListener("afterprint",() => { byId("teacher").open = teacherOpen; });
+let sweepStart, nextSlice, sweepReading;
+function endSweep() {
+  if (!sweepStart) return;
+  sweepStart=nextSlice=sweepReading=null;
+  window.occStream.invalidate?.();
+}
+window.occStream={
+  label:["连续扫切面","Sweep cuts"], delay:165,
+  start(){
+    if (byId("seedError").hidden===false) return false;
+    sweepStart=readExperiment();
+    nextSlice=timberSweep(sweepStart);
+  },
+  step(){
+    sweepReading=nextSlice();
+    const {angle,offset}=sweepReading;
+    current=validateExperiment({...current,angle,offset,guess:null,checked:false});
+    updateTimber();
+  },
+  reset(){restoreExperiment(sweepStart)}
+};
+byId("seed").value = current.seed;
+languageTimber();
+window.occNotebook={readExperiment,restoreExperiment,experimentEvidence,validateExperiment};
+</script>
+<script src="records.js" data-lab="timber"></script>
+</body>
+</html>

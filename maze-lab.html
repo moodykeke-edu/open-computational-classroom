@@ -1,0 +1,838 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>哪一站更近？ · OCC</title>
+<style>
+*{box-sizing:border-box}
+body{--ink:#152c37;--red:#ad3723;--teal:#056869;--edge:#c8c7ba;--soft:#506061;margin:0;background:#f8f5ec;color:var(--ink);font:16px/1.55 system-ui,"Microsoft YaHei",sans-serif}
+main{max-width:1080px;margin:auto;padding:18px clamp(14px,4vw,42px) 32px}
+h1,h2,h3,p,figure{margin:0}
+header,nav,.row,.spread,figcaption,footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header,figcaption,.spread,footer{justify-content:space-between}
+header{border-bottom:1px solid var(--ink);padding-bottom:10px;font-size:13px;letter-spacing:.04em}
+header a{font-weight:700;color:var(--red);text-decoration:none}
+header a:hover{text-decoration:underline}
+header button{min-height:34px;padding:4px 11px}
+nav{margin-top:14px}
+nav button{font-weight:650}
+h1{font:700 clamp(32px,4.2vw,50px)/1.16 Georgia,"Songti SC",SimSun,serif;letter-spacing:.015em;margin:16px 0 7px}
+em{color:var(--red);font-style:normal}
+h2,h3{font-size:1.1rem}
+button{font:inherit;font-size:14px;background:transparent;color:var(--ink);border:1px solid #98a39d;border-radius:4px;padding:7px 12px;min-height:42px;cursor:pointer}
+button:hover{border-color:var(--ink);background:#e6e7df}
+button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:white}
+button.primary{background:var(--red);color:white;border-color:var(--red);font-weight:650}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #157994;outline-offset:3px}
+button,input{touch-action:manipulation}
+label{cursor:pointer;font-size:14px}
+input{accent-color:var(--red);cursor:pointer}
+input[type=checkbox]{width:17px;height:17px;margin:0 5px 0 0;vertical-align:-3px}
+.hint,.legend,footer,.trace{color:var(--soft);font-size:14px}
+.arena{display:grid;grid-template-columns:minmax(0,45fr) minmax(0,55fr);gap:clamp(16px,3vw,38px);margin:16px 0}
+figure{background:#fffef8;border:1px solid var(--edge);min-width:0;align-self:start}
+figcaption,.trace{padding:8px 14px;line-height:1.5;border-bottom:1px solid var(--edge);font-size:15px}
+figcaption span{color:var(--red);font-variant-numeric:tabular-nums}
+.board{position:relative;max-width:404px;margin:auto}
+svg{width:100%;display:block}
+.cells{position:absolute;display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(5,1fr);inset:2.94% 4.41% 8.82% 7.35%}
+.cells button{min-height:0;min-width:0;border:none;padding:0;border-radius:50%;background:none}
+.cells button:hover:enabled,.cells button:focus-visible{box-shadow:inset 0 0 0 2px #ad3723;background:#ad372315;outline-offset:-3px}
+.legend,.trace{padding:8px 13px;border-top:1px solid var(--edge);border-bottom:none}
+.legend{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.mark{font-size:16px;font-weight:800}
+.a{color:var(--teal)}
+.b{color:var(--red)}
+.panel{min-width:0}
+.panel h2{margin-bottom:8px}
+.panel .hint{margin:9px 0 11px}
+.rule{border-top:1px solid var(--edge);padding-top:12px;margin-top:10px}
+.answer{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0 8px}
+.value{padding:8px 11px;background:#e1eee7;border-top:2px solid var(--teal);font-size:14px}
+.value.b{border-color:var(--red);background:#f4e5da}
+.value strong{display:block;font:700 32px/1.4 Georgia,serif}
+.prompt{padding:10px 14px;border-left:4px solid var(--red);background:#f1e9d7;margin:10px 0;font-size:15px}
+#comparison .arena{grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+#comparison .board{max-width:308px}
+#comparison .trace{min-height:75px}
+.trace b{color:var(--ink);display:block}
+.trace span{font-size:13px;overflow-wrap:anywhere}
+.trace{font-variant-numeric:tabular-nums}
+.controls{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.controls input{flex:1;min-width:130px;height:26px;margin:0}
+output{font-variant-numeric:tabular-nums}
+details,footer{border-top:1px solid var(--edge);padding:13px 0}
+details p{margin:9px 0 0}
+summary{cursor:pointer;font-weight:650}
+footer{font-size:13px}
+[hidden],.paper{display:none!important}
+@media(max-width:760px){
+ main{padding-top:12px}
+ .arena{grid-template-columns:1fr;gap:14px;margin:12px 0}
+ #comparison .arena{gap:7px}
+ .board{max-width:330px}
+ .row,nav{gap:6px}
+ button{padding:7px 10px}
+ h1{margin-top:12px}
+ figcaption,.legend,.trace{font-size:13px;padding:6px 9px}
+ #comparison figcaption{display:grid;gap:0}
+ #comparison .trace{font-size:13px;min-height:95px}
+ #comparison .trace span{font-size:12px}
+ .legend{gap:8px}
+ header{font-size:12px}
+ nav button{flex:1;padding:7px 4px;font-size:13px}
+ .controls input{flex-basis:100%;order:3}
+ #maps{display:grid;grid-template-columns:repeat(2,1fr)}
+ #maps button{padding:5px 2px}
+}
+@media(max-width:360px){#comparison .arena{grid-template-columns:1fr}#comparison figcaption{display:flex}#comparison .trace{min-height:0}}
+@media screen{
+ html.occ-demo main{--ink:var(--desk-text);--soft:var(--desk-dim);--teal:var(--desk-accent);--red:var(--desk-warm);--edge:var(--desk-line)}
+ html.occ-demo nav{margin:0;padding:8px 14px;border-bottom:1px solid var(--edge)}
+ html.occ-demo #wallStream:not(:empty){margin-left:auto;color:var(--teal);font-weight:600;overflow-wrap:anywhere}
+ html.occ-demo #wallStream:empty{display:none}
+ html.occ-demo #distance>p[data-demo-only]{text-align:center;color:var(--soft);padding-top:6px}
+ html.occ-demo figure,html.occ-demo .panel{background:var(--desk-panel);border:1px solid var(--edge);border-radius:8px}
+ html.occ-demo .panel{padding:clamp(12px,1.5vw,24px)}
+ html.occ-demo .board{background:#f8fafb;border-radius:6px}
+ html.occ-demo #cells button{background:transparent;border:0;border-radius:50%;min-width:0;min-height:0;padding:0}
+ html.occ-demo #cells button:is(:hover,:focus-visible):enabled{box-shadow:inset 0 0 0 3px #ad3723;background:#ad372315;outline:none}
+ html.occ-demo #play{background:#163c40;border-color:#3c8c80;color:var(--desk-accent)}
+ html.occ-demo .legend,html.occ-demo figcaption{padding:7px 14px;font-size:clamp(14px,1.1vw,17px)}
+ html.occ-demo .value{background:var(--desk-bg);padding:10px 14px;border-radius:4px}
+ html.occ-demo .value strong{font:700 clamp(25px,2.6vw,42px)/1.4 system-ui;font-variant-numeric:tabular-nums}
+ html.occ-demo #verdict:not(:empty){display:block;color:var(--ink);font-size:clamp(18px,1.5vw,24px);font-weight:700}
+ html.occ-demo #difference{color:var(--soft);font-size:clamp(15px,1.15vw,19px)}
+ html.occ-demo .measure{justify-content:space-between;border-top:1px solid var(--edge);padding-top:12px}
+ html.occ-demo #comparison>.row,html.occ-demo #comparison>.controls{margin:0!important;padding:6px 12px}
+ html.occ-demo #comparison>p[data-demo-only]{text-align:center;padding-bottom:7px}
+ html.occ-demo #order{color:var(--teal);white-space:nowrap}
+ html.occ-demo #count{white-space:nowrap;font-weight:600}
+ html.occ-demo #play{min-width:6.6em}
+ html.occ-demo #comparison .trace{min-height:0;max-height:5.5em;overflow:auto;padding:7px 14px}
+ html.occ-demo .trace b{display:inline;margin-right:10px;color:var(--teal)}
+ html.occ-demo .trace span{font-size:14px}
+ html.occ-demo.occ-focus nav button,html.occ-demo.occ-focus nav:has(#wallStream:empty),
+ html.occ-demo.occ-focus #distance>p,html.occ-demo.occ-focus .panel>:not(.answer,#verdict,#difference),
+ html.occ-demo.occ-focus #comparison>.row,html.occ-demo.occ-focus #comparison>p{display:none!important}
+ html.occ-demo.occ-focus #wallStream{margin:auto}
+ html.occ-demo.occ-focus .answer{grid-template-columns:1fr}
+}
+@media screen and (min-width:900px){
+ html.occ-demo main{display:flex;flex-direction:column}
+ html.occ-demo main>section:not([hidden],.paper){flex:1;min-height:0;display:flex;flex-direction:column}
+ html.occ-demo #distance .arena,html.occ-demo #comparison .arena{flex:1;min-height:0;margin:0;padding:8px 14px 10px;gap:12px}
+ html.occ-demo #distance .arena{grid-template-columns:minmax(0,1fr) clamp(390px,36vw,590px)}
+ html.occ-demo .arena figure{display:grid;grid-template-rows:auto minmax(0,1fr) auto;align-self:stretch;min-height:0}
+ html.occ-demo .surface{container-type:size;display:grid;place-items:center;margin:8px}
+ html.occ-demo .surface .board,html.occ-demo #comparison .board{width:min(100cqw,100cqh);max-width:none;margin:0}
+ html.occ-demo .panel{display:flex;flex-direction:column;gap:clamp(9px,1.5vh,22px);min-height:0;overflow:auto}
+ html.occ-demo .panel .hint,html.occ-demo .panel .answer{margin:0}
+ html.occ-demo #maps{display:grid;grid-template-columns:1fr 1fr}
+ html.occ-demo .panel .answer{margin-top:auto}
+ html.occ-demo.occ-focus .panel .answer{margin-top:0}
+ html.occ-demo .panel .measure{margin-top:auto;order:1}
+ html.occ-demo #sameMap{order:2}
+ html.occ-demo.occ-focus #distance .arena{grid-template-columns:minmax(0,1fr) clamp(210px,20vw,370px)}
+ html.occ-demo.occ-focus .panel{justify-content:center}
+ html.occ-demo.occ-focus #comparison>.controls{grid-column:1/-1}
+}
+@media screen and (min-width:1220px){
+ html.occ-demo main>#comparison:not([hidden]){display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto}
+ html.occ-demo #comparison .arena,html.occ-demo #comparison>p{grid-column:1/-1}
+ html.occ-demo.occ-focus main>#comparison:not([hidden]){grid-template-rows:auto minmax(0,1fr)}
+}
+@media screen and (min-width:900px) and (max-height:785px){
+ html.occ-demo .panel{padding:12px;gap:8px}
+ html.occ-demo .panel .row{gap:6px}
+ html.occ-demo .panel .value{padding:6px 12px}
+ html.occ-demo .panel button{min-height:38px;padding:6px 9px}
+}
+@media screen and (max-width:899px){
+ html.occ-demo .arena{margin-inline:10px}
+ html.occ-demo .surface{padding:6px}
+}
+@media print{
+ @page{margin:12mm}
+ body{background:white;font-size:11pt;print-color-adjust:exact}
+ main{max-width:none;padding:0}
+ nav,button,.cells,details,footer,input,label,.controls,.no-print{display:none!important}
+ .paper{display:block!important}
+ h1{font-size:24pt}
+ .arena{display:grid;grid-template-columns:1fr 1fr;gap:12px;break-inside:avoid}
+ .board{max-width:280px}
+ .panel h2{margin-top:6px}
+ .paper p{border-bottom:1px solid #999;padding:6px 0 32px}
+ .paper h3{margin-top:15px}
+ #comparison figcaption{display:flex}
+}
+</style>
+<main>
+<header><a href="index.html" id="home" data-en="← OCC / Classroom">← OCC　/　开放计算思维课堂</a>
+  <div class="row"><span data-en="DISTANCE &amp; SEARCH">距离与搜索</span><button id="lang" lang="en">English</button></div>
+</header>
+<nav><button id="distanceTab" data-en="01　Which station?">01　哪一站更近</button><button id="searchTab" data-en="02　Which path?">02　走通就是最短吗</button>
+  <output id="wallStream" data-demo-only></output></nav>
+<section id="distance">
+  <h1 data-explain><span data-en="Same stations. ">地点没动，</span><em data-en="Same winner?">谁更近？</em></h1>
+  <p class="hint" data-explain data-en="Start at P (1, 4). The stations are A (0, 0) and B (4, 2). Each grid interval is one unit.">从 P (1, 4) 出发，去 A (0, 0) 或 B (4, 2)。相邻格点间距为 1。</p>
+  <p data-demo-only data-en="Start P (1, 4)　·　A (0, 0)　·　B (4, 2)　·　Unit grid">起点 P (1, 4)　·　A (0, 0)　·　B (4, 2)　·　格距 1</p>
+  <div class="arena">
+    <figure>
+      <figcaption><b id="ruleName"></b><span id="wallCount"></span></figcaption>
+      <div class="surface"><div class="board"><div id="map"></div><div id="cells" class="cells" role="group"></div></div></div>
+      <div class="legend"><span class="mark a">● A</span><span class="mark b">◆ B</span><span data-en="× Blocked">× 禁行</span><span id="shadeLegend"></span></div>
+    </figure>
+    <div class="panel">
+      <h2 data-explain data-en="Choose a rule">选一种走法</h2>
+      <div class="row" id="maps">
+        <button data-map="line" data-en="① Straight">① 直线</button><button data-map="grid" data-en="② Grid">② 无墙格路</button>
+        <button data-map="left" data-en="③ Left gap">③ 左缺口</button><button data-map="right" data-en="④ Right gap">④ 右缺口</button>
+      </div>
+      <p class="hint no-print" id="instruction"></p>
+      <h2 class="rule" data-explain data-en="Predict before measuring">先猜，再量</h2>
+      <div class="row" data-explain>
+        <button data-guess="A" data-en="A closer">A 近</button><button data-guess="tie" data-en="Tie">一样近</button>
+        <button data-guess="B" data-en="B closer">B 近</button><button data-guess="none" data-en="Neither reachable">都走不到</button>
+      </div>
+      <div class="answer">
+        <div class="value a"><span data-en="P to A">P 到 A</span><strong id="va">?</strong></div>
+        <div class="value b"><span data-en="P to B">P 到 B</span><strong id="vb">?</strong></div>
+      </div>
+      <div class="row measure"><button class="primary" id="reveal" data-explain></button><button id="reset" data-en="Reset map">重置地图</button>
+        <label><input type="checkbox" id="shade"><span data-en="Colour by nearest">最近站着色</span></label>
+      </div>
+      <p class="prompt" id="why" data-explain aria-live="polite"></p>
+      <output id="verdict" data-demo-only></output>
+      <output id="difference" data-demo-only></output>
+      <button id="sameMap" data-en="Follow the search to B →">沿这张图寻找 B →</button>
+    </div>
+  </div>
+</section>
+<section id="comparison" hidden>
+  <h1 data-explain><span data-en="First to arrive. ">走通了，</span><em data-en="Shortest path?">就是最短吗？</em></h1>
+  <p class="hint" data-explain data-en="Start at P. BFS stops when B leaves the queue. DFS stops when B enters the stack. Each move costs one. You may pass through A.">从 P 出发，广搜在 B 出队时停，深搜在 B 入栈时停。每步代价为 1，允许经过 A。</p>
+  <div class="row" style="margin-top:10px">
+    <b id="searchMap"></b>
+    <button data-map="ring" data-en="Ring">有环反例</button><button data-map="sealed" data-en="Sealed">封死缺口</button>
+    <button id="edit" data-en="Edit this map">回到地图改墙</button>
+    <label><input type="checkbox" id="east"><span data-en="Right first">优先向右</span></label>
+    <span class="hint" id="order"></span>
+  </div>
+  <div class="controls" style="margin-top:10px">
+    <div class="row"><button id="start" data-en="Reset">起点</button><button id="prev" data-en="Back">退一步</button>
+      <button id="play" class="primary"></button><button id="next" data-en="Step →">走一步 →</button><button id="end" data-en="Finish">走到底</button></div>
+    <input type="range" id="tick" min="0" value="0"><output id="count" for="tick"></output>
+  </div>
+  <div class="arena">
+    <figure>
+      <figcaption><b data-en="BFS · Queue">广搜 · 队列</b><span id="bMetric"></span></figcaption>
+      <div class="surface"><div class="board" id="breadth"></div></div>
+      <div class="trace" id="bTrace" aria-live="polite"></div>
+    </figure>
+    <figure>
+      <figcaption><b data-en="DFS · Stack">深搜 · 栈</b><span id="dMetric"></span></figcaption>
+      <div class="surface"><div class="board" id="depth"></div></div>
+      <div class="trace" id="dTrace" aria-live="polite"></div>
+    </figure>
+  </div>
+  <p class="hint" data-demo-only data-en="P → B · Unit cost · Gold rings mark the queue or stack · Red lines show the current paths">P → B · 每步代价 1 · 金圈为队列或栈中的点 · 红线为当前路径</p>
+  <p class="hint" data-explain data-en="Each tick, BFS dequeues a point and DFS pushes or pops one. Numbers show depth from P. Gold rings mark points in the queue or stack. The red line traces the current path.">每拍广搜出队一个点，深搜入栈或回退一次。数字是沿搜索树从 P 出发的步数，金圈表示队列或栈中的点，红线是当前路径。</p>
+  <p class="prompt" id="conclusion" data-explain aria-live="polite"></p>
+</section>
+<details data-explain>
+  <summary data-en="Try it on a new map">换一张图，检验你的解释</summary>
+  <p data-en="Move the only gap from (0, 3) to (4, 3). Predict both distances before checking. Then build a map where only B can be reached. What is the fewest points you need to block?">把唯一缺口从 (0, 3) 移到 (4, 3)，先写出两段距离，再验证。接着设计一张只能到 B 的地图。最少封几个点就够了？</p>
+  <p data-en="On the ring, mark both routes to B. Predict what changes when the first direction changes. Exchange maps and explain why a search must stop even if B is cut off.">在环上标出两条到 B 的路。先猜改变优先方向有什么影响，再交换地图，解释 B 被隔开时搜索为何一定会停。</p>
+</details>
+<details data-explain>
+  <summary data-en="Teacher prompts and a paper version">教师追问与纸笔活动</summary>
+  <p data-en="Does a seven-step route rule out six steps? For the left gap, every path to B must first reach (0, 3). Prove a lower bound for each leg. Do the same with the gap on the right.">画出 7 步路线，能排除 6 步吗？左缺口图中，前往 B 必须经过 (0, 3)。先给每一段找下界，再画一条恰好达到下界的路线。换到右缺口再试。</p>
+  <p data-en="Make a queue of paper slips for BFS. Mark a point when it joins the queue. Remove the oldest slip and add its unseen neighbours. Why do all points at distance d leave before those at d + 1? This argument needs equal step costs.">广搜用纸条排队，入队时做记号。每次取队首，把未发现的邻点放到队尾。为什么距离为 d 的点会先于距离为 d + 1 的点出队？如果每步代价不同呢？</p>
+  <p data-en="For DFS, stack the slips. Add the first unseen neighbour of the top point. When there is none, remove the top slip. Keep the visited marks. Which route survives on the stack? Compare the number of operations with the length of that route.">深搜把纸条叠起来。只看最上面的点，把它第一个未访问邻点压上去。无路可走就移走顶层，仍保留访问记号。找到 B 时栈中留下哪条路？操作次数和路线长度有何不同？</p>
+  <p data-en="Drawing walls creates a maze. Searching solves the maze you drew. A tree has one simple path between two connected points. Why do we need a cycle to get two different simple paths?">画墙决定迷宫，搜索求解已有迷宫。在树上，两点间只有一条简单路径。要让两条不重复经过格点的路线长度不同，为什么图中必须有环？</p>
+</details>
+<section class="paper">
+  <h3 data-en="My evidence">我的证据</h3>
+  <p id="paperState"></p>
+  <p data-en="Draw or list a path. Why can no shorter path work?">画出或写出一条路线。如何排除更短的走法？</p>
+  <p data-en="Change just one condition. My prediction and what happened">只改一个条件。我的预测与实际结果</p>
+</section>
+<footer><div class="row"><button id="print" data-en="Print">打印记录</button><button id="save" data-en="Save record">保存记录</button><button id="load" data-en="Open record">打开记录</button>
+  <input hidden type="file" id="file" accept=".json,application/json"></div>
+  <span id="notice" role="status" data-en="Works offline. Records stay on this device.">离线可用。记录只保存在本机。</span>
+</footer>
+</main>
+<script id="maze-model">
+"use strict";
+const Maze = (() => {
+  const P=21, A=0, B=14;
+  const ids=Array.from({length:25},(_,i)=>i);
+  const labels={[P]:'P',[A]:'A',[B]:'B'};
+  const maps={
+    line:[], grid:[], left:[16,17,18,19], right:[15,16,17,18],
+    ring:[6,7,8,11,12,13,16,17,18], sealed:[15,16,17,18,19]
+  };
+  /** @param {string} hash @param {string|null} lesson */
+  function entry(hash,lesson=null) {
+    const east=hash==='#trial-right';
+    const direct=lesson==='2'||hash==='#trial-left'||east;
+    return {
+      version:'occ-maze-1',lesson:direct?'search':'distance',map:direct?'ring':'line',
+      walls:direct?maps.ring.slice():[],east,guess:null,revealed:false,shade:false,tick:0
+    };
+  }
+  /** @param {number} i */
+  const x=i=>i%5;
+  /** @param {number} i */
+  const y=i=>Math.floor(i/5);
+  /** @param {number} i */
+  const coord=i=>'('+x(i)+', '+y(i)+')';
+  /** @param {number} p @param {number} q */
+  const squared=(p,q)=>(x(p)-x(q))**2+(y(p)-y(q))**2;
+  /** @param {number} a @param {number} b */
+  const winner=(a,b)=>a===b?(a===Infinity?'none':'tie'):a<b?'A':'B';
+  /** @param {number} i @param {ReadonlySet<number>} walls */
+  function neighbors(i,walls,east=false) {
+    const west=x(i)>0?i-1:-1, right=x(i)<4?i+1:-1;
+    return [east?right:west,i-5,east?west:right,i+5].filter(j=>j>=0&&j<25&&!walls.has(j));
+  }
+  /** @param {ReadonlyMap<number,number>} parent @param {number} i */
+  function pathTo(parent,i) {
+    const path=[];
+    /** @type {number|undefined} */
+    let j=i;
+    while(j!==undefined) {
+      path.push(j);
+      j=parent.get(j);
+    }
+    return path.reverse();
+  }
+  /** @typedef {{action:'ready'|'visit'|'found'|'back'|'blocked', i?:number, front:number[], depth:Map<number,number>, path:number[]}} SearchFrame */
+  /** @param {ReadonlySet<number>} walls @param {number|null} target */
+  function breadth(walls,east=false,start=P,target=B) {
+    const queue=[start],depth=new Map([[start,0]]);
+    /** @type {Map<number,number>} */
+    const parent=new Map();
+    /** @type {SearchFrame[]} */
+    const frames=[];
+    if(target!==null) frames.push({action:'ready',front:[start],depth:new Map(depth),path:[]});
+    while(true) {
+      const i=queue.shift();
+      if(i===undefined) break;
+      if(i!==target) {
+        const distance=depth.get(i);
+        if(distance===undefined) throw Error('Missing distance for queued point');
+        for(const j of neighbors(i,walls,east)) {
+          if(depth.has(j)) continue;
+          depth.set(j,distance+1);
+          parent.set(j,i);
+          queue.push(j);
+        }
+      }
+      if(target===null) continue;
+      const action=i===target?'found':queue.length?'visit':'blocked';
+      frames.push({action,i,front:queue.slice(),depth:new Map(depth),path:action==='blocked'?[]:pathTo(parent,i)});
+      if(i===target) break;
+    }
+    return {frames,depth,parent};
+  }
+  /** @param {ReadonlySet<number>} walls */
+  function depthFirst(walls,east=false) {
+    /** @type {number[]} */
+    const stack=[];
+    /** @type {Map<number,number>} */
+    const depth=new Map();
+    /** @type {SearchFrame[]} */
+    const frames=[{action:'ready',front:[],depth:new Map(),path:[]}];
+    do {
+      const top=stack.at(-1);
+      const i=top===undefined?P:neighbors(top,walls,east).find(j=>!depth.has(j));
+      /** @type {SearchFrame['action']} */
+      let action;
+      let point;
+      if(i===undefined) {
+        point=stack.pop();
+        action=stack.length?'back':'blocked';
+      } else {
+        point=i;
+        depth.set(i,stack.length);
+        stack.push(i);
+        action=i===B?'found':'visit';
+      }
+      frames.push({action,i:point,front:stack.slice(),depth:new Map(depth),path:stack.slice()});
+      if(action==='found') break;
+    } while(stack.length);
+    return frames;
+  }
+  /** @param {ReadonlySet<number>} walls */
+  function compare(walls,east=false) {
+    const bfs=breadth(walls,east).frames,dfs=depthFirst(walls,east);
+    return {bfs,dfs,last:Math.max(bfs.length,dfs.length)-1};
+  }
+  /** @param {ReadonlySet<number>} walls */
+  function measure(walls,line=false) {
+    const toA=breadth(walls,false,A,null),toB=breadth(walls,false,B,null);
+    /** @param {number} i */
+    const a=i=>line?squared(i,A):toA.depth.get(i)??Infinity;
+    /** @param {number} i */
+    const b=i=>line?squared(i,B):toB.depth.get(i)??Infinity;
+    /** @param {number} station */
+    const route=station=>line?[P,station]:pathTo(station===A?toA.parent:toB.parent,P);
+    return {
+      a:line?Math.sqrt(a(P)):a(P), b:line?Math.sqrt(b(P)):b(P),
+      aPath:a(P)===Infinity?[]:route(A), bPath:b(P)===Infinity?[]:route(B),
+      colors:ids.map(i=>winner(a(i),b(i))), winner:winner(a(P),b(P))
+    };
+  }
+  /** @param {unknown} value @returns {value is Record<string,unknown>} */
+  function isRecord(value) {
+    return value!==null&&typeof value==='object'&&!Array.isArray(value);
+  }
+  /** @param {unknown} value @returns {value is number[]} */
+  function validWalls(value) {
+    if(!Array.isArray(value)||value.length>22) return false;
+    for(const i of value) {
+      if(typeof i!=='number'||!ids.includes(i)||Object.hasOwn(labels,i)) return false;
+    }
+    return new Set(value).size===value.length;
+  }
+  /** @param {unknown} record */
+  function restore(record) {
+    if(!isRecord(record)||record.version!=='occ-maze-1'
+       ||typeof record.map!=='string'||!Object.hasOwn(maps,record.map)
+       ||(record.lesson!=='distance'&&record.lesson!=='search')
+       ||(record.guess!==null&&record.guess!=='A'&&record.guess!=='B'&&record.guess!=='tie'&&record.guess!=='none')
+       ||typeof record.east!=='boolean'||typeof record.shade!=='boolean'||typeof record.revealed!=='boolean'
+       ||!validWalls(record.walls)
+       ||(record.map==='line'&&record.walls.length)
+       ||typeof record.tick!=='number'||!Number.isInteger(record.tick)||record.tick<0
+       ||record.tick>compare(new Set(record.walls),record.east).last) throw Error('Invalid OCC map');
+    return {
+      version:'occ-maze-1',map:record.map,lesson:record.lesson,walls:record.walls.slice(),
+      guess:record.guess,east:record.east,shade:record.shade,revealed:record.revealed,tick:record.tick
+    };
+  }
+  const mutable=ids.filter(i=>!Object.hasOwn(labels,i)).sort((a,b)=>Math.abs(y(a)-3)-Math.abs(y(b)-3));
+  /** @param {number[]} initial @param {bigint} round */
+  function wallTrial(initial,round) {
+    const n=BigInt.asUintN(mutable.length,round);
+    const mask=n^(n>>1n);
+    const prior=BigInt.asUintN(mutable.length,round-1n);
+    const delta=mask^(prior^(prior>>1n));
+    const flip=mutable[31-Math.clz32(Number(delta))];
+    const walls=mutable.filter((cell,bit)=>initial.includes(cell)!==Boolean(mask&(1n<<BigInt(bit))));
+    return {walls,flip};
+  }
+  return {P,A,B,ids,labels,maps,entry,x,y,coord,squared,winner,neighbors,measure,compare,restore,wallTrial};
+})();
+</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const query=new URLSearchParams(location.search);
+let english=query.get('lang')==='en';
+const t=(zh,en)=>english?en:zh;
+const {P,A,B,ids,labels,maps,x,y,coord}=Maze;
+let state=Maze.entry(location.hash,query.get('lesson'));
+let walls,results,race;
+let presenting=Boolean(document.documentElement.classList?.contains('occ-demo')),demoShade=false;
+let timer=null;
+let origin=null,round=0n,openCount=0n,flip=null;
+function showTrial() {
+  if(!round){$('wallStream').textContent='';return;}
+  const action=walls.has(flip)?t('加墙','Block'):t('拆墙','Open');
+  $('wallStream').textContent=action+' '+coord(flip)+'　·　'+t('可达 B 的地图 ','Maps reaching B ')+openCount+' / '+round+
+    t('　·　每轮改一处，4,194,304 轮一周期','　·　One change per map, cycle of 4,194,304');
+}
+function endTrials() {
+  window.occStream.invalidate?.();
+  origin=null;round=0n;openCount=0n;flip=null;
+  showTrial();
+}
+window.occStream={
+  label:['逐图换墙','Vary walls'],delay:800,
+  step(){
+    if(!origin) origin=Maze.restore(state);
+    const trial=Maze.wallTrial(origin.walls,++round);
+    flip=trial.flip;
+    state={...origin,map:origin.map==='line'?'grid':origin.map,walls:trial.walls,
+      tick:0,guess:null,revealed:!presenting,shade:false};
+    compute();
+    if(results.b!==Infinity) openCount++;
+    if(state.lesson==='search') state.tick=race.last;
+    render();
+  },
+  reset(){
+    if(origin) state=origin;
+    origin=null;round=0n;openCount=0n;flip=null;
+    compute();render();
+  }
+};
+function readSetup() {
+  return {...state,walls:state.walls.slice(),guess:null,revealed:false,shade:false,tick:0};
+}
+function restoreSetup(value) {
+  state=Maze.restore(value);
+  changed();
+}
+function compute() {
+  pause();
+  walls=new Set(state.walls);
+  results=Maze.measure(walls,state.map==='line');
+  race=Maze.compare(walls,state.east);
+}
+const names={
+  line:['直线距离','Straight line'],grid:['无墙格路','Open grid'],left:['左侧缺口','Left gap'],
+  right:['右侧缺口','Right gap'],ring:['有环反例','Ring'],sealed:['封死缺口','Sealed'],
+  custom:['自制地图','My map']
+};
+const guesses={A:['A 近','A closer'],B:['B 近','B closer'],tie:['一样近','Tie'],none:['都走不到','Neither reachable']};
+const mapKind=()=>Object.keys(maps).find(k=>
+  (k==='line')===(state.map==='line')&&maps[k].length===walls.size&&maps[k].every(i=>walls.has(i)))||'custom';
+const staticLabels=[...document.querySelectorAll('[data-en]')].map(el=>[el,el.textContent]);
+const at=(i)=>[55+60*x(i),38+60*(4-y(i))];
+function svgNode(name,attrs,content) {
+  const el=document.createElementNS('http://www.w3.org/2000/svg',name);
+  for(const [key,value] of Object.entries(attrs)) el.setAttribute(key,value);
+  if(content!==undefined) el.textContent=content;
+  return el;
+}
+function diagram(id,frame=null,show=false,shade=false) {
+  const svg=svgNode('svg',{viewBox:'0 0 340 340','aria-hidden':'true'});
+  function line(i,j,color,width=1.3,dash='') {
+    const [x1,y1]=at(i),[x2,y2]=at(j);
+    svg.append(svgNode('line',{x1,y1,x2,y2,stroke:color,'stroke-width':width,'stroke-dasharray':dash||'none'}));
+  }
+  function textAt(cx,cy,text,fill='#506061',size=13,weight=500) {
+    svg.append(svgNode('text',{x:cx,y:cy,'text-anchor':'middle','dominant-baseline':'central',
+      'font-size':size,'font-weight':weight,'font-family':'system-ui, sans-serif',fill},text));
+  }
+  function circle(i,r,fill,stroke='none',width=1) {
+    const [cx,cy]=at(i);
+    svg.append(svgNode('circle',{cx,cy,r,fill,stroke,'stroke-width':width}));
+  }
+  function route(points,color,width,dotted) {
+    if(points.length<2) return;
+    svg.append(svgNode('polyline',{points:points.map(i=>at(i).join(',')).join(' '),fill:'none',
+      stroke:color,'stroke-width':width,'stroke-linejoin':'round','stroke-linecap':'round',
+      'stroke-dasharray':dotted?'6 7':'none'}));
+  }
+  for(let i=0;i<5;i++) {
+    textAt(at(i)[0],319,i);textAt(13,at(i*5)[1],i);
+  }
+  textAt(321,319,'x');textAt(13,12,'y');
+  const tint={A:'#d2eae3',B:'#f7d8c8',tie:'#f5e8b6',none:'#d9dcda'};
+  for(const i of ids) {
+    if(show&&shade&&!walls.has(i)) {
+      const [cx,cy]=at(i);
+      svg.append(svgNode('rect',{x:cx-29,y:cy-29,width:58,height:58,rx:4,fill:tint[results.colors[i]]}));
+    }
+    for(const j of [i+5,x(i)<4?i+1:25]) {
+      if(j>=25) continue;
+      const blocked=walls.has(i)||walls.has(j);
+      line(i,j,blocked?'#c8c7ba':'#a2b5ad',blocked?1:1.4,blocked?'3 5':'');
+    }
+  }
+  if(frame) {
+    route(frame.path,'#ad3723',4,false);
+  } else if(show) {
+    route(results.aPath,'#056869',6,false);
+    route(results.bPath,'#ad3723',4,true);
+  } else if(state.map==='line') {
+    line(P,A,'#056869',2);line(P,B,'#ad3723',2,'5 6');
+  }
+  for(const i of ids) {
+    const [cx,cy]=at(i);
+    if(walls.has(i)) {
+      svg.append(svgNode('rect',{x:cx-21,y:cy-21,width:42,height:42,rx:5,fill:'#33474e'}));
+      svg.append(svgNode('path',{d:'M'+(cx-8)+' '+(cy-8)+'l16 16m-16 0l16 -16',stroke:'#fffef8','stroke-width':2.4,fill:'none'}));
+      continue;
+    }
+    const depth=frame?.depth.get(i);
+    if(frame?.front.includes(i)) circle(i,22,'none','#b17818',3);
+    if(labels[i]) {
+      if(i===B) {
+        svg.append(svgNode('rect',{x:cx-14,y:cy-14,width:28,height:28,rx:4,fill:'#ad3723',transform:'rotate(45 '+cx+' '+cy+')'}));
+      } else circle(i,17,i===A?'#056869':'#152c37');
+      textAt(cx,cy,labels[i],'white',17,700);
+    } else if(depth!==undefined) {
+      circle(i,13,'#e0efea','#056869',1.5);
+      textAt(cx,cy,depth,'#152c37',15,700);
+    } else {
+      circle(i,4,'#fffef8','#3a5c61',1.8);
+    }
+    if(frame&&frame.path.at(-1)===i) circle(i,25,'none','#ad3723',2);
+  }
+  const description=[t('起点','Start')+' P '+coord(P)+' · A '+coord(A)+' · B '+coord(B)];
+  if(walls.size) description.push(t('禁行点 ','Blocked points ')+[...walls].map(coord).join(' '));
+  if(frame) {
+    description.push($(id==='breadth'?'bMetric':'dMetric').textContent);
+    if(frame.path.length) description.push(t('当前路径 ','Current path ')+frame.path.map(coord).join(' → '));
+  } else if(show) {
+    description.push('A '+$('va').textContent+' '+results.aPath.map(coord).join(' → '));
+    description.push('B '+$('vb').textContent+' '+results.bPath.map(coord).join(' → '));
+  }
+  $(id).setAttribute('role','img');
+  $(id).setAttribute('aria-label',description.join('. '));
+  $(id).replaceChildren(svg);
+}
+for(const id of [...ids].sort((i,j)=>y(j)-y(i)||x(i)-x(j))) {
+  const btn=document.createElement('button');
+  btn.dataset.cell=id;
+  btn.disabled=Boolean(labels[id]);
+  btn.addEventListener('click',()=>{
+    state.walls=walls.has(id)?state.walls.filter(i=>i!==id):[...state.walls,id];
+    if(state.map==='line') state.map='grid';
+    changed();
+  });
+  $('cells').append(btn);
+}
+$('cells').addEventListener('keydown',event=>{
+  if(!document.documentElement.classList?.contains('occ-demo')||event.altKey||event.ctrlKey||event.metaKey)return;
+  const delta={ArrowUp:5,ArrowDown:-5,ArrowLeft:-1,ArrowRight:1}[event.key];
+  const cell=Number(event.target.dataset.cell);
+  if(!delta||!ids.includes(cell))return;
+  event.preventDefault();
+  event.stopPropagation();
+  for(let next=cell+delta;ids.includes(next);next+=delta){
+    if(Math.abs(delta)===1&&y(next)!==y(cell))break;
+    if(labels[next])continue;
+    [...$('cells').children].find(btn=>Number(btn.dataset.cell)===next).focus();
+    break;
+  }
+});
+function explain(kind) {
+  if(!state.revealed) {
+    if(kind==='right') return t('先在纸上画过缺口的两条路线，写出步数再揭晓。','Draw both routes through the gap and write down their lengths before checking.');
+    if(kind==='line') return t('先看横向、纵向各差多少。只比远近，需要开平方吗？','Compare the horizontal and vertical changes. Do you need a square root to decide?');
+    return t('先画一条能走通的路线。你能排除更短的路吗？','Sketch a route that works. How can you rule out every shorter one?');
+  }
+  const reasons={
+    line:t('直线距离的平方分别为 1² + 4² = 17 和 3² + 2² = 13。','The squared distances are 1² + 4² = 17 and 3² + 2² = 13.'),
+    grid:t('到 A 至少横走 1、竖走 4；到 B 至少横走 3、竖走 2。两条路线都刚好达到下界。','A needs 1 horizontal and 4 vertical moves. B needs 3 and 2. Both lower bounds can be reached.'),
+    left:t('必经 (0, 3)。先走 2 步，再到 A 至少 3 步，到 B 至少 5 步。图上的路线恰好做到了。','Both paths need 2 moves to (0, 3). From there A needs at least 3 more and B at least 5. The routes meet these bounds.'),
+    right:t('必经 (4, 3)。先走 4 步，再到 A 至少 7 步，到 B 至少 1 步。','Both paths need 4 moves to (4, 3). From there A needs at least 7 more and B at least 1.'),
+    sealed:t('y = 3 这一行完全封闭，两个站点都在墙的另一侧。','The row at y = 3 blocks all crossings to the stations.'),
+    ring:t('沿外圈分别向两边走。去哪一站时，两条路线的长度之差更大？','Count both ways round the ring. For which station do the two routes differ more?'),
+    custom:t('广搜按步数从小到大检查相邻点。搜索完连通区域仍未到达的站点，记作不可达。','BFS checks points by increasing distance. A station outside the explored component is unreachable.')
+  };
+  const prediction=state.guess?t('预测为「'+t(...guesses[state.guess])+'」。','Predicted '+t(...guesses[state.guess])+'. '):'';
+  return prediction+t('结果为「'+t(...guesses[results.winner])+'」。','Result: '+t(...guesses[results.winner])+'. ')+reasons[kind];
+}
+function renderMap() {
+  const kind=mapKind(),line=kind==='line';
+  const show=presenting||state.revealed,shade=presenting?demoShade:state.shade;
+  $('ruleName').textContent=t(...names[kind]);
+  $('wallCount').textContent=t(walls.size+' 个禁行点',walls.size+' blocked');
+  $('instruction').textContent=(line?t('直线通行，加墙后改走格路。','Straight lines. Adding a wall switches to grid moves. '):t('沿横线或竖线一步一格。','Move one unit horizontally or vertically. '))+
+    t('点空位加墙，点 × 拆墙。','Select a point to block it or × to reopen it.');
+  $('cells').setAttribute('aria-label',t('编辑横纵坐标为 0 到 4 的地图','Edit points on the map, with coordinates from 0 to 4'));
+  for(const btn of $('cells').children) {
+    const i=Number(btn.dataset.cell);
+    const action=labels[i]|| (walls.has(i)?t('拆墙','Unblock'):t('加墙','Block'));
+    const tint=show&&shade&&!walls.has(i)?' '+t(...guesses[results.colors[i]]):'';
+    btn.setAttribute('aria-label',action+' '+coord(i)+tint);
+    btn.title=action+' '+coord(i);
+  }
+  for(const el of document.querySelectorAll('[data-guess]')) {
+    el.setAttribute('aria-pressed',el.dataset.guess===state.guess);
+    el.disabled=state.revealed;
+  }
+  for(const [id,n,station] of [['va',results.a,A],['vb',results.b,B]]) {
+    $(id).textContent=!show?'?':!Number.isFinite(n)?t('不可达','No path'):
+      line?'√'+Maze.squared(P,station):n+t(' 步',' steps');
+  }
+  $('shade').checked=shade;
+  $('shade').disabled=!show;
+  $('shadeLegend').textContent=shade&&show?t('青 A 近 · 橙 B 近 · 黄平手 · 灰不可达','Teal A · Orange B · Gold tie · Grey unreachable'):
+    line||show?t('实线到 A · 虚线到 B','Solid to A · Dashed to B'):t('P 出发点','P Start');
+  $('reveal').textContent=state.revealed?t('收起答案','Hide answer'):t('核对距离','Check distances');
+  $('why').textContent=explain(kind);
+  $('verdict').textContent=show?t('实测　','Result · ')+t(...guesses[results.winner]):'';
+  const gap=Math.abs(results.a-results.b);
+  $('difference').textContent=!show?'':!Number.isFinite(gap)?
+    t('可达站点 ','Reachable stations ')+[results.a,results.b].filter(Number.isFinite).length+' / 2':
+    line?t('距离差约 ','Distance difference ≈ ')+gap.toFixed(3):
+    t('相差 '+gap+' 步','Difference · '+gap+' steps');
+  $('sameMap').textContent=line?t('改沿格路寻找 B →','Search the grid for B →'):t('沿这张图寻找 B →','Follow the search to B →');
+  diagram('map',null,show,shade);
+}
+function metric(frame,ticks) {
+  const count=t('已发现 '+frame.depth.size+' 点',frame.depth.size+' seen');
+  if(frame.action==='blocked') return t('不可达','No path')+' · '+count;
+  if(frame.action==='found') return (frame.path.length-1)+t(' 步到达',' steps to B')+' · '+ticks+t(' 拍',' ticks')+' · '+count;
+  return count;
+}
+function trace(target,f,bfs) {
+  const pending=bfs?f.front:f.front.slice().reverse();
+  const status={
+    ready:t('等待出发','Ready'),
+    visit:bfs?t('出队','Dequeue'):t('入栈','Push'),
+    found:t('找到 B','Found B'),
+    back:t('回退，弹出','Backtrack, pop'),
+    blocked:bfs?t('队列已空','Empty queue'):t('栈已空','Empty stack')
+  };
+  const title=document.createElement('b'),list=document.createElement('span');
+  title.textContent=status[f.action]+(['visit','back'].includes(f.action)?' '+coord(f.i):'');
+  const order=bfs?t('队首','Front'):t('栈顶','Top');
+  list.textContent=order+' '+(pending.slice(0,3).map(coord).join(' → ')||'—')+(pending.length>3?' …':'')+
+    ' · '+pending.length+t(' 个点',pending.length===1?' point':' points');
+  if(f.action==='found') list.textContent=f.path.map(coord).join(' → ');
+  $(target).replaceChildren(title,list);
+}
+function renderRace() {
+  const frame=seq=>seq[Math.min(seq.length-1,state.tick)];
+  const b=frame(race.bfs),d=frame(race.dfs);
+  const kind=state.map==='line'?'grid':mapKind();
+  $('searchMap').textContent=t(...names[kind]);
+  $('searchMap').hidden=kind==='ring'||kind==='sealed';
+  $('east').checked=state.east;
+  $('order').textContent=t('当前顺序 ','Order ')+(state.east?'→ ↓ ← ↑':'← ↓ → ↑');
+  $('tick').max=race.last;
+  $('tick').value=state.tick;
+  $('tick').setAttribute('aria-label',t('两种搜索的操作进度','Search operations'));
+  $('count').textContent=t('第 ','Tick ')+state.tick+(state.tick?' / '+race.last:'')+t(' 拍','');
+  $('prev').disabled=$('start').disabled=state.tick===0;
+  $('next').disabled=$('end').disabled=state.tick===race.last;
+  playLabel();
+  $('bMetric').textContent=metric(b,race.bfs.length-1);
+  $('dMetric').textContent=metric(d,race.dfs.length-1);
+  trace('bTrace',b,true); trace('dTrace',d,false);
+  diagram('breadth',b); diagram('depth',d);
+  let msg;
+  if(state.tick===0) msg=t('先猜哪条路线短。广搜看队首，深搜看栈顶。试着按箭头顺序手推三拍。','Predict the shorter route. Follow the queue front for BFS and the stack top for DFS. Trace the first three ticks on paper.');
+  else if(state.tick<race.last) msg=t('看金圈的变化。广搜把新点放到队尾，深搜沿一条路向前，到死路再回退。先结束的一侧停在原处。','Watch the amber rings. BFS adds to the queue tail. DFS follows a branch and backtracks at a dead end. A finished side stays still.');
+  else if(b.action==='blocked') msg=t('两边都没有路。可达的 '+b.depth.size+' 个点都做过记号，不会反复进入。队列和栈最终都会空。','Neither finds a route. All '+b.depth.size+' reachable points are marked once. The queue and stack both empty.');
+  else if(d.path.length>b.path.length) msg=t('广搜 '+(b.path.length-1)+' 步，深搜 '+(d.path.length-1)+' 步。深搜先走通的分支更长。换个优先方向，哪种算法的最短保证仍在？','BFS takes '+(b.path.length-1)+' steps, DFS '+(d.path.length-1)+'. DFS found a longer branch first. Switch direction. Which algorithm still guarantees a shortest path?');
+  else msg=t('这次长度相等。广搜按距离逐层扩展，深搜取决于邻点顺序。选「有环反例」并优先向左，再试一次。','Equal this time. BFS expands by distance. DFS depends on neighbour order. Try the ring with left first.');
+  $('conclusion').textContent=msg;
+}
+function render() {
+  showTrial();
+  const search=state.lesson==='search';
+  $('comparison').hidden=!search;
+  $('distance').hidden=search;
+  $('distanceTab').setAttribute('aria-pressed',!search);
+  $('searchTab').setAttribute('aria-pressed',search);
+  document.title=(search?t('走通就是最短吗？','Which path?'):t('哪一站更近？','Which station?'))+' · OCC';
+  for(const el of document.querySelectorAll('[data-map]')) el.setAttribute('aria-pressed',el.dataset.map===mapKind());
+  if(search) renderRace(); else renderMap();
+  const paperMap=search&&state.map==='line'?'grid':mapKind();
+  $('paperState').textContent=t('地图','Map')+' · '+t(...names[paperMap])+'　'+
+    (search?$('order').textContent+'　'+t('我预测更短的路线是 ','I predict the shorter route is '):
+      t('预测','Prediction')+' · '+(state.guess?t(...guesses[state.guess]):'________'));
+}
+function language() {
+  document.documentElement.lang=english?'en':'zh-CN';
+  for(const [el,zh] of staticLabels) el.textContent=t(zh,el.dataset.en);
+  $('lang').textContent=t('English','中文');
+  $('lang').lang=english?'zh-CN':'en';
+  $('home').href='index.html'+(english?'?lang=en':'');
+  render();
+}
+function changed() {
+  endTrials();
+  state.tick=0;state.guess=null;state.revealed=false;state.shade=false;
+  compute();render();
+}
+function choose(key) {
+  state.map=key;state.walls=maps[key].slice();
+  if(key==='ring') state.east=Maze.entry(location.hash).east;
+  changed();
+}
+function openLesson(lesson) {
+  endTrials();
+  pause();
+  state.lesson=lesson;
+  render();
+  window.scrollTo(0,0);
+}
+for(const el of document.querySelectorAll('[data-map]')) el.onclick=()=>choose(el.dataset.map);
+for(const el of document.querySelectorAll('[data-guess]')) el.onclick=()=>{state.guess=el.dataset.guess;render()};
+$('lang').onclick=()=>{english=!english;language()};
+$('distanceTab').onclick=$('edit').onclick=()=>openLesson('distance');
+$('searchTab').onclick=()=>openLesson('search');
+$('sameMap').onclick=()=>{state.tick=0;openLesson('search')};
+$('reset').onclick=()=>choose(state.map);
+$('reveal').onclick=()=>{state.revealed=!state.revealed;render()};
+$('shade').onchange=()=>{
+  if(presenting) demoShade=$('shade').checked;
+  else state.shade=$('shade').checked;
+  render();
+};
+$('east').onchange=()=>{endTrials();state.east=$('east').checked;state.tick=0;compute();render()};
+function playLabel() {
+  $('play').textContent=timer!==null?t('暂停','Pause'):
+    state.tick===race.last?t('重播','Replay'):t('本图演算','Play map');
+}
+function pause() {
+  if(timer===null) return;
+  clearInterval(timer);
+  timer=null;
+  playLabel();
+}
+function seek(i) {
+  window.occStream.pause?.();
+  pause();
+  state.tick=Math.max(0,Math.min(i,race.last));
+  renderRace();
+}
+$('play').onclick=()=>{
+  window.occStream.pause?.();
+  if(timer!==null) return pause();
+  if(state.tick===race.last) seek(0);
+  timer=setInterval(()=>{
+    state.tick++;
+    if(state.tick===race.last) pause();
+    renderRace();
+  },700);
+  playLabel();
+};
+document.addEventListener('visibilitychange',()=>{if(document.hidden) pause()});
+window.occPause=pause;
+window.addEventListener('pagehide',pause);
+function syncDisplay(){
+  const demo=Boolean(document.documentElement.classList?.contains('occ-demo'))&&!printing;
+  if(demo===presenting)return;
+  presenting=demo;
+  render();
+}
+let printing=false;
+window.addEventListener('resize',syncDisplay);
+window.addEventListener('beforeprint',()=>{pause();printing=true;syncDisplay()});
+window.addEventListener('afterprint',()=>{printing=false;syncDisplay()});
+$('tick').oninput=()=>seek(Number($('tick').value));
+$('start').onclick=()=>seek(0);
+$('prev').onclick=()=>seek(state.tick-1);
+$('next').onclick=()=>seek(state.tick+1);
+$('end').onclick=()=>seek(race.last);
+$('print').onclick=()=>window.print();
+$('save').onclick=()=>{
+  experimentLog.download(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),'occ-maze.json');
+};
+$('load').onclick=()=>{pause();$('file').click()};
+$('file').onchange=async()=>{
+  const file=$('file').files[0];
+  if(!file) return;
+  $('file').value='';
+  try {
+    if(file.size>4096) throw Error('Oversized');
+    state=Maze.restore(JSON.parse(await file.text()));
+    endTrials();
+    compute();render();
+    $('notice').textContent=t('记录已打开。','Record loaded.');
+  } catch {
+    $('notice').textContent=t('无法读取，请选择本实验保存的 JSON 文件。','Choose a valid JSON record saved by this lab.');
+  }
+};
+window.addEventListener('hashchange',()=>{
+  endTrials();
+  state=Maze.entry(location.hash,query.get('lesson'));
+  compute();render();
+});
+compute();language();
+</script>
+<script src="records.js" data-lab="maze"></script>
+</html>

@@ -1,0 +1,1476 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>一格之差 · 兰顿蚂蚁 | OCC</title>
+<style>
+*{box-sizing:border-box}
+body{--ink:#152c37;--red:#ad3723;--soft:#546363;--edge:#c8c7ba;margin:0;background:#f8f5ec;color:var(--ink);font:16px/1.65 system-ui,"Microsoft YaHei",sans-serif}
+main{max-width:1080px;margin:auto;padding:20px clamp(14px,4vw,42px) 40px}
+header,.split,.actions,.ticks{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{font:600 12px/1.4 system-ui;letter-spacing:.13em;border-bottom:1px solid var(--ink);padding-bottom:12px}
+header a{color:var(--red);text-decoration:none;letter-spacing:.04em}
+header a:hover{text-decoration:underline}
+header div,footer nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header div{justify-content:flex-end}
+footer nav{margin-top:10px}
+h1,h2,p,figure{margin:0}
+h1{font:700 clamp(30px,4.3vw,54px)/1.2 Georgia,"Songti SC",SimSun,serif;letter-spacing:.02em;margin:18px 0 8px}
+h2{font-size:1.15rem}
+em{color:var(--red);font-style:normal}
+.subtitle,.hint,footer{color:var(--soft);font-size:14px}
+.boards{display:grid;grid-template-columns:1fr 1fr;gap:clamp(8px,2vw,18px);margin:16px 0 12px}
+figure{min-width:0;background:#fffef8;border:1px solid var(--edge);position:relative}
+canvas{display:block;width:100%;aspect-ratio:1.6;height:auto}
+figcaption,.readout{padding:7px 13px;display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:3px;line-height:1.5}
+figcaption{border-bottom:1px solid var(--edge);font-size:15px}
+.readout{border-top:1px solid var(--edge);font-size:14px;font-variant-numeric:tabular-nums}
+.tag{color:var(--red);font-size:14px}
+.step{font:600 28px Georgia,serif;font-variant-numeric:tabular-nums}
+.actions{flex-wrap:wrap;justify-content:flex-start;gap:6px}
+button{border:1px solid #a2aaa3;color:var(--ink);background:none;font:inherit;font-size:14px;padding:8px 12px;min-height:42px;cursor:pointer;border-radius:4px}
+button:hover{border-color:var(--ink);background:#e6e7df}
+button[aria-pressed=true],button.primary{background:var(--ink);border-color:var(--ink);color:white}
+button.primary{background:var(--red);border-color:var(--red)}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid #157994;outline-offset:3px}
+input{accent-color:var(--red);cursor:pointer}
+#tick{width:100%;display:block;margin:5px 0 0;height:24px}
+#same{height:16px;width:16px;margin:0 5px 0 0;vertical-align:middle}
+.ticks{font-size:12px;font-variant-numeric:tabular-nums;color:var(--soft)}
+.prompt{padding:12px 16px;border-left:4px solid var(--red);background:#f1e9d7;margin:12px 0}
+details{border-top:1px solid var(--edge);padding:14px 0}
+summary{cursor:pointer;font-weight:650}
+details p,pre{margin-top:9px}
+pre{overflow:auto;padding:14px;background:#17333f;color:#fffdf5;line-height:1.5;font-size:15px}
+a{color:#036176;text-underline-offset:3px}
+footer{padding-top:15px;border-top:1px solid var(--edge);overflow-wrap:anywhere}
+.row,.tools,#jumpForm{display:flex;flex-wrap:wrap;align-items:center;gap:7px}
+.row{justify-content:space-between;margin-top:12px}
+.tools{margin:8px 0;gap:7px 12px;font-size:14px}
+.tools input,select,textarea{border:1px solid #a2aaa3;background:#fffef8;color:inherit;font:inherit;border-radius:4px;padding:6px;min-height:40px}
+.tools input[type=number]{width:10em;cursor:text}
+#seedFields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:14px;margin:10px 0}
+#seedFields label{display:grid;gap:4px;font-size:14px}
+#seedFields textarea{resize:vertical;width:100%;font-family:ui-monospace,monospace;cursor:text}
+#baseline{margin-top:8px}
+#baseline [hidden]{display:none}
+#seedA:read-only{opacity:.76}
+.ticks .pair-stats{display:flex;justify-content:center;flex-wrap:wrap;gap:0 14px;text-align:center;min-width:0}
+#pair-metrics{font-weight:600;color:var(--desk-warm,var(--ink));overflow-wrap:anywhere}
+#initial{padding:6px 0;border:0}
+#initial summary{color:#174b53}
+#fault,#check{font-size:15px;font-weight:600}
+#fault{color:var(--red)}
+#check{color:#185956}
+#study{margin:10px 0;padding:10px 0;border-block:1px solid var(--edge);display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;font-size:14px}
+#study[hidden],#study-read:empty{display:none}
+#study label{display:flex;align-items:center;gap:8px}
+#study select{max-width:230px;min-width:0;cursor:pointer}
+#period-panel{display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin:6px 0}
+#period-result{font-size:13px;line-height:1.55;font-variant-numeric:tabular-nums;white-space:pre-line}
+.occ-demo #ant-params #period-panel{display:grid;margin:0}
+#period-result:empty{display:none}
+#deletions,#turns{font-size:13px;min-width:0;max-width:420px;padding:0;border:0;font-variant-numeric:tabular-nums}
+#deletions{margin:8px 0}
+#deletions table{width:100%;border-spacing:2px;text-align:center}
+#deletions caption{color:var(--desk-dim,var(--soft));text-align:left}
+#deletions th{font-weight:500}
+#deletions td{width:32%}
+#deletions :is(td,th) button{width:100%}
+#deletions select,.duo button,#deletions td button,#deletions th button{min-width:0;font:inherit}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:5px}
+#deletions output:not(:empty),#turns output{display:block;white-space:pre-line;margin:6px 0}
+#turns{width:100%;flex-basis:100%}
+#turns input{width:100%;margin:0;height:26px}
+#turn-bands{display:grid;gap:5px;grid-template-columns:auto minmax(0,1fr);align-items:center;margin-top:5px}
+#turn-bands b{display:grid;grid-template-columns:repeat(104,1fr);height:13px;background:var(--desk-line,#c2cec9);position:relative}
+#turn-bands b::after{content:"";position:absolute;left:var(--pair);transform:translateX(-50%);top:-2px;bottom:-2px;border-left:2px solid currentColor}
+#turn-bands i{background:var(--desk-warm,#b9471e)}
+#deletions .picked{color:var(--desk-warm,#a0331e)}
+#ant-params #deletions{margin:0}
+#ant-params #deletions :is(button,select),#ant-params #turns button{padding:4px;min-height:34px;font-size:13px}
+@media print{#deletions,#turns,#period{display:none}}
+#study-read{font-variant-numeric:tabular-nums;font-weight:600}
+#study details{margin:0;padding:0;border:0}
+#study details[open]{flex-basis:100%}
+#study p{margin-top:5px}
+#study a{margin-right:10px}
+#study-points{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+#study-points span{grid-column:1/-1;font-size:13px}
+#study-points button{font-variant-numeric:tabular-nums;padding:5px 8px}
+#jumpForm input{font-variant-numeric:tabular-nums}
+#tick{accent-color:#255565}
+.boards canvas{cursor:grab;touch-action:none}
+.editable canvas{cursor:crosshair}
+.editable[data-control=true] figure:first-of-type canvas:not(:active){cursor:grab}
+.boards canvas:active{cursor:grabbing}
+.camera{display:flex;align-items:center;gap:5px}
+.camera button{min-height:34px;padding:4px 9px}
+.camera output{font-size:13px;font-variant-numeric:tabular-nums}
+@media screen{
+  html.occ-demo main#ant-lab{display:grid;grid-template-columns:minmax(0,1fr) clamp(286px,22vw,350px);
+    grid-template-rows:auto minmax(220px,1fr) auto;grid-template-areas:"toolbar params" "boards params" "timeline params";
+    background:var(--desk-bg);color:var(--desk-text);font-size:14px}
+  .occ-demo #ant-controls{display:contents}
+  .occ-demo #ant-lab #ant-params{display:flex;flex-direction:column;grid-area:params;gap:0;background:var(--desk-panel);
+    border-left:1px solid var(--desk-line);overflow:auto;padding:0 18px;min-height:0}
+  .occ-demo #ant-params>section{display:grid;gap:12px;padding:19px 0;border-bottom:1px solid var(--desk-line)}
+  .occ-demo #ant-params h2{font-size:14px;font-weight:650;letter-spacing:.02em}
+  .occ-demo #ant-params button{font-size:14px;min-height:36px;padding:6px 10px}
+  .occ-demo #ant-params .actions{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+  .occ-demo #ant-params #baseline>*,
+  .occ-demo #ant-params #pair{grid-column:1/-1}
+  .occ-demo #ant-params>section{padding:12px 0;gap:8px}
+  .occ-demo #ant-params #study:not([hidden]){display:grid;gap:8px;margin:0;border:0;padding:0}
+  .occ-demo #ant-params #study label{display:grid;grid-template-columns:auto minmax(0,1fr)}
+  .occ-demo #ant-params #study select{width:100%;padding:5px 4px;min-height:34px}
+  .occ-demo #ant-params #study-points button{font-size:13px;padding:4px 1px;min-height:32px}
+  .occ-demo #ant-params #study-read{color:var(--desk-warm);font-size:13px}
+  .occ-demo #ant-params #study p{font-size:13px;color:var(--desk-dim)}
+  .occ-demo #ant-params #study details{border:none;padding:0;font-size:13px}
+  .occ-demo #ant-params #jumpForm{display:grid;grid-template-columns:1fr auto;align-items:stretch}
+  .occ-demo #ant-params #target{width:100%;min-width:0;padding:5px 8px;font-size:16px;cursor:text}
+  .occ-demo #ant-params #initial{margin:0;padding:0}
+  .occ-demo #ant-params summary,.occ-demo #ant-params a{color:var(--desk-accent);font-weight:500}
+  .occ-demo #ant-params #seedFields{grid-template-columns:1fr}
+  .occ-demo #ant-params #seedFields textarea{font-size:13px;line-height:1.5}
+  .occ-demo #ant-params #initial .actions{display:flex}
+  .occ-demo #ant-params .hint{font-size:13px;color:var(--desk-dim)}
+  .occ-demo #ant-params #fault{color:#ffb893}
+  .occ-demo #ant-params #fault:empty,.occ-demo #check:empty{display:none}
+  .occ-demo #ant-params #check{color:var(--desk-accent);font-size:14px}
+  .occ-demo #ant-params #apply{background:var(--desk-accent);color:#102825}
+  .occ-demo #ant-params #same{accent-color:var(--desk-accent)}
+  .occ-demo #ant-params #verify,.occ-demo #ant-params #split{font-weight:550}
+  .occ-demo #ant-view{grid-area:toolbar;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;
+    gap:6px;padding:10px 14px;border-bottom:1px solid var(--desk-line)}
+  .occ-demo #ant-view>div{display:flex;align-items:center;gap:4px}
+  .occ-demo #ant-view button{font:500 14px/1.3 system-ui;min-height:34px;padding:6px 11px;color:#c4d1de}
+  .occ-demo #ant-view button[aria-pressed=true]{background:#193d40;border-color:#35887c;color:#8ff4de}
+  .occ-demo #ant-view #zoom{color:var(--desk-dim);min-width:68px;text-align:center;padding:0 3px}
+  .occ-demo #ant-view #plus,.occ-demo #ant-view #minus{font-size:17px;padding:3px 9px}
+  .occ-demo #ant-boards{grid-area:boards;position:relative;gap:1px;background:var(--desk-line);margin:0;min-height:0;min-width:0}
+  .occ-demo #ant-boards figure{display:grid;grid-template-rows:auto minmax(0,1fr) auto;min-height:0;
+    border:0;background:#0b121c;overflow:hidden}
+  .occ-demo #ant-boards figcaption,.occ-demo #ant-boards .readout{padding:10px 16px;font-size:14px;line-height:1.4;
+    display:flex;align-items:center;justify-content:space-between;gap:6px;border-color:var(--desk-line);background:#111c28}
+  .occ-demo #ant-boards figcaption b{color:var(--desk-accent);font-weight:650}
+  .occ-demo #ant-boards figure+figure figcaption b{color:#8bbdff}
+  .occ-demo #ant-boards .tag{color:var(--desk-dim);font-size:13px}
+  .occ-demo #ant-boards .readout{font-size:clamp(14px,1.08vw,18px)}
+  .occ-demo #ant-boards canvas{width:100%;height:100%;min-height:0;aspect-ratio:auto;display:block}
+  .occ-demo #ant-boards #probe{position:absolute;left:50%;bottom:56px;transform:translateX(-50%);
+    max-width:88%;pointer-events:none;background:#172938f5;box-shadow:0 3px 10px #0004;border:1px solid #395367;
+    padding:4px 12px;border-radius:5px;color:#e8fcff;font-size:13px}
+  .occ-demo #ant-boards #probe:empty{display:none}
+  .occ-demo #ant-boards[data-single]{grid-template-columns:1fr}
+  .occ-demo #ant-boards[data-single=a] figure:last-of-type,.occ-demo #ant-boards[data-single=b] figure:first-of-type{display:none}
+  .occ-demo #ant-timeline{grid-area:timeline;padding:6px 16px 10px;color:var(--desk-dim);background:#101a25}
+  .occ-demo #ant-timeline #tick{accent-color:var(--desk-accent);margin:0;height:24px}
+  .occ-demo #ant-timeline .ticks{font-size:13px;color:var(--desk-dim)}
+  .occ-demo #ant-timeline #editHint{color:var(--desk-accent)}
+  .occ-demo #ant-lab>.split,.occ-demo #ant-lab>.tools,.occ-demo #ant-lab>.row{display:none}
+  .occ-demo:is(.occ-focus,.occ-fold) #ant-lab #ant-params{display:none}
+  html.occ-demo:is(.occ-focus,.occ-fold) main#ant-lab{grid-template-columns:minmax(0,1fr);grid-template-areas:"toolbar" "boards" "timeline"}
+  .occ-demo.occ-focus #ant-view,.occ-demo.occ-focus #ant-timeline{display:none}
+  html.occ-demo.occ-focus main#ant-lab{grid-template-rows:0 minmax(180px,1fr) 0}
+  @media(max-width:1080px){
+    .occ-demo #ant-boards figcaption,.occ-demo #ant-boards .readout{padding:8px 10px}
+    .occ-demo #ant-view button{padding-inline:8px}
+  }
+  @media(max-width:900px){
+    html.occ-demo main#ant-lab{grid-template-columns:1fr;grid-template-rows:auto minmax(310px,1fr) auto auto;
+      grid-template-areas:"toolbar" "boards" "timeline" "params"}
+    .occ-demo #ant-lab #ant-params{display:grid;grid-template-columns:repeat(auto-fit,minmax(228px,1fr));gap:14px;
+      overflow:visible;height:auto;border-left:0;padding:0 12px}
+    .occ-demo #ant-params>section{display:flex;flex-direction:column;padding:12px 0}
+    .occ-demo #ant-view{padding:6px 9px}
+    .occ-demo #ant-view button{min-height:34px;font-size:13px}
+    .occ-demo #ant-boards .readout{font-size:13px;line-height:1.35;gap:2px}
+    .occ-demo #ant-boards figcaption span,.occ-demo #ant-boards .readout span{width:auto}
+  }
+  @media(max-width:620px){
+    .occ-demo #ant-view>div{flex-wrap:wrap;gap:4px}
+    .occ-demo #ant-view #zoom{display:none}
+    .occ-demo #ant-boards figcaption{font-size:13px}
+    .occ-demo #ant-boards .tag{font-size:12px}
+    .occ-demo #ant-boards #probe{bottom:84px;width:max-content}
+    .occ-demo #ant-timeline{padding:3px 10px 6px}
+    .occ-demo #ant-timeline .ticks{font-size:12px}
+    .occ-demo #ant-lab #ant-params{gap:0}
+  }
+}
+#ant-timeline{display:contents}
+@media screen{.occ-demo #ant-timeline{display:block}}
+@media print{#ant-view,#ant-params,#ant-timeline{display:none}}
+@media(max-width:700px){.split{align-items:flex-start;flex-direction:column;gap:6px}figcaption,.readout{font-size:13px;padding:5px 7px}figcaption span,.readout span{width:100%}canvas{aspect-ratio:1}.tag{font-size:12px}header{font-size:10px}button{padding:7px 10px}main{padding-top:14px}.actions{gap:5px}}
+@media(max-width:430px){header div span{display:none}}
+@media print{header,footer nav,input,.hint label,.ticks,.actions{display:none}details,.boards{break-inside:avoid}details button{min-height:0;border:0;padding:0}body{background:white}}
+</style>
+<main id="ant-lab">
+<header><a id="home" href="index.html" data-en="← OCC / Mathematical explorations">← OCC　/　数学探索</a><div><span>LANGTON’S ANT　·　01</span><button id="lang" lang="en">English</button></div></header>
+<h1 data-explain><span data-en="When do the ants ">一格之差，</span><em data-en="part ways?">何时分岔？</em></h1>
+<p class="subtitle" data-explain data-en="Start at the origin facing north. Turn right on white or left on black, flip the square and move forward.">从原点朝北出发。白格右转，黑格左转，翻转脚下颜色，前进一步。</p>
+<div id="ant-view" data-demo-only>
+  <div role="group" aria-label="棋盘 / Boards">
+    <button id="dual" aria-pressed="true" data-en="A + B">双盘</button>
+    <button id="onlyA" aria-pressed="false" data-en="A only">A 盘</button>
+    <button id="onlyB" aria-pressed="false" data-en="B only">B 盘</button>
+  </div>
+  <div data-desk-items="lens fit"></div>
+  <div data-desk-items="minus zoom plus"></div>
+</div>
+<aside id="ant-params" data-demo-only>
+  <section data-desk-items="preset baseline study deletions period-panel initial fault">
+    <h2 data-en="Starting pattern">初始构型</h2>
+  </section>
+  <section data-desk-items="landmarks jumpForm">
+    <h2 data-en="Time">时间定位</h2>
+  </section>
+  <section data-desk-items="scaleOption">
+    <h2 data-en="View">观察方式</h2>
+    <label><input type="checkbox" id="linked" checked> <span data-en="Link pan and zoom">同步平移与缩放</span></label>
+  </section>
+  <section data-desk-items="split verify check theorem">
+    <h2 data-en="Verification">验证</h2>
+  </section>
+</aside>
+<div class="row" data-explain>
+  <div class="actions" id="preset">
+    <button id="pair" data-en="9 vs 8">9 格与 8 格</button>
+    <button id="start741" data-en="741 cells">741 格</button>
+    <button id="start18" data-en="18 cells">18 格</button>
+    <button id="four" data-en="Four-step counterexample">四步反例</button>
+    <button id="blank" data-en="Blank boards">全白棋盘</button>
+  </div>
+  <div class="actions" id="landmarks">
+    <button id="arrival" data-at="3281" data-en="Step 3,281">第 3,281 步</button>
+    <button data-at="60000" data-en="Step 60,000">第 60,000 步</button>
+  </div>
+</div>
+<div class="actions" id="baseline">
+  <button id="baseline-start" data-en="Use A as control">以 A 为基准建立对照</button>
+  <button id="baseline-return" hidden data-en="Restore experiment">恢复原实验</button>
+  <span id="baseline-note" class="hint" hidden data-en="A fixed · Edit B at step 0">A 盘初态已锁定，可在第 0 步修改 B 盘。</span>
+</div>
+<div id="study">
+  <label><span data-en="Board B">B 盘</span><select id="omit"></select></label>
+  <div id="study-points">
+    <span data-en="A · Checkpoints">A 盘 · 关键步</span>
+    <button id="point0"></button><button id="point1"></button><button id="point2"></button><button id="point3"></button>
+  </div>
+  <output id="study-read"></output>
+  <details>
+    <summary id="study-title"></summary>
+    <p id="study-note"></p>
+    <p data-en="Compare the next two blocks of 104 turns. Do the turns and shifts agree? One match alone cannot establish a permanent highway.">对照接下来的两段 104 步。转向顺序和位移都相同吗？即使两段吻合，也要解释这种重复为何能持续。</p>
+    <p data-en="Remove a black cell and find the first split. Can a different deletion make it happen earlier?">选一个黑格删去，找出首次分岔的时刻。换一个位置，分岔会提前吗？</p>
+    <p><a id="study-source" target="_blank" rel="noopener"></a><a id="study-proof" target="_blank" rel="noopener"></a>
+      <a href="THIRD-PARTY-ANT.txt" target="_blank" rel="noopener" data-en="Credits and licenses">署名与许可</a></p>
+  </details>
+</div>
+<details id="deletions">
+  <summary data-en="Challenge · Nine single deletions">挑战 · 九种单格删除</summary>
+  <label for="predict-cell" data-en="Which deletion splits the paths first?">从 9 格构型中删去哪一格，分岔最早？</label>
+  <div class="duo">
+    <select id="predict-cell"></select>
+    <button id="run-deletions" data-en="Test all nine">复算九组</button>
+  </div>
+  <output id="prediction-result"></output>
+  <button id="return-boards" hidden data-en="Return to original boards">返回原盘</button>
+  <table id="deletion-table" hidden>
+    <caption data-en="Select a step to replay.">点击步数回放</caption>
+    <thead><tr><th scope="col" data-en="Omit">删格</th><th scope="col" data-en="Arrival">抵达</th>
+      <th scope="col" id="split-order"><button id="sort-splits"></button></th></tr></thead>
+    <tbody id="deletion-rows"></tbody>
+  </table>
+</details>
+<div id="period-panel">
+  <button id="period" data-en="Compare two 104-step runs">对照两段 104 步</button>
+  <output id="period-result"></output>
+  <details id="turns" hidden>
+    <summary data-en="Turn pairs · Orange marks differences">逐步核对 · 橙色标出不同转向</summary>
+    <div id="turn-bands" aria-hidden="true"></div>
+    <input type="range" id="turn-index" min="1" max="104" value="1" aria-label="转向序号" data-en-label="Turn pair">
+    <output id="turn-reading" for="turn-index"></output>
+    <div class="duo"><button id="firstA"></button><button id="firstB"></button></div>
+  </details>
+</div>
+<details id="initial">
+  <summary><span data-en="Edit initial squares">编辑初始黑格</span></summary>
+  <div id="seedFields">
+    <label><span data-en="A · Coordinates (x, y)">A　坐标 (x, y)</span><textarea rows="3" id="seedA" spellcheck="false"></textarea></label>
+    <label><span data-en="B · Coordinates (x, y)">B　坐标 (x, y)</span><textarea rows="3" id="seedB" spellcheck="false"></textarea></label>
+  </div>
+  <div class="actions"><button id="apply" class="primary" data-en="Apply and reset">应用并重置</button>
+    <button id="copy" data-en="Copy A to B">A 复制到 B</button>
+    <button id="cancel" data-en="Cancel">取消</button>
+    <span class="hint" data-en="Example (0,0) (1,2) · Leave empty for white">示例 (0,0) (1,2)　留空表示全白</span></div>
+</details>
+<p role="alert" id="fault"></p>
+<div class="boards" id="ant-boards">
+  <figure><figcaption><b id="labelA"></b><span class="tag" id="turnA"></span></figcaption>
+    <canvas role="img" aria-label="A 盘，箭头标出位置与朝向，下方提供文字读数" data-en-label="Board A. The arrow shows position and heading, with readings below." aria-describedby="a"></canvas>
+    <div class="readout" id="a"></div>
+  </figure>
+  <figure><figcaption><b id="labelB"></b><span class="tag" id="turnB"></span></figcaption>
+    <canvas role="img" aria-label="B 盘，箭头标出位置与朝向，下方提供文字读数" data-en-label="Board B. The arrow shows position and heading, with readings below." aria-describedby="b"></canvas>
+    <div class="readout" id="b"></div>
+  </figure>
+  <output id="probe" data-demo-only aria-live="off"></output>
+</div>
+<div class="split"><p id="ant-counter" class="occ-stat"><span class="hint" data-en="Step ">已走　</span><output class="step" id="count" for="tick"></output><span data-en=""> 步</span></p>
+  <div class="actions">
+    <button id="ant-reset" data-at="0" data-en="Reset">重置</button>
+    <button id="prev" data-en="Back">退一步</button><button id="next" data-en="Step">走一步</button>
+    <button class="primary" id="play" data-en="Run">运行</button>
+    <select id="speed" aria-label="速度" data-en-label="Speed">
+      <option value="1" data-en="1 step/s">1 步/秒</option>
+      <option value="10" selected data-en="10 steps/s">10 步/秒</option>
+      <option value="100" data-en="100 steps/s">100 步/秒</option>
+      <option value="1000" data-en="1,000 steps/s">1,000 步/秒</option>
+      <option value="10000" data-en="10,000 steps/s">10,000 步/秒</option>
+      <option value="0" data-en="Max speed">全速</option>
+    </select>
+    <button id="split" data-en="Find first split">查找首次分岔</button>
+    <button id="lens" aria-pressed="true" data-en="Follow">跟随</button>
+    <button id="fit" data-en="Fit">全景</button>
+  </div>
+</div>
+<div id="ant-timeline">
+<input id="tick" aria-label="同步步数" data-en-label="Move both ants to the same step" aria-describedby="a b pair-metrics" type="range" min="0" max="60000" value="3281">
+<div class="ticks"><span>0</span><div class="pair-stats"><output id="pair-metrics" aria-live="off"></output><span id="snapshot-note" hidden data-en="Snapshot · Verify by reversing">快照待核验 · 可用逆推核验</span><span id="editHint"></span></div><span id="end">60,000</span></div>
+</div>
+<div class="tools">
+  <form id="jumpForm"><input id="target" type="number" min="0" required step="1" value="3281" aria-label="目标步数" data-en-label="Target step"><button data-en="Go to step">跳至该步</button></form>
+  <div class="camera">
+    <button id="minus" aria-label="缩小" data-en-label="Zoom out">−</button>
+    <output id="zoom"></output>
+    <button id="plus" aria-label="放大" data-en-label="Zoom in">＋</button>
+  </div>
+  <label id="scaleOption"><input type="checkbox" id="same"><span data-en="Match scales">全景同尺度</span></label>
+  <button id="verify" data-en="Verify reversal">逆推核验</button>
+  <a id="theorem" href="Ant.lean" data-en="One-step reversal · Lean ↗" target="_blank" rel="noopener">单步可逆 · Lean ↗</a>
+  <output id="check" role="status"></output>
+</div>
+<p class="prompt" id="question" data-explain></p>
+<p class="hint" data-explain><span id="view"></span><span data-en="When one square is removed, an orange outline marks it. The dot shows the color under each ant.">删格对照时，橙框标出删去的格子。箭头中心显示脚下颜色。</span></p>
+<div id="record"></div>
+<div data-explain id="lesson">
+<details>
+  <summary data-en="1　Same path so far. Why do their next moves differ?">第一问　同一路线，为什么下一步会不同？</summary>
+  <p data-en="Neither ant reads the marked square during the first 3,281 steps. At the end of step 3,281, both have just reached (3, 14) from the east, facing west. They read the square on the next move. A turns left on black to face south. B turns right on white to face north. The boards differed from the very start.">前 3,281 步两只蚂蚁都没有读取目标格。第 3,281 步结束，它们刚从东侧抵达 (3, 14)，都朝西。下一次才读脚下的颜色。A 在黑格左转向南，B 在白格右转向北。两盘的初始状态从一开始就不同。</p>
+  <p><span data-en="Try it. ">试一试：</span><button data-at="3280" data-en="Go to step 3,280">到第 3,280 步</button><span data-en=" and take two steps. How does entering a square differ from reading it?">，再连续走两步。能说清“进入一格”和“读取这一格”之间的区别吗？</span></p>
+</details>
+<details>
+  <summary data-en="2　What can a repeating pattern tell us?">第二问　看到重复，怎样判断自己掌握了多少证据？</summary>
+  <p><span data-en="Compare board B at steps ">在 B 盘比较 </span><button data-at="4550">4,550</button> <button data-at="4654">4,654</button> <button data-at="4758">4,758</button><span data-en=". In each of these 104-step intervals, the heading returns to its previous direction, the position shifts by (−2, 2) and the board gains 12 black squares."> 步。每隔 104 步，蚂蚁朝向相同，位置平移 (−2, 2)，这三次读数的黑格数每次多 12。</span></p>
+  <p><span data-en="Compare board A at steps ">在 A 盘比较 </span><button data-at="10091">10,091</button> <button data-at="13595">13,595</button> <button data-at="17611">17,611</button><span data-en=". How long is each interval? What would you miss if you compared only the displacements?"> 步。两段各用了多少步？为什么不能只看终点的平移？</span></p>
+  <p data-en="A finite run describes the steps observed. What would an argument about all future steps need to establish? Which eight-square arrangement did you test?">逐步演算能核对已经走过的路。要说明此后每一步的规律，还需要怎样的论证？删去一格后，你研究的是哪一种八格布局？</p>
+</details>
+<details>
+  <summary data-en="3　Can you make a four-step counterexample on paper?">第三问　不用电脑，能在四步里制造反例吗？</summary>
+  <p data-en="Start on an all-white grid at the origin facing north. Take four steps. Your position and heading are back where they started. What color is under your feet? Compare steps 1 and 5 to refute the claim that matching positions and headings always predict matching next moves.">换一张全白纸。从原点朝北走四步。现在位置和朝向都恢复了，脚下是什么颜色？比较第 1 步和第 5 步，反驳“位置和朝向相同，下一步一定相同”。</p>
+  <p data-en="Use false for white and true for black. Predict the outcome of each example. In the first line, replace false on the right of the equals sign with true. Why does Lean reject that change?">把白格记为 false、黑格记为 true。先预测下面两个例子的结果。把第一行等号右边的 false 改为 true，读懂 Lean 拒绝它的原因。</p>
+  <pre>example : (!true) = false := by rfl
+example (c : Bool) : (!(!c)) = c := by
+  cases c &lt;;&gt; rfl</pre>
+  <p><span data-en="Open ">在 </span><a href="Ant.lean">Ant.lean</a><span data-en=", find whiteWest and change the direction. This page simulates the ant. Lean 4 checks proofs. Paste the file into the "> 中找到 whiteWest，再改它的方向。网页负责演示，证明由 Lean 4 检查。可将文件内容粘贴到</span><a href="https://live.lean-lang.org/" data-en="online editor">在线编辑器</a><span data-en=" or use a local Lean installation.">，也可使用本地 Lean。</span></p>
+</details>
+</div>
+<footer><span data-en="The 9 vs 8 preset uses Bartosz Naskręcki’s ">“9 格与 8 格”预设取自 Bartosz Naskręcki 的 </span><a href="https://nasqret.github.io/langton/#9" data-en="nine-square start">9 格记录</a><span data-en=" (26 December 2026, ">（2026-12-26，</span><a href="https://github.com/nasqret/langton/blob/main/data/boards.json" data-en="coordinates">坐标数据</a><span data-en="). Board B removes one square for comparison. East and north are positive.">）。B 为课堂删格对照。坐标向东、向北为正。</span>
+  <nav><a id="note" href="index.html#note/ant" data-en="Teaching notes">教学札记</a><a id="proof" href="proof-lab.html" data-en="Proof playground →">证明游乐场 →</a></nav>
+</footer>
+</main>
+<script src="coordinates.js"></script>
+<script src="field.js"></script>
+<script id="ant-model">
+"use strict";
+const seeds=[[-2,1],[2,7],[3,4],[3,14],[4,4],[4,7],[4,11],[5,5],[5,8]];
+// Naskręcki, 18 squares. Rotate the west-facing start clockwise about (−2,−9).
+const spiral18=[[-5,-8],[-3,-8],[-2,-7],[-1,-5],[-1,-4],[0,-3],[1,-11],[1,-10],[2,-10],[2,-6],[2,-2],[3,-7],[4,-10],[4,-9],[4,-6],[4,-5],[6,-12],[6,-11]]
+  .map(([x,y])=>[y+9,-2-x]);
+// Gundersen, board.txt. Occupied columns by row, zero-based. See THIRD-PARTY-ANT.txt.
+const spiral741=[
+  [16,17,20,21],[11,12,15,18,19,20,21,22],[6,7,10,13,16,20,21,23,70,71],[5,8,11,15,19,21,23,24,71,72],
+  [4,5,6,10,14,15,18,19,21,23,25,68,70,71,73],[4,6,7,8,9,10,13,17,21,22,25,26,67,68,70,73],[16,17,20,21,22,25,27,34,35,38,39,42,43,46,47,50,51,54,55,58,59,62,63,66,68,70,72],[6,7,8,9,10,11,15,19,22,24,27,28,30,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,67,68,70],
+  [7,9,10,11,12,13,18,19,22,23,27,29,31,34,35,38,39,42,43,46,47,50,51,54,55,58,59,62,63,67,68,70,71,73],[8,17,21,23,26,29,30,67,68,74],[9,20,21,23,25,29,30,31,67,74],[9,19,28,67],
+  [8,9,10,22,23,24,27],[8,9,10,21,24,26,74],[9,24,25,75],[9,23,75],
+  [8,9,10],[8,9,10],[9,75],[9,74,76],
+  [8,9,10,76],[8,9,10,72,75],[9,73],[9,70,73,74,76],
+  [8,9,10,71,75,77],[8,9,10,68,71,72,77],[9,69,73,76],[9,66,69,70,73,74,76],
+  [8,9,10,67,71,75,76,77],[8,9,10,64,67,68,71,72,73,74,75,76,77],[9,65,69,70,71,72,76],[9,62,65,67,68,69,73,74,75],
+  [8,9,10,63,64,65,70,74],[8,9,10,63,67,71,72,73],[9,64,68,72],[9,65,69,70,71],
+  [8,9,10,66,70],[8,9,10,67,68,69],[9,67,68],[9,67,68],
+  [8,9,10,67,68,69],[8,9,10,67,68,69],[9,68],[9,68],
+  [8,9,10,67,68,69],[8,9,10,67,68,69],[9,68],[9,68],
+  [8,9,10,67,68,69],[8,9,10,67,68,69],[9,68],[9,68],
+  [8,9,10,67,68,69],[8,9,10,67,68,69],[9,10,68],[9,10,68],
+  [8,9,10,67,68,69],[7,11,67,68,69],[6,7,8,12,68],[5,9,13,68],
+  [4,5,6,10,14,67,68,69],[3,7,12,13,14,67,68,69],[2,3,4,8,9,10,12,15,68],[1,5,6,7,8,12,68],
+  [0,1,2,3,4,5,6,9,10,13,67,68,69],[0,1,2,6,10,67,68,69],[1,3,4,7,8,11,68],[1,4,8,68],
+  [0,5,6,9,67,68,69],[0,2,6,67,68,69],[1,3,4,7,54,68],[4,52,53,68],
+  [2,5,8,51,53,56,67,68,69],[1,8,50,53,54,55,67,68,69],[1,3,7,8,49,58,68],[2,4,5,7,8,12,13,16,17,20,21,24,25,28,29,32,33,36,37,40,41,44,45,46,47,48,52,54,56,57,68],
+  [5,7,8,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,51,54,56,60,69],[3,5,7,9,12,13,16,17,20,21,24,25,28,29,32,33,36,37,40,41,44,45,48,50,54,55,58,59,64,65,66,67,68,70],[2,5,7,8,49,50,53,55,58,62,66,67,68,69,70,71],[2,4,5,7,50,52,55,56,57,60,61],
+  [3,4,51,52,55,56,60,64,67,68,69,70,71,73],[4,5,52,54,56,58,59,62,63,67,71,72,73],[53,54,56,58,62,66,69,72],[54,56,57,61,64,67,70,71],
+  [55,56,57,58,59,62,65,66],[56,57,60,61]
+].flatMap((row,r)=>row.map(c=>[c-30,6-r]));
+const studies=[
+  {cells:seeds,points:[10091,13595,17611,22139]},
+  {cells:spiral18,points:[809,2241,4185,6641]},
+  {cells:spiral741,points:[2488,5104,7848,10720]}
+];
+const dirs=[[0,1],[1,0],[0,-1],[-1,0]];
+/** @param {number} x @param {number} y */
+const key=(x,y)=>x+','+y;
+/** @typedef {{x:number,y:number,cells:Set<number>}} Tile */
+/** @typedef {{tiles?:Map<string,Tile>,black:Set<string>, x:number, y:number, d:number, t:number}} Board */
+const standard=[seeds,seeds.filter(([x,y])=>x!==3||y!==14)];
+const lastStep=Number.MAX_SAFE_INTEGER-2**32;
+/** @param {number[][]} cells @returns {Board} */
+function newBoard(cells){
+  /** @type {Board} */
+  const board={black:new Set(),tiles:new Map(),x:0,y:0,d:0,t:0};
+  for(const [x,y] of cells)flip(board,key(x,y),x,y);
+  return board;
+}
+/** @param {Board} b @param {number[][]} cells */
+function atStart(b,cells){
+  return b.t===0 && b.x===0 && b.y===0 && b.d===0 &&
+    cells.length===b.black.size && cells.every(([x,y])=>b.black.has(key(x,y)));
+}
+/** @param {unknown} cells @returns {number[][]} */
+function checkCells(cells){
+  if(!Array.isArray(cells))throw new Error('Invalid coordinates');
+  const seen=new Set();
+  return cells.map(p=>{
+    if(!Array.isArray(p)||p.length!==2||!p.every(n=>Number.isSafeInteger(n)&&Math.abs(n)<=2**31))
+      throw new Error('Invalid coordinates');
+    const id=key(p[0],p[1]);
+    if(seen.has(id))throw new Error('Duplicate coordinates');
+    seen.add(id);
+    return [p[0],p[1]];
+  });
+}
+/** @param {string} text */
+function parseCells(text){
+  const raw=text.trim();
+  if(!raw)return [];
+  if(raw.startsWith('['))return checkCells(JSON.parse(raw));
+  const parts=raw.split(/\s*[;；\r\n]+\s*|\s+(?=\()|(?<=\))\s*[,，]?\s*(?=\()/);
+  return checkCells(parts.map(pair=>{
+    const match=pair.match(/^(?:(\()\s*)?([+-]?\d+)\s*[,，]\s*([+-]?\d+)\s*(\))?$/);
+    if(!match||Boolean(match[1])!==Boolean(match[4]))throw new Error('Invalid pair');
+    return [Number(match[2]),Number(match[3])];
+  }));
+}
+/** @param {unknown} value */
+function validateExperiment(value){
+  if(!value||typeof value!=='object'||Array.isArray(value)||
+     !('version' in value && 'step' in value && 'lens' in value && 'same' in value)||
+     !['version','step','lens','same'].every(k=>Object.hasOwn(value,k))||
+     Object.keys(value).some(k=>!['version','step','lens','same','initial'].includes(k)))
+    throw new Error('Invalid ant record');
+  const {version,step,lens,same}=value;
+  if(version!=='occ-ant-1'||typeof step!=='number'||!Number.isSafeInteger(step)||step<0||step>lastStep||
+     typeof lens!=='boolean'||typeof same!=='boolean')throw new Error('Invalid ant record');
+  const record={version,step:step===0?0:step,lens,same};
+  if(!('initial' in value))return record;
+  const initial=value.initial;
+  if(!Object.hasOwn(value,'initial')||!Array.isArray(initial)||initial.length!==2)
+    throw new Error('Invalid ant record');
+  return {...record,initial:[checkCells(initial[0]),checkCells(initial[1])]};
+}
+const tileSize=32;
+/** @type {WeakMap<Board,{other:Set<string>,count:{value:number}}>} */
+const pairCounters=new WeakMap();
+/** @param {Board[]} pair @param {number} value */
+function countDifferences(pair,value){
+  const count={value};
+  pair.forEach((b,i)=>pairCounters.set(b,{other:pair[1-i].black,count}));
+}
+/** @param {Board[]} pair @param {number[][][]} cells */
+function observePair(pair,cells){
+  const marks=cells.flatMap((points,i)=>points.filter(([x,y])=>!pair[1-i].black.has(key(x,y))));
+  countDifferences(pair,marks.length);
+  return marks;
+}
+const boards=standard.map(newBoard);
+const firstMarks=observePair(boards,standard);
+function pairMetrics(){
+  const [a,b]=boards;
+  const counter=pairCounters.get(a);
+  if(!counter)throw new Error('Unpaired board');
+  return {different:counter.count.value,distance:Math.abs(a.x-b.x)+Math.abs(a.y-b.y)};
+}
+/** @param {Board} b @param {string} p @param {number} x @param {number} y */
+function flip(b,p,x,y){
+  const wasBlack=b.black.delete(p);
+  if(!wasBlack)b.black.add(p);
+  // A flip creates a difference exactly when both colors previously matched.
+  const counter=pairCounters.get(b);
+  if(counter)counter.count.value+=wasBlack===counter.other.has(p)?1:-1;
+  if(!b.tiles)return;
+  const left=Math.floor(x/tileSize)*tileSize, bottom=Math.floor(y/tileSize)*tileSize;
+  const id=key(left,bottom);
+  let tile=b.tiles.get(id);
+  if(!tile){
+    tile={x:left,y:bottom,cells:new Set()};
+    b.tiles.set(id,tile);
+  }
+  const index=x-left+(y-bottom)*tileSize;
+  if(wasBlack){
+    tile.cells.delete(index);
+    if(!tile.cells.size)b.tiles.delete(id);
+  }else tile.cells.add(index);
+}
+/** @param {Board} board @param {number} x0 @param {number} y0 @param {number} x1 @param {number} y1
+ * @param {(x:number,y:number)=>void} visit */
+function visible(board,x0,y0,x1,y1,visit){
+  const tiles=board.tiles;
+  if(!tiles)return;
+  /** @param {Tile} tile */
+  function drawTile(tile){
+    for(const i of tile.cells){
+      const x=tile.x+i%tileSize,y=tile.y+Math.floor(i/tileSize);
+      if(x>=x0&&x<=x1&&y>=y0&&y<=y1)visit(x,y);
+    }
+  }
+  const left=Math.floor(x0/tileSize)*tileSize,bottom=Math.floor(y0/tileSize)*tileSize;
+  if((1+(x1-left)/tileSize)*(1+(y1-bottom)/tileSize)<tiles.size){
+    for(let x=left;x<=x1;x+=tileSize)for(let y=bottom;y<=y1;y+=tileSize){
+      const tile=tiles.get(key(x,y));
+      if(tile)drawTile(tile);
+    }
+  }else for(const tile of tiles.values())drawTile(tile);
+}
+/** @param {Board} b @param {number} t */
+function seek(b,t){
+  while(b.t<t){
+    const p=key(b.x,b.y);
+    b.d=(b.d+(b.black.has(p)?3:1))%4;
+    flip(b,p,b.x,b.y);
+    b.x+=dirs[b.d][0]; b.y+=dirs[b.d][1]; b.t++;
+  }
+  while(b.t>t){
+    b.x-=dirs[b.d][0]; b.y-=dirs[b.d][1];
+    const p=key(b.x,b.y);
+    flip(b,p,b.x,b.y);
+    b.d=(b.d+(b.black.has(p)?1:3))%4;
+    b.t--;
+  }
+}
+/** @param {Board} b */
+function reversalCopy(b){
+  return {...b,tiles:undefined,black:new Set(b.black)};
+}
+/** @param {Board} b */
+function compare104(b){
+  if(b.t>lastStep-208)throw new RangeError('Step limit');
+  const copy=newBoard([]);
+  copy.x=b.x;copy.y=b.y;copy.d=b.d;
+  // In 208 steps, no square outside this window can be read.
+  visible(b,b.x-208,b.y-208,b.x+208,b.y+208,(x,y)=>flip(copy,key(x,y),x,y));
+  function block(){
+    const {x,y}=copy;
+    let turns='';
+    for(let i=0;i<104;i++){
+      turns+=copy.black.has(key(copy.x,copy.y))?'L':'R';
+      seek(copy,copy.t+1);
+    }
+    return {turns,shift:[copy.x-x,copy.y-y]};
+  }
+  const first=block(),second=block();
+  const offsets=[];
+  for(let i=0;i<104;i++)if(first.turns[i]!==second.turns[i])offsets.push(i);
+  return {first,second,differences:offsets.length,offsets};
+}
+/** @param {Board[]} pair @param {number} target */
+function untilSplit(pair,target){
+  const [a,b]=pair;
+  while(a.t<target){
+    seek(a,a.t+1);
+    seek(b,b.t+1);
+    if(a.d!==b.d || a.x!==b.x || a.y!==b.y)return true;
+  }
+  return false;
+}
+function deletionTrials(){
+  return seeds.map(([x,y],index)=>{
+    const pair=[newBoard(seeds),newBoard(seeds.filter((_,i)=>i!==index))];
+    if(!untilSplit(pair,studies[0].points[0]))throw new Error('Split missing before the first checkpoint');
+    return {index,x,y,step:pair[0].t};
+  });
+}
+</script>
+<script>
+"use strict";
+const tick=document.querySelector('#tick');
+const lens=document.querySelector('#lens');
+const same=document.querySelector('#same');
+const canvases=document.querySelectorAll('canvas');
+const labels=document.querySelectorAll('.readout');
+const lang=document.querySelector('#lang');
+const staticLabels=Array.from(document.querySelectorAll('[data-en]'),el=>[el,el.textContent]);
+const ariaLabels=Array.from(document.querySelectorAll('[data-en-label]'),el=>[el,el.getAttribute('aria-label')]);
+let english=new URLSearchParams(location.search).get('lang')==='en';
+const tr=(zh,en)=>english?en:zh;
+const field=id=>document.querySelector('#'+id);
+const fields=[field('seedA'),field('seedB')];
+const frames=[],cameras=[null,null];
+const desk=()=>document.documentElement.classList.contains('occ-demo');
+let probe=null;
+function clearProbe(){
+  if(!probe)return;
+  probe=null;
+  field('probe').textContent='';
+  render();
+}
+function probeCell(x,y){
+  if(!desk()||job)return;
+  if(probe?.x===x&&probe.y===y)return;
+  probe={x,y};
+  field('probe').textContent='('+x+', '+y+')   ·   '+boards.map((b,j)=>
+    'AB'[j]+' '+(b.black.has(key(x,y))?tr('黑','black'):tr('白','white'))).join('   ·   ');
+  render();
+}
+let span=null;
+let initial=standard, marks=firstMarks, job=null, controlMode=false, pendingSnapshot=false;
+const number=n=>n.toLocaleString('en-US');
+let trials=[],ascending=true,original=null,periods=[];
+let study=studies[0],comparison='3',baseline=null;
+const research={
+  9:{
+    author:'Bartosz Naskręcki',
+    source:'https://github.com/nasqret/langton/blob/main/data/certificates/9.json',
+    proof:'https://github.com/henriquebalieiro/langton-ant-10-squares/blob/ff328873bd711e680970c717c980e42efec82fe5/lean/Naskrecki9.lean#L1326-L1331',
+    note:['从第 10,091 步起比较相邻两段。位移相同时，用时也相同吗？试删任一格，先预测第一次读到它的时刻，再查找分岔。','Compare intervals from step 10,091. Does equal displacement mean equal time? Remove a square, predict its first read, then find the split.']
+  },
+  18:{
+    author:'Bartosz Naskręcki',
+    source:'https://github.com/nasqret/langton/blob/main/data/boards.json#L273-L386',
+    proof:'https://hexagonmath.org/pdf/2612.06705v1',
+    note:['把论文起点 (−2,−9) 移至原点，顺时针旋转 90°。原坐标 (x,y) 在这里是 (y+9,−x−2)。从第 809 步起，每两圈比较一次。','The paper starts at (−2,−9) facing west. Translate and rotate clockwise to (y+9,−x−2). Compare pairs of laps from step 809.']
+  },
+  741:{
+    author:'Benjamin Gundersen',
+    source:'https://github.com/404RubberDuck/langton-ant/blob/main/board.txt',
+    proof:'https://github.com/404RubberDuck/langton-ant#the-proof-in-lean-4',
+    note:['以原图第 7 行、第 31 列为原点，朝北出发。四个时刻分别是前四圈的终点。预测第 16 圈的终点，再跳至第 55,168 步核对。','The origin is row 7, column 31 in the source grid, facing north. These are the first four lap ends. Predict the end of lap 16 and check step 55,168.']
+  }
+};
+function identifyStudy(){
+  study=studies.find(({cells})=>cells.length===initial[0].length&&cells.every(([x,y])=>boards[0].black.has(key(x,y))));
+  if(!study)return;
+  const missing=study.cells.findIndex(([x,y])=>!boards[1].black.has(key(x,y)));
+  comparison=!initial[1].length?'blank':!marks.length?'same':
+    marks.length===1&&missing>=0?String(missing):'custom';
+}
+function studyControls(){
+  field('study').hidden=!study;
+  field('arrival').hidden=initial!==standard;
+  for(const [i,id] of ['pair','start18','start741'].entries())
+    field(id).setAttribute('aria-pressed',String(study===studies[i]));
+  if(!study)return;
+  const count=study.cells.length,info=research[count];
+  const option=(id,text)=>'<option value="'+id+'">'+text+'</option>';
+  field('omit').innerHTML=(comparison==='custom'?option('custom',tr('自定','Custom')):'')+
+    option('blank',tr('全白','All white'))+option('same',tr('与 A 相同','Same as A'))+
+    study.cells.map((p,i)=>option(i,tr('去掉 ','Remove ')+'('+p.join(', ')+')')).join('');
+  field('omit').value=comparison;
+  field('study-title').textContent=info.author+tr(' · 构型与证明',' · Pattern & proof');
+  field('study-note').textContent=tr(...info.note);
+  field('study-source').href=info.source;
+  field('study-source').textContent=count===9?tr('折叠证书','Folding certificate'):tr('原始数据','Source data');
+  field('study-proof').href=info.proof;
+  field('study-proof').textContent=count===18?tr('论文证明','Paper'):count===9?
+    tr('Balieiro 的 Lean 证明','Balieiro’s Lean proof'):tr('Lean 证明','Lean proof');
+  study.points.forEach((t,i)=>{
+    const btn=field('point'+i);
+    btn.textContent=number(t);
+    btn.setAttribute('aria-label',tr('跳至第 '+number(t)+' 步','Go to step '+number(t)));
+  });
+}
+function studyReading(t){
+  if(!study)return '';
+  const i=study.points.indexOf(t);
+  if(i<0)return '';
+  if(i===0&&study.cells.length!==741)return tr('A · 从这里起算','A · Start measuring here');
+  const prev=study.points[i-1]||0;
+  if(baseline?.study!==study||baseline.t!==prev){
+    const b=newBoard(study.cells);
+    seek(b,prev);
+    baseline={study,t:prev,x:b.x,y:b.y,count:b.black.size};
+  }
+  const a=boards[0];
+  return 'A · '+number(t-prev)+tr(' 步',' steps')+' · '+tr('位移 ','Shift ')+'('+(a.x-baseline.x)+', '+(a.y-baseline.y)+')'+
+    tr(' · 黑格 +',' · Black +')+(a.black.size-baseline.count);
+}
+function readExperiment(){
+  const values={version:'occ-ant-1',step:boards[0].t,lens:lens.getAttribute('aria-pressed')==='true',same:same.checked};
+  if(initial!==standard)values.initial=initial;
+  return values;
+}
+function readSetup(){return {...readExperiment(),step:0}}
+function restoreSetup(value){
+  const state=validateExperiment(value);
+  restoreExperiment({...state,step:0});
+}
+function edit(){
+  fields.forEach((f,i)=>{f.value=initial[i].map(p=>'('+p.join(',')+')').join(' ');});
+  field('fault').textContent='';
+}
+function replaceBoards(cells,prior=original,control=controlMode){
+  pendingSnapshot=false;
+  original=prior;
+  controlMode=control;
+  fields[0].readOnly=control;
+  field('ant-boards').dataset.control=String(control);
+  field('baseline-start').hidden=control;
+  field('baseline-return').hidden=!control;
+  field('baseline-note').hidden=!control;
+  field('return-boards').hidden=control||!prior;
+  initial=cells;
+  cameras.fill(null);
+  const [a,b]=cells.map(newBoard);
+  boards.splice(0,2,a,b);
+  marks=observePair(boards,cells);
+  identifyStudy();
+  studyControls();
+  tick.max='60000';
+  field('initial').open=false;
+  edit();
+}
+function restoreExperiment(value){
+  const state=validateExperiment(value);
+  stop();
+  span=null;
+  replaceBoards(state.initial||standard,null,false);
+  lens.setAttribute('aria-pressed',String(state.lens));
+  same.checked=state.same;
+  return go(state.step);
+}
+function boardReading(b,translate=tr,compact=false){
+  const black=b.black.has(key(b.x,b.y));
+  const direction=translate('　朝'+'北东南西'[b.d],' · '+['North','East','South','West'][b.d]);
+  const color=compact?translate('黑格 ','Black cells '):translate('脚下'+(black?'黑':'白')+' · 黑格 ',(black?'Black':'White')+' here · Total black ');
+  return ['('+b.x+', '+b.y+')'+direction,color+b.black.size];
+}
+function pairReading(translate=tr){
+  const {different,distance}=pairMetrics();
+  return translate('不同格数 ','Differing cells ')+number(different)+translate(' · 蚂蚁格距 ',' · Grid distance ')+number(distance);
+}
+function experimentEvidence(translate=tr){
+  const state=readExperiment();
+  const n=number(state.step);
+  const view=cameras.some(Boolean)?translate('固定视野','Fixed view'):state.lens?translate('局部','Close-up'):state.same?translate('全景同尺度','Shared scale'):translate('全景各自缩放','Separate scales');
+  const lines=[translate('第 '+n+' 步','Step '+n),view,...boards.map((b,i)=>'AB'[i]+' '+boardReading(b,translate).join(' · '))];
+  lines.push(pairReading(translate));
+  if(pendingSnapshot)lines.push(translate('快照待核验','Unverified snapshot'));
+  if(study){
+    lines.push('A '+study.cells.length+translate(' 格',' cells')+' · B '+(
+      comparison==='blank'?translate('全白','white'):comparison==='same'?translate('相同','same'):
+      comparison==='custom'?translate('自定','custom'):translate('删去 ','remove ')+'('+study.cells[Number(comparison)].join(',')+')'));
+  }
+  return lines.join(' / ');
+}
+function captureEvidence(){
+  const zh=experimentEvidence(a=>a),en=experimentEvidence((a,b)=>b);
+  return ()=>tr(zh,en);
+}
+function language(){
+  field('fault').textContent='';
+  field('check').textContent='';
+  document.documentElement.lang=tr('zh-CN','en');
+  field('pair-metrics').title=tr('比较两盘所有方格的颜色。格距按横向与纵向的格数相加。','All cells on both boards. Grid distance is the sum of horizontal and vertical distances.');
+  document.title=tr('一格之差 · 兰顿蚂蚁','When do the ants part ways? · Langton’s ant')+' | OCC';
+  for(const [el,zh] of staticLabels)el.textContent=tr(zh,el.dataset.en);
+  for(const [el,zh] of ariaLabels)el.setAttribute('aria-label',tr(zh,el.dataset.enLabel));
+  lang.textContent=tr('English','中文');
+  lang.lang=tr('en','zh-CN');
+  const query=tr('','?lang=en');
+  document.querySelector('#home').href='index.html'+query;
+  document.querySelector('#note').href='index.html'+query+'#note/ant';
+  document.querySelector('#proof').href='proof-lab.html'+query;
+  studyControls();
+  const prediction=field('predict-cell');
+  const choice=prediction.value;
+  prediction.innerHTML='<option value="">'+tr('先预测','Predict')+'</option>'+
+    seeds.map((p,i)=>'<option value="'+i+'">('+p.join(', ')+')</option>').join('');
+  prediction.value=choice||'';
+  showTrials();
+  if(field('period-result').textContent)reportPeriods();
+  render();
+}
+const paperGrid={visible:true,color:'#dedfd7',width:.7,opacity:1,background:'#fffef8',
+  primary:'#183947',secondary:'#183947',accent:'#dd8426',shape:'square'};
+function markerInk(color){
+  const rgb=Number.parseInt(color.slice(1),16);
+  return .299*(rgb>>16)+.587*((rgb>>8)&255)+.114*(rgb&255)>140?'#101b26':'#fff';
+}
+function draw(b,i,box){
+  const c=canvases[i],ctx=c.getContext('2d'),w=c.clientWidth,h=c.clientHeight;
+  if(!w||!h)return;
+  const dark=desk();
+  const style=window.occGrid??(dark?undefined:paperGrid);
+  const near=lens.getAttribute('aria-pressed')==='true';
+  const u=cameras[i]?.unit??(near?Math.min(w,h)/(span??(dark?29:11)):Math.min((w-18)/(box.width+2),(h-18)/(box.height+2)));
+  const cx=cameras[i]?.x??(near?b.x:box.x),cy=cameras[i]?.y??(near?b.y:box.y);
+  frames[i]={u,cx,cy,w,h};
+  const {X,Y,side}=occViewport.grid(ctx,frames[i],style);
+  const color=style?.temporal?style.colors[b.t%6]:occViewport.ink(ctx,style,frames[i],!!i);
+  const paint=style?.paint;
+  let active=color;
+  ctx.fillStyle=active;
+  function tint(x,y){
+    const next=paint(x,y,b.t)||color;
+    if(next!==active){active=next;ctx.fillStyle=next;}
+  }
+  const dx=w/(2*u)+1,dy=h/(2*u)+1;
+  if(u*tileSize<1){
+    for(const tile of b.tiles.values()){
+      if(paint){
+        const k=tile.cells.values().next().value;
+        tint(tile.x+k%tileSize,tile.y+Math.floor(k/tileSize));
+      }
+      ctx.fillRect(X(tile.x),Y(tile.y),1,1);
+    }
+  }else{
+    visible(b,cx-dx,cy-dy,cx+dx,cy+dy,(x,y)=>{
+      if(paint)tint(x,y);
+      occViewport.tile(ctx,style,X(x),Y(y),side,x,y);
+    });
+  }
+  function outline(px,py,half,color,width){
+    const x=px-half,y=py-half,size=2*half;
+    ctx.strokeStyle=markerInk(color);ctx.lineWidth=width+2;
+    ctx.strokeRect(x,y,size,size);
+    ctx.strokeStyle=color;ctx.lineWidth=width;
+    ctx.strokeRect(x,y,size,size);
+  }
+  const accent=style?.accent??'#ffba63';
+  if(!study||comparison!=='blank'){
+    const half=Math.max(3,u*.5),width=Math.min(3,Math.max(1,u/7));
+    for(const [x,y] of marks){
+      if(Math.abs(x-cx)<=dx&&Math.abs(y-cy)<=dy)outline(X(x),Y(y),half,accent,width);
+    }
+  }
+  if(probe&&dark){
+    outline(X(probe.x),Y(probe.y),Math.max(3,u*.5)+4,markerInk(style?.background??'#0d141d'),1.7);
+  }
+  const black=b.black.has(key(b.x,b.y));
+  const label=controlMode&&i===0?tr('A 基准','A control'):'AB'[i];
+  field('label'+'AB'[i]).textContent=label+tr('　初始 '+initial[i].length+' 格',' · Start: '+initial[i].length);
+  const turn=black?tr('下一步左转','Next: left'):tr('下一步右转','Next: right');
+  const rule=black?tr('黑 → 左转','Black → left'):tr('白 → 右转','White → right');
+  field('turn'+'AB'[i]).textContent=dark?rule:turn;
+  ctx.save();
+  ctx.translate(X(b.x),Y(b.y));ctx.rotate(b.d*Math.PI/2);
+  const a=Math.max(6,u*.46);
+  ctx.beginPath();ctx.moveTo(0,-a);ctx.lineTo(a*.83,a*.83);
+  ctx.lineTo(0,a*.58);ctx.lineTo(-a*.83,a*.83);ctx.closePath();
+  const arrow=dark?(style?.accent??'#ff874f'):'#be3722';
+  ctx.strokeStyle=markerInk(arrow);ctx.lineWidth=Math.max(2,a*.25);ctx.stroke();
+  ctx.fillStyle=arrow;ctx.fill();
+  ctx.beginPath();ctx.arc(0,a*.1,a*.23,0,Math.PI*2);
+  ctx.strokeStyle=black?'#fff':'#102734';ctx.lineWidth=Math.max(1.2,a*.16);ctx.stroke();
+  ctx.fillStyle=black?'#102734':'#fff';ctx.fill();
+  ctx.restore();
+  labels[i].replaceChildren();
+  for(const msg of boardReading(b,tr,dark)){
+    const s=document.createElement('span');s.textContent=msg;labels[i].append(s);
+  }
+}
+function extent(group){
+  let x0=-4,x1=4,y0=-4,y1=4;
+  function include(x,y){
+    x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);
+  }
+  if(!study||comparison!=='blank')for(const [x,y] of marks)include(x,y);
+  for(const b of group){
+    include(b.x,b.y);
+    if(b.black.size<20000)visible(b,-Infinity,-Infinity,Infinity,Infinity,include);
+    else for(const tile of b.tiles.values()){
+      include(tile.x,tile.y);
+      include(tile.x+tileSize-1,tile.y+tileSize-1);
+    }
+  }
+  return {x:(x1+x0)/2,y:(y1+y0)/2,width:x1-x0,height:y1-y0};
+}
+function drawBoards(){
+  const close=lens.getAttribute('aria-pressed')==='true';
+  const common=!close&&same.checked?extent(boards):null;
+  boards.forEach((b,i)=>draw(b,i,close||cameras[i]?null:common||extent([b])));
+}
+function visibleCanvases(){
+  const single=desk()&&field('ant-boards').dataset.single;
+  return Array.from(canvases).filter((canvas,i)=>canvas.clientWidth&&canvas.clientHeight&&(!single||single==='ab'[i]));
+}
+function render(){
+  const t=boards[0].t;
+  if(pendingSnapshot&&t===0){
+    pendingSnapshot=false;
+    if(!boards.every((b,i)=>atStart(b,initial[i]))){
+      replaceBoards(initial);
+      field('check').textContent=tr('逆推结果与初态不符，已重置为原初态。','Reverse check failed. The original starting pattern has been restored.');
+    }
+  }
+  field('snapshot-note').hidden=!pendingSnapshot;
+  drawBoards();
+  const close=lens.getAttribute('aria-pressed')==='true';
+  const fixed=cameras.some(Boolean);
+  field('fit').setAttribute('aria-pressed',String(!fixed&&!close));
+  const f=frames[desk()&&field('ant-boards').dataset.single==='b'?1:0];
+  field('zoom').textContent=f?tr('宽 ','Width ')+number(Math.round(f.w/f.u))+tr(' 格',' cells'):'';
+  if(fixed&&!desk())field('zoom').textContent=frames.map(({cx,cy},i)=>'AB'[i]+' ('+Math.round(cx)+', '+Math.round(cy)+')').join(' · ');
+  if(t>=Number(tick.max))tick.max=String(Math.min(lastStep,Math.max(t+1,2*t)));
+  tick.value=String(t);
+  field('end').textContent=number(Number(tick.max));
+  field('pair-metrics').textContent=pairReading();
+  const single=desk()&&field('ant-boards').dataset.single;
+  const editHint=field('editHint');
+  editHint.hidden=t!==0||!!job||controlMode&&single==='a';
+  if(!editHint.hidden){
+    const zoomFirst=frames.some((frame,i)=>frame.u<6&&canEditAnt(i)&&(!single||single==='ab'[i]));
+    editHint.textContent=controlMode?
+      zoomFirst?tr('点击 B 盘放大','Click B to zoom'):tr('点击 B 盘改色','Click B to toggle'):
+      zoomFirst?tr('点击小格放大','Click a small cell to zoom'):tr('点击方格切换黑白','Click a cell to toggle its color');
+  }
+  document.querySelector('.boards').classList.toggle('editable',!editHint.hidden);
+  field('play').setAttribute('aria-pressed',String(!!job));
+  field('play').textContent=job?tr('暂停','Pause'):tr('运行','Run');
+  field('lesson').hidden=pendingSnapshot||initial!==standard;
+  document.querySelector('#view').textContent=fixed?tr('视野已固定。','Fixed view. '):close?tr('局部跟随蚂蚁。','The view follows each ant. '):
+    same.checked?tr('两盘同尺度，可比较距离。','Both boards share a scale for comparing distances. '):
+    tr('各自缩放，适合比较形状。','Each board fits its own pattern for comparing shapes. ');
+  document.querySelector('#count').textContent=t.toLocaleString('en-US');
+  document.querySelector('#prev').disabled=t===0;
+  field('next').disabled=t===lastStep;
+  field('split').disabled=!marks.length;
+  if(study){
+    study.points.forEach((v,i)=>field('point'+i).setAttribute('aria-pressed',String(v===t)));
+    field('study-read').textContent=pendingSnapshot?'':studyReading(t);
+  }
+  field('question').textContent=pendingSnapshot||initial!==standard?
+    tr('比较两盘的位置、朝向和脚下颜色。哪些信息可以确定下一步的转向？','Compare the positions, headings and colors underfoot. What determines the next turn?'):
+    t<3281?
+    tr('两只蚂蚁到目前为止的转向完全相同。能预测哪一格会让它们分开吗？','Every turn has matched so far. Which square will send them in different directions?'):
+    t===3281?tr('两只蚂蚁都朝西。先点“记下本次”，预测它们各自的方向，再按“走一步”。','Both ants face west. Choose “Record run”, predict each direction, then press “Step forward”.'):
+    t===3282?tr('首次分岔！A 向南，B 向北。再记一次，比较两次读数。为什么进入差异格的下一步才分开？','First split! A heads south and B heads north. Record again and compare. Why did they split one step after entering the marked square?'):
+    tr('已经出现过不同的转向。比较两盘的整体形状，试着区分观察、猜想和证明。','Their turns have diverged. Compare the two patterns. Which statements are observations, conjectures or proofs?');
+  if(!pendingSnapshot&&study&&initial!==standard)field('question').textContent=tr(...research[study.cells.length].note);
+}
+function stop(message=''){
+  field('period-result').textContent='';
+  periods=[];
+  field('turns').hidden=true;
+  probe=null;
+  field('probe').textContent='';
+  if(job){
+    cancelAnimationFrame(job.id);
+    if(job.resolve)job.resolve(false);
+    job=null;
+  }
+  field('check').textContent=message;
+  field('play').textContent=tr('运行','Run');
+}
+function run(mode,target=0){
+  stop();
+  const pair=mode==='verify'?boards.map(reversalCopy):boards;
+  const task={previous:performance.now(),fraction:0};
+  job=task;
+  const done=message=>{
+    const resolve=task.resolve;
+    task.resolve=null;
+    stop(message);
+    render();
+    if(resolve)resolve(true);
+  };
+  function frame(now){
+    if(job!==task)return;
+    const speed=Number(field('speed').value);
+    let amount=12000;
+    if(mode==='play'&&speed){
+      task.fraction+=Math.max(0,Math.min(now-task.previous,250))*speed/1000;
+      amount=Math.floor(task.fraction);
+      task.fraction-=amount;
+    }
+    task.previous=now;
+    const t=pair[0].t;
+    const next=mode==='go'||mode==='verify'?
+      t+Math.sign(target-t)*Math.min(amount,Math.abs(target-t)):Math.min(lastStep,t+amount);
+    if(mode==='split'){
+      if(untilSplit(pair,next))return done(tr('首次分岔 · 第 '+number(pair[0].t)+' 步','First split · Step '+number(pair[0].t)));
+    }else if(amount){
+      for(const b of pair)seek(b,next);
+    }
+    if(mode==='verify'){
+      if(next===0){
+        const passed=pair.every((b,i)=>atStart(b,initial[i]));
+        if(passed)pendingSnapshot=false;
+        return done(passed?tr('两盘均已还原 · '+number(boards[0].t)+' 步','Both restored · '+number(boards[0].t)+' steps'):tr('初态不符','Mismatch'));
+      }
+      field('check').textContent=tr('逆推至 ','Rewinding · ')+number(next);
+    }else{
+      if(mode==='go'&&next===target)return done('');
+      if(next===lastStep)return done(tr('已达整数精度边界。','Integer precision limit reached.'));
+      if(amount)render();
+    }
+    task.id=requestAnimationFrame(frame);
+  }
+  task.id=requestAnimationFrame(frame);
+  render();
+  if(mode==='go')return new Promise(resolve=>{task.resolve=resolve;});
+}
+function go(t){
+  stop();
+  if(!Number.isSafeInteger(t)||t<0||t>lastStep){
+    render();
+    field('fault').textContent=tr('请输入有效的非负整数步数。','Enter a valid nonnegative integer step.');
+    return;
+  }
+  field('fault').textContent='';
+  if(Math.abs(boards[0].t-t)>60000)return run('go',t);
+  for(const b of boards)seek(b,t);
+  render();
+}
+function start(cells,prior=null,control=false){
+  stop();
+  span=null;
+  replaceBoards(cells,prior,control);
+  lens.setAttribute('aria-pressed','true');
+  render();
+}
+function chooseStudy(entry,choice,prior=null,control=false){
+  const a=entry.cells;
+  if(entry===studies[0]&&choice==='3'&&!control)start(standard,prior);
+  else start([control?initial[0]:a,choice==='blank'?[]:choice==='same'?a:a.filter((_,i)=>i!==Number(choice))],prior,control);
+  fit();
+}
+function captureBoards(){
+  return {initial,original,controlMode,pendingSnapshot,turn:periods.length?field('turn-index').value:null,
+    turnsOpen:!!field('turns').open,
+    pair:boards.slice(),cameras:cameras.slice(),span,single:field('ant-boards').dataset.single,
+    lens:lens.getAttribute('aria-pressed'),same:same.checked,linked:field('linked').checked,
+    max:tick.max,target:field('target').value,speed:field('speed').value};
+}
+// Session data is independent of the compact initial-pattern notebook format.
+function captureAntSession(){
+  const scenes=[];
+  for(let s=captureBoards();s;s=s.original){
+    const target=Number(s.target);
+    scenes.push({
+      initial:s.initial.map(cells=>cells.map(([x,y])=>[x,y])),standard:s.initial===standard,
+      step:s.pair[0].t,boards:s.pair.map(({x,y,d,black})=>({x,y,d,
+        black:Array.from(black,p=>p.split(',').map(Number))})),
+      cameras:s.cameras.map(c=>c&&{...c}),span:s.span,single:s.single||'',
+      lens:s.lens==='true',same:s.same,linked:!!s.linked,control:s.controlMode,
+      turn:s.turn===null?null:Number(s.turn),turnsOpen:s.turnsOpen,
+      max:Number(s.max),target:s.target!==''&&Number.isSafeInteger(target)&&target>=0&&target<=lastStep?target:null,
+      speed:scenes.length?s.speed:null
+    });
+  }
+  return {scenes,deletions:{open:!!field('deletions').open,prediction:field('predict-cell').value||'',computed:!!trials.length,ascending}};
+}
+function requireSession(ok){
+  if(!ok)throw new Error('Invalid ant session');
+}
+function sessionFields(data,names){
+  requireSession(data&&typeof data==='object'&&!Array.isArray(data)&&
+    Object.keys(data).length===names.length&&names.every(name=>Object.hasOwn(data,name)));
+}
+function sameCells(a,b){
+  return a.length===b.length&&a.every(([x,y],i)=>x===b[i][0]&&y===b[i][1]);
+}
+function unpackAntBoard(value,cells,step){
+  sessionFields(value,['x','y','d','black']);
+  const {x,y,d}=value;
+  checkCells([[x,y]]);
+  const black=checkCells(value.black);
+  // Turns alternate the axes. Right turns add a black cell, left turns remove one.
+  const h=Math.ceil(step/2),v=Math.floor(step/2);
+  requireSession(Math.abs(x)<=h&&Math.abs(y)<=v&&(x-h)%2===0&&(y-v)%2===0&&
+    Number.isInteger(d)&&d>=0&&d<4&&(black.length-cells.length-d)%4===0);
+  const board=newBoard(black);
+  const old=new Set(cells.map(([a,b])=>key(a,b)));
+  let changed=0;
+  function visit(a,b){
+    changed++;
+    requireSession(Math.abs(a)+Math.abs(b)+Math.abs(x-a)+Math.abs(y-b)<=step);
+  }
+  for(const [a,b] of black)if(!old.has(key(a,b)))visit(a,b);
+  for(const [a,b] of cells)if(!board.black.has(key(a,b)))visit(a,b);
+  requireSession(changed<=step&&(step-changed)%2===0);
+  return Object.assign(board,{x,y,d,t:step});
+}
+function unpackAntScene(value,index){
+  sessionFields(value,['initial','standard','step','boards','cameras','span','single','lens','same','linked',
+    'control','turn','turnsOpen','max','target','speed']);
+  const {step,span,single,lens,same,linked,control,turn,turnsOpen,max,target,speed}=value;
+  const validStep=n=>Number.isSafeInteger(n)&&n>=0&&n<=lastStep;
+  requireSession([value.standard,lens,same,linked,control,turnsOpen].every(v=>typeof v==='boolean')&&
+    validStep(step)&&validStep(max)&&max>=Math.max(step,60000)&&(target===null||validStep(target))&&
+    (turn===null||Number.isInteger(turn)&&turn>=1&&turn<=104&&step<=lastStep-208)&&
+    (span===null||Number.isInteger(span)&&span>=5&&span<=16384)&&['','a','b'].includes(single)&&
+    (index===0?speed===null:Array.from(field('speed').options).some(option=>option.value===speed)));
+  for(const pair of [value.initial,value.boards,value.cameras])
+    requireSession(Array.isArray(pair)&&pair.length===2&&Object.hasOwn(pair,0)&&Object.hasOwn(pair,1));
+  const views=value.cameras.map(c=>{
+    if(c===null)return null;
+    sessionFields(c,['x','y','unit']);
+    requireSession([c.x,c.y].every(n=>Number.isFinite(n)&&Math.abs(n)<=2**48)&&
+      Number.isFinite(c.unit)&&c.unit>=2**-40&&c.unit<=65536);
+    return {...c};
+  });
+  requireSession((views[0]===null)===(views[1]===null)&&(!lens||views[0]===null));
+  const seeds=value.initial.map(checkCells);
+  if(value.standard)requireSession(seeds.every((cells,i)=>sameCells(cells,standard[i])));
+  const pair=value.boards.map((b,i)=>unpackAntBoard(b,seeds[i],step));
+  const [a,b]=pair;
+  let different=a.black.size+b.black.size;
+  for(const key of a.black)if(b.black.has(key))different-=2;
+  countDifferences(pair,different);
+  return {initial:value.standard?standard:seeds,pair,cameras:views,span,single,lens:String(lens),same,linked,
+    controlMode:control,turn:turn===null?null:String(turn),turnsOpen,max:String(max),target:target===null?'':String(target),
+    speed,pendingSnapshot:true,original:null};
+}
+function restoreAntSession(data){
+  sessionFields(data,['scenes','deletions']);
+  const {deletions}=data;
+  sessionFields(deletions,['open','prediction','computed','ascending']);
+  requireSession([deletions.open,deletions.computed,deletions.ascending].every(v=>typeof v==='boolean')&&
+    typeof deletions.prediction==='string'&&/^[0-8]?$/.test(deletions.prediction));
+  requireSession(Array.isArray(data.scenes)&&data.scenes.length>0);
+  const scenes=data.scenes.map(unpackAntScene);
+  for(const [i,s] of scenes.entries()){
+    s.original=scenes[i+1]||null;
+    if(s.controlMode)requireSession(s.original&&!s.original.controlMode&&sameCells(s.initial[0],s.original.initial[0]));
+  }
+  // Bound synchronous replay across the whole return stack, including nested challenges.
+  let budget=250000;
+  for(const s of [...scenes].sort((a,b)=>a.pair[0].t-b.pair[0].t)){
+    const step=s.pair[0].t;
+    if(step>budget)break;
+    for(const [i,b] of s.pair.entries()){
+      const copy=reversalCopy(b);
+      seek(copy,0);
+      requireSession(atStart(copy,s.initial[i]));
+    }
+    budget-=step;
+    s.pendingSnapshot=false;
+  }
+  const results=deletions.computed?deletionTrials().sort((a,b)=>a.step-b.step):[];
+  restoreBoards(scenes[0]);
+  field('deletions').open=deletions.open;
+  field('predict-cell').value=deletions.prediction;
+  trials=results;
+  ascending=deletions.ascending;
+  showTrials();
+}
+function canEditAnt(i){
+  return !job&&boards[0].t===0&&(i===1||i===0&&!controlMode);
+}
+function applyAntDraft(cells,keepView=false){
+  if(!Array.isArray(cells)||cells.length!==2)throw new Error('Expected two boards');
+  const next=[controlMode?initial[0]:checkCells(cells[0]),checkCells(cells[1])];
+  const view=cameras.slice();
+  stop();
+  replaceBoards(next);
+  if(keepView){
+    cameras.splice(0,2,...view);
+    render();
+  }else{
+    span=null;
+    fit();
+  }
+  return true;
+}
+function applyAntCells(i,cells){
+  if(!canEditAnt(i))return false;
+  const next=initial.slice();
+  next[i]=cells;
+  return applyAntDraft(next,true);
+}
+field('baseline-start').onclick=()=>{
+  if(controlMode)return;
+  const prior=captureBoards();
+  const a=initial[0];
+  start([a,a.map(([x,y])=>[x,y])],prior,true);
+  same.checked=true;
+  field('linked').checked=true;
+  field('target').value='0';
+  lens.setAttribute('aria-pressed','false');
+  displayBoards('');
+  if(desk())field('ant-boards').scrollIntoView({block:'nearest'});
+};
+function showTrials(){
+  field('deletion-table').hidden=!trials.length;
+  const result=field('prediction-result');
+  result.textContent='';
+  if(!trials.length)return;
+  const choice=field('predict-cell').value;
+  const picked=trials.findIndex(r=>String(r.index)===choice);
+  const earliest=trials[0];
+  result.textContent=(picked<0?'':tr('预测排名 '+(picked+1)+'/9 · ','Prediction rank '+(picked+1)+'/9 · '))+
+    tr('最早 ','First ')+'('+earliest.x+', '+earliest.y+')'+tr(' · 第 '+number(earliest.step)+' 步',' · Step '+number(earliest.step))+
+    '\n'+tr('最早与最迟相差 ','First to last · ')+number(trials.at(-1).step-earliest.step)+tr(' 步',' steps');
+  field('sort-splits').textContent=tr('分岔','Split')+(ascending?' ↑':' ↓');
+  field('split-order').setAttribute('aria-sort',ascending?'ascending':'descending');
+  field('deletion-rows').innerHTML=(ascending?trials:[...trials].reverse()).map(({index,x,y,step})=>{
+    const location='('+x+', '+y+')';
+    const replay=at=>{
+      const label=tr('删去 '+location+'，回放第 '+number(at)+' 步','Remove '+location+', replay step '+number(at));
+      return '<td><button data-cell="'+index+'" data-at-step="'+at+'" aria-label="'+label+'">'+number(at)+'</button></td>';
+    };
+    return '<tr><th scope="row"'+(String(index)===choice?' class="picked"':'')+'>'+location+'</th>'+replay(step-1)+replay(step)+'</tr>';
+  }).join('');
+}
+field('predict-cell').onchange=()=>{trials=[];showTrials();};
+field('run-deletions').onclick=()=>{
+  window.occPause();
+  trials=deletionTrials().sort((a,b)=>a.step-b.step);
+  ascending=true;
+  showTrials();
+};
+field('sort-splits').onclick=()=>{ascending=!ascending;showTrials();};
+field('deletion-rows').onclick=event=>{
+  const {cell,atStep}=event.target.dataset;
+  const trial=trials.find(r=>String(r.index)===cell);
+  const t=Number(atStep);
+  if(!trial||(t!==trial.step-1&&t!==trial.step))return;
+  const before=controlMode||!original?captureBoards():original;
+  chooseStudy(studies[0],cell,before);
+  field('target').value=String(t);
+  lens.setAttribute('aria-pressed','true');
+  displayBoards('');
+  go(t);
+  if(desk())field('ant-boards').scrollIntoView({block:'nearest'});
+};
+function restoreBoards(prior){
+  stop();
+  replaceBoards(prior.initial,prior.original,prior.controlMode);
+  boards.splice(0,2,...prior.pair);
+  pendingSnapshot=prior.pendingSnapshot;
+  cameras.splice(0,2,...prior.cameras);
+  tick.max=prior.max;
+  field('target').value=prior.target;
+  span=prior.span;
+  same.checked=prior.same;
+  field('linked').checked=prior.linked;
+  if(prior.speed!==null)field('speed').value=prior.speed;
+  field('turns').open=prior.turnsOpen;
+  lens.setAttribute('aria-pressed',prior.lens);
+  displayBoards(prior.single);
+  if(prior.turn){
+    reportPeriods();
+    field('turn-index').value=prior.turn;
+    readTurn();
+  }
+}
+field('return-boards').onclick=field('baseline-return').onclick=()=>{
+  if(!original)return;
+  restoreBoards(original);
+  if(desk())field('ant-boards').scrollIntoView({block:'nearest'});
+};
+field('pair').onclick=()=>chooseStudy(studies[0],'3');
+field('start18').onclick=()=>chooseStudy(studies[1],'blank');
+field('start741').onclick=()=>chooseStudy(studies[2],'blank');
+field('omit').onchange=()=>{
+  const choice=field('omit').value;
+  if(study&&choice!=='custom')chooseStudy(study,choice,original,controlMode);
+};
+for(let i=0;i<4;i++)field('point'+i).onclick=()=>{
+  if(!study)return;
+  cameras.fill(null);
+  span=null;
+  lens.setAttribute('aria-pressed','false');
+  const t=study.points[i];
+  field('target').value=String(t);
+  go(t);
+};
+field('blank').onclick=()=>start([[],[]]);
+field('four').onclick=()=>start([[],[[0,0],[1,0],[1,-1],[0,-1]]]);
+field('copy').onclick=()=>{fields[1].value=fields[0].value;};
+field('cancel').onclick=()=>{edit();field('initial').open=false;};
+field('apply').onclick=()=>{
+  const points=[];
+  for(const f of fields){
+    try{points.push(parseCells(f.value));}
+    catch{
+      field('fault').textContent=tr('请检查坐标格式和重复项。','Check the coordinates for invalid or duplicate pairs.');
+      f.focus();return;
+    }
+  }
+  applyAntDraft(points);
+};
+function follow(){
+  cameras.fill(null);
+  lens.setAttribute('aria-pressed','true');
+  render();
+}
+function fit(){
+  cameras.fill(null);
+  lens.setAttribute('aria-pressed','false');
+  render();
+}
+function zoom(factor){
+  const previous=frames[desk()&&field('ant-boards').dataset.single==='b'?1:0];
+  span=Math.min(16384,Math.max(5,Math.round(Math.min(previous.w,previous.h)/previous.u*factor)));
+  follow();
+}
+function fixViews(){
+  for(let i=0;i<2;i++){
+    const {cx,cy,u}=frames[i];
+    cameras[i]={x:cx,y:cy,unit:u};
+  }
+  lens.setAttribute('aria-pressed','false');
+}
+field('plus').onclick=()=>zoom(.6);
+field('minus').onclick=()=>zoom(1.7);
+field('fit').onclick=fit;
+function displayBoards(which){
+  const group=field('ant-boards');
+  if(which)group.dataset.single=which;
+  else delete group.dataset.single;
+  field('dual').setAttribute('aria-pressed',String(!which));
+  field('onlyA').setAttribute('aria-pressed',String(which==='a'));
+  field('onlyB').setAttribute('aria-pressed',String(which==='b'));
+  clearProbe();
+  render();
+}
+field('dual').onclick=()=>displayBoards('');
+field('onlyA').onclick=()=>displayBoards('a');
+field('onlyB').onclick=()=>displayBoards('b');
+function changeCamera(i,view){
+  cameras[i]=view;
+  if(desk()&&field('linked').checked)cameras[1-i]={...view};
+}
+field('linked').onchange=()=>{
+  if(field('linked').checked&&cameras.some(Boolean)){
+    const side=field('ant-boards').dataset.single==='b'?1:0;
+    changeCamera(side,cameras[side]);render();
+  }
+};
+canvases.forEach((canvas,i)=>occViewport.bind(canvas,{
+  frame:()=>frames[i],hover:probeCell,leave:clearProbe,
+  change(view){
+    fixViews();
+    changeCamera(i,view);
+    render();
+  },
+  tap(x,y){
+    if(!canEditAnt(i))return;
+    if(frames[i].u<6){
+      fixViews();
+      changeCamera(i,{x,y,unit:16});
+      render();
+      return;
+    }
+    if(Math.abs(x)>2**31||Math.abs(y)>2**31)return;
+    const cells=initial[i].slice();
+    const j=cells.findIndex(([a,b])=>a===x&&b===y);
+    if(j<0)cells.push([x,y]);
+    else cells.splice(j,1);
+    applyAntCells(i,cells);
+  }
+}));
+for(const btn of document.querySelectorAll('[data-at]')){
+  btn.addEventListener('click',()=>{
+    const t=Number(btn.dataset.at);
+    if(t===0){stop();replaceBoards(initial);render();return;}
+    cameras.fill(null);
+    span=null;
+    lens.setAttribute('aria-pressed',String(t===3281||t===3280));
+    go(t);
+    if(btn.closest('details'))canvases[0].closest('.boards').scrollIntoView({block:'center'});
+  });
+}
+field('jumpForm').onsubmit=e=>{e.preventDefault();go(field('target').valueAsNumber);};
+field('play').onclick=()=>{if(job){stop();render();}else run('play');};
+function readTurn(){
+  if(!periods.length)return;
+  const position=Number(field('turn-index').value),index=position-1;
+  const step=boards[0].t+position;
+  field('turn-bands').setAttribute('style','--pair:'+((index+.5)/104*100)+'%');
+  const turn=c=>c==='L'?tr('左','L'):tr('右','R');
+  field('turn-reading').textContent=tr('第 '+position+' 对','Pair '+position)+' · '+number(step)+' / '+number(step+104)+'\n'+
+    periods.map(({first,second},i)=>{
+      const a=first.turns[index],b=second.turns[index];
+      return 'AB'[i]+'  '+turn(a)+(a===b?' = ':' ≠ ')+turn(b);
+    }).join('　');
+}
+function reportPeriods(){
+  const out=field('period-result'),start=boards[0].t;
+  if(start>lastStep-208){out.textContent=tr('请先回退 208 步。','Step back 208 steps first.');return;}
+  if(!periods.length){
+    periods=boards.map(compare104);
+    const marked=periods.flatMap(p=>p.offsets);
+    field('turn-index').value=String(marked.length?Math.min(...marked)+1:1);
+  }
+  const report=periods.map(({first,second,differences,offsets},i)=>{
+    const button=field('first'+'AB'[i]);
+    button.disabled=!differences;
+    button.textContent='AB'[i]+(differences?tr(' · 首次差异 ',' · First at ')+(offsets[0]+1):tr(' · 全部相同',' · All match'));
+    button.onclick=()=>{field('turn-index').value=String(offsets[0]+1);readTurn();};
+    return 'AB'[i]+'  '+tr('转向差异 ','Turn differences ')+differences+'/104'+
+      tr(' · 位移 (',' · Shift (')+first.shift.join(',')+') → ('+second.shift.join(',')+')';
+  });
+  out.textContent=tr('第 ','Steps ')+number(start+1)+'–'+number(start+208)+tr(' 步','')+'\n'+report.join('\n');
+  field('turns').hidden=false;
+  field('turn-bands').innerHTML=periods.map(({offsets},i)=>'<span>'+'AB'[i]+'</span><b>'+
+    offsets.map(j=>'<i style="grid-column:'+(j+1)+'"></i>').join('')+'</b>').join('');
+  readTurn();
+}
+field('turn-index').oninput=readTurn;
+field('period').onclick=()=>{stop();render();reportPeriods();};
+window.occPresets={
+  pair:field('pair').onclick,start741:field('start741').onclick,start18:field('start18').onclick,
+  four:field('four').onclick,blank:field('blank').onclick,
+  deletions(){
+    chooseStudy(studies[0],'same');
+    field('deletions').open=true;
+    field('predict-cell').value='';
+    trials=[];
+    showTrials();
+  }
+};
+window.occChallenge={id:'highway',start(){
+  chooseStudy(studies[1],'blank');
+  field('target').value='60000';
+  go(60000);
+  reportPeriods();
+}};
+field('verify').onclick=()=>run('verify');
+field('split').onclick=()=>{
+  stop();replaceBoards(initial);
+  run('split');
+  field('check').textContent=tr('正在查找分岔…','Looking for a split…');
+};
+field('prev').addEventListener('click',()=>go(Math.max(0,boards[0].t-1)));
+field('next').addEventListener('click',()=>go(boards[0].t+1));
+lens.addEventListener('click',()=>{span=null;follow();});
+same.addEventListener('change',fit);
+tick.addEventListener('input',()=>go(Number(tick.value)));
+edit();
+seek(boards[0],Number(tick.value));seek(boards[1],Number(tick.value));
+window.occAppearance={redraw:drawBoards,canvases:visibleCanvases};
+window.occSession={capture:captureAntSession,restore:restoreAntSession,
+  patterns(){
+    return boards.map((b,i)=>{
+      const x=Math.round(frames[i]?.cx??b.x),y=Math.round(frames[i]?.cy??b.y);
+      return {name:"AB"[i]+" · t "+b.t+" · ("+x+", "+y+") ±11",
+        bits:experimentLog.pattern((col,row)=>b.black.has(key(x+col-11,y+11-row)))};
+    });
+  }
+};
+window.occEdit=()=>occViewport.compose({boards:initial,locked:controlMode,marker:true,limit:2**31,apply:applyAntDraft},tr);
+window.occPause=()=>{if(job){stop();render();}};
+window.addEventListener('pagehide',window.occPause);
+window.addEventListener('resize',render);
+lang.addEventListener('click',()=>{english=!english;language()});
+language();
+window.occNotebook={readExperiment,restoreExperiment,experimentEvidence,validateExperiment,captureEvidence};
+</script>
+<script src="records.js" data-lab="ant"></script>
+</html>
