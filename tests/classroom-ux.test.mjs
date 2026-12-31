@@ -409,27 +409,25 @@ test("biosphere presenter remote steps forward and back and toggles light theme 
   assert.equal(rootClasses.has("occ-projector"), true);
 });
 
-test("home entry elevates Lesson 1, complete 12-lesson grid with unit filters, clean demo fold, and teacher-first landing order", () => {
+test("home opens cleanly on Unit 1 without preachy copy, supports unit switching across all 12 lessons, and keeps pilot guide in tools menu", () => {
   const indexHtml = read("index.html");
   const classroomJs = read("classroom.js");
   assert.match(indexHtml, /id="stage-toggle"/);
   assert.match(indexHtml, /id="theme-toggle"/);
-  assert.match(indexHtml, /\.hero-steps/);
-  assert.match(indexHtml, /\.unit-filters/);
+  assert.match(indexHtml, /\.unit-bar/);
   assert.match(indexHtml, /\.lesson-card/);
   assert.match(indexHtml, /\.demo-extra/);
   assert.match(indexHtml, /@media print[\s\S]*background:white!important/);
   assert.doesNotMatch(indexHtml, /body:has\(\.demos\)\{--paper:#0d141d/, "#demo must follow unified theme tokens instead of forced dark");
+  assert.doesNotMatch(classroomJs, /课堂三步节奏|教师版 · 含追问与参考答案/, "home must stay free of preachy onboarding copy");
   assert.match(classroomJs, /primaryNav\s*=\s*\["labs",\s*"demo",\s*"teach",\s*"path"\]/);
   assert.match(classroomJs, /class="nav-more"/);
-  assert.match(classroomJs, /开始第 1 课 · 迷宫/);
-  assert.match(classroomJs, /class="hero-steps"/);
   assert.match(classroomJs, /class="demo-extra"/);
-  const coreIdx = classroomJs.indexOf("核心 12 节主课");
+  const gridIdx = classroomJs.indexOf('id="lesson-grid"');
   const drawerIdx = classroomJs.indexOf('<details class="more-entries">');
-  assert.ok(coreIdx > 0 && drawerIdx > coreIdx, "12 core lessons must appear before collapsed secondary drawer");
+  assert.ok(gridIdx > 0 && drawerIdx > gridIdx, "unit lessons must appear before collapsed secondary drawer");
 
-  // Verify interactive home rendering & 4-unit filter behavior in both Teacher and Student modes
+  // Verify interactive unit-driven home in both Teacher and Student modes
   function runHome(student) {
     const location = new URL("https://example.invalid/index.html");
     const filterButtons = [];
@@ -456,12 +454,12 @@ test("home entry elevates Lesson 1, complete 12-lesson grid with unit filters, c
             raw = String(v);
             filterButtons.length = 0;
             cardEls.length = 0;
-            for (const m of raw.matchAll(/class="unit-pill"\s+data-unit="([^"]+)"/g)) {
-              const btn = { dataset: { unit: m[1] }, attrs: { "aria-pressed": String(m[1] === "all") }, setAttribute(k, val) { this.attrs[k] = String(val); }, getAttribute(k) { return this.attrs[k] ?? null; } };
+            for (const m of raw.matchAll(/class="unit-pill"\s+data-unit="([^"]+)"\s+aria-pressed="([^"]+)"/g)) {
+              const btn = { dataset: { unit: m[1] }, attrs: { "aria-pressed": m[2] }, setAttribute(k, val) { this.attrs[k] = String(val); }, getAttribute(k) { return this.attrs[k] ?? null; } };
               filterButtons.push(btn);
             }
-            for (const m of raw.matchAll(/class="lesson-card"\s+data-unit="([^"]+)"/g)) {
-              cardEls.push({ dataset: { unit: m[1] }, hidden: false });
+            for (const m of raw.matchAll(/class="lesson-card"\s+data-unit="([^"]+)"(\s+hidden)?/g)) {
+              cardEls.push({ dataset: { unit: m[1] }, hidden: Boolean(m[2]) });
             }
           }
         });
@@ -480,16 +478,18 @@ test("home entry elevates Lesson 1, complete 12-lesson grid with unit filters, c
       if (student && src === "teacher.js") continue;
       vm.runInContext(read(src), ctx, { filename: src });
     }
-    return { html: find("#content").innerHTML, filterButtons, cardEls, open(hash) { location.hash = hash; window.hashchange(); return find("#content").innerHTML; } };
+    return { navHtml: find("nav").innerHTML, html: find("#content").innerHTML, filterButtons, cardEls, open(hash) { location.hash = hash; window.hashchange(); return find("#content").innerHTML; } };
   }
 
   const teacherHome = runHome(false);
-  assert.equal(teacherHome.cardEls.length, 12, "home must display all 12 core lessons");
-  assert.equal(teacherHome.filterButtons.length, 5, "home must offer All + 4 unit filter pills");
-  assert.match(teacherHome.html, /#pilot/);
+  assert.equal(teacherHome.cardEls.length, 12, "DOM holds all 12 core lessons");
+  assert.equal(teacherHome.cardEls.filter(c => !c.hidden).length, 2, "defaults cleanly to Unit 1 (2 lessons visible)");
+  assert.equal(teacherHome.filterButtons.length, 5, "offers 4 unit tabs + All");
+  assert.match(teacherHome.navHtml, /#pilot/, "teacher pilot guide lives in dedicated tools menu");
+  assert.doesNotMatch(teacherHome.html, /#pilot/, "homepage stays free of teacher pilot clutter");
   assert.match(teacherHome.html, /#teach\/ring/);
   assert.match(teacherHome.html, /#teach\/universe/);
-  // Clicking 'proof' unit shows only the 4 proof lessons; clicking 'all' restores all 12
+  // Switching units shows only that unit's lessons; clicking 'all' reveals all 12
   teacherHome.filterButtons.find(b => b.dataset.unit === "proof").onclick();
   assert.equal(teacherHome.cardEls.filter(c => !c.hidden).length, 4);
   assert.equal(teacherHome.filterButtons.find(b => b.dataset.unit === "proof").attrs["aria-pressed"], "true");
@@ -498,8 +498,8 @@ test("home entry elevates Lesson 1, complete 12-lesson grid with unit filters, c
 
   // Student home has zero teacher links or copy
   const studentHome = runHome(true);
-  assert.equal(studentHome.cardEls.length, 12);
-  assert.doesNotMatch(studentHome.html, /#pilot|参考答案/);
+  assert.equal(studentHome.cardEls.filter(c => !c.hidden).length, 2);
+  assert.doesNotMatch(studentHome.navHtml + studentHome.html, /#pilot|参考答案/);
 
   // #demo workbench folds secondary bars cleanly
   const demoHtml = teacherHome.open("#demo");
@@ -577,7 +577,7 @@ test("Phase 2 heavy workbenches surface classroom questions, collapse topbar/res
     performance: { now: () => 0 }, setTimeout() {}, setInterval: () => 1, clearInterval() {}
   });
   const act = a => events.click({ target: { closest: () => ({ dataset: { act: a } }) } });
-  assert.match(el("controls").innerHTML, /class="step-guide"/);
+  assert.doesNotMatch(el("controls").innerHTML, /本波 3 步/);
   assert.match(el("mast").innerHTML, /data-act="stage"/);
   assert.match(el("mast").innerHTML, /data-act="theme"/);
   act("stage");

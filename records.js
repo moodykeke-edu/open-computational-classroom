@@ -132,15 +132,16 @@ const experimentLog = (() => {
   controls.innerHTML=`<style>
     @media screen {
       header{flex-wrap:wrap;gap:8px}
-      header #occ-stage{display:flex;align-items:center;gap:7px;justify-content:flex-end;letter-spacing:normal}
+      header #occ-stage{display:flex;align-items:center;gap:6px;justify-content:flex-end;margin-left:auto;letter-spacing:normal}
       #occ-stage .occ-files{display:contents}
       #occ-stage :is(button,a),#occ-dock :is(button,select),#occ-help button{
-        display:inline-flex;align-items:center;justify-content:center;gap:7px;flex:none;width:auto;
-        font:550 14px/1.25 system-ui,"Microsoft YaHei",sans-serif;letter-spacing:normal;white-space:nowrap;
-        color:inherit;cursor:pointer;text-decoration:none;min-height:36px;padding:7px 11px;
-        margin:0;background:transparent;border:1px solid #a6b2ad;border-radius:6px}
-      #occ-stage #occ-mode{background:#183947;color:white;border-color:#183947}
-      #occ-stage a{border-color:transparent}
+        display:inline-flex;align-items:center;justify-content:center;gap:6px;flex:none;width:auto;
+        font:600 13.5px/1.25 system-ui,"Microsoft YaHei",sans-serif;letter-spacing:normal;white-space:nowrap;
+        color:inherit;cursor:pointer;text-decoration:none;min-height:36px;padding:6px 10px;
+        margin:0;background:#fffdf7;border:1px solid #c4c8be;border-radius:6px}
+      #occ-stage #occ-mode{background:#0c6260;color:#ffffff;border-color:#0c6260}
+      #occ-stage #occ-mode:hover{background:#094e4c}
+      #occ-stage a{border-color:transparent;background:transparent}
       #occ-status:empty,#occ-stage [hidden],#occ-dock [hidden],#occ-dock:empty{display:none}
       html:not(.occ-demo) [data-demo-only],html.occ-demo [data-explain],html.occ-demo #record,html.occ-demo footer{display:none!important}
       html.occ-demo{
@@ -314,7 +315,7 @@ const experimentLog = (() => {
       #occ-art .art-row+.art-line{border-top:1px solid #304456;padding-top:8px}
       #occ-stage #occ-style[aria-expanded=true]{color:#70ebce;background:#16383d}
       @media(max-width:520px){#occ-art{top:auto;bottom:6px;max-height:60dvh;right:2vw;width:96vw;gap:8px}}
-      @media(max-width:1190px){#occ-stage .file-text{display:none}}
+      @media(max-width:1190px){#occ-stage .occ-files .file-text{display:none}}
       #occ-session-box{width:min(430px,94vw);box-sizing:border-box;padding:20px;border-radius:12px;
         border:1px solid #405368;background:#151f2c;color:#eaf1f8;font:14px/1.5 system-ui}
       #occ-session-box::backdrop{background:#030a13b8}
@@ -441,7 +442,7 @@ const experimentLog = (() => {
       html.occ-simple #occ-edit,html.occ-simple #occ-style,html.occ-simple #occ-load,
       html.occ-simple #occ-export,html.occ-simple #occ-session{display:none!important}
       @media(max-width:1000px){
-        #occ-stage .file-text,#occ-dock #occ-zen span,#occ-nav #occ-screen span{display:none}
+        #occ-stage .occ-files .file-text,#occ-dock #occ-zen span,#occ-nav #occ-screen span{display:none}
         #occ-dock .occ-stat span{display:none}
         #occ-dock .occ-stat output{font-size:16px}
         #occ-dock #speed{max-width:130px}

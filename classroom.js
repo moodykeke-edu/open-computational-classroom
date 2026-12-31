@@ -31,18 +31,19 @@ function syncDisplayButtons() {
 }
 colorQuery?.addEventListener?.("change", () => { if (themePref === "auto") { applyHomeDisplay(); syncDisplayButtons(); } });
 const sections = {
-  labs: ["课堂主线","Lessons"], demo:["实验台","Workbench"], teach: [guide ? "备课打印" : "记录单","Print"], path: ["学习路线","Paths"],
+  labs: ["课程","Lessons"], demo:["实验台","Workbench"], teach: [guide ? "打印" : "记录单","Print"], path: ["路线","Paths"],
   zome:["空间搭建","Zome"], notes: ["数学札记","Journal"],
   concepts: ["概念索引","Concepts"], methods:["方法附注","References"], growth:["成长记录","Reflections"]
 };
 const primaryNav = ["labs", "demo", "teach", "path"];
 const toolNav = ["zome", "notes", "concepts", "methods", "growth"];
 const curriculumUnits = [
-  ["search",    "距离与搜索", "Distance & search",   ["maze", "ring"]],
-  ["proof",     "猜想与证明", "Conjecture & proof",  ["ant", "sierpinski", "rules", "proof"]],
-  ["materials", "程序世界",   "Procedural worlds",   ["texture", "noise", "timber", "universe"]],
-  ["zome",      "空间几何",   "Spatial geometry",    ["polyhedra", "golden"]]
+  ["search",    "一 · 距离与搜索", "1 · Distance & search",   ["maze", "ring"]],
+  ["proof",     "二 · 猜想与证明", "2 · Conjecture & proof",  ["ant", "sierpinski", "rules", "proof"]],
+  ["materials", "三 · 程序世界",   "3 · Procedural worlds",   ["texture", "noise", "timber", "universe"]],
+  ["zome",      "四 · 空间几何",   "4 · Spatial geometry",    ["polyhedra", "golden"]]
 ];
+let activeHomeUnit = "search";
 const labIds = Object.keys(labs);
 const standalone = {life:["生命游戏","Conway’s Life"],world:["世界生成","World growth"]};
 const conceptIds = Object.keys(concepts);
@@ -167,24 +168,38 @@ function artwork(id, number) {
   return `<div class="art ${id}"><span class="serial">${serial}</span>
     <svg aria-hidden="true" viewBox="0 0 240 133">${drawings[id]}</svg></div>`;
 }
-function lessonCards() {
+function lessonCards(selectedUnit) {
   const ordered = curriculumUnits.flatMap(([unit, zh, eng, ids]) =>
     ids.map(id => ({ id, unit, label: say(zh, eng) }))
   );
   return ordered.map(({ id, unit, label }, idx) => {
     const item = lesson(id);
-    return `<article class="lesson-card" data-unit="${unit}">
+    const lead = item.lead ? t(item.lead) : say("有环图上的广搜队列与深搜栈对比。","Compare BFS queue and DFS stack on a ring.");
+    const hidden = selectedUnit !== "all" && unit !== selectedUnit;
+    return `<article class="lesson-card" data-unit="${unit}"${hidden?" hidden":""}>
       <a class="lesson-main" href="${lessonUrl(id)}">
         ${artwork(id, serialNo(idx + 1))}
-        <div class="lesson-meta"><span>${label}</span><span>${item.time}${say(" 分钟"," min")}</span></div>
+        <div class="lesson-meta"><span>${t(item.field)}</span><span>${item.time}${say(" 分钟"," min")}</span></div>
         <h3>${t(item.title)}</h3>
+        <p class="lesson-lead">${lead}</p>
       </a>
       <div class="lesson-actions">
-        <a class="lesson-go" href="${lessonUrl(id)}">${say("进实验","Open lab")} →</a>
+        <a class="lesson-go" href="${lessonUrl(id)}">${say("进入实验","Open lab")} →</a>
         <a class="lesson-sheet" href="#teach/${id}">${say("记录单","Sheet")}</a>
       </div>
     </article>`;
   }).join("");
+}
+function unitHeaderContent(unitKey) {
+  if (unitKey === "all") {
+    return {
+      title: say("全部 12 课","All 12 lessons"),
+      aim: say("按距离与搜索、猜想与证明、程序世界、空间几何四个单元编排。","Four units: Distance & search, Conjecture & proof, Procedural worlds, Spatial geometry."),
+      pathHref: "#path/search"
+    };
+  }
+  const p = paths[unitKey];
+  return { title: t(p.title), aim: t(p.aim), pathHref: "#path/" + unitKey };
 }
 function gameLinks(){
   return `<a class="textlink" href="${labUrl("harbor")}">${say("双港塔防 · 六波攻守","Twin Harbors · Six waves")}</a>
@@ -198,54 +213,41 @@ function gameLinks(){
     <a class="textlink" href="${labUrl("tidal-duel")}#strategy">${say("对照两种策略","Compare two strategies")}</a>`;
 }
 function home(){
-  content.innerHTML=`<section class="hero">
-    <div>
-      <span class="role-pill">${guide ? say("教师版 · 含追问与参考答案","Teacher edition · Notes & answers") : say("学生版 · 实验与记录单","Student edition · Labs & worksheets")}</span>
-      <h1>${say("第一课：<em>地点没动，谁更近？</em>","Lesson 1: <em>Same stations, who is closer?</em>")}</h1>
-      <p>${say("40 分钟 · 无需准备 · 离线直开。先让学生猜，再改一个条件看证据，右上角一键切大屏字号与明暗屏。",
-        "40 min · Zero setup · Offline ready. Predict first, vary one condition for evidence, toggle large text or bright/dark top right.")}</p>
-      <div class="buttons">
-        <a class="primary" href="${labUrl("maze")}">${say("▶ 开始第 1 课 · 迷宫","▶ Start Lesson 1 · Maze")} →</a>
-        <a class="link" href="#convention">${say("3 分钟破冰：指路约定","3-min opener: Convention")}</a>
-        <a class="link" href="#teach">${say(guide ? "备课打印" : "打印记录单","Worksheets")}</a>
-        ${guide ? `<a class="link" href="#pilot">${say("15 分钟试教单","15-min pilot")}</a>` : ""}
+  const headInfo = unitHeaderContent(activeHomeUnit);
+  const cols = activeHomeUnit === "search" || activeHomeUnit === "zome" ? "2" : "4";
+  content.innerHTML=`<div class="unit-bar">
+      <div class="unit-tabs" role="tablist" aria-label="${say("课程单元","Course units")}">
+        ${curriculumUnits.map(([unit, zh, eng, ids]) =>
+          `<button type="button" class="unit-pill" data-unit="${unit}" aria-pressed="${unit===activeHomeUnit}">${say(zh, eng)} (${ids.length})</button>`
+        ).join("")}
+        <button type="button" class="unit-pill" data-unit="all" aria-pressed="${activeHomeUnit==="all"}">${say("全部","All")} (12)</button>
       </div>
     </div>
-    <aside class="hero-steps" aria-label="${say("课堂三步节奏","Three-step lesson rhythm")}">
-      <div class="steps-title">${say("课堂三步节奏","3-Step Lesson Rhythm")}</div>
-      <ol>
-        <li><b>01</b><span>${say("投影抛出问题，先让学生猜","Project the question and predict first")}</span></li>
-        <li><b>02</b><span>${say("改一个条件，现场演示看证据","Change one condition and inspect evidence")}</span></li>
-        <li><b>03</b><span>${say("发纸质记录单，或抽 1 题随堂闯关","Print worksheets or draw a quick challenge")}</span></li>
-      </ol>
-      <div class="steps-foot">${say("翻页笔支持：演示态按 PageDown / PageUp 步进","Presenter remote: PageDown / PageUp steps in Demo mode")}</div>
-    </aside>
+    <div class="unit-head">
+      <div>
+        <h1 id="unit-title">${headInfo.title}</h1>
+        <p id="unit-aim">${headInfo.aim}</p>
+      </div>
+      <div class="unit-links">
+        <a id="unit-path-link" href="${headInfo.pathHref}">${say("本单元路线","Unit path")} ↗</a>
+        <a href="#teach">${say("打印记录单","Worksheets")} ↗</a>
+      </div>
+    </div>
+    <div class="cards core-lessons" id="lesson-grid" data-cols="${cols}">${lessonCards(activeHomeUnit)}</div>
+    <section class="activity-bar">
+      <div class="head"><h2>${say("随堂活动","Classroom activities")}</h2>
+        <a class="textlink" href="#concepts">${say("按 56 个概念练习","56 concepts")} ↗</a></div>
+      <div class="activity-pills">
+        <a class="act-chip" href="${labUrl("expedition")}"><strong>${say("知识闯关","Challenges")} ↗</strong><span>${say("56 题抽测","56 puzzles")}</span></a>
+        <a class="act-chip" href="${labUrl("territory")}"><strong>${say("算法占岛","Island Race")} ↗</strong><span>${say("BFS / DFS / 贪心","Search race")}</span></a>
+        <a class="act-chip" href="${labUrl("cargo")}"><strong>${say("货运排序赛","Cargo Sort")} ↗</strong><span>${say("冒泡与插入","Sorting")}</span></a>
+        <a class="act-chip" href="${labUrl("oracle")}"><strong>${say("黑箱研究所","Black Box")} ↗</strong><span>${say("反例排除","Counterexamples")}</span></a>
+        <a class="act-chip" href="#convention"><strong>${say("指路约定","Convention")}</strong><span>${say("符号演化","Symbol code")}</span></a>
+        <a class="act-chip" href="#evidence"><strong>${say("旗与灯","Flag & lamp")}</strong><span>${say("相关与因果","Causation")}</span></a>
+      </div>
     </section>
-    <div class="head"><h2>${say("核心 12 节主课 · 按序开讲","All 12 core lessons · Ready to teach")}</h2>
-      <a class="textlink" href="#path/search">${say("按 4 条学习路线浏览","Browse 4 learning paths")} ↗</a></div>
-    <div class="unit-filters" role="group" aria-label="${say("按单元筛选课程","Filter lessons by unit")}">
-      <button type="button" class="unit-pill" data-unit="all" aria-pressed="true">${say("全部 12 课","All 12")}</button>
-      ${curriculumUnits.map(([unit, zh, eng, ids]) =>
-        `<button type="button" class="unit-pill" data-unit="${unit}" aria-pressed="false">${say(zh, eng)} · ${ids.length}</button>`
-      ).join("")}
-    </div>
-    <div class="cards core-lessons">${lessonCards()}</div>
-    <div class="head"><h2>${say("精选课堂活动 · 随堂即玩","Selected classroom activities")}</h2>
-      <a class="textlink" href="#concepts">${say("按 56 个概念练习","Practise by concept")} ↗</a></div>
-    <div class="quick-activities">
-      <a class="act-card" href="${labUrl("expedition")}"><strong>${say("知识闯关 · 56 题","Challenges · 56 puzzles")} ↗</strong><span>${say("单人或分组抽题，支持打印任务卡","Solo or teams · Printable cards")}</span></a>
-      <a class="act-card" href="${labUrl("territory")}"><strong>${say("算法占岛 · BFS / DFS / 贪心","Island Race · BFS / DFS / Greedy")} ↗</strong><span>${say("同图直观对比三种搜索算法","Compare three searches side by side")}</span></a>
-      <a class="act-card" href="${labUrl("cargo")}"><strong>${say("货运排序赛 · 冒泡与插入","Cargo Sort · Sorting moves")} ↗</strong><span>${say("动手调换货柜理解排序下界","Swap crates to feel sorting bounds")}</span></a>
-      <a class="act-card" href="${labUrl("oracle")}"><strong>${say("黑箱研究所 · 提反例","Black Box Lab · Counterexamples")} ↗</strong><span>${say("用最少探测排除错误猜想","Rule out wrong rules with minimal probes")}</span></a>
-    </div>
-    <div class="opener-strip">
-      <b>${say("3 分钟破冰小实验","3-min classroom openers")}</b>
-      <a href="#convention">${say("指路约定 · 没有词典能沟通吗？","Convention · Can a code evolve?")}</a>
-      <a href="#evidence">${say("旗与灯 · 区分相关与因果","Flag & lamp · Correlation vs causation")}</a>
-      <a href="#demo">${say("课堂演示台 · 14 项大屏直开","Presentation workbench · 14 labs")} →</a>
-    </div>
     <details class="more-entries">
-      <summary>${say("展开高阶实验台、全部策略游戏与 42 个世界预设（按需选用）","Advanced labs, all strategy games & 42 world presets (expand on demand)")}</summary>
+      <summary>${say("更多实验台、策略游戏与世界预设","More workbenches, games & world presets")}</summary>
       <a class="z-launch" href="#zome">
         <span><b>Zome Geometry</b> ${say("空间搭建与几何","Geometry workshop")}</span>
         <span>${say("25 个单元　·　63 项图解活动　·　170 个拓展","25 units　·　63 illustrated tasks　·　170 extensions")}&#x3000;→</span></a>
@@ -280,14 +282,24 @@ function home(){
     </details>`;
   const filterBtns = content.querySelectorAll?.(".unit-pill") ?? [];
   const cardsList = content.querySelectorAll?.(".lesson-card") ?? [];
+  const gridEl = document.getElementById?.("lesson-grid");
+  const titleEl = document.getElementById?.("unit-title");
+  const aimEl = document.getElementById?.("unit-aim");
+  const pathLinkEl = document.getElementById?.("unit-path-link");
   for (const btn of filterBtns) {
     btn.onclick = () => {
-      const unit = btn.dataset?.unit ?? btn.getAttribute?.("data-unit") ?? "all";
+      const unit = btn.dataset?.unit ?? btn.getAttribute?.("data-unit") ?? "search";
+      activeHomeUnit = unit;
       for (const b of filterBtns) b.setAttribute?.("aria-pressed", String(b === btn));
       for (const card of cardsList) {
         const cardUnit = card.dataset?.unit ?? card.getAttribute?.("data-unit");
         card.hidden = unit !== "all" && cardUnit !== unit;
       }
+      if (gridEl?.dataset) gridEl.dataset.cols = unit === "search" || unit === "zome" ? "2" : "4";
+      const info = unitHeaderContent(unit);
+      if (titleEl) titleEl.textContent = info.title;
+      if (aimEl) aimEl.textContent = info.aim;
+      if (pathLinkEl) pathLinkEl.href = info.pathHref;
     };
   }
 }
@@ -454,10 +466,7 @@ function demonstrations(){
     ["sierpinski","center","改变比例，中心还空吗？","Will the center stay empty?"]
   ];
   content.innerHTML=`<div class="head demo-head">
-    <div>
-      <h1>${t(sections.demo)}</h1>
-      <p class="demo-sub">${say("点击任意卡片直接进入全屏演示态 · 支持翻页笔 PageDown / PageUp 步进","Open any card directly in full-screen demo mode · PageDown / PageUp steps with a presenter remote")}</p>
-    </div>
+    <h1>${t(sections.demo)}</h1>
     <a class="pattern-open" href="#demo/patterns">${say("构型库","Pattern library")} <span>${patternTotal}</span> →</a>
   </div>
   <div class="cards demos">${[...lessonIds,...Object.keys(standalone)].map((id,index)=>`<a class="cover" href="${labUrl(id==="ring"?"maze":id,id==="ring",true)}${id==="rules"?"#live":""}">
@@ -906,8 +915,9 @@ function render() {
   const navEl = document.querySelector("nav");
   navEl.innerHTML = primaryNav.map(k=>
     `<a href="#${k}" ${k===section?'aria-current="page"':""}>${t(sections[k])}</a>`).join("") +
-    `<span class="nav-more" data-active="${toolNav.includes(section)}"><button type="button" id="nav-tools-btn" class="nav-more-btn" aria-expanded="false">${say("工具箱","Tools")} ▾</button><div id="nav-tools-drop" class="nav-drop" hidden>${
+    `<span class="nav-more" data-active="${toolNav.includes(section)||route==="pilot"}"><button type="button" id="nav-tools-btn" class="nav-more-btn" aria-expanded="false">${say("工具箱","Tools")} ▾</button><div id="nav-tools-drop" class="nav-drop" hidden>${
       toolNav.map(k=>`<a href="#${k}" ${k===section?'aria-current="page"':""}>${t(sections[k])}</a>`).join("") +
+      (guide ? `<a href="#pilot" ${route==="pilot"?'aria-current="page"':""}>${say("试教说明","Pilot guide")}</a>` : "") +
       editLink("demo","geometry",say("编辑器","Editor"))
     }</div></span>`;
   const toolsBtn = document.getElementById?.("nav-tools-btn");

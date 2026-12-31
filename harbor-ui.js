@@ -256,7 +256,6 @@
       `<label>${t("对手","Rival")} ${choice("level",[1,2,3,4,5],level,t("电脑策略","CPU strategy"),i=>i===5?t("推演高手","Tactician"):captain(i),game.history.length?"disabled":"")}</label>`;
     return group(modes,k=>button("mode:"+k,n(k),"",k===mode,frozen))+
       `<div class="split">${intro}<b class="pip">${team(side)} · ${st().energy[side]} ${t("能量","energy")}</b></div>
-      <p class="step-guide">${t("本波 3 步：① 选航道与船队 → ② 选塔位建塔或留能 → ③ 点出航看战报","3 steps: ① Pick lane & fleet → ② Build or save → ③ Launch & inspect")}</p>
       <p class="hint">${st().config.grid?t("A* 按用时与风险之和选路。对手建塔后，路线可能改变。","A* minimizes time plus risk. Enemy construction can change your route."):t("让船进港扣耐久，先破港或结束时耐久高者胜。","Reach the far port to damage it. Break it or finish with more HP.")}</p>
       ${task.title||task.goal||task.mission.type!=="win"?`<div class="summary"><b>${task.title?HarborStudio.escape(task.title)+" · ":""}${studio.goalText(task.mission)}</b><br>${HarborStudio.escape(task.goal)}</div>`:""}`;
   }

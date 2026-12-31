@@ -76,12 +76,11 @@ const paneBriefs={
   material:["切换建筑与地形视觉素材，验证外观改变不影响底层约束。","Switch visual materials to confirm appearance never changes underlying rules."]
 };
 function updateBrief(){
-  const qEl=$("brief-q"),tipEl=$("brief-tip");
+  const qEl=$("brief-q");
   if(!qEl)return;
   const preset=$("examples")?.value;
   const pair=briefQuestions[preset]??paneBriefs[probe.pane]??paneBriefs.algorithm;
   qEl.textContent=t(pair[0],pair[1]);
-  if(tipEl)tipEl.textContent=t("先让学生猜，再点底部推演或用翻页笔 PageDown / PageUp 步进。","Predict first, then press Run below or step with PageDown / PageUp.");
 }
 function showPane(id){
   requirePane(id,river,journey,design);
