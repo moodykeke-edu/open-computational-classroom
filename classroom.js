@@ -31,10 +31,12 @@ function syncDisplayButtons() {
 }
 colorQuery?.addEventListener?.("change", () => { if (themePref === "auto") { applyHomeDisplay(); syncDisplayButtons(); } });
 const sections = {
-  labs: ["课堂实验","Labs"], demo:["实验台","Workbench"], zome:["空间搭建","Zome"], path: ["学习路线","Paths"], notes: ["数学札记","Journal"],
-  concepts: ["概念索引","Concepts"], methods:["方法附注","References"],growth:["成长记录","Reflections"],
-  teach: [guide ? "备课打印" : "记录单","Print"]
+  labs: ["课堂实验","Labs"], demo:["实验台","Workbench"], teach: [guide ? "备课打印" : "记录单","Print"], path: ["学习路线","Paths"],
+  zome:["空间搭建","Zome"], notes: ["数学札记","Journal"],
+  concepts: ["概念索引","Concepts"], methods:["方法附注","References"], growth:["成长记录","Reflections"]
 };
+const primaryNav = ["labs", "demo", "teach", "path"];
+const toolNav = ["zome", "notes", "concepts", "methods", "growth"];
 const labIds = Object.keys(labs);
 const standalone = {life:["生命游戏","Conway’s Life"],world:["世界生成","World growth"]};
 const conceptIds = Object.keys(concepts);
@@ -205,7 +207,8 @@ function updateFeature(){
   const plate=document.querySelector(".plate");
   plate.querySelector("svg").innerHTML=crossCut();
   const band=1+Math.floor(24*Math.cos(angle*Math.PI/180)/5);
-  document.getElementById("open-cut").href=labUrl("timber")+"#cut-"+angle;
+  const openCut=document.getElementById("open-cut");
+  if(openCut)openCut.href=labUrl("timber")+"#cut-"+angle;
   plate.querySelector("output").innerHTML=`<strong>${angle}°</strong> · ${say("红点在第 "+band+" 带","Red point in band "+band)}`;
   plate.querySelector("#less").disabled=angle===0;
   plate.querySelector("#more").disabled=angle===90;
@@ -230,62 +233,55 @@ function gameLinks(){
     <a class="textlink" href="${labUrl("tidal-duel")}#strategy">${say("对照两种策略","Compare two strategies")}</a>`;
 }
 function home(){
-  const group=paths.materials.steps;
-  content.innerHTML=`<div class="classroom-guide noprint">
-    <div><strong>${guide ? say("离线课堂 · 教师版（含追问与参考答案）","Offline classroom · Teacher edition (notes & answers)") : say("离线课堂 · 学生版（实验与空白记录单）","Offline classroom · Student edition (labs & worksheets)")}</strong>
-    <span> · ${say("12 节双语课 · 14 个实验页 · 右上角可切「大屏字号」与「亮屏/暗光」","12 bilingual lessons · 14 labs · Use top-right controls for Large text & Bright/Dark theme")}</span></div>
-    <div class="guide-links">
-      <a class="textlink" href="#demo">${say("课堂演示台（支持翻页笔）","Presentation workbench (presenter remote)")} →</a>
-      <a class="textlink" href="#path/materials">${say("学习路线","Learning paths")}</a>
-      <a class="textlink" href="#concepts">${say("概念索引","Concepts")}</a>
-      ${guide?`<a class="textlink" href="#pilot">${say("15 分钟试教","15-min pilot")}</a>`:""}
-    </div></div>
-    <div class="first-labs">
-    <a href="#convention"><svg viewBox="0 0 50 24" width="50" height="24" aria-hidden="true"><circle cx="8" cy="12" r="6" fill="#82d6c5"/><path d="M18 12h14m-5-5 5 5-5 5" stroke="currentColor" stroke-width="2" fill="none"/><path d="m42 4 8 15H34Z" fill="#ffce75"/></svg>
-      ${say("没有词典，能沟通吗？","Can a code evolve?")}</a>
-    <a href="#evidence">${say("旗升了，灯就会亮吗？","Does the flag switch on the lamp?")}</a>
-    <a class="challenge-link" href="${labUrl("expedition")}">${say("知识闯关","Challenges")} ↗</a>
-    <a href="universe.html?model=custom&panel=info${en?"&lang=en":""}">${say("传一幅图","Send a picture")}</a>
-    <a href="universe.html?model=custom&panel=code&practice=population${en?"&lang=en":""}">${say("演化一条规则","Evolve a rule")}</a>
-    <a href="#concepts">${say("按概念练习","Practise a concept")}</a></div>
-    <section class="hero">
-    <div><div class="eyebrow">${woodFeature?say("本期探究 / 程序生成的世界","Featured / Procedural worlds"):say("本期探究 / 图形与规律","Featured / Patterns")}</div>
-    ${woodFeature?`<h1>${say("换个角度，<br><em>年轮会变吗？</em>","Another cut, <br><em>new rings?</em>")}</h1>
-      <p>${say("髓心笔直，切面过中心，每带宽 5 毫米。红点在切面上的坐标固定为 (0,24) 毫米。转到 90°，它会落在哪一带？","Cut through the center of straight rings 5 mm wide. Hold the red point at (0,24) mm on the slice. Which band will contain it at 90°?")}</p>
-      <div class="buttons"><a id="open-cut" class="primary" href="${labUrl("timber")}#cut-${angle}">${say("按此角度实验","Try this angle")} →</a><a class="link" href="#path/materials">${say("四课学习路线","Four-lesson path")}</a></div>`:
-      `<h1>${say("一个三角形，<br><em>四种生成法。</em>","One triangle, <br><em>four ways.</em>")}</h1>
-      <p>${say("把每个三角形等分成四个，拿走中间的一个。再做一轮，会剩下多少个？试试只给杨辉三角里的奇数涂色。","Split each triangle into four and remove the middle. How many survive the next round? Now color the odd entries in Pascal’s triangle.")}</p>
-      <div class="buttons">${labLink("sierpinski")}<a class="link" href="#note/sierpinski">${say("读数学札记","Read the story")}</a></div>`}
+  const orderedCore = ["maze","ant","sierpinski","proof","texture","noise","timber","rules","polyhedra","golden"];
+  content.innerHTML=`<section class="hero">
+    <div>
+      <span class="role-pill">${guide ? say("教师版 · 含备课追问与参考答案","Teacher edition · Notes & answers") : say("学生版 · 离线实验与空白记录单","Student edition · Labs & worksheets")}</span>
+      <h1>${say("从第 1 课开始：<br><em>地点没动，谁更近？</em>","Start with Lesson 1:<br><em>Same stations, same winner?</em>")}</h1>
+      <p>${say("先让学生猜，再动手改一个条件看证据。全套 12 节双语课离线直开，右上角一键切大屏字号与亮/暗屏。",
+        "Predict first, change one condition, inspect the evidence. 12 offline bilingual lessons with large-screen and bright/dark controls.")}</p>
+      <div class="buttons">
+        <a class="primary" href="${labUrl("maze")}">${say("开始第 1 课 · 迷宫","Start Lesson 1 · Maze")} →</a>
+        <a class="link" href="#demo">${say("课堂演示台","Presentation mode")}</a>
+        <a class="link" href="#teach">${say(guide ? "备课打印" : "打印记录单","Worksheets")}</a>
+        ${guide ? `<a class="link" href="#pilot">${say("15 分钟试教","15-min pilot")}</a>` : ""}
+      </div>
     </div>
-    <figure class="plate"><span class="caption">FIG. ${woodFeature?"02":"01"}</span>
+    <figure class="plate"><span class="caption">${say("互动预热 · ","WARM-UP · ")}${woodFeature ? "FIG. 02" : "FIG. 01"}</span>
     <svg role="img" aria-label="${woodFeature?say("笔直同心圆柱模型的侧视切线与对应截面","Straight concentric cylinders and their plane section"):t(labs.sierpinski.field)}" viewBox="0 0 240 133"></svg>
     <figcaption class="row"><output aria-live="polite"></output>
       <div class="buttons"><button id="less" aria-label="${woodFeature?say("减少 30 度","Decrease by 30 degrees"):say("减少一层","Previous level")}">−</button>
       <button id="more" aria-label="${woodFeature?say("增加 30 度","Increase by 30 degrees"):say("增加一层","Next level")}">+</button></div></figcaption></figure>
     </section>
-    <div class="head"><h2>${say("数学与计算 · 核心课","Mathematics & computation · Core lessons")}</h2>
-      <a class="textlink" href="#teach">${say(guide ? "备课与打印" : "打印记录单","Lesson sheets")} ↗</a></div>
-    <div class="cards">${cards(labIds.filter(id=>!group.includes(id)&&!paths.zome.steps.includes(id)))}</div>
-    <div class="head"><h2>${t(paths.materials.title)}</h2>
-      <button id="feature" class="feature-switch">${woodFeature?say("切换到分形封面","Show triangle feature"):say("切换到木材封面","Show wood feature")} ↗</button></div>
-    <div class="cards materials">${cards(group)}</div>
-    <div class="head"><h2>${t(paths.zome.title)}</h2>${editLink("demo","geometry",say("打开图文编辑器","Open editor"))}<a class="textlink" href="#path/zome">${say("两节实验课","Two lab lessons")} ↗</a></div>
-    <div class="cards materials">${cards(paths.zome.steps)}
-      <a href="#zome" class="cover"><div class="art z-book"><b>ZG</b><span>01 — 25</span></div>
-        <h3>${say("空间搭建手册","Geometry fieldbook")} →</h3>
-        <p>${say("按单元找图解、试搭、核对推理，打印活动卡。","Find a diagram, build a model, check the reasoning and print your tasks.")}</p></a></div>
+    <div class="head"><h2>${say("核心实验课 · 按序开讲","Core lessons · Ready to teach")}</h2>
+      <div class="buttons"><a class="textlink" href="#path/proof">${say("学习路线","Learning paths")} ↗</a>
+      <button id="feature" class="feature-switch">${woodFeature?say("切换预热图：分形","Warm-up: Fractal"):say("切换预热图：年轮","Warm-up: Wood")}</button></div></div>
+    <div class="cards core-lessons">${cards(orderedCore)}</div>
+    <div class="head"><h2>${say("精选课堂活动 · 随堂即玩","Selected classroom activities")}</h2>
+      <a class="textlink" href="#concepts">${say("按 56 个概念练习","Practise by concept")} ↗</a></div>
+    <div class="quick-activities">
+      <a class="act-card" href="#convention"><strong>${say("3 分钟破冰 · 没有词典能沟通吗？","3-min opener · Can a code evolve?")}</strong><span>${say("不用准备，直接投影全班猜方向符号","Zero setup · Project and predict together")}</span></a>
+      <a class="act-card" href="#evidence"><strong>${say("3 分钟破冰 · 旗升了灯会亮吗？","3-min opener · Flag & lamp")}</strong><span>${say("区分相关与因果的直觉实验","Distinguish correlation from causation")}</span></a>
+      <a class="act-card" href="${labUrl("expedition")}"><strong>${say("知识闯关 · 56 题随堂测","Challenges · 56 concept puzzles")} ↗</strong><span>${say("单人或分组抽题，支持打印任务卡","Solo or teams · Printable cards")}</span></a>
+      <a class="act-card" href="${labUrl("territory")}"><strong>${say("算法占岛 · BFS / DFS / 贪心","Island Race · BFS / DFS / Greedy")} ↗</strong><span>${say("同图直观对比三种搜索算法","Compare three searches side by side")}</span></a>
+      <a class="act-card" href="${labUrl("cargo")}"><strong>${say("货运排序赛 · 冒泡与插入","Cargo Sort · Sorting moves")} ↗</strong><span>${say("动手调换货柜理解排序下界","Swap crates to feel sorting bounds")}</span></a>
+      <a class="act-card" href="${labUrl("oracle")}"><strong>${say("黑箱研究所 · 提出反例","Black Box Lab · Test hypotheses")} ↗</strong><span>${say("用最少探测排除错误猜想","Rule out wrong rules with minimal probes")}</span></a>
+    </div>
     <details class="more-entries">
-      <summary>${say("展开拓展实验台、策略游戏与全部 42 个世界预设（按需选用）","More labs, strategy games & all 42 world presets (expand as needed)")}</summary>
+      <summary>${say("展开高阶实验台、全部策略游戏与 42 个世界预设（按需选用）","Advanced labs, all strategy games & 42 world presets (expand on demand)")}</summary>
+      <a id="open-cut" class="textlink" href="${labUrl("timber")}#cut-${angle}">${say("按当前预热角度进入木材切面","Open Timber lab at current angle")} →</a>
       <a class="z-launch" href="#zome">
         <span><b>Zome Geometry</b> ${say("空间搭建与几何","Geometry workshop")}</span>
         <span>${say("25 个单元　·　63 项图解活动　·　170 个拓展","25 units　·　63 illustrated tasks　·　170 extensions")}&#x3000;→</span></a>
-      <div class="transfer-launch"><b>${say("单人、双人或小组","Solo, pairs or teams")}</b>${gameLinks()}</div>
+      <div class="transfer-launch"><b>${say("全部策略游戏","All strategy games")}</b>${gameLinks()}</div>
       <div class="transfer-launch"><b>${say("换个条件，再试一次","Try a new condition")}</b>
         ${transferKeys.map(key=>`<a class="textlink" href="#transfer/${key}">${t(lesson(transfers[key].lesson).title)} →</a>`).join("")}</div>
       <div class="transfer-launch"><b>${say("从图案反推规则","Inferring a rule from its pattern")}</b>
         <a class="textlink" href="${labUrl("rules")}#identify">${say("设计一次补充实验","Design a second trial")} →</a>
         <a class="textlink" href="#investigation/rules">${say("纸笔探究单","Investigation sheet")}</a></div>
       <div class="transfer-launch"><b><a class="textlink" href="universe.html${en?"?lang=en":""}">${say("多维场与着色器演化","Universe & shaders")} →</a></b>
+        <a class="textlink" href="universe.html?model=custom&panel=info${en?"&lang=en":""}">${say("传一幅图","Send a picture")}</a>
+        <a class="textlink" href="universe.html?model=custom&panel=code&practice=population${en?"&lang=en":""}">${say("演化一条规则","Evolve a rule")}</a>
         ${[["coral","反应扩散 · 珊瑚斑纹","Reaction-diffusion"],["planet","均匀球面 · 行星气候","Geodesic planet"],
           ["gravity","双星引力 · 轨道星尘","Galactic gravity"],["swarm","生命集群 · 信息素脉络","Emergent swarm"],
           ["atmosphere","二维风场与浮标","Vector winds & agents"],["nebula","有符号波动干涉","Signed wave interference"],
@@ -303,9 +299,9 @@ function home(){
         <a class="textlink" href="${labUrl("life",false,true)}&preset=lattice">${say("星河花窗","Star lattice")}</a></div>
       <div class="transfer-launch"><b><a class="textlink" href="${labUrl("world",false,true)}">${t(standalone.world)} →</a></b>
         ${worldPatterns.map(([key,zh,eng])=>`<a class="textlink" href="${labUrl("world",false,true)}&preset=${key}">${say(zh,eng)}</a>`).join("")}</div>
-    </details>
-    <div class="head"><h2>${t(sections.notes)}</h2><a class="textlink" href="#notes">${say("阅读全部","View all")} ↗</a></div>
-    ${Object.entries(notes).map(([id,note])=>`<a class="choice" href="#note/${id}">${t(note.title)}<span>→</span></a>`).join("")}`;
+      <div class="transfer-launch"><b><a class="textlink" href="#notes">${t(sections.notes)} →</a></b>
+        ${Object.entries(notes).map(([id,note])=>`<a class="textlink" href="#note/${id}">${t(note.title)}</a>`).join("")}</div>
+    </details>`;
   for(const [id, step] of [["less",-1],["more",1]]){
     document.getElementById(id).onclick=()=>{
       if(woodFeature)angle+=30*step;
@@ -918,8 +914,23 @@ function render() {
   language.textContent = say("English","简体中文");
   applyHomeDisplay();
   syncDisplayButtons();
-  document.querySelector("nav").innerHTML = Object.entries(sections).map(([k,label])=>
-    `<a href="#${k}" ${k===section?'aria-current="page"':""}>${t(label)}</a>`).join("") + editLink("demo","geometry",say("编辑器","Editor"));
+  const navEl = document.querySelector("nav");
+  navEl.innerHTML = primaryNav.map(k=>
+    `<a href="#${k}" ${k===section?'aria-current="page"':""}>${t(sections[k])}</a>`).join("") +
+    `<span class="nav-more" data-active="${toolNav.includes(section)}"><button type="button" id="nav-tools-btn" class="nav-more-btn" aria-expanded="false">${say("工具箱","Tools")} ▾</button><div id="nav-tools-drop" class="nav-drop" hidden>${
+      toolNav.map(k=>`<a href="#${k}" ${k===section?'aria-current="page"':""}>${t(sections[k])}</a>`).join("") +
+      editLink("demo","geometry",say("编辑器","Editor"))
+    }</div></span>`;
+  const toolsBtn = document.getElementById("nav-tools-btn");
+  const toolsDrop = document.getElementById("nav-tools-drop");
+  if (toolsBtn && toolsDrop) {
+    toolsBtn.onclick = e => {
+      e?.stopPropagation?.();
+      const open = Boolean(toolsDrop.hidden);
+      toolsDrop.hidden = !open;
+      toolsBtn.setAttribute?.("aria-expanded", String(open));
+    };
+  }
   if (route === "convention") conventionLab.show();
   else if (route === "evidence") evidenceLab.show();
   else if (route === "pilot" && guide) pilotLog.show();
@@ -966,5 +977,13 @@ language.onclick = () => {
   if (content.querySelector(".mapping")) content.replaceChildren();
   render();
 };
+document.addEventListener?.("click", e => {
+  const drop = document.getElementById("nav-tools-drop");
+  const btn = document.getElementById("nav-tools-btn");
+  if (drop && !drop.hidden && !drop.contains?.(e.target) && !btn?.contains?.(e.target)) {
+    drop.hidden = true;
+    btn?.setAttribute?.("aria-expanded", "false");
+  }
+});
 window.addEventListener("hashchange",render);
 render();
