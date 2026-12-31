@@ -8,6 +8,7 @@ const {transfers,transferKey,transferLabels,transferBits,transferNumber,trialSet
   runInNewContext(read('transfer.js')+'\n({transfers,transferKey,transferLabels,transferBits,transferNumber,trialSetting,trialResult})');
 
 function model(name){
+  if(name==='maze') return runInNewContext(read('maze-engine.js')+'\nMaze');
   const source=read(name+'-lab.html').match(/<script id="([a-z]+)-model">([\s\S]*?)<\/script>/);
   assert.equal(source?.[1],name);
   return runInNewContext(source[2]+'\n'+name[0].toUpperCase()+name.slice(1));

@@ -46,14 +46,17 @@ nav a:hover,nav a[aria-current=page]{color:var(--red);border-color:var(--red)}
 .unit-head p{color:var(--soft);font-size:15px;margin-top:4px;max-width:46em}
 .unit-head .unit-links{display:flex;align-items:center;gap:16px;flex-wrap:wrap;font-size:14.5px;font-weight:600;color:var(--accent)}
 .cards.core-lessons{grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.cards.core-lessons[data-cols="3"]{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
 .cards.core-lessons[data-cols="2"]{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
-.lesson-card{margin:0;max-width:none;width:100%;display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden;box-shadow:0 2px 8px rgba(21,44,55,.05);transition:border-color .16s ease,box-shadow .16s ease,transform .16s ease}
-.lesson-card[hidden]{display:none}
-.lesson-card:hover{border-color:var(--accent);box-shadow:0 6px 18px rgba(12,98,96,.12);transform:translateY(-1px)}
+.lesson-card,.practice-card{margin:0;max-width:none;width:100%;display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden;box-shadow:0 2px 8px rgba(21,44,55,.05);transition:border-color .16s ease,box-shadow .16s ease,transform .16s ease}
+.practice-card .art{box-shadow:inset 0 3px 0 var(--accent)}
+.lesson-card[hidden],.practice-card[hidden]{display:none}
+.lesson-card:hover,.practice-card:hover{border-color:var(--accent);box-shadow:0 6px 18px rgba(12,98,96,.12);transform:translateY(-1px)}
 .lesson-main{display:flex;flex-direction:column;flex:1;text-decoration:none;padding-bottom:14px}
 .lesson-main .art{border-radius:0}
 .lesson-main .art svg{height:118px}
 .cards.core-lessons[data-cols="2"] .lesson-main .art svg{height:156px}
+.cards.core-lessons[data-cols="3"] .lesson-main .art svg{height:136px}
 .lesson-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 16px 4px;font-size:13.5px;color:var(--soft);font-variant-numeric:tabular-nums}
 .lesson-main h3{padding:2px 16px 0;font:650 18px/1.38 system-ui,"Microsoft YaHei",sans-serif;color:var(--ink)}
 .cards.core-lessons[data-cols="2"] .lesson-main h3{font-size:21px}
@@ -74,8 +77,8 @@ nav a:hover,nav a[aria-current=page]{color:var(--red);border-color:var(--red)}
 .act-chip strong{font-size:14.5px;color:var(--ink)}
 .act-chip span{font-size:12.5px;color:var(--soft)}
 @media(max-width:1050px){.cards.core-lessons{grid-template-columns:repeat(3,minmax(0,1fr))}.activity-pills{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:780px){.cards.core-lessons,.cards.core-lessons[data-cols="2"]{grid-template-columns:repeat(2,minmax(0,1fr))}.activity-pills{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:520px){.cards.core-lessons,.cards.core-lessons[data-cols="2"],.activity-pills{grid-template-columns:1fr}}
+@media(max-width:780px){.cards.core-lessons,.cards.core-lessons[data-cols="2"],.cards.core-lessons[data-cols="3"]{grid-template-columns:repeat(2,minmax(0,1fr))}.activity-pills{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.cards.core-lessons,.cards.core-lessons[data-cols="2"],.cards.core-lessons[data-cols="3"],.activity-pills{grid-template-columns:1fr}}
 #lang,#stage-toggle,#theme-toggle{font-weight:600;min-height:38px;font-size:14px;white-space:nowrap}
 .header-tools{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
 .header-tools button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
@@ -433,7 +436,7 @@ footer{margin-top:32px!important;border-top:1px solid var(--ink);padding:18px 0 
   html[data-theme="dark"] :is(button,select,input,textarea){border-color:#3b5166;background:#162332;color:var(--ink)}
   html[data-theme="dark"] .nav-more-btn{background:transparent;border-color:transparent}
   html[data-theme="dark"] .demo-sub{color:#bdd0e2}
-  html[data-theme="dark"] .lesson-card{box-shadow:0 2px 10px rgba(0,0,0,.28)}
+  html[data-theme="dark"] .lesson-card,html[data-theme="dark"] .practice-card{box-shadow:0 2px 10px rgba(0,0,0,.28)}
   html[data-theme="dark"] button:hover:not(:disabled),html[data-theme="dark"] .link:hover{background:#223447}
   html[data-theme="dark"] .primary,html[data-theme="dark"] .tabs [aria-current=page],
   html[data-theme="dark"] .unit-pill[aria-pressed=true],
@@ -441,7 +444,7 @@ footer{margin-top:32px!important;border-top:1px solid var(--ink);padding:18px 0 
   html[data-theme="dark"] .trail button[aria-pressed=true]{background:#62dfc1;color:#082226;border-color:#62dfc1}
   html[data-theme="dark"] .more-entries,
   html[data-theme="dark"] .nav-drop,html[data-theme="dark"] .act-chip,
-  html[data-theme="dark"] .lesson-card,html[data-theme="dark"] .demo-extra,
+  html[data-theme="dark"] .lesson-card,html[data-theme="dark"] .practice-card,html[data-theme="dark"] .demo-extra,
   html[data-theme="dark"] article .question,html[data-theme="dark"] .panel,html[data-theme="dark"] .worksheet,
   html[data-theme="dark"] .inquiry,html[data-theme="dark"] .trail fieldset,html[data-theme="dark"] .zg-page,
   html[data-theme="dark"] .xfer .phase,html[data-theme="dark"] .pilot-layout>section:first-child,

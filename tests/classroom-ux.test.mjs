@@ -153,6 +153,14 @@ test("records.js presenter remote steps safely in demo mode, ignores repeat and 
   assert.equal(row, 1);
   rules.press("PageUp");
   assert.equal(row, 0);
+
+  // Mission lab initializes records.js cleanly with title, toolbar labels, and read sheet link
+  const missionEnv = openRecordsEnv({ lab: "mission", search: "" });
+  assert.equal(missionEnv.get("occ-name").textContent, "地图任务");
+  assert.match(missionEnv.get("occ-projector").innerHTML, /大屏/);
+  assert.match(missionEnv.get("occ-mode").textContent, /演示/);
+  assert.equal(missionEnv.get("occ-read").href, "index.html#investigation/maze");
+  assert.equal(missionEnv.get("occ-fold").hidden, true);
   rules.get("live").hidden = true;
   assert.equal(rules.press("PageUp").defaultPrevented, false);
   assert.equal(rules.press("PageDown").defaultPrevented, false);
@@ -475,7 +483,7 @@ test("home opens cleanly on Unit 1 without preachy copy, supports unit switching
         querySelector: s => (s === ".mapping" ? null : find(s)),
         querySelectorAll(sel) {
           if (sel === ".unit-pill") return filterButtons;
-          if (sel === ".lesson-card") return cardEls;
+          if (sel === ".lesson-card" || sel === ".lesson-card, .practice-card") return cardEls;
           return [];
         }
       };
@@ -491,8 +499,8 @@ test("home opens cleanly on Unit 1 without preachy copy, supports unit switching
               const btn = { dataset: { unit: m[1] }, attrs: { "aria-pressed": m[2] }, setAttribute(k, val) { this.attrs[k] = String(val); }, getAttribute(k) { return this.attrs[k] ?? null; } };
               filterButtons.push(btn);
             }
-            for (const m of raw.matchAll(/class="lesson-card"\s+data-unit="([^"]+)"(\s+hidden)?/g)) {
-              cardEls.push({ dataset: { unit: m[1] }, hidden: Boolean(m[2]) });
+            for (const m of raw.matchAll(/class="(lesson-card|practice-card)"\s+data-unit="([^"]+)"(\s+hidden)?/g)) {
+              cardEls.push({ kind: m[1], dataset: { unit: m[2] }, hidden: Boolean(m[3]) });
             }
           }
         });
@@ -517,16 +525,17 @@ test("home opens cleanly on Unit 1 without preachy copy, supports unit switching
   }
 
   const teacherHome = runHome(false);
-  assert.equal(teacherHome.cardEls.length, 12, "DOM holds all 12 core lessons");
-  assert.equal(teacherHome.cardEls.filter(c => !c.hidden).length, 2, "defaults cleanly to Unit 1 (2 lessons visible)");
+  const formalCards = teacherHome.cardEls.filter(c => c.kind === "lesson-card");
+  assert.equal(formalCards.length, 12, "DOM holds all 12 formal lessons");
+  assert.equal(teacherHome.cardEls.filter(c => !c.hidden).length, 3, "defaults cleanly to Unit 1 (2 formal lessons + 1 independent practice lesson)");
   assert.equal(teacherHome.filterButtons.length, 5, "offers 4 unit tabs + All");
   assert.match(teacherHome.navHtml, /#pilot/, "teacher pilot guide lives in dedicated tools menu");
   assert.doesNotMatch(teacherHome.html, /#pilot/, "homepage stays free of teacher pilot clutter");
   assert.match(teacherHome.html, /#teach\/ring/);
   assert.match(teacherHome.html, /#teach\/universe/);
   assert.match(teacherHome.html, /id="unit-sheet-link" href="#teach\/maze"/);
-  assert.match(teacherHome.html, /id="unit-mission"><a [^>]*href="maze-lab\.html\?mission=city"/);
-  // Switching units shows only that unit's lessons; clicking 'all' reveals all 12
+  assert.match(teacherHome.html, /id="unit-mission"><a [^>]*href="mission\.html\?mission=city"/);
+  // Switching units shows only that unit's lessons; clicking 'all' reveals all 12 formal + 1 practice
   teacherHome.filterButtons.find(b => b.dataset.unit === "proof").onclick();
   assert.equal(teacherHome.cardEls.filter(c => !c.hidden).length, 4);
   assert.equal(teacherHome.filterButtons.find(b => b.dataset.unit === "proof").attrs["aria-pressed"], "true");
@@ -535,11 +544,11 @@ test("home opens cleanly on Unit 1 without preachy copy, supports unit switching
     assert.equal(teacherHome.sheetLink.href, "#teach/" + first);
     assert.equal(teacherHome.mission.hidden, first !== "maze");
   }
-  assert.equal(teacherHome.cardEls.filter(c => !c.hidden).length, 12);
+  assert.equal(formalCards.filter(c => !c.hidden).length, 12);
 
   // Student home has zero teacher links or copy
   const studentHome = runHome(true);
-  assert.equal(studentHome.cardEls.filter(c => !c.hidden).length, 2);
+  assert.equal(studentHome.cardEls.filter(c => !c.hidden).length, 3);
   assert.doesNotMatch(studentHome.navHtml + studentHome.html, /#pilot|参考答案/);
 
   // #demo workbench folds secondary bars cleanly
@@ -648,10 +657,10 @@ test("Phase 2 heavy workbenches surface classroom questions, collapse topbar/res
   assert.equal(Number(el("time").value), endTick);
 });
 
-test("maze-lab L1-L4 engine verifies metric flips, cut vertices, weighted Dijkstra, and A* admissibility", () => {
+test("maze-engine & Unit 1 split verify metric flips, cut vertices, weighted Dijkstra, A* admissibility, and L1-L2 UI", () => {
   const html = read("maze-lab.html");
-  const modelSrc = html.match(/<script id="maze-model">([\s\S]*?)<\/script>/)[1];
-  const Maze = vm.runInNewContext(modelSrc + "\nMaze");
+  const engineSrc = read("maze-engine.js");
+  const Maze = vm.runInNewContext(engineSrc + "\nMaze");
   const E = Maze.Engine;
 
   // L1: 5x5 diagonal flip & 9x9 3-4-5 triple producing 3 distinct winners across L2/L1/Linf
@@ -709,9 +718,8 @@ test("maze-lab L1-L4 engine verifies metric flips, cut vertices, weighted Dijkst
   assert.ok(dL1.cost > dDij.cost && dL1.expanded < dDij.expanded);
   assert.ok(dL2.cost > dDij.cost && dL2.expanded < dDij.expanded);
 
-  // UI smoke check across all 4 tiers + language switch
-  const scripts = [...html.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/g)];
-  const labCode = scripts.slice(0, 2).map(m => m[2]).join("\n");
+  // UI smoke check across Lessons 01 (L1-L2) & 4 views + language switch
+  const labCode = engineSrc + "\n" + read("maze-view.js") + "\n" + read("maze-ui.js");
   const node = () => ({
     dataset: {}, children: [], style: {},
     append(...ns) { this.children.push(...ns); },
@@ -828,39 +836,20 @@ test("maze-lab L1-L4 engine verifies metric flips, cut vertices, weighted Dijkst
   assert.equal(idMap.mathProof.innerHTML, proof);
   assert.doesNotMatch(idMap.shadeLegend.textContent, /金菱/);
 
-  for (const k of [2, 3, 4, 1]) {
+  for (const k of [2, 1]) {
     idMap["tier" + k].onclick();
     assert.equal(idMap["l" + k + "Box"].hidden, false);
     assert.doesNotMatch(idMap.mathProof.innerHTML || "", /\bundefined\b/);
     assert.ok((idMap.habitPill.textContent || "").length > 0);
   }
-  idMap.tier3.onclick();
-  for (const [btnId, expectedLabel, expectHiddenCells] of [
-    ["vNav", "畅通 1", false],
-    ["vGame", "草地 1", false],
-    ["vIso", "平谷 1", true],
-    ["vGraph", "权 1", false]
-  ]) {
+  for (const [btnId, expectHiddenCells] of [["vNav", false], ["vGame", false], ["vIso", true], ["vGraph", false]]) {
     idMap[btnId].onclick();
-    assert.equal(idMap.bFlatTxt.textContent, expectedLabel);
     assert.equal(idMap.cells.hidden, expectHiddenCells);
     assert.ok(idMap.map.children.length === 1);
   }
   idMap.vNav.onclick();
-  idMap.tier4.onclick();
-  idMap.st4.onclick();
-  idMap.st5.onclick();
-  assert.equal(idMap.l4Canyon["aria-pressed"], "true");
-  assert.match(idMap.verdict.textContent, /A\* 16/);
-  for (const id of [76, 88, 90, 102]) clickWithPointer(buttonAt(id));
-  assert.match(idMap.difference.textContent, /不可达/);
-  assert.doesNotMatch(idMap.chDetail.textContent, /NaN|非最优/);
-  idMap.l4Diag.onclick();
-  idMap.hL1.onclick();
-  assert.equal(idMap.challengeBox["data-pass"], "true");
-  assert.match(idMap.mathProof.innerHTML, /可采纳性被击穿/);
   idMap.lang.onclick();
-  assert.match(idMap.mathProof.innerHTML, /Admissibility broken/);
+  assert.match(idMap.missionLink.href, /mission\.html\?mission=city&lang=en/);
   const recSrc = read("records.js");
   assert.match(recSrc, /html:not\(\.occ-demo\)\[data-theme="dark"\] #occ-stage button\{/);
   assert.match(recSrc, /button:hover:not\(:disabled\):not\(\[aria-pressed=true\]\)/);

@@ -4,21 +4,32 @@ import { readFileSync } from 'node:fs';
 import { runInNewContext, Script } from 'node:vm';
 
 const html = readFileSync(new URL('../maze-lab.html', import.meta.url), 'utf8');
+const missionHtml = readFileSync(new URL('../mission.html', import.meta.url), 'utf8');
+const engineSrc = readFileSync(new URL('../maze-engine.js', import.meta.url), 'utf8');
+const mazeViewSrc = readFileSync(new URL('../maze-view.js', import.meta.url), 'utf8');
+const mazeUiSrc = readFileSync(new URL('../maze-ui.js', import.meta.url), 'utf8');
+const missionScenesSrc = readFileSync(new URL('../mission-scenes.js', import.meta.url), 'utf8');
+const missionUiSrc = readFileSync(new URL('../mission-ui.js', import.meta.url), 'utf8');
 const toolbar = readFileSync(new URL('../records.js', import.meta.url), 'utf8');
 const scripts = [...html.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/g)];
-const lab = scripts.slice(0,2).map(m=>m[2]).join('\n');
-const data = html.match(/<script id="maze-model">([\s\S]*?)<\/script>/);
-assert.ok(data, 'Missing inline model');
-const m = runInNewContext(data[1] + '\nMaze');
+const missionScripts = [...missionHtml.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/g)];
+const lab = engineSrc + '\n' + mazeViewSrc + '\n' + mazeUiSrc;
+const missionLabCode = engineSrc + '\n' + missionScenesSrc + '\n' + missionUiSrc;
+const m = runInNewContext(engineSrc + '\nMaze');
 
-test('the shared toolbar is the only dependency of both maze lessons', () => {
-  assert.equal(scripts.length, 3);
-  assert.deepEqual(scripts.filter(([,attrs])=>/\bsrc=/i.test(attrs)).map(m=>m[1].trim()),
-    ['src="records.js" data-lab="maze"']);
-  assert.equal(scripts[2][2], '');
+test('the shared search engine and toolbar power both maze-lab and mission cleanly', () => {
+  assert.equal(scripts.length, 4);
+  assert.deepEqual(scripts.map(([,attrs])=>attrs.trim()),
+    ['src="maze-engine.js"','src="maze-view.js"','src="maze-ui.js"','src="records.js" data-lab="maze"']);
+  assert.equal(missionScripts.length, 4);
+  assert.deepEqual(missionScripts.map(([,attrs])=>attrs.trim()),
+    ['src="maze-engine.js"','src="mission-scenes.js"','src="mission-ui.js"','src="records.js" data-lab="mission"']);
   new Script(lab+'\n'+toolbar);
-  assert.doesNotMatch(html, /<link[^>]+stylesheet|@import|https?:\/\/(?!www\.w3\.org\/2000\/svg)/i);
-  assert.doesNotMatch(html, /<details(?! data-explain)/);
+  new Script(missionLabCode+'\n'+toolbar);
+  for (const page of [html, missionHtml]) {
+    assert.doesNotMatch(page, /<link[^>]+stylesheet|@import|https?:\/\/(?!www\.w3\.org\/2000\/svg)/i);
+    assert.doesNotMatch(page, /<details(?! data-explain)/);
+  }
 });
 
 test('the four classroom cases give B, a tie, A, then B', () => {
@@ -343,10 +354,24 @@ function openMaze(hash='') {
 
 const fullMazeRecord=app=>JSON.parse(JSON.stringify(app.mazeRecord(true)));
 
-function openMission() {
-  const {app,ids}=openMaze();
-  ids.missionTab.onclick();
-  const buttons=node=>node.children.flatMap(c=>c.onclick?[c]:buttons(c));
+function openMission(search='?mission=city') {
+  const node=()=>({
+    dataset:{},children:[],style:{},
+    append(...nodes){ this.children.push(...nodes); },
+    replaceChildren(...nodes){ this.children=nodes; },
+    setAttribute(name,value){ this[name]=String(value); },
+    addEventListener(name,fn){ this[name]=fn; }
+  });
+  const ids=Object.fromEntries([...missionHtml.matchAll(/\bid="([^"]+)"/g)].map(([,id])=>[id,node()]));
+  let timer=null;
+  const app={
+    document:{...node(),documentElement:{},getElementById:id=>ids[id],
+      querySelectorAll:()=>[],createElement:node,createElementNS:node},
+    window:{...node(),scrollTo(){}},location:{hash:'',search},URLSearchParams,
+    setInterval(fn){ timer=fn;return 1; },clearInterval(){ timer=null; }
+  };
+  runInNewContext(missionLabCode,app);
+  const buttons=n=>n.children.flatMap(c=>c.onclick?[c]:buttons(c));
   const press=(label,host=ids.missionTools)=>{
     const button=buttons(host).find(b=>b.textContent===label);
     assert.ok(button&&!button.disabled,label);
@@ -362,7 +387,7 @@ function openMission() {
     return tr.children.slice(1).map(c=>c.textContent);
   };
   const result=()=>ids.missionResult.textContent;
-  return {app,ids,press,scene,step,cell,row,result};
+  return {app,ids,press,scene,step,cell,row,result,advance:()=>timer&&timer()};
 }
 
 test('map mission pairs each illustrated scene with its own route comparison',()=>{
@@ -376,7 +401,8 @@ test('map mission pairs each illustrated scene with its own route comparison',()
     scene(label);
     const record=fullMazeRecord(app);
     assert.deepEqual([record.mission,record.step],[key,1]);
-    const labels=ids.missionDrawing.children[0].children.map(c=>c.textContent);
+    const collectText=n=>[n.textContent,...(n.children||[]).flatMap(collectText)].filter(Boolean);
+    const labels=collectText(ids.missionDrawing.children[0]);
     for(const name of ['P','B',...landmarks]) assert.ok(labels.includes(name),name);
     step(4);
     assert.deepEqual(row('BFS').slice(0,2),direct);
@@ -384,60 +410,76 @@ test('map mission pairs each illustrated scene with its own route comparison',()
   }
 });
 
-test('map mission takes the city prediction through a manual walk, budget, scale and goal changes',()=>{
+test('map mission supports C1 blank sketch, C2 Closed/Open trace, DFS (4,4) counterexample & clear-terrain scale control',()=>{
   const {app,ids,press,cell,row,result}=openMission();
   press('走近路');
-  ids.missionNext.onclick();
+  ids.missionNext.onclick(); // Step 2: starts blank with layer peel toggles
   assert.equal(ids.missionCells.children.length,81);
-  assert.equal(ids.missionCells.children[0].dataset.point,'72');
-  ids.missionNext.onclick();
+  assert.match(result(),/禁行 0 格，慢区 0 格/);
+  press('👁 建筑与绿化');
+  press('对照参考模型');
+  assert.match(result(),/对照参考模型/);
+  ids.missionNext.onclick(); // Step 3: auto-uses reference traffic when blank untouched
   cell(47);
   assert.deepEqual(fullMazeRecord(app).route,[]);
   [38,39,40,41,42,43].forEach(cell);
   assert.match(result(),/6 步 · 22 分钟 · 已到达/);
-  ids.missionNext.onclick();
-  assert.match(result(),/BFS 超出预算/);
-  press('Dijkstra');
-  assert.match(result(),/Dijkstra 可以到达/);
-  ids.missionNext.onclick();
-  for(const [size,steps,cost] of [['27×27','28','9.33'],['45×45','46','9.2'],['9×9','10','10']]) {
-    press(size);
+  ids.missionNext.onclick(); // Step 4: visible Closed/Open + DFS (4,4) counterexample
+  assert.deepEqual(row('BFS'),['6','22','44']);
+  assert.deepEqual(row('DFS'),['6','22','7']);
+  assert.deepEqual(row('Dijkstra'),['10','10','65']);
+  assert.deepEqual(row('A*'),['10','10','17']);
+  assert.match(ids.missionTools.children.find(c=>c.className==='live-strip').innerHTML,/Closed.*65/);
+  press('A*');
+  assert.match(ids.missionTools.children.find(c=>c.className==='live-strip').innerHTML,/Closed.*17/);
+  press('反例：封正中 (4,4)');
+  assert.deepEqual(row('BFS').slice(0,2),['8','26']);
+  assert.deepEqual(row('DFS').slice(0,2),['48','80']);
+  press('撤销封 (4,4)');
+  assert.deepEqual(row('DFS').slice(0,2),['6','22']);
+  ids.missionNext.onclick(); // Step 5: 1x/9x/25x scale + clear-terrain control + DFS caution
+  for(const [label,steps,cost,exp] of [['27×27 (9×)','28','9.33','92'],['45×45 (25×)','46','9.2','226'],['9×9 (1×)','10','10','17']]) {
+    press(label);
     assert.equal(fullMazeRecord(app).pick,null);
-    assert.deepEqual(row('Dijkstra').slice(0,2),[steps,cost]);
-    assert.equal(row(size)[1],cost);
-    assert.equal(row(size)[0],steps);
+    assert.deepEqual(row('A*'),[steps,cost,exp]);
     press('A*');
-    assert.match(result(),/选择成立.*代价最低/);
-    assert.equal(row(size)[2],row('A*')[2]);
+    assert.match(result(),/选择成立/);
   }
   press('步数最少');
-  assert.equal(fullMazeRecord(app).pick,null);
-  press('A*');
-  assert.match(result(),/还不是最小/);
   press('DFS');
-  assert.match(result(),/选择成立.*步数最少/);
+  assert.match(result(),/不是算法保证.*48 步/);
+  press('BFS');
+  assert.match(result(),/选择成立/);
+  press('对照：清空全部路况');
+  for(const label of ['9×9 (1×)','27×27 (9×)','45×45 (25×)']) {
+    press(label);
+    assert.equal(row('Dijkstra')[1],'6');
+    assert.equal(row('A*')[1],'6');
+  }
   assert.match(ids.paperState.textContent,/原猜想.*走近路/);
 });
 
 test('map mission restores evidence, strips it from setups and rejects invalid imports atomically',async()=>{
   const {app,ids,press,step,cell}=openMission();
   press('绕远路');
+  step(2);
+  press('套用参考模型继续');
   step(3);
   [38,39,40,41,42,43].forEach(cell);
   step(5);
-  press('27×27');
+  press('27×27 (9×)');
   press('步数最少');
-  press('DFS');
-  ids.missionNote.value='我选步数最少的路线。';
+  press('BFS');
+  ids.missionNote.value='我选保证步数最少的 BFS。';
   ids.missionNote.oninput();
   const record=fullMazeRecord(app);
   assert.deepEqual([record.step,record.size,record.goal,record.guess,record.pick,record.note],
-    [5,27,'steps','detour','dfs',ids.missionNote.value]);
+    [5,27,'steps','detour','bfs',ids.missionNote.value]);
   let file;
   app.Blob=Blob;
   app.experimentLog={download:blob=>{file=blob;}};
   ids.save.onclick();
-  const restored=openMaze();
+  const restored=openMission();
   restored.ids.file.files=[file];
   await restored.ids.file.onchange();
   assert.deepEqual(fullMazeRecord(restored.app),record);
@@ -459,17 +501,14 @@ test('map mission restores evidence, strips it from setups and rejects invalid i
   }
 });
 
-test('the optional final race preserves the original map, hides times until revealed and reverses on turn time alone',()=>{
+test('the optional final race defaults to classic track, hides times until revealed and reverses on turn time alone',()=>{
   const {app,ids,step,press,result,row}=openMission();
   step(5);
   press('A*');
   const baseline=fullMazeRecord(app);
   ids.missionNext.onclick();
   assert.equal(ids.missionSteps.hidden,true);
-  assert.equal(fullMazeRecord(app).track,'own');
-  assert.match(ids.missionLegend.textContent,/A\*/);
-  assert.match(ids.missionLegend.textContent,/模拟计时.*起终点和转角停稳.*0\.30 秒/);
-  press('经典赛道');
+  assert.equal(fullMazeRecord(app).track,'classic');
   assert.deepEqual(row('近路'),['10','4','—','—']);
   press('看用时');
   assert.match(result(),/外圈快了 0\.197/);
@@ -483,7 +522,6 @@ test('the optional final race preserves the original map, hides times until reve
   const restored=openMission();
   restored.app.loadMazeRecord(record,true);
   assert.equal(restored.result(),result());
-  assert.equal(restored.ids.missionLegend.textContent,ids.missionLegend.textContent);
   assert.throws(()=>app.loadMazeRecord({...record,turn:-1},true),/Invalid/);
   assert.deepEqual(fullMazeRecord(app),record);
   ids.missionBack.onclick();
@@ -494,6 +532,8 @@ test('the optional final race preserves the original map, hides times until reve
 test('map mission sketch edits invalidate old walks and comparisons, including unreachable routes',()=>{
   const {app,press,step,cell,row,result}=openMission();
   press('走近路');
+  step(2);
+  press('套用参考模型继续');
   step(3);
   cell(38);
   step(5);
@@ -553,49 +593,28 @@ test('saving a diagonal 9×9 triple restores the actual map and still opens lega
   assert.equal(restored.app.readSetup().tick,0);
 });
 
-test('edited maps, search choices and replay positions survive full records while setup resets playback',()=>{
-  for(const tier of [2,3,4]) {
-    const {app,ids}=openMaze();
-    ids['tier'+tier].onclick();
-    ids.st5.onclick();
-    if(tier===2) {
-      ids.s9.onclick();
-      ids.d8.onclick();
-      ids.ovCut.checked=false;
-      ids.ovCut.onchange();
-    } else if(tier===3) {
-      ids.l3Blank.onclick();
-      ids.bHill.onclick();
-    } else {
-      ids.l4Diag.onclick();
-      ids.hL2.onclick();
-      ids.w15.onclick();
-      ids.l4Body.children[1].onclick();
-    }
-    ids.cells.children.find(b=>b.dataset.cell===2).click();
-    if(tier>=3) {
-      const slider=ids['l'+tier+'Tick'];
-      slider.value=4;
-      slider.oninput();
-    }
-    const record=fullMazeRecord(app);
-    assert.equal(record.grid.costs[2],tier===3?5:0);
-    assert.equal(record.tick,tier===2?0:4);
-    if(tier===2) assert.deepEqual([record.grid.diag,record.options.l2Cut],[true,false]);
-    if(tier===3) assert.equal(record.options.l3Brush,5);
-    if(tier===4) assert.deepEqual([record.options.l4H,record.options.l4W,record.options.l4Focus],['L2',1.5,'dfs']);
-    const restored=openMaze();
-    restored.app.loadMazeRecord(record,true);
-    assert.deepEqual(fullMazeRecord(restored.app),record);
-    assert.equal(restored.ids.verdict.textContent,ids.verdict.textContent);
-    if(tier>=3) assert.equal(restored.ids['l'+tier+'Tick'].value,4);
-    restored.app.restoreSetup(record);
-    assert.deepEqual(fullMazeRecord(restored.app),{...record,tick:0});
-    assert.equal(app.readSetup().tick,0);
-  }
+test('edited L2 maps survive full records while setup keeps them clean',()=>{
+  const {app,ids}=openMaze();
+  ids.tier2.onclick();
+  ids.st5.onclick();
+  ids.s9.onclick();
+  ids.d8.onclick();
+  ids.ovCut.checked=false;
+  ids.ovCut.onchange();
+  ids.cells.children.find(b=>b.dataset.cell===2).click();
+  const record=fullMazeRecord(app);
+  assert.equal(record.grid.costs[2],0);
+  assert.equal(record.tick,0);
+  assert.deepEqual([record.grid.diag,record.options.l2Cut],[true,false]);
+  const restored=openMaze();
+  restored.app.loadMazeRecord(record,true);
+  assert.deepEqual(fullMazeRecord(restored.app),record);
+  assert.equal(restored.ids.verdict.textContent,ids.verdict.textContent);
+  restored.app.restoreSetup(record);
+  assert.deepEqual(fullMazeRecord(restored.app),{...record,tick:0});
 });
 
-test('trial walks replay from moves in either language without leaking a seven-step result into traffic',()=>{
+test('trial walks replay from moves in either language and reject invalid extended records atomically',()=>{
   const {app,ids}=openMaze();
   const panel=key=>ids.stBody.children.find(node=>node.className===key);
   const walk=path=>path.forEach(id=>ids.cells.children.find(b=>b.dataset.cell===id).click());
@@ -615,52 +634,21 @@ test('trial walks replay from moves in either language without leaking a seven-s
   assert.deepEqual(record.moves,[20,15,10,5,0,'reset',20,15,10,11,12,13,14]);
   assert.equal(app.readSetup().moves.length,0);
   assert.equal(app.readSetup().guess,null);
-  ids.st5.onclick();
-  ids.tier3.onclick();
-  ids.st4.onclick();
-  assert.equal(panel('trial-log'),undefined);
-  assert.equal(fullMazeRecord(app).moves.length,0);
   ids.lang.onclick();
-  app.loadMazeRecord({...record,log:[{who:'B',cost:0}],cost:0},true);
-  assert.match(panel('trial-msg').textContent,/B.*7 步/);
-  assert.equal(panel('trial-log').children.length,2);
-  assert.match(panel('trial-log').children[0].innerHTML,/B.*7 步 ✓/);
-  assert.match(panel('trial-log').children[1].innerHTML,/A.*5 步 ✓/);
-  app.restoreSetup(record);
-  assert.equal(panel('trial-log'),undefined);
-  assert.equal(fullMazeRecord(app).guess,null);
-});
-
-test('invalid extended records are rejected without replacing the open map or stopping playback',()=>{
-  const {app,ids,paused,advance}=openMaze();
-  ids.tier3.onclick();
-  ids.st5.onclick();
-  ids.l3Start.onclick();
-  ids.l3Play.onclick();
-  advance();
   const before=fullMazeRecord(app);
-  const other=openMaze();
-  other.ids.tier4.onclick();
-  other.ids.st5.onclick();
-  const candidate=fullMazeRecord(other.app);
-  const diagonal=structuredClone(before);
-  diagonal.grid.diag=true;
-  assert.throws(()=>app.loadMazeRecord(diagonal,true));
-  assert.deepEqual(fullMazeRecord(app),before);
   for(const change of [
     r=>{r.grid.P=r.grid.costs.length;},r=>{r.grid.B=r.grid.P;},
     r=>{r.grid.costs[0]=2;},r=>{r.grid.costs[r.grid.B]=0;},
-    r=>{r.moves=['unknown'];},r=>{r.tick=100000;},
-    r=>{r.options.l4W=-1;},r=>{r.options.l4Focus='unknown';}
+    r=>{r.moves=['unknown'];},r=>{r.tick=4;}
   ]) {
-    const invalid=structuredClone(candidate);
+    const invalid=structuredClone(record);
     change(invalid);
     assert.throws(()=>app.loadMazeRecord(invalid,true));
     assert.deepEqual(fullMazeRecord(app),before);
-    assert.equal(paused(),false);
   }
-  advance();
-  assert.equal(ids.l3Tick.value,before.tick+1);
+  app.restoreSetup(record);
+  assert.equal(panel('trial-log'),undefined);
+  assert.equal(fullMazeRecord(app).guess,null);
 });
 
 test('the lesson two edit button opens the current ring for immediate editing and replay',()=>{

@@ -110,8 +110,7 @@ test('every lesson belongs to one route and has an answerable transfer problem',
 });
 
 test('the first worksheet gives both languages the same stations and grid as the lab',()=>{
-  const source=read(labs.maze.file).match(/<script id="maze-model">([\s\S]*?)<\/script>/)[1];
-  const model=runInNewContext(source+'\nMaze');
+  const model=runInNewContext(read('maze-engine.js')+'\nMaze');
   const size=Math.sqrt(model.ids.length);
   assert.equal(labs.maze.time,40);
   for (const lang of [0,1]) {
@@ -260,7 +259,7 @@ for (const english of [false, true]) {
     const open = openHome(english);
     const student = openHome(english,true);
     const home = open();
-    const city = new URL('maze-lab.html?mission=city'+(english?'&lang=en':''),root);
+    const city = new URL('mission.html?mission=city'+(english?'&lang=en':''),root);
     for(const show of [open, student]){
       for(const hash of ['#labs','#path/search','#investigation/maze']){
         assert.ok(show(hash).links.some(link=>link.href===city.href),hash+' city mission');
@@ -377,7 +376,7 @@ for (const english of [false, true]) {
           }
           for(const item of ['9×9','27×27','45×45','BFS','DFS','Dijkstra','A*',english?'Forbidden City':'故宫外绕'])assert.ok(page.includes(item));
           assert.ok(page.includes('id="student"')&&page.includes('href="#teach/maze"'));
-          const next='maze-lab.html?mission=mouse'+(english?'&lang=en':'');
+          const next='mission.html?mission=mouse'+(english?'&lang=en':'');
           assert.ok(page.indexOf('href="'+next+'"')>page.lastIndexOf('class="step"'));
         }
         assert.doesNotMatch(sheet,/id="teacher"|<details/);
@@ -547,6 +546,7 @@ test('labs have classic scripts, one shared toolbar and valid links', () => {
     const id = path.replace('-lab.html','');
     const records = scripts.filter(([,attrs])=>/\bsrc\b/i.test(attrs));
     const sources=['src="records.js" data-lab="'+id+'"'];
+    if(id==='maze')sources.unshift('src="maze-engine.js"','src="maze-view.js"','src="maze-ui.js"');
     if(id==='world'){
       sources.unshift(...worldScripts.map(file=>'src="'+file+'"'));
       assert.match(html,/\bid="guide"/);

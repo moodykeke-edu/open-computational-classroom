@@ -79,11 +79,17 @@ harbor.js
 index.html
 life-lab.html
 life-rules.js
+maze-engine.js
 maze-lab.html
+maze-ui.js
+maze-view.js
 methods-core.js
 methods-lab.js
 methods-teaching.js
 methods.js
+mission-scenes.js
+mission-ui.js
+mission.html
 noise-lab.html
 oracle-ui.js
 oracle.html

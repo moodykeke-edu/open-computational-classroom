@@ -15,10 +15,10 @@ const labs = {
       title: ["少走几步，能更快送到吗？", "Will fewer steps get us there faster?"],
       steps: [
         [["预测", "Predict"], ["城市送件，直走还是绕行更快？也可选故宫外绕、塔防补给、房屋通行，或导入本机地图。", "Is a detour faster? Try the city, Forbidden City, convoy, robot or your map."]],
-        [["画草图", "Sketch"], ["标出起终点、障碍和慢区。先保留原图作对照。你舍去了什么细节？", "Sketch endpoints, barriers and slow zones. What did you leave out?"]],
-        [["算一段", "Model"], ["在 9×9 图上只走上下左右。进入一格花 1、3 或 5，禁行格不能走。任选一段手算代价，起点不收费。", "On the 9×9 grid, move horizontally or vertically. Start at zero. Add 1, 3 or 5 per cell entered. Avoid walls."]],
-        [["找反例", "Test"], ["对照四条路径。找一对路线说明步数少能否保证代价低。若找不到，画一处慢区再试。", "Can fewer steps cost more? Compare two paths. Try adding a slow zone."]],
-        [["选方案", "Decide"], ["同图每边细分 1、3、5 倍。每次先选代价最低的路线，再选展开格少的算法。代价除以倍数后再比较。若短的是泥泞小道，远的是平坦官道，你的结论还成立吗？", "At 1×, 3× and 5×, minimize cost, then cells expanded. Divide cost by scale. What if the shortcut is muddy and the longer road is paved?"]]
+        [["留白抽象", "Sketch"], ["先在留白方格上自己决定保留哪些障碍与慢区、舍去什么无关细节，再对照参考模型。", "Decide what to keep on a blank grid—strip irrelevant details—then compare with the reference model."]],
+        [["算一段", "Model"], ["在 9×9 图上只走上下左右，进入一格花 1、3 或 5，起点不收费。再封闭正中 (4,4) 体会重算需求。", "Walk horizontally or vertically on 9×9 (costs 1, 3 or 5). Block center (4,4) to feel why recalculation calls for algorithms."]],
+        [["看搜索", "Search"], ["观察地图上的已展开区与待检查区，对比 BFS、DFS、Dijkstra 与 A*。试封正中 (4,4) 看 DFS 步数变化。", "Watch Closed and Open regions across BFS, DFS, Dijkstra and A*. Block (4,4) to test whether DFS guarantees fewest steps."]],
+        [["换规模", "Scale"], ["对比 9×9、27×27、45×45（总格 1×/9×/25×）的折算代价与展开格；清空全部路况做对照。若短的是泥泞小道，远的是平坦官道，结论还成立吗？", "Compare 9×9, 27×27 and 45×45 (1×/9×/25× cells) and run the clear-terrain control. What if the shortcut is muddy and the longer road is paved?"]]
       ]
     }
   },
@@ -319,7 +319,7 @@ const paths = {
   },
   search:{
     title:["距离与搜索","Distance and search"],
-    aim:["先在同一张图上比较直飞和步行，再看迷宫里先找到的路有多长。","Compare flying and walking on one map. Then measure the first path found in a maze."],
+    aim:["第 1 课比较距离与证明，第 2 课用有环反例辨析搜索，独立实践课探究加权代价、计算成本与现实边界。","Lesson 1: distance & proof; Lesson 2: BFS vs DFS counterexamples; Practice: weighted costs, search effort & reality limits."],
     steps:["maze","ring"]
   },
   proof:{
