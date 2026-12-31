@@ -179,6 +179,13 @@ class LocalAssets(unittest.TestCase):
                 offset = biosphere.index(source, offset) + len(source)
             universe = archive.read("universe.html").decode()
             self.assertNotIn("<script src=", universe)
+            mission = archive.read("mission.html").decode()
+            self.assertNotIn("<script src=", mission)
+            self.assertIn('<script data-lab="mission" data-student>', mission)
+            m_offset = 0
+            for name in ("maze-engine", "mission-scenes", "mission-art", "mission-ui", "records"):
+                source = (package.ROOT / f"{name}.js").read_bytes().decode("utf-8-sig")
+                m_offset = mission.index(source, m_offset) + len(source)
             offset = 0
             for name in ("coordinates", "rule-graph", "records", "universe-space", "universe-arena", "universe-shader",
                          "universe-atlas", "universe-session", "universe-bridge", "tour",
@@ -186,6 +193,7 @@ class LocalAssets(unittest.TestCase):
                 source = (package.ROOT / f"{name}.js").read_bytes().decode("utf-8-sig")
                 offset = universe.index(source, offset) + len(source)
             for lab, scripts in {
+                "maze": ("maze-engine.js", "maze-view.js", "maze-ui.js", "records.js"),
                 "life": ("coordinates.js", "rule-graph.js", "life-rules.js", "records.js"),
                 "world": ("coordinates.js", "rule-graph.js", "editor-runner.js", "world-grid.js", "world-wfc.js",
                           "world-flow.js", "world-eco.js", "world-route.js", "world-network.js", "world-settlement.js",
@@ -229,7 +237,7 @@ class LocalAssets(unittest.TestCase):
                 package.build(False)
 
     def test_reordered_lab_scripts_are_rejected_before_inlining(self):
-        for page in ("world-lab.html", "biosphere.html", "universe.html", *package.CHALLENGE_SCRIPTS):
+        for page in ("maze-lab.html", "mission.html", "world-lab.html", "biosphere.html", "universe.html", *package.CHALLENGE_SCRIPTS):
             text = package.reviewed_file(page)
             first, second = (name.encode() for name in package.PageResources(text.decode()).scripts[:2])
             reordered = text.replace(first, b'swap.js').replace(second, first).replace(b'swap.js', second)

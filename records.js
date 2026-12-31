@@ -77,7 +77,7 @@ const experimentLog = (() => {
     const data=typeof raw==="string"?JSON.parse(raw):raw;
     if (data?.version===version && data.lab===lab) return data.current;
     if (lab==="rules" && data?.version==="occ-rules-live-1") return data;
-    if (lab==="maze" && data?.version==="occ-maze-2") return data;
+    if ((lab==="maze"||lab==="mission") && data?.version==="occ-maze-2") return data;
     if (lab==="world" && ["occ-world-2","occ-world-rain-1","occ-world-eco-1","occ-world-route-1","occ-world-network-1","occ-bridge-1"].includes(data?.version)) return data;
     if (data?.version==="occ-"+lab+"-1") return data;
     throw new Error("Wrong experiment");
@@ -584,13 +584,13 @@ const experimentLog = (() => {
   const lang=document.getElementById("lang");
   const titles={
     world:["世界生成","World growth"],
-    life:["生命游戏","Conway’s Life"],maze:["距离与搜索","Distance & search"],ant:["兰顿蚂蚁","Langton’s ant"],
+    life:["生命游戏","Conway’s Life"],maze:["距离与搜索","Distance & search"],mission:["地图任务","Map mission"],ant:["兰顿蚂蚁","Langton’s ant"],
     rules:["一维元胞自动机","Cellular automata"],proof:["证明实验","Proof lab"],
     sierpinski:["谢尔宾斯基三角形","Sierpiński triangle"],golden:["杆长与黄金比","Strut lengths"],
     polyhedra:["多面体与对偶","Polyhedra & duals"],texture:["贴图与采样","Texture sampling"],
     timber:["木材切面","Wood sections"],noise:["密铺与噪声","Tiles & noise"]
   };
-  const hasPanel=!["maze","sierpinski","proof"].includes(lab);
+  const hasPanel=!["maze","mission","sierpinski","proof"].includes(lab);
   get("fold").hidden=!hasPanel;
   const native=get("native");
   const byId=id=>document.getElementById(id);
@@ -827,7 +827,7 @@ const experimentLog = (() => {
   let timer=null,steps=0n,maxSpeed,fileRequest=0;
   const part=id=>panel.querySelector("#occ-"+id);
   const canReview=Boolean(stream?.history&&stream.seek);
-  const presenterBack=canReview||["ant","rules","maze","proof"].includes(lab);
+  const presenterBack=canReview||["ant","rules","maze","mission","proof"].includes(lab);
   let trackOrigin=0n;
   function historyView(){
     if(!canReview)return;
@@ -1011,7 +1011,7 @@ const experimentLog = (() => {
         `<a target="_blank" rel="noopener" href="${home}#demo/patterns">${t("构型库","Pattern library")} <span>↗</span></a>`;
     }
     get("read").href=lab==="world"?"world-lab.html"+t("","?lang=en")+"#guide":
-      home+(lab==="proof"?"#teach/proof":"#note/"+(lab==="life"?"rules":lab));
+      home+(lab==="mission"?"#investigation/maze":lab==="proof"?"#teach/proof":"#note/"+(lab==="life"?"rules":lab));
     get("read").textContent=t("阅读 ↗","Read ↗");
     get("mode").textContent=demo()?t("讲解","Explain"):t("演示","Present");
     if(art){
@@ -1125,7 +1125,7 @@ const experimentLog = (() => {
     return true;
   }
   function presenterStep(dir){
-    if(lab==="maze"){
+    if(lab==="maze"||lab==="mission"){
       if(window.occMissionStep?.(dir))return;
       const cmp=byId("comparison");
       if(cmp&&!cmp.hidden){

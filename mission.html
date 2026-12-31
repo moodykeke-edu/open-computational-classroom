@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="zh-CN" class="occ-mission">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>地图任务 · OCC</title>
+<style>
+*{box-sizing:border-box}
+body{--ink:#152c37;--red:#b23b24;--teal:#0c6260;--amber:#a66c10;--edge:#c4c8be;--soft:#4c5f68;--paper:#f8f5ec;--surface:#fffdf7;--surface-alt:#efeae0;--cell-wall:#364f5a;--cell-clear:#fcfbf2;--cell-slow:#f3c65e;--cell-jam:#e68b72;--grid-line:#204655;--closed-fill:#0e8a9c;--closed-stroke:#0c6260;--open-fill:#f59e0b;--open-stroke:#c26d08;--halo:#fffdf7;--cost-slow:#6c4808;--cost-jam:#6b1b0e;--route-line:#006560;--iso-bg:#eae6d8;--iso-base:#c8c4b4;--sea-bg:#cfe2e7;margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,"Microsoft YaHei",sans-serif}
+main{max-width:1180px;margin:auto;padding:12px clamp(14px,3vw,36px) 18px}
+h1,h2,h3,p,figure{margin:0}
+header,nav,.row,.spread,figcaption,footer,.bar-wrap{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header,figcaption,.spread,footer,.bar-wrap{justify-content:space-between}
+header{border-bottom:1px solid var(--edge);padding-bottom:10px;font-size:14px;gap:10px}
+header a{font-weight:700;color:var(--teal);text-decoration:none}
+header a:hover{text-decoration:underline}
+header .row span{color:var(--soft);font-size:13.5px}
+header button{min-height:36px;padding:5px 11px;border-radius:6px;background:var(--surface)}
+@media(max-width:980px){header .row span{display:none}}
+
+.bar-wrap{margin-top:10px;gap:8px}
+nav,.tier-bar{display:inline-flex;align-items:center;background:var(--surface-alt);padding:3px;border-radius:8px;border:1px solid var(--edge);gap:3px;flex-wrap:wrap}
+nav a,nav button,.tier-bar button{font-weight:650;border:0;border-radius:6px;min-height:33px;padding:4px 10px;background:transparent;color:var(--soft);font-size:13px;white-space:nowrap;text-decoration:none;display:inline-flex;align-items:center;cursor:pointer}
+nav a:hover,nav button:hover,.tier-bar button:hover{background:var(--surface);color:var(--ink)}
+nav button[aria-pressed=true],.tier-bar button[aria-pressed=true]{background:var(--teal);color:#ffffff}
+
+.stage-bar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin:8px 0 0;padding:4px;border-radius:10px;background:var(--surface-alt);border:1px solid var(--edge)}
+.stage-bar button{min-height:33px;padding:4px 6px;border:0;border-radius:7px;background:transparent;color:var(--soft);font-size:12.5px;font-weight:650;white-space:nowrap;cursor:pointer}
+.stage-bar button:hover{background:var(--surface);color:var(--ink)}
+.stage-bar button[aria-pressed=true]{background:var(--teal);color:#ffffff}
+
+h1{font:700 clamp(21px,2.3vw,28px)/1.2 Georgia,"Songti SC",SimSun,serif;margin:4px 0 0}
+button{font:inherit;font-size:13.5px;font-weight:600;background:var(--surface);color:var(--ink);border:1px solid var(--edge);border-radius:7px;padding:5px 10px;min-height:34px;cursor:pointer;line-height:1.3}
+button:hover:not(:disabled):not([aria-pressed=true]):not(.primary){border-color:var(--teal);background:var(--surface-alt)}
+button[aria-pressed=true],button[aria-pressed=true]:hover{background:var(--teal);border-color:var(--teal);color:#ffffff}
+button.primary{background:var(--teal);color:#ffffff;border-color:var(--teal);font-weight:650}
+button.primary:hover:not(:disabled){background:#094e4c}
+button:disabled{opacity:.48;cursor:default}
+button:focus-visible,textarea:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #0b7d94;outline-offset:2px}
+.hint,footer{color:var(--soft);font-size:13px}
+
+.mission-layout{display:grid;grid-template-columns:minmax(0,47fr) minmax(0,53fr);gap:clamp(14px,2.4vw,30px);margin-top:10px;align-items:start}
+.mission-layout figure{width:100%;max-width:clamp(380px,56vh,520px);justify-self:center;background:var(--surface);border:1px solid var(--edge);border-radius:12px;overflow:hidden;box-shadow:0 2px 10px rgba(21,44,55,.06)}
+#missionBoard{position:relative;aspect-ratio:1;background:#f0eee3;isolation:isolate}
+#missionBoard .m-c0{fill:var(--cell-wall)}#missionBoard .m-c1{fill:var(--cell-clear)}#missionBoard .m-c3{fill:var(--cell-slow)}#missionBoard .m-c5{fill:var(--cell-jam)}
+#missionBoard .m-iso-bg{fill:var(--iso-bg)}#missionBoard .m-iso-base{fill:var(--iso-base)}#missionBoard .m-sea-bg{fill:var(--sea-bg)}
+#missionBoard .m-grid{stroke:var(--grid-line);fill:none}
+#missionBoard .m-closed{fill:var(--closed-fill);stroke:var(--closed-stroke)}
+#missionBoard .m-open{fill:var(--open-fill);stroke:var(--open-stroke)}
+#missionBoard .m-cost3{fill:var(--cost-slow);stroke:var(--halo)}#missionBoard .m-cost5{fill:var(--cost-jam);stroke:var(--halo)}
+#missionBoard .m-route-halo{stroke:var(--halo)}#missionBoard .m-route-main{stroke:var(--route-line)}
+.view-bar{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:6px 10px;border-bottom:1px solid var(--edge);background:var(--surface-alt)}
+.view-bar .v-tag{font-size:12px;font-weight:700;color:var(--soft);white-space:nowrap}
+.view-bar .v-btns{display:inline-flex;gap:4px;flex-wrap:wrap}
+.view-bar button{min-height:28px;padding:2px 9px;font-size:12px;border-radius:6px}
+#missionBoard>*{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;user-select:none}
+#missionPhoto{pointer-events:none}
+#missionCells{display:grid;grid-template-columns:repeat(9,1fr);grid-template-rows:repeat(9,1fr);touch-action:none}
+#missionCells button{background:transparent!important;border:0;border-radius:0;min-height:0;min-width:0;padding:0}
+#missionCells button:is(:hover,:focus-visible){box-shadow:inset 0 0 0 3px #056869,inset 0 0 0 5px #fff}
+figcaption{font-size:12.5px;line-height:1.45;padding:8px 12px;border-top:1px solid var(--edge);background:var(--surface-alt);color:var(--soft)}
+
+.mission-sheet{display:grid;gap:8px;align-content:start;min-width:0}
+.mission-sheet h2{font-size:clamp(19px,1.7vw,24px);line-height:1.32;word-break:keep-all;text-wrap:pretty}
+#missionBrief{font-size:14px;line-height:1.45;color:var(--soft)}
+#missionTools{display:grid;gap:7px;min-width:0}
+#missionTools [data-cost]::before{content:"";width:.8em;height:.8em;background:var(--swatch);display:inline-block;margin-right:6px;border:1px solid #526469;vertical-align:middle}
+#missionTools button[aria-pressed=true][data-cost]::before{border-color:#ffffff;box-shadow:0 0 0 1px rgba(0,0,0,.35)}
+
+.live-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:7px 10px;border-radius:8px;background:var(--surface);border:1px solid var(--edge);font-size:12.5px;color:var(--soft);font-variant-numeric:tabular-nums}
+.live-strip b{display:block;font-size:15px;color:var(--ink)}
+.playbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:6px 8px;border-radius:8px;background:var(--surface-alt);border:1px solid var(--edge)}
+.playbar button{min-height:31px;padding:4px 9px;font-size:12.5px}
+
+.map-table{width:100%;border-collapse:collapse;font-size:13.5px;border:1px solid var(--edge);border-radius:8px;overflow:hidden;background:var(--surface)}
+.map-table th,.map-table td{padding:5px 8px;border-bottom:1px solid var(--edge);text-align:right;font-variant-numeric:tabular-nums}
+.map-table :first-child{text-align:left}
+.map-table tr:last-child td{border-bottom:none}
+.map-table th{background:var(--surface-alt);color:var(--soft);font-size:12px}
+.map-table button{padding:3px 8px;min-height:28px;font-size:13px}
+
+.scale-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.sc-card{padding:6px 9px;border-radius:8px;border:1px solid var(--edge);background:var(--surface);font-size:12px;color:var(--soft);display:grid;gap:1px;font-variant-numeric:tabular-nums}
+.sc-card b{color:var(--ink);font-size:13px}
+.sc-card.active{border-color:var(--teal);background:#e8f5f1}
+
+.adv-box{border:1px solid var(--edge);border-radius:8px;padding:7px 10px;background:var(--surface);font-size:13px}
+.adv-box summary{cursor:pointer;font-weight:700;color:var(--teal)}
+.adv-box .row{margin-top:6px}
+.adv-box p{margin-top:6px}
+
+#missionResult{padding:7px 11px;border-left:4px solid var(--teal);border-radius:6px;background:var(--surface-alt);line-height:1.45;font-size:13.5px;white-space:pre-line}
+#missionResult:empty{display:none}
+#missionReflection{display:grid;gap:4px;font-weight:650;font-size:13.5px}
+#missionNote{width:100%;font:inherit;font-weight:400;color:var(--ink);background:var(--surface);border:1px solid var(--edge);border-radius:6px;padding:5px 8px;resize:vertical}
+.stage-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:6px;border-top:1px solid var(--edge)}
+footer{margin-top:8px;border-top:1px solid var(--edge);padding-top:8px}
+[hidden],.paper{display:none!important}
+#paperState{white-space:pre-line;overflow-wrap:anywhere}
+
+@media(max-width:860px){
+  .mission-layout{grid-template-columns:minmax(0,1fr);gap:10px}
+  .live-strip{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .scale-strip{grid-template-columns:1fr}
+  .stage-bar button{padding:4px 2px;font-size:12px}
+}
+@media screen{
+  html.occ-demo main{--ink:var(--desk-text);--soft:var(--desk-dim);--teal:var(--desk-accent);--red:var(--desk-warm);--edge:var(--desk-line);--paper:var(--desk-bg);--surface:var(--desk-panel);--surface-alt:var(--desk-bg)}
+  html.occ-demo #missionLab{padding-bottom:18px;overflow:auto}
+  html.occ-demo .mission-layout figure{max-width:clamp(340px,54vh,600px)}
+  html.occ-mission #occ-dock :is(#occ-run,#occ-once,#occ-reset,#occ-speed,.occ-stat){display:none!important}
+  html:not(.occ-demo)[data-theme="dark"],html:not(.occ-demo)[data-theme="dark"] body,html.occ-demo:not([data-theme="light"]) body{--paper:#0e1520;--surface:#151f2c;--surface-alt:#1b2938;--ink:#eaf1f8;--soft:#b4c6d6;--edge:#2d3f52;--teal:#57d6b8;--red:#ff9468;--cell-wall:#0c141d;--cell-clear:#182433;--cell-slow:#8c651c;--cell-jam:#993d30;--grid-line:#4c6882;--closed-fill:#2dd4bf;--closed-stroke:#57d6b8;--open-fill:#fbbf24;--open-stroke:#fde047;--halo:#0e1520;--cost-slow:#fff3cf;--cost-jam:#ffe5dc;--route-line:#57d6b8;--iso-bg:#101925;--iso-base:#1b2a3c;--sea-bg:#122434}
+  html:not(.occ-demo)[data-theme="dark"] button{background:#1a2838;color:#eaf1f8;border-color:#354a60}
+  html:not(.occ-demo)[data-theme="dark"] nav :is(a,button),html:not(.occ-demo)[data-theme="dark"] .tier-bar button,html:not(.occ-demo)[data-theme="dark"] .stage-bar button{background:transparent;color:#b4c6d6;border:0}
+  html:not(.occ-demo)[data-theme="dark"] button[aria-pressed=true],html:not(.occ-demo)[data-theme="dark"] button.primary{background:#57d6b8;border-color:#57d6b8;color:#082226}
+  html:not(.occ-demo)[data-theme="dark"] .sc-card.active{background:#11312e;border-color:#57d6b8}
+  html:not(.occ-demo)[data-theme="dark"] #missionBoard,html.occ-demo:not([data-theme="light"]) #missionBoard{background:#121c28}
+  html.occ-projector :is(button,p,table,figcaption,#missionResult,.live-strip,.sc-card){font-size:clamp(15px,1.25vw,21px)}
+}
+@media print{
+  @page{margin:12mm}
+  body{background:white;font-size:11pt;print-color-adjust:exact}
+  nav,.tier-bar,.stage-bar,.no-print,footer,#missionCells,#missionReflection,#missionPhoto,.adv-box,.playbar{display:none!important}
+  .paper{display:block!important}
+  .mission-layout{grid-template-columns:46% 51%;gap:3%;break-inside:avoid}
+}
+</style>
+<main>
+<header><a href="index.html" id="home" data-en="← OCC / Classroom">← OCC　/　开放计算思维课堂</a>
+  <div class="row"><span data-en="UNIT 1 · PRACTICE">单元一 · 独立实践课</span><button id="lang" lang="en">English</button></div>
+</header>
+<div class="bar-wrap no-print">
+  <nav>
+    <a id="l1Link" href="maze-lab.html" data-en="01　Which station?">01　哪一站更近</a>
+    <a id="l2Link" href="maze-lab.html?lesson=2" data-en="02　Which path?">02　走通就是最短吗</a>
+    <button id="missionTab" aria-pressed="true" data-en="Practice　Map mission">实践　地图任务</button>
+  </nav>
+  <div class="tier-bar" id="missionTabs"></div>
+</div>
+
+<section id="missionLab">
+  <div class="spread" data-explain>
+    <h1 id="missionTitle"></h1>
+  </div>
+  <div class="stage-bar no-print" id="missionSteps"></div>
+  <div class="mission-layout">
+    <figure>
+      <div class="view-bar no-print" id="missionViewBar" hidden></div>
+      <div id="missionBoard">
+        <img id="missionPhoto" hidden alt="">
+        <div id="missionDrawing"></div>
+        <div id="missionCells" hidden></div>
+      </div>
+      <figcaption id="missionLegend"></figcaption>
+    </figure>
+    <div class="mission-sheet">
+      <h2 id="missionQuestion"></h2>
+      <p id="missionBrief"></p>
+      <div id="missionTools"></div>
+      <div id="missionResult" role="status" aria-live="polite"></div>
+      <label id="missionReflection" hidden><span data-en="My decision and conditions">我的选择、证据与适用条件</span>
+        <textarea id="missionNote" rows="2" maxlength="480"></textarea>
+      </label>
+      <div class="stage-foot no-print">
+        <button id="missionBack" data-en="Back">上一步</button>
+        <button id="missionNext" class="primary"></button>
+      </div>
+    </div>
+  </div>
+  <input id="missionImage" type="file" hidden accept="image/png,image/jpeg,image/webp">
+</section>
+
+<section class="paper">
+  <h3 data-en="My evidence">我的证据</h3>
+  <p id="paperState"></p>
+</section>
+<footer class="no-print"><div class="row"><button id="print" data-en="Print">打印记录</button><button id="save" data-en="Save record">保存记录</button><button id="load" data-en="Open record">打开记录</button>
+  <input hidden type="file" id="file" accept=".json,application/json"></div>
+  <span id="notice" role="status" data-en="Works offline. Records stay on this device.">离线可用。记录只保存在本机。</span>
+</footer>
+</main>
+<script src="maze-engine.js"></script>
+<script src="mission-scenes.js"></script>
+<script src="mission-art.js"></script>
+<script src="mission-ui.js"></script>
+<script src="records.js" data-lab="mission"></script>

@@ -50,7 +50,7 @@ STUDENT_FILES = (
     "concept-examples.js", "methods-core.js", "methods-lab.js", "methods-teaching.js", "methods.js",
     "reference.js", "growth.js", "evidence.js", "world-grid.js", "convention.js", "convention-lab.js",
     "transfer.js", "transfer-view.js",
-    "maze-lab.html", "world-lab.html", "biosphere.html", "universe.html", *CHALLENGE_SCRIPTS,
+    "maze-lab.html", "mission.html", "world-lab.html", "biosphere.html", "universe.html", *CHALLENGE_SCRIPTS,
     "zome-guides.js", "zome-figures-a.js", "zome-figures-b.js", "zome-reader.js",
     "proof-lab.html", "Ant.lean", "THIRD-PARTY-ANT.txt", "THIRD-PARTY-LIFE.txt",
     *(f"{lab}-lab.html" for lab in NOTEBOOKS),
@@ -345,10 +345,13 @@ def build(with_pdf: bool, *, student: bool = False) -> bytes:
                     if text.count(guide) != 1:
                         raise ValueError("Check teacher guide in index.html")
                     text = text.replace(guide, "")
-                if name.endswith("-lab.html") or name in ("biosphere.html", "universe.html", *CHALLENGE_SCRIPTS):
+                if name.endswith("-lab.html") or name in ("mission.html", "biosphere.html", "universe.html", *CHALLENGE_SCRIPTS):
                     lab = name.removesuffix("-lab.html")
                     audience = " data-student" if student else ""
                     scripts = [("records.js", f' data-lab="{lab}"', audience)]
+                    if name == "mission.html":
+                        scripts = [("maze-engine.js", "", ""), ("mission-scenes.js", "", ""),
+                                   ("mission-art.js", "", ""), ("mission-ui.js", "", ""), ("records.js", ' data-lab="mission"', audience)]
                     if name in CHALLENGE_SCRIPTS:
                         scripts = [(file, "", "") for file in CHALLENGE_SCRIPTS[name]]
                     if name == "biosphere.html":
@@ -366,6 +369,8 @@ def build(with_pdf: bool, *, student: bool = False) -> bytes:
                             "universe-atlas-ui.js", "universe-bridge-ui.js", "universe-information.js",
                             "universe-parallel.js", "universe.js",
                         )]
+                    if lab == "maze":
+                        scripts[0:0] = [("maze-engine.js", "", ""), ("maze-view.js", "", ""), ("maze-ui.js", "", "")]
                     if lab in ("ant", "life"):
                         scripts[0:0] = [("coordinates.js", "", ""), ("field.js", "", "")]
                     if lab == "life":

@@ -62,7 +62,8 @@ const labUrl = (id, ring = false, demo = false) => {
   return (Object.hasOwn(standalone,id)?id+"-lab.html":labs[id].file) + (query.size ? "?" + query : "");
 };
 const labLink = id => `<a class="primary" href="${labUrl(id)}">${say("进入实验","Open lab")} →</a>`;
-const missionLink = (mouse=false) => `<a class="textlink" href="${labs.maze.file}?mission=${mouse?"mouse":"city"}${en?"&lang=en":""}" target="_blank" rel="noopener">${mouse?say("现实检验（选做）","Optional reality check"):say("地图任务","Map mission")} ↗</a>`;
+const missionUrl = (mouse=false) => `mission.html?mission=${mouse?"mouse":"city"}${en?"&lang=en":""}`;
+const missionLink = (mouse=false) => `<a class="textlink" href="${missionUrl(mouse)}" target="_blank" rel="noopener">${mouse?say("现实检验（选做）","Optional reality check"):say("地图任务","Map mission")} ↗</a>`;
 const missionSheet = () => `<a class="link" href="#investigation/maze">${say("地图任务单","Mission sheet")} →</a>`;
 const tags = ids => `<div class="tags">${ids.map(id =>
   `<a class="tag" href="#concepts/${id}">${t(concepts[id])}</a>`).join("")}</div>`;
@@ -170,11 +171,36 @@ function artwork(id, number) {
   return `<div class="art ${id}"><span class="serial">${serial}</span>
     <svg aria-hidden="true" viewBox="0 0 240 133">${drawings[id]}</svg></div>`;
 }
+function practiceCard(selectedUnit) {
+  const hidden = selectedUnit !== "all" && selectedUnit !== "search";
+  const m = labs.maze.mission;
+  return `<article class="practice-card" data-unit="search"${hidden?" hidden":""}>
+    <a class="lesson-main" href="${missionUrl()}">
+      <div class="art maze"><span class="serial">${say("实践课","Practice")}</span>
+        <svg aria-hidden="true" viewBox="0 0 240 133">
+          <rect x="28" y="18" width="184" height="98" rx="8" fill="#efe9d8" stroke="#c3c8be"/>
+          <rect x="92" y="42" width="56" height="46" rx="5" fill="#e68b72"/>
+          <rect x="74" y="54" width="18" height="22" rx="3" fill="#f3c65e"/>
+          <rect x="148" y="54" width="18" height="22" rx="3" fill="#f3c65e"/>
+          <polyline points="52,65 52,29 188,29 188,65" fill="none" stroke="#0c6260" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+          <line x1="52" y1="65" x2="188" y2="65" stroke="#b23b24" stroke-width="3" stroke-dasharray="5 5"/>
+          <circle cx="52" cy="65" r="10" fill="#152c37"/><circle cx="188" cy="65" r="10" fill="#b23b24"/>
+        </svg></div>
+      <div class="lesson-meta"><span>${say("单元一 · 独立实践课","Unit 1 · Practice")}</span><span>40${say(" 分钟"," min")}</span></div>
+      <h3>${t(m.title)}</h3>
+      <p class="lesson-lead">${say("加权路况、搜索过程可视化、尺度对照与电子鼠检验。","Weighted traffic, visible search expansion, scale control & robot check.")}</p>
+    </a>
+    <div class="lesson-actions">
+      <a class="lesson-go" href="${missionUrl()}">${say("进入实践课","Open practice")} →</a>
+      <a class="lesson-sheet" href="#investigation/maze">${say("任务单","Sheet")}</a>
+    </div>
+  </article>`;
+}
 function lessonCards(selectedUnit) {
   const ordered = curriculumUnits.flatMap(([unit, , , ids]) =>
     ids.map(id => ({ id, unit }))
   );
-  return ordered.map(({ id, unit }) => {
+  const cards = ordered.map(({ id, unit }) => {
     const item = lesson(id);
     const lead = item.lead ? t(item.lead) : say("有环图上的广搜队列与深搜栈对比。","Compare BFS queue and DFS stack on a ring.");
     const hidden = selectedUnit !== "all" && unit !== selectedUnit;
@@ -190,7 +216,9 @@ function lessonCards(selectedUnit) {
         <a class="lesson-sheet" href="#teach/${id}">${say("记录单","Sheet")}</a>
       </div>
     </article>`;
-  }).join("");
+  });
+  cards.splice(2, 0, practiceCard(selectedUnit));
+  return cards.join("");
 }
 function unitHeaderContent(unitKey) {
   if (unitKey === "all") {
@@ -216,11 +244,11 @@ function gameLinks(){
 }
 function home(){
   const headInfo = unitHeaderContent(activeHomeUnit);
-  const cols = activeHomeUnit === "search" || activeHomeUnit === "zome" ? "2" : "4";
+  const cols = activeHomeUnit === "search" ? "3" : activeHomeUnit === "zome" ? "2" : "4";
   content.innerHTML=`<div class="unit-bar">
       <div class="unit-tabs" role="tablist" aria-label="${say("课程单元","Course units")}">
         ${curriculumUnits.map(([unit, zh, eng, ids]) =>
-          `<button type="button" class="unit-pill" data-unit="${unit}" aria-pressed="${unit===activeHomeUnit}">${say(zh, eng)} (${ids.length})</button>`
+          `<button type="button" class="unit-pill" data-unit="${unit}" aria-pressed="${unit===activeHomeUnit}">${say(zh, eng)} (${unit==="search"?"2+1":ids.length})</button>`
         ).join("")}
         <button type="button" class="unit-pill" data-unit="all" aria-pressed="${activeHomeUnit==="all"}">${say("全部","All")} (12)</button>
       </div>
@@ -284,7 +312,7 @@ function home(){
         ${Object.entries(notes).map(([id,note])=>`<a class="textlink" href="#note/${id}">${t(note.title)}</a>`).join("")}</div>
     </details>`;
   const filterBtns = content.querySelectorAll?.(".unit-pill") ?? [];
-  const cardsList = content.querySelectorAll?.(".lesson-card") ?? [];
+  const cardsList = content.querySelectorAll?.(".lesson-card, .practice-card") ?? [];
   const gridEl = document.getElementById?.("lesson-grid");
   const titleEl = document.getElementById?.("unit-title");
   const aimEl = document.getElementById?.("unit-aim");
@@ -300,7 +328,7 @@ function home(){
         const cardUnit = card.dataset?.unit ?? card.getAttribute?.("data-unit");
         card.hidden = unit !== "all" && cardUnit !== unit;
       }
-      if (gridEl?.dataset) gridEl.dataset.cols = unit === "search" || unit === "zome" ? "2" : "4";
+      if (gridEl?.dataset) gridEl.dataset.cols = unit === "search" ? "3" : unit === "zome" ? "2" : "4";
       const info = unitHeaderContent(unit);
       if (titleEl) titleEl.textContent = info.title;
       if (aimEl) aimEl.textContent = info.aim;
