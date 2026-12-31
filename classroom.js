@@ -921,8 +921,8 @@ function render() {
       toolNav.map(k=>`<a href="#${k}" ${k===section?'aria-current="page"':""}>${t(sections[k])}</a>`).join("") +
       editLink("demo","geometry",say("编辑器","Editor"))
     }</div></span>`;
-  const toolsBtn = document.getElementById("nav-tools-btn");
-  const toolsDrop = document.getElementById("nav-tools-drop");
+  const toolsBtn = document.getElementById?.("nav-tools-btn");
+  const toolsDrop = document.getElementById?.("nav-tools-drop");
   if (toolsBtn && toolsDrop) {
     toolsBtn.onclick = e => {
       e?.stopPropagation?.();
@@ -978,8 +978,8 @@ language.onclick = () => {
   render();
 };
 document.addEventListener?.("click", e => {
-  const drop = document.getElementById("nav-tools-drop");
-  const btn = document.getElementById("nav-tools-btn");
+  const drop = document.getElementById?.("nav-tools-drop");
+  const btn = document.getElementById?.("nav-tools-btn");
   if (drop && !drop.hidden && !drop.contains?.(e.target) && !btn?.contains?.(e.target)) {
     drop.hidden = true;
     btn?.setAttribute?.("aria-expanded", "false");
