@@ -9,21 +9,22 @@ const engineSrc = readFileSync(new URL('../maze-engine.js', import.meta.url), 'u
 const mazeViewSrc = readFileSync(new URL('../maze-view.js', import.meta.url), 'utf8');
 const mazeUiSrc = readFileSync(new URL('../maze-ui.js', import.meta.url), 'utf8');
 const missionScenesSrc = readFileSync(new URL('../mission-scenes.js', import.meta.url), 'utf8');
+const missionArtSrc = readFileSync(new URL('../mission-art.js', import.meta.url), 'utf8');
 const missionUiSrc = readFileSync(new URL('../mission-ui.js', import.meta.url), 'utf8');
 const toolbar = readFileSync(new URL('../records.js', import.meta.url), 'utf8');
 const scripts = [...html.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/g)];
 const missionScripts = [...missionHtml.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/g)];
 const lab = engineSrc + '\n' + mazeViewSrc + '\n' + mazeUiSrc;
-const missionLabCode = engineSrc + '\n' + missionScenesSrc + '\n' + missionUiSrc;
+const missionLabCode = engineSrc + '\n' + missionScenesSrc + '\n' + missionArtSrc + '\n' + missionUiSrc;
 const m = runInNewContext(engineSrc + '\nMaze');
 
 test('the shared search engine and toolbar power both maze-lab and mission cleanly', () => {
   assert.equal(scripts.length, 4);
   assert.deepEqual(scripts.map(([,attrs])=>attrs.trim()),
     ['src="maze-engine.js"','src="maze-view.js"','src="maze-ui.js"','src="records.js" data-lab="maze"']);
-  assert.equal(missionScripts.length, 4);
+  assert.equal(missionScripts.length, 5);
   assert.deepEqual(missionScripts.map(([,attrs])=>attrs.trim()),
-    ['src="maze-engine.js"','src="mission-scenes.js"','src="mission-ui.js"','src="records.js" data-lab="mission"']);
+    ['src="maze-engine.js"','src="mission-scenes.js"','src="mission-art.js"','src="mission-ui.js"','src="records.js" data-lab="mission"']);
   new Script(lab+'\n'+toolbar);
   new Script(missionLabCode+'\n'+toolbar);
   for (const page of [html, missionHtml]) {
@@ -457,6 +458,60 @@ test('map mission supports C1 blank sketch, C2 Closed/Open trace, DFS (4,4) coun
     assert.equal(row('A*')[1],'6');
   }
   assert.match(ids.paperState.textContent,/原猜想.*走近路/);
+});
+
+test('heterogeneous topologies (hex honeycomb & irregular metro graph) share the same search algorithms and 3 artistic lenses',()=>{
+  const {app,ids,scene,step,press,row,result}=openMission();
+  // Hexagonal Archipelago (6-connected)
+  scene('群岛海图');
+  step(4);
+  assert.equal(ids.missionViewBar.hidden,false);
+  assert.deepEqual(row('BFS').slice(0,2),['4','14']);
+  assert.deepEqual(row('Dijkstra'),['7','7','36']);
+  assert.deepEqual(row('A*'),['7','7','17']);
+  press('反例：封海峡 (3,3)');
+  assert.deepEqual(row('BFS').slice(0,2),['5','13']);
+  assert.deepEqual(row('DFS').slice(0,2),['29','43']);
+  press('撤销封 (3,3)');
+  // Switch across all 3 visual lenses without changing math
+  for(const label of ['◈ 3D 沙盘','◇ 拓扑图','◫ 绘景图']) {
+    press(label,ids.missionViewBar);
+    assert.deepEqual(row('A*'),['7','7','17']);
+    assert.equal(ids.missionDrawing.children.length,1);
+  }
+  step(5);
+  press('对照：清空全部路况');
+  for(const label of ['7×7 (1×)','14×14 (4×)','21×21 (9×)']) {
+    press(label);
+    assert.equal(row('Dijkstra')[1],'4');
+    assert.equal(row('A*')[1],'4');
+  }
+  // Irregular Metro Network G=(V,E,w)
+  scene('轨道网络');
+  step(4);
+  assert.deepEqual(row('BFS').slice(0,2),['3','19']);
+  assert.deepEqual(row('Dijkstra'),['5','10','11']);
+  assert.deepEqual(row('A*'),['5','10','7']);
+  press('反例：封中枢 钟楼');
+  assert.deepEqual(row('BFS').slice(0,2),['5','10']);
+  assert.deepEqual(row('DFS').slice(0,2),['6','22']);
+  press('撤销封钟楼');
+  for(const label of ['◈ 3D 沙盘','◇ 拓扑图','◫ 绘景图']) {
+    press(label,ids.missionViewBar);
+    assert.deepEqual(row('A*'),['5','10','7']);
+  }
+  step(5);
+  press('对照：清空全部路况');
+  for(const label of ['14站 (1×)','56站 (3×)','98站 (5×)']) {
+    press(label);
+    assert.equal(row('Dijkstra')[1],'3');
+    assert.equal(row('A*')[1],'3');
+  }
+  // Round-trip save/restore of hex & metro records
+  const rec=fullMazeRecord(app);
+  const restored=openMission();
+  restored.app.loadMazeRecord(rec,true);
+  assert.deepEqual(fullMazeRecord(restored.app),rec);
 });
 
 test('map mission restores evidence, strips it from setups and rejects invalid imports atomically',async()=>{

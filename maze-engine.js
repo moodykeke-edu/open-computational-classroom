@@ -607,10 +607,164 @@ const Maze = (() => {
       }
     };
 
+    /* -----------------------------------------------------------------------
+     * E. 通用异构图引擎（六边形蜂巢 6 邻接 + 不规则轨道拓扑图 G=(V,E,w)）
+     * ----------------------------------------------------------------------- */
+    function searchGraph(graph, opts = {}) {
+      const { algo = "dijkstra", h = "admissible", w = 1, record = false, sample = 1 } = opts;
+      const start = graph.P, target = graph.B, parent = new Map(), frames = [], stride = Math.max(1, Math.floor(sample));
+      let tick = 0;
+      const snap = (frame, force = false) => { if (record && (force || tick % stride === 0)) frames.push(frame); tick++; };
+      const edgeCost = (u, v) => { for (const [nb, wt] of graph.neighbors(u)) if (nb === v) return wt; return Infinity; };
+      const sumPath = p => { let s = 0; for (let k = 1; k < p.length; k++) s += edgeCost(p[k - 1], p[k]); return s; };
+
+      if (algo === "bfs") {
+        const seen = new Set([start]), q = [start], closed = new Set();
+        snap({ current: start, open: q.slice(), closed: new Set(), path: [start] }, true);
+        let found = false;
+        while (q.length) {
+          const u = q.shift(); closed.add(u);
+          if (u === target) { found = true; snap({ current: u, open: q.slice(), closed: new Set(closed), path: rebuild(parent, u) }, true); break; }
+          for (const [v] of graph.neighbors(u)) if (!seen.has(v)) { seen.add(v); parent.set(v, u); q.push(v); }
+          snap({ current: u, open: q.slice(), closed: new Set(closed), path: rebuild(parent, u) });
+        }
+        const path = found ? rebuild(parent, target) : [];
+        return { algo, found, path, steps: found ? path.length - 1 : Infinity, cost: found ? sumPath(path) : Infinity, expanded: closed.size, closed, open: new Set(q), frames };
+      }
+      if (algo === "dfs") {
+        const seen = new Set([start]), stack = [start], closed = new Set();
+        let found = false;
+        snap({ current: start, open: stack.slice(), closed: new Set(), path: [start] }, true);
+        while (stack.length) {
+          const u = stack[stack.length - 1]; closed.add(u);
+          if (u === target) { found = true; snap({ current: u, open: stack.slice(), closed: new Set(closed), path: stack.slice() }, true); break; }
+          const next = graph.neighbors(u).find(([v]) => !seen.has(v));
+          if (next) { seen.add(next[0]); parent.set(next[0], u); stack.push(next[0]); } else stack.pop();
+          snap({ current: u, open: stack.slice(), closed: new Set(closed), path: stack.slice() });
+        }
+        const path = found ? stack.slice() : [];
+        return { algo, found, path, steps: found ? path.length - 1 : Infinity, cost: found ? sumPath(path) : Infinity, expanded: closed.size, closed, open: new Set(stack), frames };
+      }
+      const gScore = new Map([[start, 0]]), closed = new Set(), openSet = new Set([start]);
+      const hVal = u => algo === "astar" && h !== "0" ? w * graph.heuristic(u, target, h) : 0;
+      const fScore = new Map([[start, hVal(start)]]);
+      snap({ current: start, open: [start], closed: new Set(), path: [start] }, true);
+      let found = false;
+      while (openSet.size) {
+        let u = -1, bestF = Infinity, bestG = Infinity;
+        for (const c of openSet) {
+          const f = fScore.get(c) ?? Infinity, gc = gScore.get(c) ?? Infinity;
+          if (f < bestF - 1e-9 || (Math.abs(f - bestF) <= 1e-9 && gc < bestG)) { u = c; bestF = f; bestG = gc; }
+        }
+        openSet.delete(u); closed.add(u);
+        if (u === target) { found = true; snap({ current: u, open: [...openSet], closed: new Set(closed), path: rebuild(parent, u) }, true); break; }
+        for (const [v, wt] of graph.neighbors(u)) {
+          if (closed.has(v)) continue;
+          const cand = bestG + wt;
+          if (cand < (gScore.get(v) ?? Infinity)) { parent.set(v, u); gScore.set(v, cand); fScore.set(v, cand + hVal(v)); openSet.add(v); }
+        }
+        snap({ current: u, open: [...openSet], closed: new Set(closed), path: rebuild(parent, u) });
+      }
+      const path = found ? rebuild(parent, target) : [];
+      return { algo, found, path, steps: found ? path.length - 1 : Infinity, cost: found ? gScore.get(target) : Infinity, expanded: closed.size, closed, open: openSet, frames };
+    }
+
+    const HEX_EVEN = [[1, 0], [0, -1], [-1, -1], [-1, 0], [-1, 1], [0, 1]];
+    const HEX_ODD = [[1, 0], [1, -1], [0, -1], [-1, 0], [0, 1], [1, 1]];
+    function hexDist(cols, u, v) {
+      const c1 = u % cols, r1 = Math.floor(u / cols), q1 = c1 - ((r1 - (r1 & 1)) >> 1);
+      const c2 = v % cols, r2 = Math.floor(v / cols), q2 = c2 - ((r2 - (r2 & 1)) >> 1);
+      return Math.max(Math.abs(q1 - q2), Math.abs(r1 - r2), Math.abs((-q1 - r1) - (-q2 - r2)));
+    }
+    function hexPlan() {
+      const terrain = Array(49).fill(1);
+      for (const [c, r] of [[0, 0], [6, 0], [2, 2], [4, 4], [0, 6], [6, 6]]) terrain[r * 7 + c] = 0;
+      for (const [c, r] of [[2, 3], [2, 4], [4, 2]]) terrain[r * 7 + c] = 3;
+      for (const [c, r] of [[3, 2], [3, 3], [4, 3], [3, 4]]) terrain[r * 7 + c] = 5;
+      return { kind: "hex", size: 7, start: [1, 3], end: [5, 3], terrain };
+    }
+    const blankHexPlan = () => ({ kind: "hex", size: 7, start: [1, 3], end: [5, 3], terrain: Array(49).fill(1) });
+    function hexGraph(plan, scale = 1) {
+      const cols = 7 * scale, rows = 7 * scale, off = Math.floor((scale - 1) / 2), terrain = Array(cols * rows);
+      for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) terrain[r * cols + c] = plan.terrain[Math.floor(r / scale) * 7 + Math.floor(c / scale)];
+      const P = (plan.start[1] * scale + off) * cols + (plan.start[0] * scale + off);
+      const B = (plan.end[1] * scale + off) * cols + (plan.end[0] * scale + off);
+      const neighbors = u => {
+        const c = u % cols, r = Math.floor(u / cols), out = [];
+        for (const [dc, dr] of (r & 1) ? HEX_ODD : HEX_EVEN) {
+          const nc = c + dc, nr = r + dr;
+          if (nc >= 0 && nc < cols && nr >= 0 && nr < rows && terrain[nr * cols + nc] > 0) out.push([nr * cols + nc, terrain[nr * cols + nc]]);
+        }
+        return out;
+      };
+      const heuristic = (u, target, kind) => kind === "0" ? 0 : hexDist(cols, u, target) * (kind === "L1" ? 1.35 : 1);
+      return { kind: "hex", cols, rows, scale, count: cols * rows, P, B, terrain, neighbors, heuristic };
+    }
+
+    const METRO_NODES = [
+      { id: 0, x: 52, y: 225, zh: "西站", en: "West", hub: true }, { id: 1, x: 142, y: 225, zh: "古街", en: "Old St" },
+      { id: 2, x: 225, y: 225, zh: "钟楼", en: "Bell Tower", hub: true }, { id: 3, x: 308, y: 256, zh: "东市", en: "East Mkt" },
+      { id: 4, x: 398, y: 225, zh: "东站", en: "East", hub: true }, { id: 5, x: 108, y: 122, zh: "北湖", en: "North Lake" },
+      { id: 6, x: 215, y: 78, zh: "科技园", en: "Tech Park", hub: true }, { id: 7, x: 326, y: 106, zh: "金融岛", en: "Fin Island" },
+      { id: 8, x: 108, y: 332, zh: "云港", en: "Cloud Port" }, { id: 9, x: 196, y: 374, zh: "书院", en: "Academy" },
+      { id: 10, x: 290, y: 374, zh: "美术馆", en: "Museum" }, { id: 11, x: 364, y: 324, zh: "南湾", en: "South Bay" },
+      { id: 12, x: 170, y: 158, zh: "江北", en: "North Bank" }, { id: 13, x: 356, y: 162, zh: "新桥", en: "New Bridge" }
+    ];
+    const METRO_EDGES = [
+      [0, 1, 6, "old"], [1, 2, 7, "old"], [2, 4, 6, "old"],
+      [0, 5, 2, "exp"], [5, 6, 2, "exp"], [6, 7, 2, "exp"], [7, 13, 2, "exp"], [13, 4, 2, "exp"],
+      [0, 8, 3, "south"], [8, 9, 3, "south"], [9, 10, 3, "south"], [10, 11, 3, "south"], [11, 4, 3, "south"],
+      [1, 8, 4, "cross"], [1, 12, 3, "cross"], [12, 6, 3, "cross"], [2, 12, 5, "cross"], [2, 3, 4, "cross"], [3, 4, 4, "cross"], [3, 11, 3, "cross"], [2, 9, 5, "cross"]
+    ];
+    const metroPlan = () => ({ kind: "metro", start: 0, end: 4, blocked: [], weights: METRO_EDGES.map(e => e[2]) });
+    const blankMetroPlan = () => ({ kind: "metro", start: 0, end: 4, blocked: [], weights: METRO_EDGES.map(() => 1) });
+    function metroGraph(plan, scale = 1) {
+      const blocked = new Set(plan.blocked || []), nodes = METRO_NODES.map(n => ({ ...n, sub: false })), adj = Array.from({ length: nodes.length }, () => []), segments = [];
+      let vMax = 1e-6;
+      const pushEdge = (u, v, wt, line) => {
+        adj[u].push([v, wt]); adj[v].push([u, wt]); segments.push([u, v, wt, line]);
+        if (wt > 0) vMax = Math.max(vMax, Math.hypot(nodes[u].x - nodes[v].x, nodes[u].y - nodes[v].y) / wt);
+      };
+      METRO_EDGES.forEach(([u, v, , line], i) => {
+        const wt = plan.weights[i];
+        if (!wt || blocked.has(u) || blocked.has(v)) return;
+        let prev = u;
+        for (let k = 1; k <= scale; k++) {
+          let next = v;
+          if (k < scale) {
+            const frac = k / scale; next = nodes.length;
+            nodes.push({ id: next, x: nodes[u].x + (nodes[v].x - nodes[u].x) * frac, y: nodes[u].y + (nodes[v].y - nodes[u].y) * frac, zh: "", en: "", sub: true });
+            adj.push([]);
+          }
+          pushEdge(prev, next, wt, line); prev = next;
+        }
+      });
+      const heuristic = (u, target, kind) => kind === "0" ? 0
+        : (kind === "L1" ? Math.abs(nodes[u].x - nodes[target].x) + Math.abs(nodes[u].y - nodes[target].y) : Math.hypot(nodes[u].x - nodes[target].x, nodes[u].y - nodes[target].y)) / vMax;
+      return { kind: "metro", scale, count: nodes.length, P: plan.start, B: plan.end, nodes, segments, blocked, neighbors: u => adj[u] || [], heuristic };
+    }
+
+    function compareGraph(graph, opts = {}) {
+      const { h = "admissible", w = 1 } = opts;
+      return {
+        graph,
+        rows: ["bfs", "dfs", "dijkstra", "astar"].map(algo => {
+          const r = searchGraph(graph, { algo, h: algo === "astar" ? h : "0", w: algo === "astar" ? w : 1 });
+          return { algo, found: r.found, path: r.path, steps: r.steps, cost: r.cost, expanded: r.expanded };
+        })
+      };
+    }
+    function traceGraph(graph, algo, opts = {}) {
+      const { h = "admissible", w = 1 } = opts;
+      return searchGraph(graph, { algo, h: algo === "astar" ? h : "0", w: algo === "astar" ? w : 1, record: true, sample: graph.count > 220 ? 12 : graph.count > 90 ? 4 : 1 });
+    }
+
     return {
       idx, gx, gy, gcoord, d2sq, heuristic, nbrs, search, costMap, cutVertices, threeRulers,
       makeGrid, missionGrid, compareMission, traceMission, missionPlan, blankMissionPlan,
-      mousePlan, mouseKinematics, mouseTiming, mouseRace, presets
+      mousePlan, mouseKinematics, mouseTiming, mouseRace, presets,
+      searchGraph, compareGraph, traceGraph, hexDist, hexPlan, blankHexPlan, hexGraph,
+      METRO_NODES, METRO_EDGES, metroPlan, blankMetroPlan, metroGraph
     };
   })();
 

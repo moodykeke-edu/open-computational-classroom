@@ -87,6 +87,7 @@ methods-core.js
 methods-lab.js
 methods-teaching.js
 methods.js
+mission-art.js
 mission-scenes.js
 mission-ui.js
 mission.html

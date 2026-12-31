@@ -322,21 +322,26 @@ function renderSceneSVG(tier, mode) {
     x: cx, y: cy, "text-anchor": "middle", "dominant-baseline": "central", "font-size": size, "font-weight": weight,
     "font-family": "system-ui, sans-serif", fill, ...(halo ? { stroke: "#fffdf7", "stroke-width": 3, "paint-order": "stroke" } : {})
   }, str));
-  svg.append(svgNode("rect", { x: 0, y: 0, width: 340, height: 340, rx: 8, fill: mode === "scene" ? "#e7ebd8" : "#fbf9f2" }));
+  svg.append(svgNode("rect", { x: 0, y: 0, width: 340, height: 340, rx: 8, fill: mode === "scene" ? "#e5ead7" : "#fbf9f2" }));
   const env = svgNode("g", { opacity: mode === "scene" ? 1 : mode === "sketch" ? 0.16 : 0.1 });
   for (let bx = 0; bx < 4; bx++) {
     for (let by = 0; by < 4; by++) {
       const [x0, y0] = pos(by * 5 + bx), [x1, y1] = pos((by + 1) * 5 + bx + 1);
       const rx = x0 + 11, ry = y1 + 11, rw = (x1 - x0) - 22, rh = (y0 - y1) - 22, isPark = (bx + by) % 3 === 1;
-      env.append(svgNode("rect", { x: rx, y: ry, width: rw, height: rh, rx: 5, fill: isPark ? "#b9d8ad" : "#d7d2c4", stroke: "#9aa894", "stroke-width": 1 }));
+      env.append(svgNode("rect", { x: rx, y: ry, width: rw, height: rh, rx: 5, fill: isPark ? "#b6d8a6" : "#d9d4c4", stroke: "#95a58f", "stroke-width": 1 }));
       if (isPark) {
-        env.append(svgNode("circle", { cx: rx + rw * 0.35, cy: ry + rh * 0.42, r: 7, fill: "#6da16d" }));
-        env.append(svgNode("circle", { cx: rx + rw * 0.68, cy: ry + rh * 0.62, r: 6, fill: "#558b59" }));
-        env.append(svgNode("circle", { cx: rx + rw * 0.58, cy: ry + rh * 0.3, r: 5, fill: "#7eb37b" }));
+        if (bx === 2 && by === 2) env.append(svgNode("ellipse", { cx: rx + rw * 0.5, cy: ry + rh * 0.54, rx: rw * 0.28, ry: rh * 0.2, fill: "#72b4ba", stroke: "#deefe5", "stroke-width": 1.2 }));
+        env.append(svgNode("circle", { cx: rx + rw * 0.34, cy: ry + rh * 0.42, r: 7, fill: "#52895b" }));
+        env.append(svgNode("circle", { cx: rx + rw * 0.32, cy: ry + rh * 0.39, r: 4.5, fill: "#83b874" }));
+        env.append(svgNode("circle", { cx: rx + rw * 0.68, cy: ry + rh * 0.62, r: 6, fill: "#487c52" }));
+        env.append(svgNode("circle", { cx: rx + rw * 0.58, cy: ry + rh * 0.28, r: 5, fill: "#76ad6e" }));
       } else {
-        const roof = (bx + by) % 2 === 0 ? "#c49a7c" : "#7f9aa6";
-        env.append(svgNode("rect", { x: rx + 5, y: ry + 6, width: rw - 10, height: rh - 12, rx: 3, fill: "#8a949855" }));
-        env.append(svgNode("rect", { x: rx + 3, y: ry + 4, width: rw - 10, height: rh - 12, rx: 3, fill: roof, stroke: "#56656c", "stroke-width": 0.9 }));
+        const roof = (bx + by) % 2 === 0 ? "#c69274" : "#7796a4";
+        const side = (bx + by) % 2 === 0 ? "#9b6d53" : "#567482";
+        env.append(svgNode("rect", { x: rx + 6, y: ry + 7, width: rw - 10, height: rh - 12, rx: 3, fill: "#2e414c2e" }));
+        env.append(svgNode("rect", { x: rx + 3, y: ry + 6, width: rw - 10, height: rh - 12, rx: 3, fill: side }));
+        env.append(svgNode("rect", { x: rx + 3, y: ry + 3.5, width: rw - 10, height: rh - 12, rx: 2.5, fill: roof, stroke: "#fffdf5", "stroke-width": 0.9 }));
+        env.append(svgNode("line", { x1: rx + 8, y1: ry + rh * 0.44, x2: rx + rw - 12, y2: ry + rh * 0.44, stroke: "#fff6e388", "stroke-width": 1.3 }));
       }
     }
   }
