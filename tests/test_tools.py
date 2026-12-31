@@ -128,6 +128,9 @@ class LocalAssets(unittest.TestCase):
             self.assertEqual(len(package.NOTEBOOKS), 9)
             self.assertIn("ZOME.md", archive.namelist())
             self.assertIn("MANUAL.md", archive.namelist())
+            guide = archive.read("CONTRIBUTING.md").decode("utf-8")
+            for target in re.findall(r"\]\(([^():/#]+)\)", guide):
+                self.assertIn(target, archive.namelist())
             self.assertIn("evidence.js", archive.namelist())
             self.assert_challenge_pages(archive)
             for script in ("world-grid.js", "convention.js", "convention-lab.js"):

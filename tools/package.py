@@ -58,7 +58,8 @@ STUDENT_FILES = (
 FILES = (
     *STUDENT_FILES, "teacher.js",
     *(f"examples/{lab}.json" for lab in NOTEBOOKS),
-    "MANUAL.md", "CONTRIBUTING.md", "SECURITY.md", "ANT.md", "CURRICULUM.md", "STRATEGY.md", "ZOME.md", "BIOSPHERE.md",
+    "MANUAL.md", "CONTRIBUTING.md", "CODE_OF_CONDUCT.md", "SECURITY.md",
+    "ANT.md", "CURRICULUM.md", "STRATEGY.md", "ZOME.md", "BIOSPHERE.md",
 )
 SHEETS = tuple(f"output/pdf/OCC-{role}-{VERSION}.pdf" for role in ("Student", "Teacher"))
 WORKBOOK = f"output/pdf/OCC-Zome-{VERSION}.pdf"

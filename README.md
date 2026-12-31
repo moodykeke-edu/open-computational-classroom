@@ -1,5 +1,7 @@
 # OCC · 开放计算思维课堂
 
+**第一次备课，下载[教师包][classroom]即可。** 完整解压后打开 `index.html`。发给学生请用[学生包][student]。两包均可离线使用，无需安装开发工具。
+
 [**打开在线课堂**](https://moodykeke-edu.github.io/open-computational-classroom/)　·　[English](README.en.md)　·　[教师包][classroom]　·　[学生包][student]　·　[分语言打印包][print]　·　[可编辑讲义][knowledge]
 
 **连走两次上路，赤港已经在等你了。第三波，你走哪儿？**

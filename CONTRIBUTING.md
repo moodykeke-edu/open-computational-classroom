@@ -4,6 +4,16 @@
 
 A counterexample, a clearer sentence or a regression test can each be a complete contribution. Start with a small case another person can reproduce. Review covers the evidence, teaching rationale, offline behavior and learner privacy.
 
+## 双人协作 · Working together
+
+教师可以直接解压课堂包，打开 `index.html`，通过教学体验议题提交观察。无需安装开发工具。Teachers can open the extracted classroom kit and report one observation without installing development tools.
+
+1. 开始前先看已有议题，认领一个教学任务。对照[参与约定](CODE_OF_CONDUCT.md)，用虚构数据说明困难。Check existing issues and agree on one task before changing shared pages.
+2. 每人单独克隆，在仓库内用 `git config user.name` 和 `git config user.email` 核对自己的署名，必要时在命令后加上自己的姓名和 GitHub 已验证邮箱或隐私邮箱。Use a separate clone and your own Git identity.
+3. 在干净工作区运行 `git switch main`、`git pull --ff-only`、`git switch -c simplify/home-entry`。每个议题换一个分支名。Start a fresh branch per issue.
+4. 按下方说明自检，提交后检查公开清单。只推送自己的分支，向 main 发起 PR，写明修改前后如何完成同一教学任务。Run the checks and open a PR with a before/after comparison.
+5. 另一位开发者复验并批准，解决讨论且 verify 通过后合并。Merge after peer approval, resolved discussions and a passing verify check.
+
 ## 第一次复验 · First reproduction
 
 1. 完整解压或检出仓库。用浏览器打开 `universe.html`，选择“自由公式”，进入“信息”。Select **Custom formula → Signal** in the offline lab.

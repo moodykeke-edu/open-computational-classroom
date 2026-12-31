@@ -1,5 +1,7 @@
 # Open Computational Classroom · OCC
 
+**For your first class, download the [teacher kit][classroom].** Extract it and open `index.html`. Give learners the [student kit][student]. Both kits work offline without developer tools.
+
 [**Try OCC online**](https://moodykeke-edu.github.io/open-computational-classroom/?lang=en)　·　[中文](README.md)　·　[Teacher kit][classroom]　·　[Student kit][student]　·　[Print by language][print]　·　[Editable materials][knowledge]
 
 **Two runs down the top lane. Coral has noticed. Where do you send the third fleet?**
