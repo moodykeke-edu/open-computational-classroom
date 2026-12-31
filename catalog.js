@@ -5,7 +5,7 @@ const labs = {
     file: "maze-lab.html", time: 40,
     title: ["哪一站更近？", "Which station is closer?"],
     field: ["距离与搜索", "Distance & search"],
-    lead: ["从城市导航、战棋沙盘与 3D 地形出发，抽象为图 G=(V,E,w)，经历抽象、找结构、证明、推广、类比与提问。", "Abstract city navigation, game boards and 3D terrain into one graph G=(V,E,w) through abstraction, structure, proof, generalization, analogy and questioning."],
+    lead: ["从真实街景设问起步，经草图、方格与亲手试错，再抽象为图 G=(V,E,w) 经历六大数学循环。", "Start from a real scene, abstract to sketch and grid, walk trials by hand, then formalize G=(V,E,w) through six math habits."],
     task: ["以真实派单与寻路问题导入四关：1 怎么走（无人机直飞、步行街区、广场斜穿谁更近，对比导航/沙盘/3D 如何抽象为同一张数学图）；2 封路了（用必经割点与黑白奇偶证明 6 步不可能）；3 堵车了（把等长推广到 1/3/5 路况地形，击溃只数路口的 BFS）；4 怎么搜快（比较指南针估时 A* 的剪枝与失效反例）。", "Four problem-driven stages: (1) How to move—drone, street walk or diagonal across nav, game, 3D and graph views; (2) Roadblock—prove impossibility via cut vertices and parity; (3) Traffic—generalize to 1/3/5 weights where BFS fails; (4) Fast search—test A* compass heuristics and admissibility failures."],
     paper: ["选同一组定位，先在导航、沙盘与 3D 视角间对比后抽象为坐标图：验证勾股三尺 ΔA=(5,0)、ΔB=(4,3) 在三种走法下的不同结论；在左缺口图上标出必经路口 (0,3) 与黑白奇偶；再画一条 6 步暴堵路与 10 步畅通绕路。", "Abstract one layout across nav, game and 3D into coordinates: check the 3-4-5 triple ΔA=(5,0), ΔB=(4,3) across three rules; mark cut vertex (0,3) and checkerboard parity on Left Gap; sketch a 6-step jammed route beaten by a 10-step clear detour."],
     check: ["围绕数学六循环检验：抽象（切四视角确认同构）、找结构与证明（割点分段下界与 4/8 邻域奇偶）、推广与反例（自画路况让 BFS 多花 ≥6）、类比与提问（A* 剪枝与斜穿错配失准）。", "Verify across six math habits: abstract across four views, prove with cut vertices and 4/8-dir parity, generalize to weighted terrain where BFS overpays by ≥6, and test A* pruning vs 8-dir admissibility failure."],

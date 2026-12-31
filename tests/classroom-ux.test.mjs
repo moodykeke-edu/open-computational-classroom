@@ -685,7 +685,39 @@ test("maze-lab L1-L4 engine verifies metric flips, cut vertices, weighted Dijkst
     setInterval: () => 1, clearInterval() {}
   };
   vm.runInNewContext(labCode, app);
-  // L1 must NOT spoil answers before reveal, and ballToggle must render reference rings immediately
+  // Default entry opens on Stage 1 (Real illustrated scene, clean guided panel, no coordinates/jargon wall)
+  assert.equal(idMap.stagePanel.hidden, false);
+  assert.equal(idMap.viewBar.hidden, true);
+  assert.equal(idMap.st1["aria-pressed"], "true");
+  assert.match(idMap.ruleName.textContent, /实景设问/);
+
+  // Step through Stage 1 -> 2 (Sketch) -> 3 (Grid snap) -> 4 (Interactive trial walk)
+  idMap.stNext.onclick();
+  assert.equal(idMap.st2["aria-pressed"], "true");
+  assert.match(idMap.ruleName.textContent, /简化草图/);
+  idMap.stNext.onclick();
+  assert.equal(idMap.st3["aria-pressed"], "true");
+  assert.match(idMap.ruleName.textContent, /套上方格/);
+  idMap.stNext.onclick();
+  assert.equal(idMap.st4["aria-pressed"], "true");
+  assert.match(idMap.ruleName.textContent, /亲手试错/);
+
+  // Test interactive trial walk on Tier 2 Stage 4: bumping into wall (1,3)=16 triggers bump alert; walking around (0,3)=15 succeeds!
+  idMap.tier2.onclick();
+  assert.equal(idMap.st1["aria-pressed"], "true");
+  idMap.st4.onclick();
+  const tapCell = cell => idMap.cells.children.find(b => b.dataset.cell === cell).click();
+  tapCell(16); // wall at (1,3) -> bump!
+  assert.match(idMap.stBody.children.at(-1).textContent, /撞墙/);
+  // Walk exact 7-step optimal path P(1,4)=21 -> 20 -> 15 -> 10 -> 11 -> 12 -> 13 -> B(4,2)=14
+  for (const c of [20, 15, 10, 11, 12, 13, 14]) tapCell(c);
+  assert.ok(idMap.stBody.children.some(el => (el.textContent || "").includes("7 步")));
+
+  // Advance to Stage 5 (Full Math Lab): verify anti-spoiler before reveal, immediate rings, all 4 tiers & 4 worldviews
+  idMap.tier1.onclick();
+  idMap.st5.onclick();
+  assert.equal(idMap.stagePanel.hidden, true);
+  assert.equal(idMap.viewBar.hidden, false);
   assert.doesNotMatch(idMap.mathProof.innerHTML || "", /B 近|一样近/);
   assert.doesNotMatch(idMap.chDetail.textContent || "", /B 近|一样近/);
   assert.equal(idMap.why.hidden, true);
@@ -693,7 +725,6 @@ test("maze-lab L1-L4 engine verifies metric flips, cut vertices, weighted Dijkst
   idMap.ballToggle.onchange();
   assert.ok(idMap.map.children[0].children.some(c => c["clip-path"] === "url(#occClassicClip)"));
 
-  // All 4 worldviews (nav / game / iso3d / graph) switch cleanly across tiers and adapt terrain vocabulary
   for (const k of [2, 3, 4, 1]) {
     idMap["tier" + k].onclick();
     assert.equal(idMap["l" + k + "Box"].hidden, false);
