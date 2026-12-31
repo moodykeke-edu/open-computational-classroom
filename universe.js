@@ -68,7 +68,7 @@
     root.classList?.toggle("occ-projector",projectorOn);
     root.classList?.toggle("occ-simple",simpleOn);
   }
-  colorQuery?.addEventListener?.("change",()=>{if(themePref==="auto"){applyDisplayPrefs();applyLabels();render();}});
+  colorQuery?.addEventListener?.("change",()=>{if(themePref==="auto"){applyDisplayPrefs();render();}});
   let shA=S.create($("gl-a")),shB=S.create($("gl-b"));
   const pairedGPU=shA.gpuAvailable&&shB.gpuAvailable;
   // Keep the two sides visually comparable even when only one supports a floating point target.

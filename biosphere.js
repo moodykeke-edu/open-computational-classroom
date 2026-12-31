@@ -220,9 +220,6 @@ function restoreSetup(data){window.occSession.restore(data);}
       "locate-id":["定位","Find"],peak:["本案最高","Peak"],"peak-diff":["最大差异","Max gap"],
       "title-name":["生态演化","Living worlds"],"toolbar-save":["保存现场","Save"],"toolbar-load":["打开","Open"],lang:["English","简体中文"],help:["指南","Guide"],focus:["专注","Focus"],publish:["作品 ↗","Share ↗"],
       "brief-tag":["课堂探究问题","CLASSROOM QUESTION"],
-      "simple-btn":[simpleOn?"完整研究":"回精简课堂",simpleOn?"Full lab":"Simple view"],
-      "stage-btn":[projectorOn?"退出大屏":"大屏字号",projectorOn?"Normal text":"Large text"],
-      "theme-btn":[themePref==="light"?"亮屏投影":themePref==="dark"?"暗光机房":"外观:自动",themePref==="light"?"Bright":themePref==="dark"?"Dark":"Theme: Auto"],
       orbit:["旋转","Orbit"],pan:["平移","Pan"],paint:["画笔","Paint"],"panel-btn":["面板","Panel"],"exit-focus":["退出","Exit"],branch:["新分支","Fork"],swap:["交换分支","Swap"],reset:["最早一轮","First"],
       "tab-lab":["实验","Lab"],"tab-code":["规则","Rules"],"tab-art":["画面","View"],"tab-work":["作品","Share"],
       fork:["以 B 为起点","Fork from B"],back:["交换分支","Swap tracks"],climate:["环境与物种","Environment"],scope:["编辑 B","Edit B"],standard:["标准参数","Defaults"],sync:["复制 B 到 A","Copy B to A"],
@@ -241,6 +238,7 @@ function restoreSetup(data){window.occSession.restore(data);}
       "bridge-save":["导出 .bridge.json","Export .bridge.json"]
     };
     for(const [k,words] of Object.entries(captions))text(k,t(...words));
+    displayLabels();
     const hints={undo:["撤销实验改动 · Ctrl+Z","Undo edit · Ctrl+Z"],redo:["重做 · Ctrl+Y","Redo · Ctrl+Y"],tracked:["观察物种","Track species"],paths:["下载逐轮格号","Download individual tracks"],cell:["观察格编号","Cell ID"],cases:["实验案例","Scenario"],display:["显示模式","Display"],"field-select":["观察指标","Metric"],kind:["空间结构","Topology"],rate:["每秒目标轮数","Target rounds per second"],time:["时间轴","Timeline"],target:["更新字段","Target field"],formula:["下一轮表达式","Update expression"],examples:["示例公式","Formula examples"],theme:["配色方案","Palette"],slice:["空间层","Slice"],curve:["色标公式","Color formula"],radius:["画笔半径","Brush radius"],"brush-field":["画笔字段","Brush field"],"zoom-in":["放大","Zoom in"],"zoom-out":["缩小","Zoom out"],fit:["视角复位","Fit"],prev:["回看一轮","Previous"],next:["前进一步","Step"],jump:["推进 24 轮","Advance 24"],name:["作品名","Title"],notes:["预测、观察与解释","Predictions, observations and explanation"],a:["A 案","World A"],b:["B 案","World B"]};
     for(const [id,words] of Object.entries(hints)){
       const caption=t(...words);$(id).title=caption;$(id).setAttribute("aria-label",caption);
@@ -944,6 +942,11 @@ function restoreSetup(data){window.occSession.restore(data);}
   let projectorOn=query.get("stage")==="large"?true:query.get("stage")==="normal"?false:readPref("occ-projector")==="on";
   let simpleOn=!query.get("panel")&&query.get("research")!=="1"&&readPref("occ-simple-biosphere")!=="off";
   const colorQuery=typeof window.matchMedia==="function"?window.matchMedia("(prefers-color-scheme: dark)"):null;
+  function displayLabels(){
+    text("simple-btn",simpleOn?t("完整研究","Full lab"):t("回精简课堂","Simple view"));
+    text("stage-btn",projectorOn?t("退出大屏","Normal text"):t("大屏字号","Large text"));
+    text("theme-btn",themePref==="light"?t("亮屏投影","Bright"):themePref==="dark"?t("暗光机房","Dark"):t("外观:自动","Theme: Auto"));
+  }
   function applyDisplayPrefs(){
     const resolved=themePref==="light"||themePref==="dark"?themePref:(colorQuery?.matches?"dark":"light");
     const root=document.documentElement;
@@ -955,12 +958,12 @@ function restoreSetup(data){window.occSession.restore(data);}
     $("stage-btn").setAttribute("aria-pressed",String(projectorOn));
     $("theme-btn").setAttribute("aria-pressed",String(themePref!=="auto"));
   }
-  colorQuery?.addEventListener?.("change",()=>{if(themePref==="auto"){applyDisplayPrefs();labels();}});
+  colorQuery?.addEventListener?.("change",()=>{if(themePref==="auto")applyDisplayPrefs();});
   function focus(){ $("app").toggleAttribute("data-focus");schedule(); }
   on("focus",focus);on("exit-focus",focus);
-  on("simple-btn",()=>{simpleOn=!simpleOn;writePref("occ-simple-biosphere",simpleOn?"on":"off");applyDisplayPrefs();labels();schedule();});
-  on("stage-btn",()=>{projectorOn=!projectorOn;writePref("occ-projector",projectorOn?"on":"off");applyDisplayPrefs();labels();schedule();});
-  on("theme-btn",()=>{themePref=themePref==="auto"?"light":themePref==="light"?"dark":"auto";writePref("occ-theme",themePref);applyDisplayPrefs();labels();});
+  on("simple-btn",()=>{simpleOn=!simpleOn;writePref("occ-simple-biosphere",simpleOn?"on":"off");applyDisplayPrefs();displayLabels();schedule();});
+  on("stage-btn",()=>{projectorOn=!projectorOn;writePref("occ-projector",projectorOn?"on":"off");applyDisplayPrefs();displayLabels();schedule();});
+  on("theme-btn",()=>{themePref=themePref==="auto"?"light":themePref==="light"?"dark":"auto";writePref("occ-theme",themePref);applyDisplayPrefs();displayLabels();});
   on("publish",()=>{pause();section("work");});
   on("lang",()=>{
     const wasDefault=$("name").value===label(lesson);

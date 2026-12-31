@@ -120,6 +120,7 @@ function chart(){
 }
 function render(keepTimeline=false){
   document.documentElement.lang=en?"en":"zh-CN";
+  $("home").href=en?"index.html?lang=en":"index.html";
   const title=tr("灯塔接力 · 潮汐对决","Beacon Relay · Tidal Duel");
   document.title=title;$("brand").textContent=title;
   const busy=job||side||raf;

@@ -42,6 +42,7 @@
   }
   function labels(){
     document.documentElement.lang=en?"en":"zh-CN";
+    $("home").href=en?"index.html?lang=en":"index.html";
     document.title=t("货运排序赛","Cargo Sort");
     const words={title:document.title,print:t("打印货单","Print sheet"),lang:t("English","中文"),
       levelText:t("班次","Shift"),seedText:t("货单","Load"),load:t("载入","Go"),next:t("下一单","Next"),

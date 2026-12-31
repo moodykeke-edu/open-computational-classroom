@@ -53,6 +53,25 @@ test("Fog Harbor opens directly, scans once per wave, replays and preserves the 
   act("pane:fight");assert.match(el("scores").innerHTML,/Wave 1 \/ 6/);
 });
 
+test("PageDown keeps the final replay and requires an explicit rematch in both games",()=>{
+  for(const fog of [true,false]){
+    const {act,el,events}=desk(fog?"?mode=fog&lang=en":"?lang=en");
+    const report=()=>el(fog?"lab":"controls").innerHTML;
+    const pageDown=()=>events.keydown({key:"PageDown",target:{},preventDefault(){}});
+    for(let i=0;i<H.waves;i++){
+      act(fog?"fog:sail":"commit");
+      if(report().includes("Rematch"))break;
+      pageDown();
+    }
+    const last=report();
+    assert.match(last,/Rematch/);
+    pageDown();
+    assert.equal(report(),last);
+    act(fog?"fog:again":"advance");
+    assert.doesNotMatch(report(),/Rematch/);
+  }
+});
+
 test("compute comparison replays paid waves, respects edits and leaves the battle intact",()=>{
   const {act,change,el,controls}=desk();
   const lab=()=>el("lab").innerHTML;

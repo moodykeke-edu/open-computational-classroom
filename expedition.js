@@ -171,6 +171,7 @@ const Logbook=(()=>{
   }
   function redraw(){
     document.documentElement.lang=en?"en":"zh-CN";
+    $("home").href=en?"index.html?lang=en":"index.html";
     $("title").textContent=t("知识闯关","Challenges");
     document.title=$("title").textContent+" · OCC";
     board();draw();

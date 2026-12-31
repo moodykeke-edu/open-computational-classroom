@@ -92,6 +92,7 @@
   }
   function labels(){
     document.documentElement.lang=en?"en":"zh-CN";
+    $("home").href=en?"index.html?lang=en":"index.html";
     document.title=t("航道争夺战","Channel Race");
     const words={heading:document.title,yard:t("算法工坊 ↗","Workshop ↗"),lang:t("English","中文"),print:t("打印纸图","Paper chart"),rules:t("怎么玩","How to play"),
       seedLabel:t("海图","Map"),load:t("载入","Load"),next:t("下一张","Next map"),undo:t("撤回一轮","Undo round"),reset:t("重来","Reset"),
