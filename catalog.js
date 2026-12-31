@@ -4,13 +4,23 @@ const labs = {
   maze: {
     file: "maze-lab.html", time: 40,
     title: ["哪一站更近？", "Which station is closer?"],
-    field: ["距离与迷宫", "Distance & mazes"],
-    lead: ["换一把尺子，再把缺口从左端移到右端。", "Change the metric, then move a gap."],
-    task: ["从 P(1,4) 去 A(0,0) 或 B(4,2)，哪站近？先比直线距离，再比沿格线走的最少步数，每步只走一格。", "Which station is closer to P(1,4), A(0,0) or B(4,2)? Compare straight distances, then the fewest unit steps along grid lines."],
-    paper: ["在两张 5×5 格点图上标出三点，坐标从 0 到 4。封住 y=3 一行，左图只留 x=0，右图只留 x=4。", "Mark P, A and B on two 5 × 5 grids numbered 0 to 4. Block row y=3 except at x=0 on the left and x=4 on the right."],
-    check: ["每张图都画出到两站的路线，写下步数。所有路线都经过哪一点？怎样证明少走一步也到不了？", "On each grid, trace and count the steps to both stations. Which point must every route cross? Why can no shorter route work?"],
-    transfer: ["自己画一堵墙让两站都无法到达。程序应该怎样报告结果？", "Make both stations unreachable. What should the program report?"],
-    concepts: ["point","metric","grid","lower","graph","frontier","dfs","bfs","example","parity"]
+    field: ["距离与搜索", "Distance & search"],
+    lead: ["无人机直飞，行人沿街走。他们会选同一站吗？", "A drone flies straight. A walker follows streets. Will they pick the same station?"],
+    task: ["在 5×5 格点图上标出 P(1,4)、A(0,0)、B(4,2)。从 P 出发，先猜无人机直飞时哪站近，再猜沿街步行时哪站近。也可以猜平手。", "Mark P(1,4), A(0,0) and B(4,2) on a 5×5 grid. From P, predict the closer station for a drone flying straight and for a walker following streets. A tie is possible."],
+    paper: ["两图先不封路。左图连线量直线距离，右图画出到两站的最短步行路线，每步只能上下左右走一格。分别记下距离和步数。", "Start with both grids open. Measure straight lines to both stations on the left. On the right, draw the shortest walks using only unit steps up, down, left or right. Record lengths and step counts."],
+    check: ["在第 1 关走到两站，再叠看直线。把结果与预测对照。到每站至少横走几步、竖走几步？用图说明为什么不能再少。", "In Stage 1, walk to each station and overlay the straight lines. Compare with your predictions. How many horizontal and vertical steps are unavoidable for each trip? Show why on the grid."],
+    transfer: ["选做第 2 关。封住 y=3 一行，左图只留 x=0，右图只留 x=4。到 B 必经哪里？怎样证明最少步数？第 3、4 关留作课后探索。", "Optional Stage 2. Block row y=3 except at x=0 on the left and x=4 on the right. Which gap must you cross to reach B? Prove the minimum step count. Explore Stages 3 and 4 after class."],
+    concepts: ["point","metric","grid","lower","graph","frontier","dfs","bfs","example","parity"],
+    mission: {
+      title: ["少走几步，能更快送到吗？", "Will fewer steps get us there faster?"],
+      steps: [
+        [["预测", "Predict"], ["城市送件，直走还是绕行更快？也可选故宫外绕、塔防补给、房屋通行，或导入本机地图。", "Is a detour faster? Try the city, Forbidden City, convoy, robot or your map."]],
+        [["画草图", "Sketch"], ["标出起终点、障碍和慢区。先保留原图作对照。你舍去了什么细节？", "Sketch endpoints, barriers and slow zones. What did you leave out?"]],
+        [["算一段", "Model"], ["在 9×9 图上只走上下左右。进入一格花 1、3 或 5，禁行格不能走。任选一段手算代价，起点不收费。", "On the 9×9 grid, move horizontally or vertically. Start at zero. Add 1, 3 or 5 per cell entered. Avoid walls."]],
+        [["找反例", "Test"], ["对照四条路径。找一对路线说明步数少能否保证代价低。若找不到，画一处慢区再试。", "Can fewer steps cost more? Compare two paths. Try adding a slow zone."]],
+        [["选方案", "Decide"], ["同图每边细分 1、3、5 倍。每次先选代价最低的路线，再选展开格少的算法。代价除以倍数后再比较。若短的是泥泞小道，远的是平坦官道，你的结论还成立吗？", "At 1×, 3× and 5×, minimize cost, then cells expanded. Divide cost by scale. What if the shortcut is muddy and the longer road is paved?"]]
+      ]
+    }
   },
   ant: {
     file: "ant-lab.html", time: 40,
@@ -193,11 +203,14 @@ const notes = {
     links:[["Math 3.0 · 二项式","Math 3.0 · Binomial coefficients","https://math3.tamnd.com/read/d1/binomial/"],["Math 3.0 · 归纳","Math 3.0 · Induction","https://math3.tamnd.com/read/f1/induction/"]]
   },
   maze: {
-    title:["谁能排除那条六步的路？","Can you rule out a six-step route?"],
-    opening:["一条七步的路线，只能说明七步够了。最短的两个字，还需要另一半理由。","A seven-step route proves that seven is enough. The word shortest needs another argument."],
-    investigate:["在 5×5 格点图中，从 P(1,4) 走到 B(4,2)。每步只能水平或竖直走一格。y=3 这一行只在 (0,3) 留一个缺口。一个同伴画出了一条七步路线，另一个人坚持有六步捷径。先把笔放下，找出每条可行路线都绕不过的格子。","On a 5 × 5 grid walk from P(1,4) to B(4,2) in unit horizontal or vertical moves. Row y=3 is closed except at (0,3). A friend draws a seven-step route. Another claims a shortcut in six. Put down the pencil and find a point that every route must visit."],
-    reveal:["从第 4 行到第 2 行，必经y=3 这一行的缺口。到缺口至少要横走一次、竖走一次。穿过缺口再到 B 至少要横走四次、竖走一次。两段相加至少七步，恰好有一条路能做到。先给下界，再给能达到它的构造，这个策略在许多优化问题里都适用。","The gap is unavoidable. Reaching it costs at least one horizontal and one vertical move. From there to B costs at least four horizontal and one vertical move. That gives a lower bound of seven. A path of seven attains it. This pair of arguments works across many optimization problems."],
-    challenge:["再开一个缺口，哪一行推理先失效？进入迷宫对照，寻找深搜先绕远、广搜较早找到短路的地图。分别记录第一次到达的路线长度和搜索结束时已发现的不同格点数（含起点）。","Open a second gap. Which line of the argument fails first? In the maze comparison, find a map where depth-first search takes a detour. Record both the length of the first route and the number of distinct points discovered by the end, including the start."],
+    title:["换一种走法，哪一站更近？","Which station is closer if we change the rules?"],
+    opening:["同一张街区图，送货的无人机和步行的同学会作出一样的选择吗？","Would a delivery drone and a classmate on foot choose the same station on this map?"],
+    investigate:["第 1 关从 P(1,4) 出发，去 A(0,0) 或 B(4,2)。先凭街景猜，画出道路草图，再用方格表示。沿街走到两站，叠看直线。若斜着走一格也只算一步，选择会变吗？",
+      "In Stage 1, start at P(1,4) and choose A(0,0) or B(4,2). Guess from the street scene, sketch the roads and add a grid. Walk to each station and overlay the straight lines. What if a diagonal also costs one step?"],
+    reveal:["按 A、B 的顺序，直飞距离是 √17、√13，沿街各走 5 步，允许斜走则是 4、3 步。试试「勾股三尺 9×9」中横纵位移的绝对值 (5,0) 和 (4,3)。直线、街区、斜穿三把尺子 L₂、L₁、L∞ 分别给出平手、A 近、B 近。只切换导航、沙盘、3D 和数学图，路线代价会变吗？",
+      "For A and B respectively, straight distances are √17 and √13, street walks take 5 steps each and diagonal walks take 4 and 3. In 3-4-5 Triple 9×9, the absolute coordinate differences are (5,0) and (4,3). Straight, street and diagonal metrics L₂, L₁ and L∞ give a tie, A and B. Does changing only the view change the cost?"],
+    challenge:["选做第 2 关。左缺口是必经点（割点），去 B 至少走 2＋5 步。棋盘染色能排除 6 步，为什么排除 5 步还得看缺口？课后试第 3 关「直路暴堵」。把通行时间当作边的权值，就得到带权图。BFS 走 6 步花 22 分，Dijkstra 走 10 步花 10 分。第 4 关「斜穿错配」中固定 w=1，把 A* 的估计从 L∞ 换成 L₁，展开数从 30 降到 18，代价从 10 升到 12。可采纳的估计不会高估剩余的最小代价。这里的 L₁ 在哪里高估了？",
+      "Optional Stage 2. The left gap is a cut vertex. Reaching B takes at least 2 + 5 steps. Why does checkerboard coloring rule out 6 steps while the gap rules out 5? After class, try Stage 3, Jam trap. Travel times give the graph its edge weights. BFS takes 6 steps for 22 minutes and Dijkstra takes 10 for 10. In Stage 4, 8-dir mismatch, keep w=1 and switch A* from L∞ to L₁. Expansions drop from 30 to 18 and cost rises from 10 to 12. An admissible estimate never exceeds the least remaining cost. Where does L₁ overestimate it?"],
     links:[["Math 3.0 · 连通性","Math 3.0 · Connectivity","https://math3.tamnd.com/read/d1/connectivity/"],["Math 3.0 · 格点","Math 3.0 · Grid points","https://math3.tamnd.com/read/s8/points-on-a-grid/"]]
   },
   texture: {
@@ -306,7 +319,7 @@ const paths = {
   },
   search:{
     title:["距离与搜索","Distance and search"],
-    aim:["先用必经点证明路线最短，再用有环反例检验搜索算法。","Prove a shortest route using a forced crossing, then test a search algorithm on a cycle."],
+    aim:["先在同一张图上比较直飞和步行，再看迷宫里先找到的路有多长。","Compare flying and walking on one map. Then measure the first path found in a maze."],
     steps:["maze","ring"]
   },
   proof:{
@@ -383,8 +396,8 @@ const checkpoints = {
   },
   maze:{
     before:["point","metric","grid"],
-    evidence:["画一条可行路径，再给出一个能排除所有更短路径的理由。","Draw a route and give a reason that rules out every shorter route."],
-    question:["另取一张方格图，每步只能上下左右走一格。两定点间有一条 8 步路线，已证明所有路线至少 7 步。最短要几步？","On a new square grid, move one unit up, down, left or right. Two fixed points have an eight-step route. Every route needs at least seven steps. What is the minimum?"],
+    evidence:["在同一组点上标出直线距离和沿街最少步数，说明你的预测是否改变。","Show straight distances and minimum street steps for the same points. Explain whether your prediction changed."],
+    question:["选做拓展。另取一张方格图，每步只能上下左右走一格。两定点间有一条 8 步路线，已证明所有路线至少 7 步。最短要几步？","Optional extension. On a new square grid, move one unit up, down, left or right. Two fixed points have an eight-step route. Every route needs at least seven steps. What is the minimum?"],
     options:[["7","7"],["8","8"],["7 或 8，尚待确定","Either 7 or 8"]],correct:1,
     ask:[
       ["“至少”保证有一条刚好这么长的路吗？给格点交替染色，走 7 步会停在哪种颜色？","Does a lower bound give you a route? Alternate colors as on a checkerboard. Which color do seven moves reach?"],
@@ -492,17 +505,17 @@ const inquiries = {
     reflect:["沿 z 方向移动而带号不变，需要什么条件？能设计一次弯曲髓心的实验让带号改变吗？","When does moving along z preserve the band number? Can you design a test with a bent centerline that changes the band?"]
   },
   maze:{
-    setup:["再画 5×5 格点，坐标从 0 到 4。封住 y=3 一行，只留 x=0 一个缺口。","Then draw a 5 × 5 grid numbered 0 to 4. Block row y=3 except for a gap at x=0."],
+    setup:["先不封路。步行每步只能上下左右走一格。","Keep the grid open. Walk one unit up, down, left or right per step."],
     prior:["隔着操场看，两扇门一近一远。如果只能沿白线走，你还会选看起来近的那一扇吗？","One gate looks closer across the field. Might you choose differently if you had to follow the painted lines?"],
     clarify:["有人想沿方格的对角线抄近路。你们约定的“一步”究竟能走到哪里？","A friend cuts diagonally across a square. Under your rules, exactly where can one step take you?"],
-    plan:["墙上只有一个缺口。怎样利用它，把所有可能的路线都要付出的步数算进去？","The wall has one gap. How could it help you count the steps that every possible route must take?"],
-    probe:["同伴说可以少走一步。少走的这一步在缺口前还是缺口后？那一段的起点和终点还能接上吗？","A partner claims to save a step. Would it be before or after the gap? Can that part of the route still connect its endpoints?"],
-    rescue:["先把终点遮住。从 P 到左端缺口，横坐标和纵坐标各至少要变几次？","Cover the destination. From P to the left gap, how many times must each coordinate change at a minimum?"],
-    reflect:["你的最短路论证哪一步依赖唯一缺口？若左右两边都能绕过去，先找到的路还可靠吗？","Which part of your argument needed a single gap? With a way around each side, can you trust the first route you find?"]
+    plan:["要公平比较直飞和步行，图上的哪些点必须保持不动？你怎样记录两种走法的结果？","Which points must stay fixed for a fair comparison of flying and walking? How will you record each result?"],
+    probe:["到每站至少要横走、竖走几步？你能画一条恰好达到这个步数的路线吗？","How many horizontal and vertical steps are unavoidable for each station? Can you draw a walk that achieves that total?"],
+    rescue:["从 P 到 A，先只看横坐标要变几格，再看纵坐标。","From P to A, count how much the horizontal coordinate changes, then the vertical one."],
+    reflect:["你的选择和最初的预测一样吗？如果允许斜走一步，你会怎样检验新的判断？","Does your choice match your prediction? How would you test it if diagonal steps were allowed?"]
   },
   ring:{
     setup:["每边一步。广搜按排队先后取点，深搜走不通再回退。先向左试，再改为向右优先。","Each edge costs one step. BFS serves a queue. DFS backs up at dead ends. Try left first, then right."],
-    prior:["上次用缺口排除了更短的路。这次沿外圈从 P 出发，第一步有几种选择？","Last time the gap helped rule out shortcuts. On the outer ring, how many first moves can you make from P?"],
+    prior:["上次沿街走到 B，你怎样判断路线最短？这次沿外圈从 P 出发，第一步有几种选择？","How did you check the shortest walk to B last time? On the outer ring, how many first moves can you make from P?"],
     clarify:["程序先停下来，就说明它选的路短吗？你准备用什么单位分别记录这两件事？","If a search stops sooner, has it found a shorter route? What unit would you use for each measurement?"],
     plan:["要检验“先走哪边都一样”，你打算保留哪张地图，交换哪两个方向？","To test whether the first turn matters, which map would you keep and which directions would you swap?"],
     probe:["试着按广搜规则排一次队。离 P 两步的点还在等，离 P 三步的点能先出队吗？","Try building the BFS queue. Could a point three steps from P leave while a point two steps away is still waiting?"],

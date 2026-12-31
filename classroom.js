@@ -2,17 +2,52 @@
 
 const content = document.querySelector("#content");
 const language = document.querySelector("#lang");
+const stageToggle = document.querySelector("#stage-toggle");
+const themeToggle = document.querySelector("#theme-toggle");
 const guide = typeof teacherGuide === "undefined" ? null : teacherGuide;
+const readPref = key => { try { return window.localStorage?.getItem(key) ?? null; } catch { return null; } };
+const writePref = (key, val) => { try { window.localStorage?.setItem(key, val); } catch {} };
+const homeQuery = new URLSearchParams(location.search);
+const validTheme = v => v === "auto" || v === "light" || v === "dark";
+let themePref = validTheme(homeQuery.get("theme")) ? homeQuery.get("theme") : (validTheme(readPref("occ-theme")) ? readPref("occ-theme") : "auto");
+let projectorOn = homeQuery.get("stage") === "large" ? true : homeQuery.get("stage") === "normal" ? false : readPref("occ-projector") === "on";
+const colorQuery = typeof window.matchMedia === "function" ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+function applyHomeDisplay() {
+  const resolved = themePref === "light" || themePref === "dark" ? themePref : (colorQuery?.matches ? "dark" : "light");
+  const root = document.documentElement;
+  if (root.dataset) root.dataset.theme = resolved;
+  root.setAttribute?.("data-theme", resolved);
+  root.classList?.toggle("occ-projector", projectorOn);
+}
+function syncDisplayButtons() {
+  if (stageToggle) {
+    stageToggle.textContent = projectorOn ? say("退出大屏","Normal text") : say("大屏字号","Large text");
+    stageToggle.setAttribute?.("aria-pressed", String(projectorOn));
+  }
+  if (themeToggle) {
+    themeToggle.textContent = themePref === "light" ? say("亮屏投影","Bright") : themePref === "dark" ? say("暗光机房","Dark") : say("外观:自动","Theme: Auto");
+    themeToggle.setAttribute?.("aria-pressed", String(themePref !== "auto"));
+  }
+}
+colorQuery?.addEventListener?.("change", () => { if (themePref === "auto") { applyHomeDisplay(); syncDisplayButtons(); } });
 const sections = {
-  labs: ["课堂实验","Labs"], demo:["实验台","Workbench"], zome:["空间搭建","Zome"], path: ["学习路线","Paths"], notes: ["数学札记","Journal"],
-  concepts: ["概念索引","Concepts"], methods:["方法附注","References"],growth:["成长记录","Reflections"],
-  teach: [guide ? "备课打印" : "记录单","Print"]
+  labs: ["课程","Lessons"], demo:["实验台","Workbench"], teach: [guide ? "打印" : "记录单","Print"], path: ["路线","Paths"],
+  zome:["空间搭建","Zome"], notes: ["数学札记","Journal"],
+  concepts: ["概念索引","Concepts"], methods:["方法附注","References"], growth:["成长记录","Reflections"]
 };
+const primaryNav = ["labs", "demo", "teach", "path"];
+const toolNav = ["zome", "notes", "concepts", "methods", "growth"];
+const curriculumUnits = [
+  ["search",    "一 · 距离与搜索", "1 · Distance & search",   ["maze", "ring"]],
+  ["proof",     "二 · 猜想与证明", "2 · Conjecture & proof",  ["ant", "sierpinski", "rules", "proof"]],
+  ["materials", "三 · 程序世界",   "3 · Procedural worlds",   ["texture", "noise", "timber", "universe"]],
+  ["zome",      "四 · 空间几何",   "4 · Spatial geometry",    ["polyhedra", "golden"]]
+];
+let activeHomeUnit = "search";
 const labIds = Object.keys(labs);
 const standalone = {life:["生命游戏","Conway’s Life"],world:["世界生成","World growth"]};
 const conceptIds = Object.keys(concepts);
 let en = new URLSearchParams(location.search).get("lang") === "en";
-let depth = 4;
 const t = pair => pair[Number(en)];
 const say = (zh,eng) => en ? eng : zh;
 const serialNo = n => String(n).padStart(2,"0");
@@ -27,6 +62,8 @@ const labUrl = (id, ring = false, demo = false) => {
   return (Object.hasOwn(standalone,id)?id+"-lab.html":labs[id].file) + (query.size ? "?" + query : "");
 };
 const labLink = id => `<a class="primary" href="${labUrl(id)}">${say("进入实验","Open lab")} →</a>`;
+const missionLink = (mouse=false) => `<a class="textlink" href="${labs.maze.file}?mission=${mouse?"mouse":"city"}${en?"&lang=en":""}" target="_blank" rel="noopener">${mouse?say("现实检验（选做）","Optional reality check"):say("地图任务","Map mission")} ↗</a>`;
+const missionSheet = () => `<a class="link" href="#investigation/maze">${say("地图任务单","Mission sheet")} →</a>`;
 const tags = ids => `<div class="tags">${ids.map(id =>
   `<a class="tag" href="#concepts/${id}">${t(concepts[id])}</a>`).join("")}</div>`;
 const intro = (title, lead) => `<div class="intro"><h1>${title}</h1><p>${lead}</p></div>`;
@@ -133,63 +170,38 @@ function artwork(id, number) {
   return `<div class="art ${id}"><span class="serial">${serial}</span>
     <svg aria-hidden="true" viewBox="0 0 240 133">${drawings[id]}</svg></div>`;
 }
-function showTriangle() {
-  const plate = document.querySelector(".plate");
-  plate.querySelector("svg").innerHTML = triangle(depth,true);
-  plate.querySelector("output").innerHTML = say(
-    `第 <strong>${depth}</strong> 层&#x3000;剩下 <strong>${3**depth}</strong> 个三角形`,
-    `Level <strong>${depth}</strong>&#x3000;<strong>${3**depth}</strong> ${depth ? "triangles" : "triangle"}`);
-  plate.querySelector("#less").disabled = depth === 0;
-  plate.querySelector("#more").disabled = depth === 7;
-}
-let woodFeature = true;
-let angle = 60;
-function crossCut(){
-  const radians = angle*Math.PI/180;
-  const cosine = angle===90 ? 0 : Math.cos(radians);
-  const sideView = Array.from({length:17},(_,i)=>{
-    const x=22+5*i;
-    const dx=Math.sin(i*1.8)*1.8;
-    return `<path d="M${x} 20q${dx} 13 0 31t0 31t0 31" stroke="#945532" opacity=".6"/>`;
+function lessonCards(selectedUnit) {
+  const ordered = curriculumUnits.flatMap(([unit, , , ids]) =>
+    ids.map(id => ({ id, unit }))
+  );
+  return ordered.map(({ id, unit }) => {
+    const item = lesson(id);
+    const lead = item.lead ? t(item.lead) : say("有环图上的广搜队列与深搜栈对比。","Compare BFS queue and DFS stack on a ring.");
+    const hidden = selectedUnit !== "all" && unit !== selectedUnit;
+    return `<article class="lesson-card" data-unit="${unit}"${hidden?" hidden":""}>
+      <a class="lesson-main" href="${lessonUrl(id)}">
+        ${artwork(id, serialNo(lessonIds.indexOf(id) + 1))}
+        <div class="lesson-meta"><span>${t(item.field)}</span><span>${item.time}${say(" 分钟"," min")}</span></div>
+        <h3>${t(item.title)}</h3>
+        <p class="lesson-lead">${lead}</p>
+      </a>
+      <div class="lesson-actions">
+        <a class="lesson-go" href="${lessonUrl(id)}">${say("进入实验","Open lab")} →</a>
+        <a class="lesson-sheet" href="#teach/${id}">${say("记录单","Sheet")}</a>
+      </div>
+    </article>`;
   }).join("");
-  const rings=Array.from({length:12},(_,i)=>{
-    const r=(12-i)*6;
-    const shape=cosine ? `ellipse cx="0" cy="0" rx="${r}" ry="${r/cosine}"` :
-      `rect x="${-r}" y="-48" width="${r*2}" height="96"`;
-    return `<${shape} fill="${i%2?"#edbc78":"#d59657"}" stroke="#87401f" stroke-width=".75"/>`;
-  }).join("");
-  return `<defs><clipPath id="face"><rect x="-48" y="-48" width="96" height="96" rx="1"/></clipPath></defs>
-    <g fill="#c78351" stroke="#874926" stroke-width=".7">
-    <rect x="21" y="19" width="82" height="94" rx="1"/>${sideView}
-    <path d="M62 10V121" stroke="#fff3cb" stroke-dasharray="2 2"/>
-    <g transform="translate(62 66) rotate(${-angle})">
-    <path d="M-39 0H39" stroke="#fff3d3" stroke-width="2"/>
-    <circle cx="24" r="3" fill="#a62d19" stroke="white" stroke-width=".8"/></g></g>
-    <path d="M109 66h13l-4-4m4 4-4 4" fill="none" stroke="#edd49f"/>
-    <g transform="translate(179 66)"><g clip-path="url(#face)">${rings}</g>
-    <rect x="-48" y="-48" width="96" height="96" rx="1" fill="none" stroke="#ffeed2" stroke-width=".6"/>
-    <circle cy="-28.8" r="3" stroke="white" stroke-width=".8" fill="#a62d19"/></g>
-    <g font-family="system-ui" font-size="7" text-anchor="middle" fill="#f6ebd6">
-    <text x="62" y="126">${say("侧视 · 切线","Side · cut")}</text>
-    <text x="179" y="126">${say("展开的切面","Cross section")}</text></g>`;
 }
-function updateFeature(){
-  if(!woodFeature){showTriangle();return;}
-  const plate=document.querySelector(".plate");
-  plate.querySelector("svg").innerHTML=crossCut();
-  const band=1+Math.floor(24*Math.cos(angle*Math.PI/180)/5);
-  document.getElementById("open-cut").href=labUrl("timber")+"#cut-"+angle;
-  plate.querySelector("output").innerHTML=`<strong>${angle}°</strong> · ${say("红点在第 "+band+" 带","Red point in band "+band)}`;
-  plate.querySelector("#less").disabled=angle===0;
-  plate.querySelector("#more").disabled=angle===90;
-}
-function cards(ids){
-  return ids.map(id=>{
-    const lab=lesson(id);
-    return `<a class="cover" href="${labUrl(id)}">${artwork(id)}
-      <div class="row"><span>${t(lab.field)} · ${lab.time}${say(" 分钟"," min")}</span><b>↗</b></div>
-      <h3>${t(lab.title)}</h3><p>${t(lab.lead)}</p></a>`;
-  }).join("");
+function unitHeaderContent(unitKey) {
+  if (unitKey === "all") {
+    return {
+      title: say("全部 12 课","All 12 lessons"),
+      aim: say("按距离与搜索、猜想与证明、程序世界、空间几何四个单元编排。","Four units: Distance & search, Conjecture & proof, Procedural worlds, Spatial geometry."),
+      pathHref: "#path/search", sheetHref: "#teach/" + lessonIds[0]
+    };
+  }
+  const p = paths[unitKey];
+  return { title: t(p.title), aim: t(p.aim), pathHref: "#path/" + unitKey, sheetHref: "#teach/" + p.steps[0] };
 }
 function gameLinks(){
   return `<a class="textlink" href="${labUrl("harbor")}">${say("双港塔防 · 六波攻守","Twin Harbors · Six waves")}</a>
@@ -203,80 +215,100 @@ function gameLinks(){
     <a class="textlink" href="${labUrl("tidal-duel")}#strategy">${say("对照两种策略","Compare two strategies")}</a>`;
 }
 function home(){
-  const group=paths.materials.steps;
-  content.innerHTML=`<div class="first-labs">
-    <a href="#convention"><svg viewBox="0 0 50 24" width="50" height="24" aria-hidden="true"><circle cx="8" cy="12" r="6" fill="#82d6c5"/><path d="M18 12h14m-5-5 5 5-5 5" stroke="currentColor" stroke-width="2" fill="none"/><path d="m42 4 8 15H34Z" fill="#ffce75"/></svg>
-      ${say("没有词典，能沟通吗？","Can a code evolve?")}</a>
-    <a href="#evidence">${say("旗升了，灯就会亮吗？","Does the flag switch on the lamp?")}</a>
-    <a class="challenge-link" href="${labUrl("expedition")}">${say("知识闯关","Challenges")} ↗</a>
-    <a href="universe.html?model=custom&panel=info${en?"&lang=en":""}">${say("传一幅图","Send a picture")}</a>
-    <a href="universe.html?model=custom&panel=code&practice=population${en?"&lang=en":""}">${say("演化一条规则","Evolve a rule")}</a>
-    <a href="#concepts">${say("按概念练习","Practise a concept")}</a>
-    ${guide?`<a href="#pilot">${say("教师试教","Teacher pilot")}</a>`:""}</div>
-    <a class="z-launch" href="#zome">
-    <span><b>Zome Geometry</b> ${say("空间搭建与几何","Geometry workshop")}</span>
-    <span>${say("25 个单元　·　63 项图解活动　·　170 个拓展","25 units　·　63 illustrated tasks　·　170 extensions")}&#x3000;→</span></a>
-    <section class="hero">
-    <div><div class="eyebrow">${woodFeature?say("本期探究 / 程序生成的世界","Featured / Procedural worlds"):say("本期探究 / 图形与规律","Featured / Patterns")}</div>
-    ${woodFeature?`<h1>${say("换个角度，<br><em>年轮会变吗？</em>","Another cut, <br><em>new rings?</em>")}</h1>
-      <p>${say("髓心笔直，切面过中心，每带宽 5 毫米。红点在切面上的坐标固定为 (0,24) 毫米。转到 90°，它会落在哪一带？","Cut through the center of straight rings 5 mm wide. Hold the red point at (0,24) mm on the slice. Which band will contain it at 90°?")}</p>
-      <div class="buttons"><a id="open-cut" class="primary" href="${labUrl("timber")}#cut-${angle}">${say("按此角度实验","Try this angle")} →</a><a class="link" href="#path/materials">${say("四课学习路线","Four-lesson path")}</a></div>`:
-      `<h1>${say("一个三角形，<br><em>四种生成法。</em>","One triangle, <br><em>four ways.</em>")}</h1>
-      <p>${say("把每个三角形等分成四个，拿走中间的一个。再做一轮，会剩下多少个？试试只给杨辉三角里的奇数涂色。","Split each triangle into four and remove the middle. How many survive the next round? Now color the odd entries in Pascal’s triangle.")}</p>
-      <div class="buttons">${labLink("sierpinski")}<a class="link" href="#note/sierpinski">${say("读数学札记","Read the story")}</a></div>`}
+  const headInfo = unitHeaderContent(activeHomeUnit);
+  const cols = activeHomeUnit === "search" || activeHomeUnit === "zome" ? "2" : "4";
+  content.innerHTML=`<div class="unit-bar">
+      <div class="unit-tabs" role="tablist" aria-label="${say("课程单元","Course units")}">
+        ${curriculumUnits.map(([unit, zh, eng, ids]) =>
+          `<button type="button" class="unit-pill" data-unit="${unit}" aria-pressed="${unit===activeHomeUnit}">${say(zh, eng)} (${ids.length})</button>`
+        ).join("")}
+        <button type="button" class="unit-pill" data-unit="all" aria-pressed="${activeHomeUnit==="all"}">${say("全部","All")} (12)</button>
+      </div>
     </div>
-    <figure class="plate"><span class="caption">FIG. ${woodFeature?"02":"01"}</span>
-    <svg role="img" aria-label="${woodFeature?say("笔直同心圆柱模型的侧视切线与对应截面","Straight concentric cylinders and their plane section"):t(labs.sierpinski.field)}" viewBox="0 0 240 133"></svg>
-    <figcaption class="row"><output aria-live="polite"></output>
-      <div class="buttons"><button id="less" aria-label="${woodFeature?say("减少 30 度","Decrease by 30 degrees"):say("减少一层","Previous level")}">−</button>
-      <button id="more" aria-label="${woodFeature?say("增加 30 度","Increase by 30 degrees"):say("增加一层","Next level")}">+</button></div></figcaption></figure>
+    <div class="unit-head">
+      <div>
+        <h1 id="unit-title">${headInfo.title}</h1>
+        <p id="unit-aim">${headInfo.aim}</p>
+      </div>
+      <div class="unit-links">
+        <span id="unit-mission"${["search","all"].includes(activeHomeUnit)?"":" hidden"}>${missionLink()}</span>
+        <a id="unit-path-link" href="${headInfo.pathHref}">${say("本单元路线","Unit path")} ↗</a>
+        <a id="unit-sheet-link" href="${headInfo.sheetHref}">${say("打印记录单","Worksheets")} ↗</a>
+      </div>
+    </div>
+    <div class="cards core-lessons" id="lesson-grid" data-cols="${cols}">${lessonCards(activeHomeUnit)}</div>
+    <section class="activity-bar">
+      <div class="head"><h2>${say("随堂活动","Classroom activities")}</h2>
+        <a class="textlink" href="#concepts">${say("按 56 个概念练习","56 concepts")} ↗</a></div>
+      <div class="activity-pills">
+        <a class="act-chip" href="${labUrl("expedition")}"><strong>${say("知识闯关","Challenges")} ↗</strong><span>${say("56 题抽测","56 puzzles")}</span></a>
+        <a class="act-chip" href="${labUrl("territory")}"><strong>${say("算法占岛","Island Race")} ↗</strong><span>${say("BFS / DFS / 贪心","Search race")}</span></a>
+        <a class="act-chip" href="${labUrl("cargo")}"><strong>${say("货运排序赛","Cargo Sort")} ↗</strong><span>${say("冒泡与插入","Sorting")}</span></a>
+        <a class="act-chip" href="${labUrl("oracle")}"><strong>${say("黑箱研究所","Black Box")} ↗</strong><span>${say("反例排除","Counterexamples")}</span></a>
+        <a class="act-chip" href="#convention"><strong>${say("指路约定","Convention")}</strong><span>${say("符号演化","Symbol code")}</span></a>
+        <a class="act-chip" href="#evidence"><strong>${say("旗与灯","Flag & lamp")}</strong><span>${say("相关与因果","Causation")}</span></a>
+      </div>
     </section>
-    <div class="transfer-launch"><b>${say("单人、双人或小组","Solo, pairs or teams")}</b>${gameLinks()}</div>
-    <div class="transfer-launch"><b>${say("换个条件，再试一次","Try a new condition")}</b>
-      ${transferKeys.map(key=>`<a class="textlink" href="#transfer/${key}">${t(lesson(transfers[key].lesson).title)} →</a>`).join("")}</div>
-    <div class="transfer-launch"><b>${say("从图案反推规则","Inferring a rule from its pattern")}</b>
-      <a class="textlink" href="${labUrl("rules")}#identify">${say("设计一次补充实验","Design a second trial")} →</a>
-      <a class="textlink" href="#investigation/rules">${say("纸笔探究单","Investigation sheet")}</a></div>
-    <div class="transfer-launch"><b><a class="textlink" href="universe.html${en?"?lang=en":""}">${say("多维场与着色器演化","Universe & shaders")} →</a></b>
-      ${[["coral","反应扩散 · 珊瑚斑纹","Reaction-diffusion"],["planet","均匀球面 · 行星气候","Geodesic planet"],
-        ["gravity","双星引力 · 轨道星尘","Galactic gravity"],["swarm","生命集群 · 信息素脉络","Emergent swarm"],
-        ["atmosphere","二维风场与浮标","Vector winds & agents"],["nebula","有符号波动干涉","Signed wave interference"],
-        ["custom","自由双后端公式","Custom dual-compiled"]].map(([key,zh,eng])=>
-        `<a class="textlink" href="universe.html?model=${key}${en?"&lang=en":""}">${say(zh,eng)}</a>`).join("")}</div>
-    <div class="transfer-launch"><b><a class="textlink" href="biosphere.html${en?"?lang=en":""}">${say("生态演化工作台","Living worlds")} →</a></b>
-      ${[["rain","雨季河谷","Rain valley"],["spill","风与河湾","Crosswinds"],["predator","草地与狼","Grassland"],
-        ["planet","共生星球","Symbiosis"],["caves","地下水层","Aquifer"]].map(([key,zh,eng])=>
-        `<a class="textlink" href="biosphere.html?case=${key}${en?"&lang=en":""}">${say(zh,eng)}</a>`).join("")}
-      <a class="textlink" href="biosphere.html?panel=watch${en?"&lang=en":""}">${say("研究台 · 自动观测","Investigate · Observe")}</a></div>
-    <div class="transfer-launch"><b><a class="textlink" href="${labUrl("life",false,true)}">${t(standalone.life)} →</a></b>
-      <a class="textlink" href="${labUrl("life",false,true)}&preset=blinker&graph=life">${say("规则图 · 闪烁器","Rule graph · Blinker")}</a>
-      <a class="textlink" href="${labUrl("life",false,true)}&preset=barrier">${say("滑翔机与阈值","Glider threshold")}</a>
-      <a class="textlink" href="${labUrl("life",false,true)}&preset=travel">${say("跨越边界的滑翔机","Glider across tiles")}</a>
-      <a class="textlink" href="${labUrl("life",false,true)}&preset=lattice">${say("星河花窗","Star lattice")}</a></div>
-    <div class="transfer-launch"><b><a class="textlink" href="${labUrl("world",false,true)}">${t(standalone.world)} →</a></b>
-      ${worldPatterns.map(([key,zh,eng])=>`<a class="textlink" href="${labUrl("world",false,true)}&preset=${key}">${say(zh,eng)}</a>`).join("")}</div>
-    <div class="head"><h2>${t(paths.zome.title)}</h2>${editLink("demo","geometry",say("打开图文编辑器","Open editor"))}<a class="textlink" href="#path/zome">${say("两节实验课","Two lab lessons")} ↗</a></div>
-    <div class="cards materials">${cards(paths.zome.steps)}
-      <a href="#zome" class="cover"><div class="art z-book"><b>ZG</b><span>01 — 25</span></div>
-        <h3>${say("空间搭建手册","Geometry fieldbook")} →</h3>
-        <p>${say("按单元找图解、试搭、核对推理，打印活动卡。","Find a diagram, build a model, check the reasoning and print your tasks.")}</p></a></div>
-    <div class="head"><h2>${t(paths.materials.title)}</h2>
-      <button id="feature" class="feature-switch">${woodFeature?say("切换到分形封面","Show triangle feature"):say("切换到木材封面","Show wood feature")} ↗</button></div>
-    <div class="cards materials">${cards(group)}</div>
-    <div class="head"><h2>${say("数学与计算","Mathematics and computation")}</h2>
-      <a class="textlink" href="#teach">${say(guide ? "备课与打印" : "打印记录单","Lesson sheets")} ↗</a></div>
-    <div class="cards">${cards(labIds.filter(id=>!group.includes(id)&&!paths.zome.steps.includes(id)))}</div>
-    <div class="head"><h2>${t(sections.notes)}</h2><a class="textlink" href="#notes">${say("阅读全部","View all")} ↗</a></div>
-    ${Object.entries(notes).map(([id,note])=>`<a class="choice" href="#note/${id}">${t(note.title)}<span>→</span></a>`).join("")}`;
-  for(const [id, step] of [["less",-1],["more",1]]){
-    document.getElementById(id).onclick=()=>{
-      if(woodFeature)angle+=30*step;
-      else depth+=step;
-      updateFeature();
+    <details class="more-entries">
+      <summary>${say("更多实验台、策略游戏与世界预设","More workbenches, games & world presets")}</summary>
+      <a class="z-launch" href="#zome">
+        <span><b>Zome Geometry</b> ${say("空间搭建与几何","Geometry workshop")}</span>
+        <span>${say("25 个单元　·　63 项图解活动　·　170 个拓展","25 units　·　63 illustrated tasks　·　170 extensions")}&#x3000;→</span></a>
+      <div class="transfer-launch"><b>${say("全部策略游戏","All strategy games")}</b>${gameLinks()}</div>
+      <div class="transfer-launch"><b>${say("换个条件，再试一次","Try a new condition")}</b>
+        ${transferKeys.map(key=>`<a class="textlink" href="#transfer/${key}">${t(lesson(transfers[key].lesson).title)} →</a>`).join("")}</div>
+      <div class="transfer-launch"><b>${say("从图案反推规则","Inferring a rule from its pattern")}</b>
+        <a class="textlink" href="${labUrl("rules")}#identify">${say("设计一次补充实验","Design a second trial")} →</a>
+        <a class="textlink" href="#investigation/rules">${say("纸笔探究单","Investigation sheet")}</a></div>
+      <div class="transfer-launch"><b><a class="textlink" href="universe.html${en?"?lang=en":""}">${say("多维场与着色器演化","Universe & shaders")} →</a></b>
+        <a class="textlink" href="universe.html?model=custom&panel=info${en?"&lang=en":""}">${say("传一幅图","Send a picture")}</a>
+        <a class="textlink" href="universe.html?model=custom&panel=code&practice=population${en?"&lang=en":""}">${say("演化一条规则","Evolve a rule")}</a>
+        ${[["coral","反应扩散 · 珊瑚斑纹","Reaction-diffusion"],["planet","均匀球面 · 行星气候","Geodesic planet"],
+          ["gravity","双星引力 · 轨道星尘","Galactic gravity"],["swarm","生命集群 · 信息素脉络","Emergent swarm"],
+          ["atmosphere","二维风场与浮标","Vector winds & agents"],["nebula","有符号波动干涉","Signed wave interference"],
+          ["custom","自由双后端公式","Custom dual-compiled"]].map(([key,zh,eng])=>
+          `<a class="textlink" href="universe.html?model=${key}${en?"&lang=en":""}">${say(zh,eng)}</a>`).join("")}</div>
+      <div class="transfer-launch"><b><a class="textlink" href="biosphere.html${en?"?lang=en":""}">${say("生态演化工作台","Living worlds")} →</a></b>
+        ${[["rain","雨季河谷","Rain valley"],["spill","风与河湾","Crosswinds"],["predator","草地与狼","Grassland"],
+          ["planet","共生星球","Symbiosis"],["caves","地下水层","Aquifer"]].map(([key,zh,eng])=>
+          `<a class="textlink" href="biosphere.html?case=${key}${en?"&lang=en":""}">${say(zh,eng)}</a>`).join("")}
+        <a class="textlink" href="biosphere.html?panel=watch${en?"&lang=en":""}">${say("研究台 · 自动观测","Investigate · Observe")}</a></div>
+      <div class="transfer-launch"><b><a class="textlink" href="${labUrl("life",false,true)}">${t(standalone.life)} →</a></b>
+        <a class="textlink" href="${labUrl("life",false,true)}&preset=blinker&graph=life">${say("规则图 · 闪烁器","Rule graph · Blinker")}</a>
+        <a class="textlink" href="${labUrl("life",false,true)}&preset=barrier">${say("滑翔机与阈值","Glider threshold")}</a>
+        <a class="textlink" href="${labUrl("life",false,true)}&preset=travel">${say("跨越边界的滑翔机","Glider across tiles")}</a>
+        <a class="textlink" href="${labUrl("life",false,true)}&preset=lattice">${say("星河花窗","Star lattice")}</a></div>
+      <div class="transfer-launch"><b><a class="textlink" href="${labUrl("world",false,true)}">${t(standalone.world)} →</a></b>
+        ${worldPatterns.map(([key,zh,eng])=>`<a class="textlink" href="${labUrl("world",false,true)}&preset=${key}">${say(zh,eng)}</a>`).join("")}</div>
+      <div class="transfer-launch"><b><a class="textlink" href="#notes">${t(sections.notes)} →</a></b>
+        ${Object.entries(notes).map(([id,note])=>`<a class="textlink" href="#note/${id}">${t(note.title)}</a>`).join("")}</div>
+    </details>`;
+  const filterBtns = content.querySelectorAll?.(".unit-pill") ?? [];
+  const cardsList = content.querySelectorAll?.(".lesson-card") ?? [];
+  const gridEl = document.getElementById?.("lesson-grid");
+  const titleEl = document.getElementById?.("unit-title");
+  const aimEl = document.getElementById?.("unit-aim");
+  const pathLinkEl = document.getElementById?.("unit-path-link");
+  const sheetLinkEl = document.getElementById?.("unit-sheet-link");
+  const missionEl = document.getElementById?.("unit-mission");
+  for (const btn of filterBtns) {
+    btn.onclick = () => {
+      const unit = btn.dataset?.unit ?? btn.getAttribute?.("data-unit") ?? "search";
+      activeHomeUnit = unit;
+      for (const b of filterBtns) b.setAttribute?.("aria-pressed", String(b === btn));
+      for (const card of cardsList) {
+        const cardUnit = card.dataset?.unit ?? card.getAttribute?.("data-unit");
+        card.hidden = unit !== "all" && cardUnit !== unit;
+      }
+      if (gridEl?.dataset) gridEl.dataset.cols = unit === "search" || unit === "zome" ? "2" : "4";
+      const info = unitHeaderContent(unit);
+      if (titleEl) titleEl.textContent = info.title;
+      if (aimEl) aimEl.textContent = info.aim;
+      if (pathLinkEl) pathLinkEl.href = info.pathHref;
+      if (sheetLinkEl) sheetLinkEl.href = info.sheetHref;
+      if (missionEl) missionEl.hidden = unit !== "search" && unit !== "all";
     };
   }
-  document.getElementById("feature").onclick=()=>{woodFeature=!woodFeature;home();window.scrollTo(0,0);};
-  updateFeature();
 }
 function journal(id) {
   if (!Object.hasOwn(notes,id)) {
@@ -440,18 +472,25 @@ function demonstrations(){
     ["life","glider","四代后，滑翔机在哪里？","Where is the glider after four generations?"],
     ["sierpinski","center","改变比例，中心还空吗？","Will the center stay empty?"]
   ];
-  content.innerHTML=`<div class="head"><h1>${t(sections.demo)}</h1>
-    <a class="pattern-open" href="${labUrl("expedition")}">${say("知识闯关","Challenges")} ↗</a>
-    <a class="pattern-open" href="universe.html${en?"?lang=en":""}">${say("多维场与着色器","Universe & shaders")} ↗</a>
-    <a class="pattern-open" href="biosphere.html${en?"?lang=en":""}">${say("生态演化工作台","Living worlds")} ↗</a>
-    <a class="pattern-open" href="biosphere.html?panel=watch${en?"&lang=en":""}">${say("研究台 · 找到反转","Investigate · Find a reversal")} ↗</a>
+  content.innerHTML=`<div class="head demo-head">
+    <h1>${t(sections.demo)}</h1>
     <a class="pattern-open" href="#demo/patterns">${say("构型库","Pattern library")} <span>${patternTotal}</span> →</a>
+  </div>
+  <div class="cards demos">${[...lessonIds,...Object.keys(standalone)].map((id,index)=>`<a class="cover" href="${labUrl(id==="ring"?"maze":id,id==="ring",true)}${id==="rules"?"#live":""}">
+    ${artwork(id,serialNo(index+1))}<div class="demo-card-foot"><h3>${t(standalone[id]??lesson(id).field)}</h3><span class="demo-cue">${say("演示","Demo")} →</span></div></a>`).join("")}</div>
+  <details class="demo-extra">
+    <summary>${say("展开高阶实验台、策略游戏与实验挑战","Advanced workbenches, strategy games & lab puzzles")}</summary>
+    <div class="demo-extra-links">
+      <a class="link" href="${labUrl("expedition")}">${say("知识闯关","Challenges")} ↗</a>
+      <a class="link" href="universe.html${en?"?lang=en":""}">${say("多维场与着色器","Universe & shaders")} ↗</a>
+      <a class="link" href="biosphere.html${en?"?lang=en":""}">${say("生态演化工作台","Living worlds")} ↗</a>
+      <a class="link" href="biosphere.html?panel=watch${en?"&lang=en":""}">${say("研究台 · 找到反转","Investigate · Find a reversal")} ↗</a>
+    </div>
     <div class="bench-tasks"><b>${say("策略游戏","Strategy games")}</b>${gameLinks()}</div>
     <div class="bench-tasks"><b>${say("实验挑战","Lab puzzles")}</b>
-      ${challenges.map(([id,name,zh,en])=>
-      `<a href="${labUrl(id,false,true)}&challenge=${name}">${say(zh,en)}</a>`).join("")}</div></div>
-    <div class="cards demos">${[...lessonIds,...Object.keys(standalone)].map((id,index)=>`<a class="cover" href="${labUrl(id==="ring"?"maze":id,id==="ring",true)}${id==="rules"?"#live":""}">
-      ${artwork(id,serialNo(index+1))}<h3>${t(standalone[id]??lesson(id).field)}</h3></a>`).join("")}</div>`;
+      ${challenges.map(([id,name,zh,eng])=>
+      `<a href="${labUrl(id,false,true)}&challenge=${name}">${say(zh,eng)}</a>`).join("")}</div>
+  </details>`;
 }
 const search = {text:"", filter:""};
 
@@ -706,6 +745,7 @@ function learningPath(key){
         <div><h2>${t(sheet.title)}</h2><p>${occMaterial.inquiry(id,en).problem}${methodNote(subjectNote(id))}</p>
         ${inquiryPanel(id,path.steps[i-1])}
         <div class="buttons"><a class="primary" href="${lessonUrl(id)}" target="_blank" rel="noopener">${say("打开实验","Open lab")} ↗</a>
+        ${id==="maze"?missionLink()+missionSheet():""}
         ${id==="rules"?`<a class="link" href="#investigation/rules">${say("从图案反推规则","Inferring a rule from its pattern")} →</a>`:""}
         <a class="link" href="#note/${noteFor(id)}">${t(sections.notes)}</a>
         <a class="link" href="#teach/${id}">${say("记录单","Worksheet")}</a></div>
@@ -812,22 +852,35 @@ function ruleInvestigation(){
     ${printFooter("01 / 01")}</section>`;
   document.getElementById("print-rule").onclick=()=>window.print();
 }
-function sheets(key) {
+function missionSteps() {
+  const headings = [
+    say("边长","Grid"),say("算法","Algorithm"),say("步数","Steps"),say("代价","Cost"),
+    say("展开格","Expanded"),say("代价 ÷ 倍数","Cost ÷ scale")
+  ];
+  const rows = [["9×9","BFS"],["9×9","DFS"],["9×9","Dijkstra"],["9×9","A*"],["27×27",""],["45×45",""]];
+  const table = `<table class="studentOnly"><thead><tr>${headings.map(h=>`<th scope="col">${h}</th>`).join("")}</tr></thead>
+    <tbody>${rows.map(([label,choice])=>`<tr><th scope="row">${label}</th><td>${choice}</td><td></td><td></td><td></td><td></td></tr>`).join("")}</tbody></table>`;
+  return labs.maze.mission.steps.map(([heading,prompt],i)=>
+    `<div class="step"><h3><b>${serialNo(i+1)}</b> ${t(heading)}</h3><p>${t(prompt)}</p>
+      ${i===3?table:`<div class="space">${printLines(i===4?2:1)}</div>`}</div>`).join("");
+}
+function sheets(key,mission=false) {
   const id = lessonIds.includes(key) ? key : "maze";
   const item = lesson(id);
   const note = noteFor(id);
-  const reference = guide?.[id];
+  const reference = mission ? guide?.maze.mission : guide?.[id];
   content.innerHTML = intro(t(sections.teach),reference ? say(
     "选一课，先发学生记录单。打印教师版时会加上参考答案和讨论要点。","Choose a lesson. Hand out the student sheet first. The teacher copy adds answers and discussion prompts.") :
     say("先写下预测，再进入实验。用测量结果说明你的想法有没有改变。","Write your prediction before opening the lab. Use your measurements to explain whether you changed your mind.")) +
     `<div class="tabs">${lessonIds.map(k=>`<a href="#teach/${k}" ${k===id?'aria-current="page"':""}>${t(lesson(k).field)}</a>`).join("")}</div>
-    <section class="worksheet" data-lesson-id="${id}">
+    <section class="worksheet${mission?" transfer-paper infer-paper":""}" data-lesson-id="${id}">
       <div class="buttons noprint">
         <button class="primary" id="student">${say("打印学生记录单","Print student sheet")}</button>
-        ${editLink("lesson",id)}
-        ${editLink("inquiry",id,say("四步探究单","Inquiry sheet"))}
+        ${mission?missionLink()+`<a class="link" href="#teach/maze">${say("返回基础记录单","Basic worksheet")}</a>`:
+          editLink("lesson",id)+editLink("inquiry",id,say("四步探究单","Inquiry sheet"))}
+        ${id==="maze"&&!mission?missionSheet():""}
         ${reference ? `<a class="link" href="#pilot">${say("试教记录","Pilot log")}</a><button id="teacher">${say("打印教师版","Print teacher copy")}</button>` : ""}
-        <a class="textlink" href="${lessonUrl(id)}">${say("进入实验","Open lab")} ↗</a>
+        ${mission?"":`<a class="textlink" href="${lessonUrl(id)}">${say("进入实验","Open lab")} ↗</a>`}
         <a class="textlink" href="#note/${note}">${t(sections.notes)}</a>
         ${id==="proof" ? '<a class="textlink" href="Ant.lean">Ant.lean</a>' : ""}
         ${id==="rules"?`<a class="textlink" href="#investigation/rules">${say("拓展探究单","Investigation")} →</a>`:""}
@@ -835,8 +888,8 @@ function sheets(key) {
       <div class="sheethead row noprint"><span>OCC&#x3000;/&#x3000;${serialNo(lessonIds.indexOf(id)+1)}&#x3000;${t(item.field)}&#x3000;·&#x3000;${item.time}${say(" 分钟"," min")}</span>
         <span class="studentOnly">${say("学生记录单","Student worksheet")}</span><span class="teacherOnly">${say("教师参考","Teacher copy")}</span></div>
       ${printHeader(`<span class="studentOnly">${say("学生记录单","Student worksheet")}</span><span class="teacherOnly">${say("教师参考","Teacher copy")}</span>`,t(item.field),item.time+say(" 分钟"," min"))}
-      <div class="sheet-title"><h2>${t(item.title)}</h2><span class="printOnly studentOnly">${say("组别","Group")}</span></div>
-      ${[["task","预测","Predict"],["paper","纸笔推演","On paper"],
+      <div class="sheet-title"><h2>${t(mission?item.mission.title:item.title)}</h2><span class="printOnly studentOnly">${say("组别","Group")}</span></div>
+      ${mission?missionSteps():[["task","预测","Predict"],["paper","纸笔推演","On paper"],
       ["check","解释","Explain"],["transfer","换个条件","Vary a condition"]].map(
         ([name,zh,eng],i)=>`<div class="step stage-${name}"><h3><b>${serialNo(i+1)}</b> ${say(zh,eng)}</h3><p>${t(item[name])}${name==="paper"?methodNote("polya"):name==="check"?methodNote("socrates"):""}</p>
           <div class="space ${name}">${name==="paper"?paperSpace(id,en):printLines(name==="check"?3:2)}</div></div>`).join("")}
@@ -846,6 +899,7 @@ function sheets(key) {
         <p class="noprint">${say("记下需要额外提示的步骤和一条匿名解释。换条件后，学生能举出支持理由或反例吗？","Note one step that needed prompting and one anonymous explanation. Can students justify their answer or find a counterexample when the conditions change?")}</p>
         ${printLines(5)}
         ${tags(item.concepts)}</details>` : ""}
+      ${mission?`<div class="buttons noprint">${missionLink(true)}</div>`:""}
       ${printFooter(serialNo(lessonIds.indexOf(id)+1)+" / "+serialNo(lessonIds.length))}
     </section>`;
   const student = document.getElementById("student");
@@ -870,7 +924,7 @@ function sheets(key) {
 
 function render() {
   const [route,key,focus] = location.hash.slice(1).split("/");
-  const investigation=route==="investigation"&&key==="rules";
+  const investigation=route==="investigation"&&(key==="rules"||key==="maze");
   const section = (investigation || route==="pilot" && guide) ? "teach" : route === "transfer" ? "path" : route === "note" ? "notes" : route === "study" ? "concepts" : Object.hasOwn(sections,route) ? route : "labs";
   const sameIndex = section === "concepts" && content.querySelector(".mapping");
   document.documentElement.lang = en ? "en" : "zh-CN";
@@ -878,8 +932,26 @@ function render() {
   document.querySelector("#brand").textContent = say("开放计算思维课堂","Open Computational Classroom");
   document.querySelector("#status").textContent = say("离线可用　·　无需账号","Works offline　·　No account needed");
   language.textContent = say("English","简体中文");
-  document.querySelector("nav").innerHTML = Object.entries(sections).map(([k,label])=>
-    `<a href="#${k}" ${k===section?'aria-current="page"':""}>${t(label)}</a>`).join("") + editLink("demo","geometry",say("编辑器","Editor"));
+  applyHomeDisplay();
+  syncDisplayButtons();
+  const navEl = document.querySelector("nav");
+  navEl.innerHTML = primaryNav.map(k=>
+    `<a href="#${k}" ${k===section?'aria-current="page"':""}>${t(sections[k])}</a>`).join("") +
+    `<span class="nav-more" data-active="${toolNav.includes(section)||route==="pilot"}"><button type="button" id="nav-tools-btn" class="nav-more-btn" aria-expanded="false">${say("工具箱","Tools")} ▾</button><div id="nav-tools-drop" class="nav-drop" hidden>${
+      toolNav.map(k=>`<a href="#${k}" ${k===section?'aria-current="page"':""}>${t(sections[k])}</a>`).join("") +
+      (guide ? `<a href="#pilot" ${route==="pilot"?'aria-current="page"':""}>${say("试教说明","Pilot guide")}</a>` : "") +
+      editLink("demo","geometry",say("编辑器","Editor"))
+    }</div></span>`;
+  const toolsBtn = document.getElementById?.("nav-tools-btn");
+  const toolsDrop = document.getElementById?.("nav-tools-drop");
+  if (toolsBtn && toolsDrop) {
+    toolsBtn.onclick = e => {
+      e?.stopPropagation?.();
+      const open = Boolean(toolsDrop.hidden);
+      toolsDrop.hidden = !open;
+      toolsBtn.setAttribute?.("aria-expanded", String(open));
+    };
+  }
   if (route === "convention") conventionLab.show();
   else if (route === "evidence") evidenceLab.show();
   else if (route === "pilot" && guide) pilotLog.show();
@@ -893,12 +965,28 @@ function render() {
   else if (section === "notes") journal(route === "note" ? key : "");
   else if (section === "demo" && key === "patterns") patternLibrary();
   else if (section === "demo") demonstrations();
-  else if (investigation) ruleInvestigation();
-  else if (section === "teach") sheets(key);
+  else if (investigation && key==="rules") ruleInvestigation();
+  else if (section === "teach") sheets(key,investigation);
   else home();
   if(route==="path" && paths[key]?.steps?.includes(focus)){
     document.getElementById("trail-"+focus).scrollIntoView();
   }else if (!sameIndex || route === "study") window.scrollTo(0,0);
+}
+if (stageToggle) {
+  stageToggle.onclick = () => {
+    projectorOn = !projectorOn;
+    writePref("occ-projector", projectorOn ? "on" : "off");
+    applyHomeDisplay();
+    syncDisplayButtons();
+  };
+}
+if (themeToggle) {
+  themeToggle.onclick = () => {
+    themePref = themePref === "auto" ? "light" : themePref === "light" ? "dark" : "auto";
+    writePref("occ-theme", themePref);
+    applyHomeDisplay();
+    syncDisplayButtons();
+  };
 }
 language.onclick = () => {
   en = !en;
@@ -910,5 +998,13 @@ language.onclick = () => {
   if (content.querySelector(".mapping")) content.replaceChildren();
   render();
 };
+document.addEventListener?.("click", e => {
+  const drop = document.getElementById?.("nav-tools-drop");
+  const btn = document.getElementById?.("nav-tools-btn");
+  if (drop && !drop.hidden && !drop.contains?.(e.target) && !btn?.contains?.(e.target)) {
+    drop.hidden = true;
+    btn?.setAttribute?.("aria-expanded", "false");
+  }
+});
 window.addEventListener("hashchange",render);
 render();

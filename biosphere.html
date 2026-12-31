@@ -71,8 +71,12 @@ body{margin:0;background:#0a151f;color:#e0edf0;font:14px/1.5 system-ui,"Microsof
 #app #tabs button{flex:1;background:none;border:0;border-radius:0;padding:16px 5px;color:var(--sub)}
 #app #tabs button[aria-pressed=true]{box-shadow:inset 0 -2px #8ce3c8;color:#a4f3dc;background:#17333c}
 #scroll{flex:1;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#365363 transparent;padding:0 16px 20px}
-#app section{border-bottom:1px solid var(--line);padding:14px 0}
+#app section{border-bottom:1px solid var(--line);padding:10px 0}
 #app section:last-child{border-bottom:0}
+#app #lab-brief{margin:10px -16px 0;padding:10px 16px;background:#132a38;border-left:3px solid var(--mint);border-bottom:1px solid var(--line)}
+#app #lab-brief .brief-tag{font:700 11.5px/1.3 system-ui;letter-spacing:.06em;text-transform:uppercase;color:var(--mint);margin-bottom:3px}
+#app #lab-brief h2{font-size:15px;font-weight:650;margin:0 0 4px;letter-spacing:0;line-height:1.38;color:#eef6fa}
+#app #lab-brief p{margin:0;font-size:13px;line-height:1.45;color:#b2cad6}
 #app h2{font-weight:600;font-size:14px;margin:0 0 11px;letter-spacing:.03em}
 #app h2 small{font-weight:400;margin-left:auto}
 #app label{display:flex;align-items:center;gap:8px;font-size:13px;color:#bed3de}
@@ -93,12 +97,12 @@ body{margin:0;background:#0a151f;color:#e0edf0;font:14px/1.5 system-ui,"Microsof
 #app #locate input{padding:6px;min-width:58px}
 #app #locate button{padding:6px;font-size:12px}
 #app .probegrid{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
-#app .probegrid button{display:flex;align-items:start;flex-direction:column;text-align:left;background:#0d1c28;border-color:#233f4c;position:relative;overflow:hidden;line-height:1.35}
-#app .probegrid button b{font:600 15px Consolas,monospace;margin-top:3px;color:#d5f2ec}
-#app .probegrid button span{color:var(--sub);font-size:12px}
+#app .probegrid button{display:flex;align-items:start;flex-direction:column;text-align:left;background:#0d1c28;border-color:#233f4c;position:relative;overflow:hidden;line-height:1.3;padding:5px 7px}
+#app .probegrid button b{font:600 14.5px Consolas,monospace;margin-top:2px;color:#d5f2ec}
+#app .probegrid button span{color:var(--sub);font-size:11.5px}
 #app .probegrid button i{position:absolute;bottom:0;left:0;height:2px;background:#6ac9ad}
 #app .probegrid button[data-current]{border-color:#6da79c}
-#spark{display:block;width:100%;height:79px;margin:8px 0;cursor:crosshair}
+#spark{display:block;width:100%;height:64px;margin:6px 0;cursor:crosshair}
 #kymo-head{display:flex;align-items:center;gap:6px;margin:6px 0 4px}
 #kymo-head small{color:var(--sub);font-size:12px}
 #kymo-head .group button{padding:2px 7px;min-height:24px;font-size:11px}
@@ -230,6 +234,53 @@ body{margin:0;background:#0a151f;color:#e0edf0;font:14px/1.5 system-ui,"Microsof
  #desk .d-head .row{gap:5px}
 }
 @media(max-width:520px){#app header #publish{display:none}#app #transport .group button{padding:5px 6px}}
+@media screen{
+ html[data-theme="light"] body{background:#f8f5ec;color:#152c37;color-scheme:light}
+ html[data-theme="light"] #app{--line:#c4c8be;--mint:#0c6260;--sub:#4c5f68}
+ html[data-theme="light"] #app header,html[data-theme="light"] #topbar,html[data-theme="light"] #transport{background:#efeae0;color:#152c37;border-color:var(--line)}
+ html[data-theme="light"] #panel{background:#fffdf7;border-left-color:var(--line)}
+ html[data-theme="light"] #app #lab-brief{background:#eef5f2;border-left-color:#0c6260;border-bottom-color:var(--line)}
+ html[data-theme="light"] #app #lab-brief h2{color:#152c37}
+ html[data-theme="light"] #app #lab-brief p{color:#4c5f68}
+ html[data-theme="light"] #stage{background:#e7e3d6}
+ html[data-theme="light"] #app :is(button,input,select,textarea){background:#fffdf7;color:#152c37;border-color:#98a8a3}
+ html[data-theme="light"] #app :is(button,select):hover:not(:disabled){background:#e4ece6;border-color:#0c6260}
+ html[data-theme="light"] #app button[aria-pressed=true],html[data-theme="light"] #app .primary{background:#0c6260;color:#ffffff;border-color:#0c6260}
+ html[data-theme="light"] #app #tabs button[aria-pressed=true]{background:#e3efe9;color:#0c6260;box-shadow:inset 0 -2px #0c6260}
+ html[data-theme="light"] #app a,html[data-theme="light"] #app #probe{color:#0c6260}
+ html[data-theme="light"] #app #value-a{color:#b23b24;font-weight:650}
+ html[data-theme="light"] #app #value-b{color:#0c6260;font-weight:650}
+ html[data-theme="light"] #spark,html[data-theme="light"] #kymo{background:#f3efe3;border-color:#c4c8be}
+ html[data-theme="light"] #app label,html[data-theme="light"] #app label output,
+ html[data-theme="light"] #app .probegrid button b,html[data-theme="light"] #transport #clock{color:#152c37}
+ html[data-theme="light"] #app .probegrid button{background:#f4f0e4;border-color:#c4c8be}
+ html[data-theme="light"] #stage .caption,html[data-theme="light"] #legend,html[data-theme="light"] #app #status{
+  background:rgba(255,253,247,0.94);color:#152c37;border-color:#9eb3ad}
+ html[data-theme="light"] #app #research{color:#7c3a00;border-color:#c48b3b;background:#fff4df}
+ html[data-theme="light"] #guide,html[data-theme="light"] #desk,
+ html[data-theme="light"] #desk .d-head,html[data-theme="light"] #desk .d-inputs,
+ html[data-theme="light"] #desk .d-output{background:#fffdf7;color:#152c37;border-color:#c4c8be}
+ html[data-theme="light"] #guide h3,html[data-theme="light"] #desk .d-title{color:#0c6260}
+ html[data-theme="light"] #guide code,html[data-theme="light"] #desk .d-hint{color:#b23b24}
+ html[data-theme="light"] #desk thead th{background:#efeae0;color:#152c37}
+ html[data-theme="light"] #desk tr:nth-child(even){background:#f5f1e6}
+ html.occ-projector body{font-size:18px}
+ html.occ-projector #app #lab-brief h2{font-size:19px}
+ html.occ-projector #app #lab-brief p{font-size:16px}
+ html.occ-projector #app :is(button,select,input:not([type=range])){font-size:16.5px;min-height:42px}
+ html.occ-projector #transport #clock{font-size:24px}
+ html.occ-projector #stage .caption,html.occ-projector #legend,html.occ-projector #app #status,
+ html.occ-projector #app .probegrid button b{font-size:18px}
+ html.occ-projector #app .muted,html.occ-projector #app small,html.occ-projector #app p,
+ html.occ-projector #app label,html.occ-projector #app h2{font-size:16px}
+ html.occ-simple [data-research],
+ html.occ-simple #research,html.occ-simple #toolbar-load,html.occ-simple #toolbar-save,
+ html.occ-simple #publish,html.occ-simple #origin,html.occ-simple #orbit,html.occ-simple #pan,
+ html.occ-simple #paint,html.occ-simple #undo,html.occ-simple #redo,html.occ-simple #branch,
+ html.occ-simple #swap,html.occ-simple #jump,html.occ-simple #rate,html.occ-simple #tabs,
+ html.occ-simple #kymo-head,html.occ-simple #kymo,html.occ-simple #fork,html.occ-simple #back,
+ html.occ-simple #locate,html.occ-simple #drivers,html.occ-simple #assign,html.occ-simple #brush{display:none!important}
+}
 @media print{
  @page{size:A4;margin:15mm}
  #app,#guide{display:none!important}body{background:white;color:#132e36}
@@ -249,8 +300,8 @@ body{margin:0;background:#0a151f;color:#e0edf0;font:14px/1.5 system-ui,"Microsof
 <div id="app">
 <header>
 <a id="home" href="index.html#demo">OCC</a><span class="divider"></span><strong id="title-name"></strong>
-<select id="cases"></select><span class="grow" id="origin"></span>
-<button id="research"></button><button id="toolbar-load"></button><button id="toolbar-save"></button><button id="help"></button><button id="lang"></button><button id="focus"></button><button id="publish" class="primary"></button>
+<select id="cases"></select><span id="origin"></span><span class="grow"></span>
+<button id="research"></button><button id="toolbar-load"></button><button id="toolbar-save"></button><button id="help" data-research></button><button id="simple-btn" type="button" aria-pressed="false"></button><button id="stage-btn" type="button" aria-pressed="false"></button><button id="theme-btn" type="button" aria-pressed="false"></button><button id="lang"></button><button id="focus" data-research></button><button id="publish" class="primary"></button>
 </header>
 <main>
 <div id="left">
@@ -265,7 +316,7 @@ body{margin:0;background:#0a151f;color:#e0edf0;font:14px/1.5 system-ui,"Microsof
 <div class="scene" id="scene-a" hidden><canvas id="a" tabindex="0"></canvas><span class="caption" id="caption-a"></span></div>
 <div class="scene" id="scene-b"><canvas id="b" tabindex="0"></canvas><span class="caption" id="caption-b"></span></div>
 <div id="legend" class="row"><span id="scale-title"></span><span id="bar"></span><span id="scale-end"></span></div>
-<div id="map-controls"><button id="zoom-in">+</button><button id="zoom-out">−</button><button id="fit">⌖</button></div>
+<div id="map-controls"><button id="zoom-in">+</button><button id="zoom-out">−</button><button id="fit">↺</button></div>
 <output role="status" aria-live="polite" id="status"></output>
 </div>
 <div id="transport">
@@ -280,6 +331,7 @@ body{margin:0;background:#0a151f;color:#e0edf0;font:14px/1.5 system-ui,"Microsof
 <aside id="panel"><nav id="tabs"><button id="tab-lab"></button><button id="tab-code"></button><button id="tab-art"></button><button id="tab-work"></button></nav>
 <div id="scroll">
 <div id="lab">
+<section id="lab-brief"><div class="brief-tag" id="brief-tag"></div><h2 id="brief-q"></h2><p id="brief-hint"></p></section>
 <section>
 <h2 class="row"><span id="metric"></span><small id="trend"></small></h2>
 <div class="dots"><span id="value-a"></span><span id="value-b"></span><span id="diff" class="muted"></span></div>
@@ -290,18 +342,18 @@ body{margin:0;background:#0a151f;color:#e0edf0;font:14px/1.5 system-ui,"Microsof
 </section>
 <section><h2 class="row"><span id="site"></span><small id="probe"></small></h2>
 <div class="row" id="locate"><input type="number" id="cell" min="0" step="1" class="grow"><button id="locate-id"></button><button id="peak"></button><button id="peak-diff"></button></div>
-<div id="probe-grid" class="probegrid"></div><p id="neighbors"></p>
+<div id="probe-grid" class="probegrid"></div><p id="neighbors" data-research></p>
 <div class="row equal"><button id="drivers"></button><button id="assign"></button></div>
 <div id="brush">
 <div class="row"><select id="brush-field" class="grow"></select><select id="radius"></select></div>
 <div id="intensity"></div></div></section>
 <section><h2 class="row"><span id="climate"></span><small id="scope"></small></h2><div id="knobs"></div>
 <div class="row equal"><button id="standard"></button><button id="sync"></button></div></section>
-<section><h2 id="agent-title"></h2>
+<section data-research><h2 id="agent-title"></h2>
 <div class="row"><select id="tracked" class="grow"></select><button id="agent-show"></button><button id="paths">CSV ↓</button></div>
 <div class="row equal"><button id="release"></button></div>
 <p id="agent-info"></p></section>
-<section><h2 id="space-title"></h2>
+<section data-research><h2 id="space-title"></h2>
 <div class="row"><select id="kind" class="grow"></select><button id="dice"></button></div>
 <div class="cols"><label><span id="size-label"></span><input id="size" type="number" min="5" max="23" step="1"></label><label><span id="seed-label"></span><input id="seed" type="number" min="0" max="999999" step="1"></label></div>
 <label><input type="checkbox" id="keep" checked><span id="keep-text"></span></label>

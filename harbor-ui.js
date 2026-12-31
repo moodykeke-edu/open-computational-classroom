@@ -7,6 +7,21 @@
   const colors=["#106a66","#5359ad","#ba4627","#1977a2","#8c5c12"];
   const goals=[3,2,4];
   let en=q.get("lang")==="en",mode=modes.includes(q.get("mode"))?q.get("mode"):"cpu";
+  const readPref=k=>{try{return window.localStorage?.getItem(k)??null;}catch{return null;}};
+  const writePref=(k,v)=>{try{window.localStorage?.setItem(k,v);}catch{}};
+  const validTheme=v=>v==="auto"||v==="light"||v==="dark";
+  let themePref=validTheme(q.get("theme"))?q.get("theme"):(validTheme(readPref("occ-theme"))?readPref("occ-theme"):"auto");
+  let projectorOn=q.get("stage")==="large"?true:q.get("stage")==="normal"?false:readPref("occ-projector")==="on";
+  const colorQuery=typeof window.matchMedia==="function"?window.matchMedia("(prefers-color-scheme: dark)"):null;
+  function applyDisplayPrefs(){
+    const resolved=themePref==="light"||themePref==="dark"?themePref:(colorQuery?.matches?"dark":"light");
+    const root=document.documentElement;
+    if(root.dataset)root.dataset.theme=resolved;
+    root.setAttribute?.("data-theme",resolved);
+    root.classList?.toggle?.("occ-projector",projectorOn);
+  }
+  colorQuery?.addEventListener?.("change",()=>{if(themePref==="auto"){applyDisplayPrefs();render();}});
+  applyDisplayPrefs();
   let game=P.start(/^\d{1,4}$/.test(q.get("seed"))?Number(q.get("seed")):13);
   let task=P.course(game.state.seed),fileGoal="auto",savedRules=null,savedBlocks=null;
   let pane=q.get("mode")==="fog"?"fog":"fight",phase="plan",mission=0,side=0,locked=null,order;
@@ -166,10 +181,12 @@
   function mast(){
     const closed=phase==="pass"||!!locked||phase==="guard";
     const editing=closed||pane==="design";
-    $("mast").innerHTML=`<div class="line">${crest}<h1>${document.title}</h1></div>
-      <nav class="nav">${each(["fight","fog","code","lab","breed","museum","design"],k=>button("pane:"+k,n(k),"",k===pane,closed))}</nav>
+    const studioTabs=["code","lab","breed","museum","design"];
+    const themeLabel=themePref==="light"?t("亮屏投影","Bright"):themePref==="dark"?t("暗光机房","Dark"):t("外观:自动","Theme: Auto");
+    $("mast").innerHTML=`<div class="line"><a class="back-home" href="index.html${en?"?lang=en":""}">← OCC</a>${crest}<h1>${document.title}</h1></div>
+      <nav class="nav">${each(["fight","fog"],k=>button("pane:"+k,n(k),"",k===pane,closed))}<details class="studio-nav"${studioTabs.includes(pane)?" open":""}><summary>${t("进阶工坊","Studio")} ▾</summary><span class="studio-items">${each(studioTabs,k=>button("pane:"+k,n(k),"",k===pane,closed))}</span></details></nav>
       <div id="kit"><label for="seed">${t("海图","Map")}</label><input id="seed" type="number" inputmode="numeric" max="9999" min="0" aria-label="${t("海图编号","Map number")}" value="${st().seed}" ${editing||st().config.grid?"disabled":""}>
-      ${button("reset",t("新局","New"),"",undefined,editing)}${button("language",t("English","中文"))}</div>`;
+      ${button("reset",t("新局","New"),"",undefined,editing)}${button("stage",projectorOn?t("退出大屏","Normal text"):t("大屏字号","Large text"),"",projectorOn)}${button("theme",themeLabel,"",themePref!=="auto")}${button("language",t("English","中文"))}</div>`;
   }
   function display(s,frame=null,move=null){
     const hp=frame?.hp||s.hp;
@@ -549,6 +566,8 @@
   }
   function action(id){
     const [k,v,arg]=id.split(":"),i=Number(v);
+    if(k==="stage"){projectorOn=!projectorOn;writePref("occ-projector",projectorOn?"on":"off");applyDisplayPrefs();render();return;}
+    if(k==="theme"){themePref=themePref==="auto"?"light":themePref==="light"?"dark":"auto";writePref("occ-theme",themePref);applyDisplayPrefs();render();return;}
     if(k==="language"){en=!en;render();return;}
     if(k==="pass"){phase="plan";side=1;order=fresh();render();return;}
     if(phase==="pass")return;
@@ -648,6 +667,30 @@
     if($("board").contains(e.target))boardClick(e.target);
   });
   document.addEventListener("keydown",e=>{
+    if(e.key==="PageDown"||e.key==="PageUp"){
+      if(e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey||e.target?.closest?.("input,textarea,select,[contenteditable]"))return;
+      if(watch){
+        e.preventDefault();
+        if(e.repeat)return;
+        stop();
+        if(e.key==="PageDown"){
+          if(watch.tick<watch.record.frames.length-1)seek(watch.tick+1);
+          else if(watch.history!==game.history||!st().done)action("advance");
+        }else seek(watch.tick-1);
+        return;
+      }
+      if(pane==="fog"&&fog?.replay){
+        e.preventDefault();
+        if(e.repeat)return;
+        stop();
+        const maxTick=last(fog.history).frames.length-1;
+        if(e.key==="PageDown"){
+          if(fog.tick<maxTick){fog.tick++;render();}
+          else if(!fog.state.done)fogAction("next");
+        }else if(fog.tick>0){fog.tick--;render();}
+        return;
+      }
+    }
     if(["Enter"," "].includes(e.key)&&pane==="design"&&e.target.dataset.cell!==undefined){e.preventDefault();epoch++;studio.paint(Number(e.target.dataset.cell));return;}
     if(e.key==="Enter"&&e.target.id==="seed"){action("reset");return;}
     if(["Enter"," "].includes(e.key)&&$("board").contains(e.target)){

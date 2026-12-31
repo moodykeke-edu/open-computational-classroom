@@ -117,6 +117,7 @@ tests/catalog.test.mjs
 tests/channel-map.test.mjs
 tests/channel-room.test.mjs
 tests/channels.test.mjs
+tests/classroom-ux.test.mjs
 tests/concept-practice.test.mjs
 tests/convention-lab.test.mjs
 tests/convention.test.mjs

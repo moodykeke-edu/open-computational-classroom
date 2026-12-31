@@ -52,6 +52,7 @@
   }
   function labels(){
     document.documentElement.lang=en?"en":"zh-CN";
+    $("home").href=en?"index.html?lang=en":"index.html";
     document.title=t("黑箱研究所","Black Box Lab");
     const words={title:document.title,lang:t("English","中文"),print:t("打印实验单","Print sheet"),
       reset:t("重来","Reset"),next:t("下一局","Next case"),load:t("载入","Load"),

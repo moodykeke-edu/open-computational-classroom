@@ -20,8 +20,8 @@ button[aria-pressed=true]{color:white;background:#19445a}
 :focus-visible{outline:3px solid #0ca995;outline-offset:2px}
 .board{display:grid;grid-template-columns:minmax(0,1fr) 286px;margin-top:16px;border:1px solid #bfcac5}
 .field{display:grid;grid-template-rows:auto minmax(0,1fr) auto;min-height:420px;min-width:0;background:#0d141d;color:#eaf1f8}
-.meters,.tools{font-size:14px;padding:10px 16px;gap:8px 18px;background:#121e2a}
-.meters output{font-weight:650;font-size:18px;color:#62dfc1}
+.meters,.tools{font-size:15px;padding:10px 16px;gap:8px 18px;background:#121e2a}
+.meters output{font-weight:650;font-size:20px;color:#62dfc1}
 #compare,#phase{margin-left:auto;color:#ffbd83}
 #phase{display:none}
 .meters>span,#pair,#range,.tools>span{min-width:0;overflow-wrap:anywhere}
@@ -187,6 +187,25 @@ aside strong{display:block;margin-bottom:7px}
  .tools button{padding-inline:8px}
  .occ-demo #phase:not(:empty){display:block}
  .occ-demo #phase:not(:empty)+#compare{display:none}
+}
+@media screen{
+ html[data-theme="light"] .field{background:#f2eee2;color:#152c37}
+ html[data-theme="light"] .meters,html[data-theme="light"] .tools{background:#eae4d5;color:#152c37}
+ html[data-theme="light"] .meters output,html[data-theme="light"] .tools #contrast{color:#0c6260}
+ html[data-theme="light"] #compare,html[data-theme="light"] #phase,html[data-theme="light"] #popA{color:#b43b24}
+ html[data-theme="light"] #growth,html[data-theme="light"] #growthA,html[data-theme="light"] #gapChange{color:#495d66}
+ html[data-theme="light"] #difference{color:#152c37}
+ html[data-theme="light"] #split-card{background:#fffdf7;border-color:#c2c7bd;color:#152c37}
+ html[data-theme="light"] #split-step{color:#b43b24}
+ html[data-theme="light"] #split-evidence,html[data-theme="light"] #measure-read,html[data-theme="light"] #branch-origin{color:#2e444e}
+ html.occ-projector .meters,html.occ-projector .tools,html.occ-projector #legend,
+ html.occ-projector #pair,html.occ-projector #range{font-size:17px}
+ html.occ-projector .meters output{font-size:clamp(24px,2.4vw,34px)}
+ html.occ-projector aside button,html.occ-projector .tools button{font-size:17px;min-height:42px}
+ html.occ-simple #rule-tools,html.occ-simple #rule-demos,html.occ-simple #instruments,
+ html.occ-simple #fast-row,html.occ-simple #shade-panel,html.occ-simple #milestones,
+ html.occ-simple #population-chart,html.occ-simple #series-key,html.occ-simple #morePatterns,
+ html.occ-simple #branchInfo{display:none!important}
 }
 @media print{header,.tools,aside button,aside label,.row button,[data-demo-only]{display:none}.board{break-inside:avoid}.field{min-height:320px;print-color-adjust:exact}}
 </style>

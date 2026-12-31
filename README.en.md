@@ -2,6 +2,20 @@
 
 [**Try OCC online**](https://moodykeke-edu.github.io/open-computational-classroom/?lang=en)　·　[中文](README.md)　·　[Teacher kit][classroom]　·　[Student kit][student]　·　[Print by language][print]　·　[Editable materials][knowledge]
 
+## Start here: pick the right entry & kit
+
+| Your goal | What to open or download | Dev tools needed? |
+| --- | --- | --- |
+| Plan & project lessons | Download [Teacher kit (`OCC-Classroom-0.30.0.zip`)][classroom], extract all files, open `index.html` | **No** |
+| Share on student PCs | Download [Student kit (`OCC-Student-0.30.0.zip`)][student], extract all files, open `index.html` (no answer key) | **No** |
+| Quick online preview | Open the [landing website](https://moodykeke-edu.github.io/open-computational-classroom/?lang=en) (`site/index.html`) → **Full offline classroom** | **No** |
+| Standalone strategy games | [Offline games](https://github.com/moodykeke-edu/open-computational-classroom/releases/download/web-v1.1.0/OCC-Games.zip) · [Windows room host](https://github.com/moodykeke-edu/open-computational-classroom/releases/download/web-v1.1.0/OCC-Room-Windows.zip) | **No** |
+| Develop & run full checks | Clone this repository and run `npm ci` + `npm run check` | Node.js 24, Python 3.12+, Git |
+
+- **Versions**: `0.30.0` tracks the offline classroom core and lesson kits; `web-v1.1.0` is the website and games release tag.
+- **Page map**: **12 core lessons** and **14 interactive labs** (12 `*-lab.html` + `biosphere.html` + `universe.html`), plus `index.html`, `editor.html`, and 8 challenge/game pages (**24 root HTML pages** total). `site/index.html` is the separate online landing entry.
+- **Projector & presenter remote**: Every classroom page provides **Large text** and **Bright / Dark / Auto theme** controls in the header. In presentation mode (`?mode=demo`) and interactive stage labs, presenter remotes (`PageDown` / `PageUp`) step forward and backward safely without hijacking text inputs, dialogs, or normal reading scroll.
+
 **Two runs down the top lane. Coral has noticed. Where do you send the third fleet?**
 
 [![Fog Harbor, map 16. Four towers fire as the two fleets cross.](gallery/fog.gif)](https://moodykeke-edu.github.io/open-computational-classroom/classroom/harbor.html?mode=fog&lang=en)

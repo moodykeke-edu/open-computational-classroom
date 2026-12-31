@@ -219,6 +219,7 @@ function restoreSetup(data){window.occSession.restore(data);}
       "agent-title":["个体追踪","Track an animal"],"agent-show":["找个体","Locate"],release:["在观察格放置 A、B 两只个体","Place in both at probe"],
       "locate-id":["定位","Find"],peak:["本案最高","Peak"],"peak-diff":["最大差异","Max gap"],
       "title-name":["生态演化","Living worlds"],"toolbar-save":["保存现场","Save"],"toolbar-load":["打开","Open"],lang:["English","简体中文"],help:["指南","Guide"],focus:["专注","Focus"],publish:["作品 ↗","Share ↗"],
+      "brief-tag":["课堂探究问题","CLASSROOM QUESTION"],
       orbit:["旋转","Orbit"],pan:["平移","Pan"],paint:["画笔","Paint"],"panel-btn":["面板","Panel"],"exit-focus":["退出","Exit"],branch:["新分支","Fork"],swap:["交换分支","Swap"],reset:["最早一轮","First"],
       "tab-lab":["实验","Lab"],"tab-code":["规则","Rules"],"tab-art":["画面","View"],"tab-work":["作品","Share"],
       fork:["以 B 为起点","Fork from B"],back:["交换分支","Swap tracks"],climate:["环境与物种","Environment"],scope:["编辑 B","Edit B"],standard:["标准参数","Defaults"],sync:["复制 B 到 A","Copy B to A"],
@@ -237,6 +238,7 @@ function restoreSetup(data){window.occSession.restore(data);}
       "bridge-save":["导出 .bridge.json","Export .bridge.json"]
     };
     for(const [k,words] of Object.entries(captions))text(k,t(...words));
+    displayLabels();
     const hints={undo:["撤销实验改动 · Ctrl+Z","Undo edit · Ctrl+Z"],redo:["重做 · Ctrl+Y","Redo · Ctrl+Y"],tracked:["观察物种","Track species"],paths:["下载逐轮格号","Download individual tracks"],cell:["观察格编号","Cell ID"],cases:["实验案例","Scenario"],display:["显示模式","Display"],"field-select":["观察指标","Metric"],kind:["空间结构","Topology"],rate:["每秒目标轮数","Target rounds per second"],time:["时间轴","Timeline"],target:["更新字段","Target field"],formula:["下一轮表达式","Update expression"],examples:["示例公式","Formula examples"],theme:["配色方案","Palette"],slice:["空间层","Slice"],curve:["色标公式","Color formula"],radius:["画笔半径","Brush radius"],"brush-field":["画笔字段","Brush field"],"zoom-in":["放大","Zoom in"],"zoom-out":["缩小","Zoom out"],fit:["视角复位","Fit"],prev:["回看一轮","Previous"],next:["前进一步","Step"],jump:["推进 24 轮","Advance 24"],name:["作品名","Title"],notes:["预测、观察与解释","Predictions, observations and explanation"],a:["A 案","World A"],b:["B 案","World B"]};
     for(const [id,words] of Object.entries(hints)){
       const caption=t(...words);$(id).title=caption;$(id).setAttribute("aria-label",caption);
@@ -485,6 +487,7 @@ function restoreSetup(data){window.occSession.restore(data);}
     $("undo-new").disabled=!previous;
     const task=cases[lesson];
     text("question",t(task[2],task[3]));text("inquiry",t(task[4],task[5]));
+    text("brief-q",t(task[2],task[3]));text("brief-hint",t(task[4],task[5]));
     if(ready&&tab==="code")formulaInfo();
   }
   function formulaInfo(){
@@ -625,6 +628,7 @@ function restoreSetup(data){window.occSession.restore(data);}
     try{
       const before=now().beta;
       for(let i=0;i<n;i++)T.step(book);
+      $("prev").disabled=!book.track.cursor;
       if(before!==now().beta){refresh();readRule();}
       schedule();
       return true;
@@ -931,8 +935,35 @@ function restoreSetup(data){window.occSession.restore(data);}
     }catch(e){failure(e);}
     finally{$("app").inert=false;}
   });
+  const readPref=k=>{try{return window.localStorage?.getItem(k)??null;}catch{return null;}};
+  const writePref=(k,v)=>{try{window.localStorage?.setItem(k,v);}catch{}};
+  const validTheme=v=>v==="auto"||v==="light"||v==="dark";
+  let themePref=validTheme(query.get("theme"))?query.get("theme"):(validTheme(readPref("occ-theme"))?readPref("occ-theme"):"auto");
+  let projectorOn=query.get("stage")==="large"?true:query.get("stage")==="normal"?false:readPref("occ-projector")==="on";
+  let simpleOn=!query.get("panel")&&query.get("research")!=="1"&&readPref("occ-simple-biosphere")!=="off";
+  const colorQuery=typeof window.matchMedia==="function"?window.matchMedia("(prefers-color-scheme: dark)"):null;
+  function displayLabels(){
+    text("simple-btn",simpleOn?t("完整研究","Full lab"):t("回精简课堂","Simple view"));
+    text("stage-btn",projectorOn?t("退出大屏","Normal text"):t("大屏字号","Large text"));
+    text("theme-btn",themePref==="light"?t("亮屏投影","Bright"):themePref==="dark"?t("暗光机房","Dark"):t("外观:自动","Theme: Auto"));
+  }
+  function applyDisplayPrefs(){
+    const resolved=themePref==="light"||themePref==="dark"?themePref:(colorQuery?.matches?"dark":"light");
+    const root=document.documentElement;
+    if(root.dataset)root.dataset.theme=resolved;
+    root.setAttribute?.("data-theme",resolved);
+    root.classList?.toggle("occ-projector",projectorOn);
+    root.classList?.toggle("occ-simple",simpleOn);
+    $("simple-btn").setAttribute("aria-pressed",String(!simpleOn));
+    $("stage-btn").setAttribute("aria-pressed",String(projectorOn));
+    $("theme-btn").setAttribute("aria-pressed",String(themePref!=="auto"));
+  }
+  colorQuery?.addEventListener?.("change",()=>{if(themePref==="auto")applyDisplayPrefs();});
   function focus(){ $("app").toggleAttribute("data-focus");schedule(); }
   on("focus",focus);on("exit-focus",focus);
+  on("simple-btn",()=>{simpleOn=!simpleOn;writePref("occ-simple-biosphere",simpleOn?"on":"off");applyDisplayPrefs();displayLabels();schedule();});
+  on("stage-btn",()=>{projectorOn=!projectorOn;writePref("occ-projector",projectorOn?"on":"off");applyDisplayPrefs();displayLabels();schedule();});
+  on("theme-btn",()=>{themePref=themePref==="auto"?"light":themePref==="light"?"dark":"auto";writePref("occ-theme",themePref);applyDisplayPrefs();displayLabels();});
   on("publish",()=>{pause();section("work");});
   on("lang",()=>{
     const wasDefault=$("name").value===label(lesson);
@@ -958,7 +989,13 @@ function restoreSetup(data){window.occSession.restore(data);}
       return;
     }
     if(e.key==="Escape"&&$("app").hasAttribute("data-focus")){focus();return;}
-    if(e.target.closest("input,textarea,select,a")||e.key===" "&&e.target.closest("button"))return;
+    if(e.target.closest("input,textarea,select,a,[contenteditable=true],[role=slider]")||e.key===" "&&e.target.closest("button"))return;
+    if(e.key==="PageDown"||e.key==="PageUp"){
+      e.preventDefault();
+      if(e.repeat)return;
+      $(e.key==="PageDown"?"next":"prev").click();
+      return;
+    }
     if(e.key===" ")run();
     else if(e.key==="ArrowRight")$("next").click();
     else if(e.key==="ArrowLeft")$("prev").click();
@@ -967,6 +1004,7 @@ function restoreSetup(data){window.occSession.restore(data);}
     e.preventDefault();
   });
   document.addEventListener("visibilitychange",()=>{if(document.hidden){pause();stopSpin();}});
+  applyDisplayPrefs();
   labels();$("name").value=label(lesson);
   if(lesson==="spill")view.display="heatmap";
   if(location.hash==="#bridge"){

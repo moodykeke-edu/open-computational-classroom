@@ -109,6 +109,22 @@ test('every lesson belongs to one route and has an answerable transfer problem',
   assert.deepEqual(seen, new Set(Object.keys(lessons)));
 });
 
+test('the first worksheet gives both languages the same stations and grid as the lab',()=>{
+  const source=read(labs.maze.file).match(/<script id="maze-model">([\s\S]*?)<\/script>/)[1];
+  const model=runInNewContext(source+'\nMaze');
+  const size=Math.sqrt(model.ids.length);
+  assert.equal(labs.maze.time,40);
+  for (const lang of [0,1]) {
+    const task=labs.maze.task[lang].replaceAll(' ','');
+    assert.ok(task.includes(size+'×'+size));
+    for(const [i,name] of Object.entries(model.labels)){
+      assert.ok(task.includes(name+'('+model.x(+i)+','+model.y(+i)+')'),name);
+    }
+    const extension=labs.maze.transfer[lang];
+    assert.ok(extension.includes('x=0') && extension.includes('x=4'));
+  }
+});
+
 test('a witnessed eight-step grid route and a lower bound of seven force an even optimum',()=>{
   const quiz=checkpoints.maze;
   assert.ok(labs.maze.concepts.includes('parity'));
@@ -173,7 +189,7 @@ test('reflections are opt-in, preserve earlier revisions and validate restored f
   assert.equal(reflections.length,3);
 });
 const routes = new Set([
-  '#investigation/rules', '#evidence', '#convention', '#pilot', '#demo', '#demo/patterns',
+  '#investigation/rules', '#investigation/maze', '#evidence', '#convention', '#pilot', '#demo', '#demo/patterns',
   '#transfer',...Object.keys(paths).map(id=>'#transfer/'+id),
   '#labs', '#notes', '#concepts', '#teach', '#path', '#zome', '#methods', '#growth',
   ...ref.methodIds.map(key=>'#methods/'+key),
@@ -244,6 +260,26 @@ for (const english of [false, true]) {
     const open = openHome(english);
     const student = openHome(english,true);
     const home = open();
+    const city = new URL('maze-lab.html?mission=city'+(english?'&lang=en':''),root);
+    for(const show of [open, student]){
+      for(const hash of ['#labs','#path/search','#investigation/maze']){
+        assert.ok(show(hash).links.some(link=>link.href===city.href),hash+' city mission');
+      }
+      for(const hash of ['#teach/maze','#path/search']){
+        assert.ok(show(hash).links.some(link=>link.hash==='#investigation/maze'),hash+' mission sheet');
+      }
+      for(const hash of ['#labs','#teach/maze','#path/search']){
+        assert.ok(!show(hash).links.some(link=>link.searchParams.get('mission')==='mouse'));
+      }
+    }
+    const cards=[...home.html.matchAll(/<article class="lesson-card"[\s\S]*?<\/article>/g)];
+    const ids=cards.map(([card])=>{
+      const id=card.match(/href="#teach\/([^"]+)"/)[1];
+      const serial=card.match(/class="serial">(\d+)</)[1];
+      assert.equal(serial,String(publishedOrder.indexOf(id)+1).padStart(2,'0'),id);
+      return id;
+    });
+    assert.deepEqual(new Set(ids),new Set(publishedOrder));
     assert.ok(open('#labs').links.some(u=>u.hash==='#pilot'));
     assert.ok(!student('#labs').links.some(u=>u.hash==='#pilot'));
     assert.ok(student('#labs').links.some(u=>u.hash==='#evidence'));
@@ -330,7 +366,27 @@ for (const english of [false, true]) {
       }
       const [route, id] = hash.split('/');
       if (!id) continue;
-      if(route==='#investigation'){
+      if(route==='#investigation'&&id==='maze'){
+        const sheet=student(hash).html;
+        const lang=Number(english);
+        for(const page of [html,sheet]){
+          assert.ok(page.includes(labs.maze.mission.title[lang]));
+          assert.equal((page.match(/class="step"/g)??[]).length,5);
+          for(const [heading,prompt] of labs.maze.mission.steps){
+            assert.ok(page.includes(heading[lang])&&page.includes(prompt[lang]));
+          }
+          for(const item of ['9×9','27×27','45×45','BFS','DFS','Dijkstra','A*',english?'Forbidden City':'故宫外绕'])assert.ok(page.includes(item));
+          assert.ok(page.includes('id="student"')&&page.includes('href="#teach/maze"'));
+          const next='maze-lab.html?mission=mouse'+(english?'&lang=en':'');
+          assert.ok(page.indexOf('href="'+next+'"')>page.lastIndexOf('class="step"'));
+        }
+        assert.doesNotMatch(sheet,/id="teacher"|<details/);
+        for(const pair of Object.values(guide.maze.mission)){
+          bilingual(pair,'map mission teacher notes');
+          assert.ok(html.includes(pair[lang])&&!sheet.includes(pair[lang]));
+        }
+      }
+      if(route==='#investigation'&&id==='rules'){
         assert.ok(links.some(link=>link.hash==='#identify'&&link.pathname.endsWith('/rules-lab.html')));
         assert.ok(links.some(link=>link.hash===hash&&link.pathname.endsWith('/editor.html')));
         const handout=student(hash).html;

@@ -2,6 +2,20 @@
 
 [**打开在线课堂**](https://moodykeke-edu.github.io/open-computational-classroom/)　·　[English](README.en.md)　·　[教师包][classroom]　·　[学生包][student]　·　[分语言打印包][print]　·　[可编辑讲义][knowledge]
 
+## 30 秒选对入口与下载包
+
+| 你的场景 | 直接选这一项 | 需要装开发工具吗？ |
+| --- | --- | --- |
+| 教师备课与投影演示 | 下载 [教师包 (`OCC-Classroom-0.30.0.zip`)][classroom]，完整解压后双击 `index.html` | **不需要** |
+| 发给机房学生上机 | 下载 [学生包 (`OCC-Student-0.30.0.zip`)][student]，完整解压后双击 `index.html`（不含参考答案） | **不需要** |
+| 在线先逛一圈 | 打开 [在线体验网站](https://moodykeke-edu.github.io/open-computational-classroom/)（对应 `site/index.html`），点「进入完整课堂」进学生版 | **不需要** |
+| 只想玩策略游戏 / 分桌赛 | [离线游戏包](https://github.com/moodykeke-edu/open-computational-classroom/releases/download/web-v1.1.0/OCC-Games.zip) · [Windows 分桌实战室](https://github.com/moodykeke-edu/open-computational-classroom/releases/download/web-v1.1.0/OCC-Room-Windows.zip) | **不需要** |
+| 参与源码共建与回归测试 | 克隆本仓库，运行 `npm ci` 与 `npm run check` | Node.js 24、Python 3.12+、Git |
+
+- **版本号关系**：`0.30.0` 是离线课堂核心与教学包版本；`web-v1.1.0` 是网站及游戏的发布标签。
+- **页面数量关系**：全套包含 **12 节主课**、**14 个实验页**（12 个 `*-lab.html` + `biosphere.html` + `universe.html`），加上课堂首页 `index.html`、编辑器 `editor.html` 与 8 个闯关/游戏页，共 **24 个根目录 HTML**；`site/index.html` 是独立在线引导页。
+- **课堂投影与翻页笔**：课堂首页及全部实验页右上角均提供**「大屏字号」**与**「亮屏投影 / 暗光机房 / 自动」**切换；进入演示模式（`?mode=demo`）或交互舞台页后，支持用翻页笔 `PageDown / PageUp` 推进与回退步骤（普通阅读保留原生滚动，输入或弹窗时不抢键）。
+
 **连走两次上路，赤港已经在等你了。第三波，你走哪儿？**
 
 [![雾港实战，第 16 号海图第六波，四座塔同时开火。](gallery/fog.gif)](https://moodykeke-edu.github.io/open-computational-classroom/classroom/harbor.html?mode=fog)
