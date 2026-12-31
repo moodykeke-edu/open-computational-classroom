@@ -382,6 +382,10 @@ const experimentLog = (() => {
         background:#ece8dc;color:var(--desk-text);border-color:#a5b2ad}
       html.occ-demo[data-theme="light"] #occ-history #occ-position{
         background:#ffffff;color:var(--desk-text);border-color:#98a8a3}
+      html.occ-demo[data-theme="light"] #occ-dock #occ-history #occ-latest:enabled{
+        background:#0c6260;color:#ffffff;border-color:#0c6260}
+      html.occ-demo[data-theme="light"] #occ-dock #occ-history #occ-latest:disabled{
+        background:#e5e9df;color:#5a6d75;border-color:#bfc6bc;opacity:.75}
       html.occ-demo[data-theme="light"] #occ-status{
         background:#fdf0e4;border-color:#c26a3b;color:#7a2b14}
       html.occ-demo[data-theme="light"] #occ-dock .occ-stat{border-left-color:var(--desk-line)}

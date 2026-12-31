@@ -69,7 +69,8 @@ header button{padding:6px 12px;background:transparent;border:1px solid #859997;b
 #controls label,.dim{font-size:13.5px;color:#a5bdca}
 #controls .pile{display:grid;gap:10px}
 #controls .pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-#controls .pair label,#controls .pair input:not([type=range]),#controls .pair select{display:block;width:100%}
+#controls .pair label,#controls .pair input:not([type=range]){display:block;width:100%}
+#controls .pair select{width:100%}
 #controls label>span:first-child{display:inline-block;margin-bottom:4px}
 #controls button{padding:6px 8px}
 #controls :is(section,details) :is(button,input,select,summary,textarea,[contenteditable]){scroll-margin-block-start:100px}
@@ -111,8 +112,9 @@ header button{padding:6px 12px;background:transparent;border:1px solid #859997;b
  #work,.occ-demo #work{grid-template-columns:1fr;height:auto;min-height:0}
  #scene{height:max(440px,var(--desk-h,68vh))}
  #controls{border-left:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible}
+ #classroom-brief{grid-column:1/-1}
  #map-tools,#paint-tools{padding:7px 9px}
- #work #legend{grid-template-columns:repeat(4,auto);left:6px;top:5px;max-width:calc(100% - 12px);font-size:10px;gap:3px 7px;padding:5px 7px}
+ #work #legend{display:flex;flex-wrap:wrap;justify-content:center;left:8px;right:8px;top:6px;max-width:none;font-size:11.5px;gap:4px 10px;padding:4px 8px}
  #legend span{gap:3px}
  #legend b{width:14px;line-height:14px}
 }
@@ -556,7 +558,7 @@ header button{padding:6px 12px;background:transparent;border:1px solid #859997;b
  html.occ-simple [data-research],
  html.occ-simple #analysis,html.occ-simple #swatches,html.occ-simple #camera,
  html.occ-simple #cursor-info,html.occ-simple #paint-tools,
- html.occ-simple #controls details,html.occ-simple #materials,html.occ-simple #trace-box,
+ html.occ-simple #controls details,html.occ-simple #materials,
  html.occ-simple #view-box,html.occ-simple #spare-panel,html.occ-simple #eco-settings,
  html.occ-simple #eco-observe{display:none!important}
  html.occ-simple #sections #examples{max-width:100%;width:100%;font-size:14.5px}
@@ -687,8 +689,8 @@ header button{padding:6px 12px;background:transparent;border:1px solid #859997;b
   </div>
   <section id="classroom-brief">
     <div class="brief-tag" data-en="CLASSROOM QUESTION">课堂核心问题</div>
-    <p id="brief-q"></p>
-    <p id="brief-tip" data-en="Predict first, then click Play or step with PageDown / PageUp."></p>
+    <p id="brief-q">5 号格选定树林后，12 号格最多还能建几层？</p>
+    <p id="brief-tip" data-en="Predict first, then click Play or step with PageDown / PageUp.">先让学生猜，再点底部推演或用翻页笔 PageDown / PageUp 步进。</p>
   </section>
     <div class="tray" id="sequence">
       <button id="tour" data-en="Play stages" class="fill">分阶段播放</button>
@@ -1069,7 +1071,7 @@ header button{padding:6px 12px;background:transparent;border:1px solid #859997;b
     <div id="progress"><span id="bar"></span></div>
     <output id="event"></output>
     <div class="tray"><button id="replay" class="fill" data-en="Replay">从头回放</button><button class="fill" id="finish" data-en="Result">查看结果</button>
-      <button id="trace" data-en="CSV ↓">CSV ↓</button></div>
+      <button id="trace" data-research data-en="CSV ↓">CSV ↓</button></div>
 
     <button id="study-switch" hidden></button>
   </section>

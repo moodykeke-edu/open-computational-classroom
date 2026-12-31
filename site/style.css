@@ -34,8 +34,8 @@ svg,img{display:block}
 
 /* Screen 1: Hero */
 .bay{position:relative;isolation:isolate;background:#102336;color:#fff;overflow:hidden}
-.island{position:absolute;z-index:-2;width:84%;height:100%;top:0;right:0;object-fit:cover;object-position:center;opacity:.48}
-.bay:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#0f2234 0%,#10253a 42%,rgba(16,37,58,.86) 64%,rgba(16,37,58,.46) 100%)}
+.island{position:absolute;z-index:-2;width:78%;height:100%;top:0;right:0;object-fit:cover;object-position:center;opacity:.76}
+.bay:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#0f2234 0%,#10253a 36%,rgba(16,37,58,.82) 52%,rgba(16,37,58,.24) 76%,rgba(16,37,58,.08) 100%)}
 .hero{min-height:clamp(390px,36vw,520px);display:flex;align-items:center;padding:44px 0 48px}
 .intro{max-width:680px}
 .hero-tag{display:inline-flex;padding:4px 12px;border-radius:99px;background:rgba(98,223,193,.16);border:1px solid rgba(98,223,193,.42);color:var(--mint);font-size:13.5px;font-weight:650;margin-bottom:14px}
