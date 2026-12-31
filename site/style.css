@@ -68,7 +68,9 @@ output{display:block;text-align:center;color:#e2f3ee;font-size:17px;min-height:3
 .coral img{width:124.5%;height:auto;transform:translate(-.35%,-9%)}
 small{color:#506374;margin-left:14px}
 #teach{background:#e6f3ef}
-.downloads a{display:grid;grid-template-columns:26% 1fr 24px;align-items:center;gap:15px;border-top:1px solid #b5cfcb;padding:19px 0}
+.kit-meta{font-size:15px!important;line-height:1.65!important;color:var(--ocean)!important;background:#f5fbf9;border-left:3px solid var(--teal);padding:10px 14px;border-radius:4px}
+.downloads a{display:grid;grid-template-columns:28% 1fr 24px;align-items:center;gap:15px;border-top:1px solid #b5cfcb;padding:19px 10px}
+.downloads a.primary-kit{background:#f5fbf9;border-left:4px solid var(--teal);margin-bottom:4px;border-radius:4px}
 .downloads a:last-child{border-bottom:1px solid #b5cfcb}
 .downloads a:after{content:"↓";text-align:center;font-size:22px;font-weight:600}
 .downloads span{color:var(--copy)}

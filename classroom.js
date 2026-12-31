@@ -2,7 +2,34 @@
 
 const content = document.querySelector("#content");
 const language = document.querySelector("#lang");
+const stageToggle = document.querySelector("#stage-toggle");
+const themeToggle = document.querySelector("#theme-toggle");
 const guide = typeof teacherGuide === "undefined" ? null : teacherGuide;
+const readPref = key => { try { return window.localStorage?.getItem(key) ?? null; } catch { return null; } };
+const writePref = (key, val) => { try { window.localStorage?.setItem(key, val); } catch {} };
+const homeQuery = new URLSearchParams(location.search);
+const validTheme = v => v === "auto" || v === "light" || v === "dark";
+let themePref = validTheme(homeQuery.get("theme")) ? homeQuery.get("theme") : (validTheme(readPref("occ-theme")) ? readPref("occ-theme") : "auto");
+let projectorOn = homeQuery.get("stage") === "large" ? true : homeQuery.get("stage") === "normal" ? false : readPref("occ-projector") === "on";
+const colorQuery = typeof window.matchMedia === "function" ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+function applyHomeDisplay() {
+  const resolved = themePref === "light" || themePref === "dark" ? themePref : (colorQuery?.matches ? "dark" : "light");
+  const root = document.documentElement;
+  if (root.dataset) root.dataset.theme = resolved;
+  root.setAttribute?.("data-theme", resolved);
+  root.classList?.toggle("occ-projector", projectorOn);
+}
+function syncDisplayButtons() {
+  if (stageToggle) {
+    stageToggle.textContent = projectorOn ? say("退出大屏","Normal text") : say("大屏字号","Large text");
+    stageToggle.setAttribute?.("aria-pressed", String(projectorOn));
+  }
+  if (themeToggle) {
+    themeToggle.textContent = themePref === "light" ? say("亮屏投影","Bright") : themePref === "dark" ? say("暗光机房","Dark") : say("外观:自动","Theme: Auto");
+    themeToggle.setAttribute?.("aria-pressed", String(themePref !== "auto"));
+  }
+}
+colorQuery?.addEventListener?.("change", () => { if (themePref === "auto") { applyHomeDisplay(); syncDisplayButtons(); } });
 const sections = {
   labs: ["课堂实验","Labs"], demo:["实验台","Workbench"], zome:["空间搭建","Zome"], path: ["学习路线","Paths"], notes: ["数学札记","Journal"],
   concepts: ["概念索引","Concepts"], methods:["方法附注","References"],growth:["成长记录","Reflections"],
@@ -204,18 +231,23 @@ function gameLinks(){
 }
 function home(){
   const group=paths.materials.steps;
-  content.innerHTML=`<div class="first-labs">
+  content.innerHTML=`<div class="classroom-guide noprint">
+    <div><strong>${guide ? say("离线课堂 · 教师版（含追问与参考答案）","Offline classroom · Teacher edition (notes & answers)") : say("离线课堂 · 学生版（实验与空白记录单）","Offline classroom · Student edition (labs & worksheets)")}</strong>
+    <span> · ${say("12 节双语课 · 14 个实验页 · 右上角可切「大屏字号」与「亮屏/暗光」","12 bilingual lessons · 14 labs · Use top-right controls for Large text & Bright/Dark theme")}</span></div>
+    <div class="guide-links">
+      <a class="textlink" href="#demo">${say("课堂演示台（支持翻页笔）","Presentation workbench (presenter remote)")} →</a>
+      <a class="textlink" href="#path/materials">${say("学习路线","Learning paths")}</a>
+      <a class="textlink" href="#concepts">${say("概念索引","Concepts")}</a>
+      ${guide?`<a class="textlink" href="#pilot">${say("15 分钟试教","15-min pilot")}</a>`:""}
+    </div></div>
+    <div class="first-labs">
     <a href="#convention"><svg viewBox="0 0 50 24" width="50" height="24" aria-hidden="true"><circle cx="8" cy="12" r="6" fill="#82d6c5"/><path d="M18 12h14m-5-5 5 5-5 5" stroke="currentColor" stroke-width="2" fill="none"/><path d="m42 4 8 15H34Z" fill="#ffce75"/></svg>
       ${say("没有词典，能沟通吗？","Can a code evolve?")}</a>
     <a href="#evidence">${say("旗升了，灯就会亮吗？","Does the flag switch on the lamp?")}</a>
     <a class="challenge-link" href="${labUrl("expedition")}">${say("知识闯关","Challenges")} ↗</a>
     <a href="universe.html?model=custom&panel=info${en?"&lang=en":""}">${say("传一幅图","Send a picture")}</a>
     <a href="universe.html?model=custom&panel=code&practice=population${en?"&lang=en":""}">${say("演化一条规则","Evolve a rule")}</a>
-    <a href="#concepts">${say("按概念练习","Practise a concept")}</a>
-    ${guide?`<a href="#pilot">${say("教师试教","Teacher pilot")}</a>`:""}</div>
-    <a class="z-launch" href="#zome">
-    <span><b>Zome Geometry</b> ${say("空间搭建与几何","Geometry workshop")}</span>
-    <span>${say("25 个单元　·　63 项图解活动　·　170 个拓展","25 units　·　63 illustrated tasks　·　170 extensions")}&#x3000;→</span></a>
+    <a href="#concepts">${say("按概念练习","Practise a concept")}</a></div>
     <section class="hero">
     <div><div class="eyebrow">${woodFeature?say("本期探究 / 程序生成的世界","Featured / Procedural worlds"):say("本期探究 / 图形与规律","Featured / Patterns")}</div>
     ${woodFeature?`<h1>${say("换个角度，<br><em>年轮会变吗？</em>","Another cut, <br><em>new rings?</em>")}</h1>
@@ -231,41 +263,47 @@ function home(){
       <div class="buttons"><button id="less" aria-label="${woodFeature?say("减少 30 度","Decrease by 30 degrees"):say("减少一层","Previous level")}">−</button>
       <button id="more" aria-label="${woodFeature?say("增加 30 度","Increase by 30 degrees"):say("增加一层","Next level")}">+</button></div></figcaption></figure>
     </section>
-    <div class="transfer-launch"><b>${say("单人、双人或小组","Solo, pairs or teams")}</b>${gameLinks()}</div>
-    <div class="transfer-launch"><b>${say("换个条件，再试一次","Try a new condition")}</b>
-      ${transferKeys.map(key=>`<a class="textlink" href="#transfer/${key}">${t(lesson(transfers[key].lesson).title)} →</a>`).join("")}</div>
-    <div class="transfer-launch"><b>${say("从图案反推规则","Inferring a rule from its pattern")}</b>
-      <a class="textlink" href="${labUrl("rules")}#identify">${say("设计一次补充实验","Design a second trial")} →</a>
-      <a class="textlink" href="#investigation/rules">${say("纸笔探究单","Investigation sheet")}</a></div>
-    <div class="transfer-launch"><b><a class="textlink" href="universe.html${en?"?lang=en":""}">${say("多维场与着色器演化","Universe & shaders")} →</a></b>
-      ${[["coral","反应扩散 · 珊瑚斑纹","Reaction-diffusion"],["planet","均匀球面 · 行星气候","Geodesic planet"],
-        ["gravity","双星引力 · 轨道星尘","Galactic gravity"],["swarm","生命集群 · 信息素脉络","Emergent swarm"],
-        ["atmosphere","二维风场与浮标","Vector winds & agents"],["nebula","有符号波动干涉","Signed wave interference"],
-        ["custom","自由双后端公式","Custom dual-compiled"]].map(([key,zh,eng])=>
-        `<a class="textlink" href="universe.html?model=${key}${en?"&lang=en":""}">${say(zh,eng)}</a>`).join("")}</div>
-    <div class="transfer-launch"><b><a class="textlink" href="biosphere.html${en?"?lang=en":""}">${say("生态演化工作台","Living worlds")} →</a></b>
-      ${[["rain","雨季河谷","Rain valley"],["spill","风与河湾","Crosswinds"],["predator","草地与狼","Grassland"],
-        ["planet","共生星球","Symbiosis"],["caves","地下水层","Aquifer"]].map(([key,zh,eng])=>
-        `<a class="textlink" href="biosphere.html?case=${key}${en?"&lang=en":""}">${say(zh,eng)}</a>`).join("")}
-      <a class="textlink" href="biosphere.html?panel=watch${en?"&lang=en":""}">${say("研究台 · 自动观测","Investigate · Observe")}</a></div>
-    <div class="transfer-launch"><b><a class="textlink" href="${labUrl("life",false,true)}">${t(standalone.life)} →</a></b>
-      <a class="textlink" href="${labUrl("life",false,true)}&preset=blinker&graph=life">${say("规则图 · 闪烁器","Rule graph · Blinker")}</a>
-      <a class="textlink" href="${labUrl("life",false,true)}&preset=barrier">${say("滑翔机与阈值","Glider threshold")}</a>
-      <a class="textlink" href="${labUrl("life",false,true)}&preset=travel">${say("跨越边界的滑翔机","Glider across tiles")}</a>
-      <a class="textlink" href="${labUrl("life",false,true)}&preset=lattice">${say("星河花窗","Star lattice")}</a></div>
-    <div class="transfer-launch"><b><a class="textlink" href="${labUrl("world",false,true)}">${t(standalone.world)} →</a></b>
-      ${worldPatterns.map(([key,zh,eng])=>`<a class="textlink" href="${labUrl("world",false,true)}&preset=${key}">${say(zh,eng)}</a>`).join("")}</div>
+    <div class="head"><h2>${say("数学与计算 · 核心课","Mathematics & computation · Core lessons")}</h2>
+      <a class="textlink" href="#teach">${say(guide ? "备课与打印" : "打印记录单","Lesson sheets")} ↗</a></div>
+    <div class="cards">${cards(labIds.filter(id=>!group.includes(id)&&!paths.zome.steps.includes(id)))}</div>
+    <div class="head"><h2>${t(paths.materials.title)}</h2>
+      <button id="feature" class="feature-switch">${woodFeature?say("切换到分形封面","Show triangle feature"):say("切换到木材封面","Show wood feature")} ↗</button></div>
+    <div class="cards materials">${cards(group)}</div>
     <div class="head"><h2>${t(paths.zome.title)}</h2>${editLink("demo","geometry",say("打开图文编辑器","Open editor"))}<a class="textlink" href="#path/zome">${say("两节实验课","Two lab lessons")} ↗</a></div>
     <div class="cards materials">${cards(paths.zome.steps)}
       <a href="#zome" class="cover"><div class="art z-book"><b>ZG</b><span>01 — 25</span></div>
         <h3>${say("空间搭建手册","Geometry fieldbook")} →</h3>
         <p>${say("按单元找图解、试搭、核对推理，打印活动卡。","Find a diagram, build a model, check the reasoning and print your tasks.")}</p></a></div>
-    <div class="head"><h2>${t(paths.materials.title)}</h2>
-      <button id="feature" class="feature-switch">${woodFeature?say("切换到分形封面","Show triangle feature"):say("切换到木材封面","Show wood feature")} ↗</button></div>
-    <div class="cards materials">${cards(group)}</div>
-    <div class="head"><h2>${say("数学与计算","Mathematics and computation")}</h2>
-      <a class="textlink" href="#teach">${say(guide ? "备课与打印" : "打印记录单","Lesson sheets")} ↗</a></div>
-    <div class="cards">${cards(labIds.filter(id=>!group.includes(id)&&!paths.zome.steps.includes(id)))}</div>
+    <details class="more-entries">
+      <summary>${say("展开拓展实验台、策略游戏与全部 42 个世界预设（按需选用）","More labs, strategy games & all 42 world presets (expand as needed)")}</summary>
+      <a class="z-launch" href="#zome">
+        <span><b>Zome Geometry</b> ${say("空间搭建与几何","Geometry workshop")}</span>
+        <span>${say("25 个单元　·　63 项图解活动　·　170 个拓展","25 units　·　63 illustrated tasks　·　170 extensions")}&#x3000;→</span></a>
+      <div class="transfer-launch"><b>${say("单人、双人或小组","Solo, pairs or teams")}</b>${gameLinks()}</div>
+      <div class="transfer-launch"><b>${say("换个条件，再试一次","Try a new condition")}</b>
+        ${transferKeys.map(key=>`<a class="textlink" href="#transfer/${key}">${t(lesson(transfers[key].lesson).title)} →</a>`).join("")}</div>
+      <div class="transfer-launch"><b>${say("从图案反推规则","Inferring a rule from its pattern")}</b>
+        <a class="textlink" href="${labUrl("rules")}#identify">${say("设计一次补充实验","Design a second trial")} →</a>
+        <a class="textlink" href="#investigation/rules">${say("纸笔探究单","Investigation sheet")}</a></div>
+      <div class="transfer-launch"><b><a class="textlink" href="universe.html${en?"?lang=en":""}">${say("多维场与着色器演化","Universe & shaders")} →</a></b>
+        ${[["coral","反应扩散 · 珊瑚斑纹","Reaction-diffusion"],["planet","均匀球面 · 行星气候","Geodesic planet"],
+          ["gravity","双星引力 · 轨道星尘","Galactic gravity"],["swarm","生命集群 · 信息素脉络","Emergent swarm"],
+          ["atmosphere","二维风场与浮标","Vector winds & agents"],["nebula","有符号波动干涉","Signed wave interference"],
+          ["custom","自由双后端公式","Custom dual-compiled"]].map(([key,zh,eng])=>
+          `<a class="textlink" href="universe.html?model=${key}${en?"&lang=en":""}">${say(zh,eng)}</a>`).join("")}</div>
+      <div class="transfer-launch"><b><a class="textlink" href="biosphere.html${en?"?lang=en":""}">${say("生态演化工作台","Living worlds")} →</a></b>
+        ${[["rain","雨季河谷","Rain valley"],["spill","风与河湾","Crosswinds"],["predator","草地与狼","Grassland"],
+          ["planet","共生星球","Symbiosis"],["caves","地下水层","Aquifer"]].map(([key,zh,eng])=>
+          `<a class="textlink" href="biosphere.html?case=${key}${en?"&lang=en":""}">${say(zh,eng)}</a>`).join("")}
+        <a class="textlink" href="biosphere.html?panel=watch${en?"&lang=en":""}">${say("研究台 · 自动观测","Investigate · Observe")}</a></div>
+      <div class="transfer-launch"><b><a class="textlink" href="${labUrl("life",false,true)}">${t(standalone.life)} →</a></b>
+        <a class="textlink" href="${labUrl("life",false,true)}&preset=blinker&graph=life">${say("规则图 · 闪烁器","Rule graph · Blinker")}</a>
+        <a class="textlink" href="${labUrl("life",false,true)}&preset=barrier">${say("滑翔机与阈值","Glider threshold")}</a>
+        <a class="textlink" href="${labUrl("life",false,true)}&preset=travel">${say("跨越边界的滑翔机","Glider across tiles")}</a>
+        <a class="textlink" href="${labUrl("life",false,true)}&preset=lattice">${say("星河花窗","Star lattice")}</a></div>
+      <div class="transfer-launch"><b><a class="textlink" href="${labUrl("world",false,true)}">${t(standalone.world)} →</a></b>
+        ${worldPatterns.map(([key,zh,eng])=>`<a class="textlink" href="${labUrl("world",false,true)}&preset=${key}">${say(zh,eng)}</a>`).join("")}</div>
+    </details>
     <div class="head"><h2>${t(sections.notes)}</h2><a class="textlink" href="#notes">${say("阅读全部","View all")} ↗</a></div>
     ${Object.entries(notes).map(([id,note])=>`<a class="choice" href="#note/${id}">${t(note.title)}<span>→</span></a>`).join("")}`;
   for(const [id, step] of [["less",-1],["more",1]]){
@@ -878,6 +916,8 @@ function render() {
   document.querySelector("#brand").textContent = say("开放计算思维课堂","Open Computational Classroom");
   document.querySelector("#status").textContent = say("离线可用　·　无需账号","Works offline　·　No account needed");
   language.textContent = say("English","简体中文");
+  applyHomeDisplay();
+  syncDisplayButtons();
   document.querySelector("nav").innerHTML = Object.entries(sections).map(([k,label])=>
     `<a href="#${k}" ${k===section?'aria-current="page"':""}>${t(label)}</a>`).join("") + editLink("demo","geometry",say("编辑器","Editor"));
   if (route === "convention") conventionLab.show();
@@ -899,6 +939,22 @@ function render() {
   if(route==="path" && paths[key]?.steps?.includes(focus)){
     document.getElementById("trail-"+focus).scrollIntoView();
   }else if (!sameIndex || route === "study") window.scrollTo(0,0);
+}
+if (stageToggle) {
+  stageToggle.onclick = () => {
+    projectorOn = !projectorOn;
+    writePref("occ-projector", projectorOn ? "on" : "off");
+    applyHomeDisplay();
+    syncDisplayButtons();
+  };
+}
+if (themeToggle) {
+  themeToggle.onclick = () => {
+    themePref = themePref === "auto" ? "light" : themePref === "light" ? "dark" : "auto";
+    writePref("occ-theme", themePref);
+    applyHomeDisplay();
+    syncDisplayButtons();
+  };
 }
 language.onclick = () => {
   en = !en;

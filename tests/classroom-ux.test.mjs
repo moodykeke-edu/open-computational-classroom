@@ -1,0 +1,426 @@
+/**
+ * [INPUT]: 依赖 records.js, universe.js, biosphere.js, territory-ui.js, classroom.js 与各核心 HTML 页面
+ * [OUTPUT]: 对外提供大屏字号、翻页笔、统一明暗主题与入口清晰化的全量回归测试
+ * [POS]: tests/ 下专门守护 Issue #1 / #2 / #3 教学协作体验契约的测试套件
+ * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
+ */
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import test from "node:test";
+import vm from "node:vm";
+
+const read = file => readFileSync(new URL("../" + file, import.meta.url), "utf8");
+
+function makeStorage(throwing = false) {
+  const store = new Map();
+  return {
+    getItem(k) {
+      if (throwing) throw new Error("SecurityError");
+      return store.has(k) ? store.get(k) : null;
+    },
+    setItem(k, v) {
+      if (throwing) throw new Error("SecurityError");
+      store.set(k, String(v));
+    },
+    removeItem(k) {
+      if (throwing) throw new Error("SecurityError");
+      store.delete(k);
+    }
+  };
+}
+
+function openRecordsEnv({ lab = "life", search = "?mode=demo", stream = null, storageThrow = false, darkOS = false } = {}) {
+  const controls = new Map(), rootClasses = new Set(), keys = [];
+  const rootClassList = {
+    contains: name => rootClasses.has(name),
+    remove: name => rootClasses.delete(name),
+    toggle(name, on = !rootClasses.has(name)) { if (on) rootClasses.add(name); else rootClasses.delete(name); }
+  };
+  let openDialog = null;
+  const makeNode = (id = "") => {
+    const localClasses = new Set();
+    const el = {
+      id, value: "1", disabled: false, hidden: false, children: [], attrs: {}, dataset: {},
+      classList: {
+        contains: name => localClasses.has(name),
+        remove: name => localClasses.delete(name),
+        toggle(name, on = !localClasses.has(name)) { if (on) localClasses.add(name); else localClasses.delete(name); }
+      },
+      add(option) { this.option = option; },
+      blur() {}, select() {}, append() {}, prepend() {}, before() {}, replaceWith() {}, insertBefore() {}, addEventListener() {},
+      closest: () => null, contains: () => false,
+      querySelector: s => get(s.slice(1)),
+      querySelectorAll: () => [],
+      setAttribute(k, v) { this.attrs[k] = String(v); this[k] = String(v); },
+      getAttribute(k) { return this.attrs[k] ?? null; },
+      click() { if (!this.disabled && this.onclick) this.onclick(); }
+    };
+    if (id) controls.set(id, el);
+    return el;
+  };
+  function get(id) {
+    if (!controls.has(id)) makeNode(id);
+    return controls.get(id);
+  }
+  const root = { lang: "zh-CN", dataset: {}, attrs: {}, classList: rootClassList, setAttribute(k, v) { this.attrs[k] = String(v); } };
+  const document = {
+    currentScript: { dataset: { lab } },
+    documentElement: root,
+    body: makeNode("body"),
+    createElement: () => makeNode(),
+    createComment: () => makeNode(),
+    querySelector: s => (s === "dialog[open]" ? openDialog : get(s)),
+    querySelectorAll: () => [],
+    getElementById: get,
+    addEventListener(type, fn) { if (type === "keydown") keys.push(fn); }
+  };
+  const storage = makeStorage(storageThrow);
+  const windowObj = {
+    occStream: stream,
+    localStorage: storage,
+    matchMedia: () => ({ matches: darkOS, addEventListener() {} }),
+    addEventListener() {},
+    dispatchEvent() {}
+  };
+  vm.runInNewContext(read("records.js"), {
+    window: windowObj, document, location: { search, href: "https://example.invalid/lab.html" + search },
+    history: { replaceState() {} },
+    Option: class { constructor(text, value) { this.textContent = text; this.value = value; } },
+    URL, URLSearchParams, Event, setTimeout: () => 1, clearTimeout() {}
+  });
+  const press = (key, extra = {}) => {
+    const ev = { key, target: document.body, repeat: false, defaultPrevented: false, preventDefault() { this.defaultPrevented = true; }, ...extra };
+    for (const fn of keys) fn(ev);
+    return ev;
+  };
+  return { get, root, rootClasses, press, storage, setDialog: d => { openDialog = d; } };
+}
+
+test("records.js presenter remote steps safely in demo mode, ignores repeat and dialogs, and preserves native scroll in explain mode", () => {
+  let current = 0n, max = 3n, steps = 0;
+  const stream = {
+    label: ["推演", "Run"], delay: 100,
+    step() { if (current >= max) return false; current++; steps++; return true; },
+    reset() { current = 0n; steps = 0; },
+    history: () => ({ min: 0n, current, max }),
+    seek: n => { current = n; }
+  };
+  const env = openRecordsEnv({ lab: "life", search: "?mode=demo", stream });
+
+  // PageDown advances once, repeat is ignored (no accidental burst or reset)
+  const ev1 = env.press("PageDown");
+  assert.equal(ev1.defaultPrevented, true);
+  assert.equal(steps, 1);
+  assert.equal(current, 1n);
+
+  const evRep = env.press("PageDown", { repeat: true });
+  assert.equal(evRep.defaultPrevented, true);
+  assert.equal(steps, 1);
+
+  // PageUp steps back one frame along history
+  const evBack = env.press("PageUp");
+  assert.equal(evBack.defaultPrevented, true);
+  assert.equal(current, 0n);
+
+  // Boundary clamp at min: PageUp stays at 0 without error
+  env.press("PageUp");
+  assert.equal(current, 0n);
+
+  // Interactive inputs and open dialogs must never be hijacked
+  const inputTarget = { closest: sel => sel.includes("input") };
+  const evInput = env.press("PageDown", { target: inputTarget });
+  assert.equal(evInput.defaultPrevented, false);
+  assert.equal(steps, 1);
+
+  env.setDialog({ open: true });
+  const evDlg = env.press("PageDown");
+  assert.equal(evDlg.defaultPrevented, false);
+  assert.equal(steps, 1);
+  env.setDialog(null);
+
+  // Explain mode preserves native PageDown / PageUp scrolling
+  env.get("occ-mode").click();
+  assert.equal(env.rootClasses.has("occ-demo"), false);
+  const evExplain = env.press("PageDown");
+  assert.equal(evExplain.defaultPrevented, false);
+  assert.equal(steps, 1);
+});
+
+test("records.js theme and projector controls persist preferences and degrade cleanly when localStorage throws", () => {
+  const safe = openRecordsEnv({ lab: "maze", search: "?mode=demo&theme=light&stage=large", storageThrow: true });
+  assert.equal(safe.root.dataset.theme, "light");
+  assert.equal(safe.rootClasses.has("occ-projector"), true);
+
+  // Clicking toggles cycles light -> dark -> auto without throwing even when storage fails
+  safe.get("occ-theme").click();
+  assert.equal(safe.root.dataset.theme, "dark");
+  safe.get("occ-projector").click();
+  assert.equal(safe.rootClasses.has("occ-projector"), false);
+
+  // Standard storage persists preferences for sibling pages
+  const normal = openRecordsEnv({ lab: "ant", search: "?mode=demo", storageThrow: false, darkOS: false });
+  assert.equal(normal.root.dataset.theme, "light");
+  normal.get("occ-theme").click(); // auto -> light
+  assert.equal(normal.storage.getItem("occ-theme"), "light");
+  normal.get("occ-theme").click(); // light -> dark
+  assert.equal(normal.storage.getItem("occ-theme"), "dark");
+  assert.equal(normal.root.dataset.theme, "dark");
+  normal.get("occ-projector").click();
+  assert.equal(normal.storage.getItem("occ-projector"), "on");
+});
+
+test("universe theme toggle preserves exact simulation state and presenter remote steps forward and back safely", () => {
+  const noop = () => {}, elements = {}, keys = [];
+  const ctx = new Proxy({
+    createImageData: (w, h) => ({ data: new Uint8ClampedArray(w * h * 4) }),
+    measureText: () => ({ width: 1 }),
+    putImageData() {}
+  }, { get: (o, k) => o[k] || noop });
+  const makeEl = id => ({
+    id, value: "", width: 12, height: 8, tagName: id, children: [], dataset: {}, style: {}, attrs: {},
+    getContext: () => ctx, toDataURL: () => "data:image/webp;base64,AA==",
+    replaceChildren(...xs) { this.children = xs; if (!xs.find(x => x.value === this.value)) this.value = xs[0]?.value || ""; },
+    setAttribute(k, v) { this.attrs[k] = String(v); }, toggleAttribute: noop, removeAttribute: noop,
+    setPointerCapture: noop, querySelectorAll: () => [], querySelector: () => null,
+    append(...xs) { this.children.push(...xs); }, appendChild(x) { this.children.push(x); },
+    addEventListener: noop, closest: () => null, click() { if (!this.disabled && this.onclick) this.onclick(); },
+    getBoundingClientRect: () => ({ width: 100, height: 100, left: 0, top: 0 })
+  });
+  const $ = id => (elements[id] ??= makeEl(id));
+  const rootClasses = new Set();
+  const root = { dataset: {}, setAttribute() {}, classList: { toggle(n, on) { if (on) rootClasses.add(n); else rootClasses.delete(n); } } };
+  const c = vm.createContext({
+    console, Math, Number, Array, Object, Float32Array, Uint16Array, Int32Array, URLSearchParams,
+    location: { search: "", hash: "" }, URL, Blob, performance,
+    localStorage: makeStorage(true),
+    matchMedia: () => ({ matches: false, addEventListener() {} }),
+    requestAnimationFrame: () => 1, cancelAnimationFrame: noop,
+    ResizeObserver: class { observe() {} }, setTimeout: noop, clearTimeout: noop,
+    Option: class { constructor(k, v) { this.value = v; } },
+    document: {
+      getElementById: $, createElement: makeEl, documentElement: root,
+      querySelector: () => null, querySelectorAll: () => [],
+      addEventListener(type, fn) { if (type === "keydown") keys.push(fn); }
+    },
+    experimentLog: { download: noop }
+  });
+  c.window = c;
+  for (const file of ["coordinates", "universe-space", "universe-arena", "universe-shader", "universe-atlas",
+    "universe-session", "universe-bridge", "universe-atlas-ui", "universe-bridge-ui", "universe-information", "universe-parallel"]) {
+    vm.runInContext(read(file + ".js"), c, { filename: file + ".js" });
+  }
+  const captured = {};
+  c.UniverseShader.create = canvas => ({
+    gpuAvailable: false, upload: noop, clearBg: noop,
+    render(st) { captured[canvas.id] = st; }, renderVoxel(st) { captured[canvas.id] = st; }
+  });
+  c.UniverseShader.drawOverlay = noop;
+  c.UniverseShader.drawVoxelOverlay = noop;
+  c.UniverseShader.renderSphere = () => [];
+  $("atlas-seeds").value = read("universe.html").match(/id="atlas-seeds"[^>]*value="([^"]*)"/)[1];
+  vm.runInContext(read("universe.js"), c, { filename: "universe.js" });
+
+  // Advance one step via presenter PageDown, ignore repeat
+  const fire = (key, extra = {}) => {
+    const ev = { key, repeat: false, defaultPrevented: false, target: { closest: () => null }, preventDefault() { this.defaultPrevented = true; }, ...extra };
+    for (const fn of keys) fn(ev);
+    return ev;
+  };
+  fire("PageDown");
+  assert.equal(captured["gl-b"].tick, 1);
+  fire("PageDown", { repeat: true });
+  assert.equal(captured["gl-b"].tick, 1);
+
+  // Snapshot exact state before toggling theme light <-> dark
+  const beforeTick = captured["gl-b"].tick;
+  const beforeU = Array.from(captured["gl-b"].channels[0].slice(0, 16));
+  const beforeV = Array.from(captured["gl-b"].channels[1].slice(0, 16));
+  $("theme-btn").onclick(); // auto -> light (paper)
+  assert.equal($("app").dataset.theme, "paper");
+  $("theme-btn").onclick(); // light -> dark (cosmos)
+  assert.equal($("app").dataset.theme, "cosmos");
+  assert.equal(captured["gl-b"].tick, beforeTick);
+  assert.deepEqual(Array.from(captured["gl-b"].channels[0].slice(0, 16)), beforeU);
+  assert.deepEqual(Array.from(captured["gl-b"].channels[1].slice(0, 16)), beforeV);
+
+  // Projector toggle flips class safely
+  $("stage-btn").onclick();
+  assert.equal(rootClasses.has("occ-projector"), true);
+
+  // PageUp scrubs back to tick 0 cleanly
+  fire("PageUp");
+  assert.equal(captured["gl-b"].tick, 0);
+  fire("PageUp");
+  assert.equal(captured["gl-b"].tick, 0);
+});
+
+test("territory presenter remote advances and rewinds turns safely and honors paper/dialog guards", () => {
+  const elements = {}, keys = [];
+  const makeEl = id => ({
+    id, value: "13", disabled: false, hidden: false, open: false, textContent: "", innerHTML: "",
+    children: [], attrs: {},
+    setAttribute(k, v) { this.attrs[k] = String(v); },
+    replaceChildren(...xs) { this.children = xs; },
+    checkValidity: () => true,
+    showModal() { this.open = true; }, close() { this.open = false; },
+    focus() {},
+    click() { if (!this.disabled && this.onclick) this.onclick(); }
+  });
+  const $ = id => (elements[id] ??= makeEl(id));
+  const bodyClasses = new Set(), rootClasses = new Set();
+  const root = { dataset: {}, setAttribute() {}, classList: { toggle(n, on) { if (on) rootClasses.add(n); else rootClasses.delete(n); } } };
+  const body = { classList: { contains: n => bodyClasses.has(n), add: n => bodyClasses.add(n), remove: n => bodyClasses.delete(n) } };
+  const c = vm.createContext({
+    URLSearchParams, location: { search: "", hash: "" },
+    localStorage: makeStorage(true),
+    matchMedia: () => ({ matches: false, addEventListener() {} }),
+    Option: class { constructor(label, value) { this.label = label; this.value = value; } },
+    setInterval: () => 1, clearInterval() {},
+    document: {
+      documentElement: root, body, getElementById: $, createElement: () => makeEl(""),
+      addEventListener(type, fn) { if (type === "keydown") keys.push(fn); }
+    },
+    window: { addEventListener() {}, print() {} }
+  });
+  c.window.localStorage = c.localStorage;
+  c.window.matchMedia = c.matchMedia;
+  vm.runInContext(read("territory.js") + "\n" + read("territory-ui.js"), c, { filename: "territory-ui.js" });
+
+  const fire = (key, extra = {}) => {
+    const ev = { key, repeat: false, defaultPrevented: false, target: { closest: () => null }, preventDefault() { this.defaultPrevented = true; }, ...extra };
+    for (const fn of keys) fn(ev);
+    return ev;
+  };
+  assert.match($("turn").textContent, /0 \/ 28/);
+  fire("PageDown");
+  assert.match($("turn").textContent, /1 \/ 28/);
+  fire("PageDown", { repeat: true });
+  assert.match($("turn").textContent, /1 \/ 28/);
+  fire("PageUp");
+  assert.match($("turn").textContent, /0 \/ 28/);
+
+  // Paper mode blocks presenter keys
+  bodyClasses.add("paper");
+  const paperEv = fire("PageDown");
+  assert.equal(paperEv.defaultPrevented, false);
+  assert.match($("turn").textContent, /0 \/ 28/);
+  bodyClasses.delete("paper");
+
+  // Theme & projector toggles work cleanly
+  $("themeBtn").onclick();
+  assert.equal(root.dataset.theme, "light");
+  $("themeBtn").onclick();
+  assert.equal(root.dataset.theme, "dark");
+  $("stageBtn").onclick();
+  assert.equal(rootClasses.has("occ-projector"), true);
+});
+
+test("maze demo presenter remote steps search comparison and clamps map presets cleanly", () => {
+  const env = openRecordsEnv({ lab: "maze", search: "?mode=demo" });
+  let nextClicks = 0, prevClicks = 0;
+  env.get("comparison").hidden = false;
+  env.get("next").onclick = () => { nextClicks++; };
+  env.get("prev").onclick = () => { prevClicks++; };
+  env.press("PageDown");
+  env.press("PageDown", { repeat: true });
+  env.press("PageUp");
+  assert.equal(nextClicks, 1);
+  assert.equal(prevClicks, 1);
+
+  // Disabled boundary buttons remain safe no-ops
+  env.get("next").disabled = true;
+  env.press("PageDown");
+  assert.equal(nextClicks, 1);
+
+  // Distance tab steps across map buttons without wrapping
+  env.get("comparison").hidden = true;
+  let active = 0;
+  const mapBtns = [0, 1, 2].map(i => ({
+    getAttribute: k => (k === "aria-pressed" ? String(i === active) : null),
+    click() { active = i; }
+  }));
+  env.get("maps").querySelectorAll = () => mapBtns;
+  env.press("PageDown");
+  assert.equal(active, 1);
+  env.press("PageDown");
+  assert.equal(active, 2);
+  env.press("PageDown");
+  assert.equal(active, 2);
+  env.press("PageUp");
+  assert.equal(active, 1);
+});
+
+test("biosphere presenter remote steps forward and back and toggles light theme without throwing on blocked storage", () => {
+  const elements = {}, keys = [], frames = [], noop = () => {};
+  const rootClasses = new Set();
+  const root = { dataset: {}, setAttribute() {}, classList: { toggle(n, on) { if (on) rootClasses.add(n); else rootClasses.delete(n); } } };
+  function el() {
+    return {
+      value: "", dataset: {}, style: {}, children: [], attrs: {}, classList: { toggle: noop },
+      set id(id) { elements[id] = this; this.key = id; }, get id() { return this.key; },
+      get valueAsNumber() { return Number(this.value); },
+      get firstChild() { return this.children[0]; }, get lastChild() { return this.children.at(-1); },
+      set innerHTML(html) { this.children = Array.from(html.matchAll(/<[a-z]+>/g), el); },
+      setAttribute(k, v) { this.attrs[k] = String(v); }, toggleAttribute: noop, addEventListener: noop,
+      getContext: () => null, getBoundingClientRect: () => ({ width: 0, height: 0 }),
+      append(...xs) { for (const x of xs) if (typeof x === "object") x.parentElement = this; this.children.push(...xs); },
+      add(x) { this.append(x); }, replaceChildren(...xs) { this.children = []; this.append(...xs); },
+      showModal() { this.open = true; }, close() { this.open = false; this.onclose?.(); },
+      querySelector: k => (k.startsWith("#") ? elements[k.slice(1)] : null), querySelectorAll: () => [],
+      click() { if (!this.disabled && this.onclick) this.onclick(); }
+    };
+  }
+  const $ = id => (elements[id] ??= (() => { const n = el(); n.id = id; return n; })());
+  const ctx = vm.createContext({
+    URL, URLSearchParams, structuredClone, location: { hash: "", search: "", href: "https://example.invalid/biosphere.html" },
+    history: { replaceState: noop }, addEventListener: noop, performance,
+    localStorage: makeStorage(true),
+    matchMedia: () => ({ matches: false, addEventListener() {} }),
+    ResizeObserver: class { observe() {} },
+    requestAnimationFrame: fn => { frames.push(fn); return frames.length; }, cancelAnimationFrame: noop,
+    setTimeout: () => 1, clearTimeout: noop,
+    Option: class { constructor(label, value) { this.value = value; } },
+    document: {
+      documentElement: root, getElementById: $, createElement: el, querySelector: () => null,
+      addEventListener(type, fn) { if (type === "keydown") keys.push(fn); },
+      currentScript: { dataset: {} }, readyState: "loading"
+    }
+  });
+  ctx.window = ctx;
+  for (const [, file] of read("biosphere.html").matchAll(/<script src="([^"]+)"/g)) {
+    vm.runInContext(read(file), ctx, { filename: file });
+  }
+  const fire = (key, extra = {}) => {
+    const ev = { key, repeat: false, defaultPrevented: false, target: { closest: () => null }, preventDefault() { this.defaultPrevented = true; }, ...extra };
+    for (const fn of keys) fn(ev);
+  };
+  assert.equal(ctx.occSession.capture().run.track.cursor, 0);
+  fire("PageDown");
+  assert.equal(ctx.occSession.capture().run.track.cursor, 1);
+  fire("PageDown", { repeat: true });
+  assert.equal(ctx.occSession.capture().run.track.cursor, 1);
+  fire("PageUp");
+  assert.equal(ctx.occSession.capture().run.track.cursor, 0);
+  $("theme-btn").onclick();
+  assert.equal(root.dataset.theme, "light");
+  $("theme-btn").onclick();
+  assert.equal(root.dataset.theme, "dark");
+  $("stage-btn").onclick();
+  assert.equal(rootClasses.has("occ-projector"), true);
+});
+
+test("home entry elevates core lessons ahead of collapsed extended presets and guards print output", () => {
+  const indexHtml = read("index.html");
+  const classroomJs = read("classroom.js");
+  assert.match(indexHtml, /id="stage-toggle"/);
+  assert.match(indexHtml, /id="theme-toggle"/);
+  assert.match(indexHtml, /html\[data-theme="light"\] body:has\(\.demos\)/);
+  assert.match(indexHtml, /@media print[\s\S]*background:white!important/);
+  assert.match(classroomJs, /class="classroom-guide noprint"/);
+  const coreIdx = classroomJs.indexOf("数学与计算 · 核心课");
+  const drawerIdx = classroomJs.indexOf('<details class="more-entries">');
+  assert.ok(coreIdx > 0 && drawerIdx > coreIdx, "core lessons must appear before collapsed secondary drawer");
+  const siteHtml = read("site/index.html");
+  assert.match(siteHtml, /0\.30\.0/);
+  assert.match(siteHtml, /web-v1\.1\.0/);
+});

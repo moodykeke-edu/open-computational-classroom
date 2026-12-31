@@ -29,7 +29,16 @@ body>header{padding:17px 0;border-bottom:1px solid var(--ink)}
 nav{gap:clamp(10px,1.4vw,22px);flex-wrap:wrap}
 nav a{text-decoration:none;padding:10px 0;border-bottom:2px solid transparent;font-size:15px;white-space:nowrap}
 nav a:hover,nav a[aria-current=page]{color:var(--red);border-color:var(--red)}
-#lang{font-weight:600;min-height:38px;font-size:14px;white-space:nowrap}
+#lang,#stage-toggle,#theme-toggle{font-weight:600;min-height:38px;font-size:14px;white-space:nowrap}
+.header-tools{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.header-tools button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.classroom-guide{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px 18px;margin-top:16px;padding:12px 16px;border:1px solid var(--line);border-left:4px solid #16605e;background:#fffdf7;border-radius:4px;font-size:15px}
+.classroom-guide strong{color:#145658}
+.classroom-guide .guide-links{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.more-entries{margin:28px 0 12px;border:1px solid var(--line);border-radius:5px;background:#fffdf7;padding:4px 18px}
+.more-entries>summary{padding:12px 0;font-weight:650;font-size:17px;color:#145658;cursor:pointer}
+.more-entries[open]{padding-bottom:14px}
+.more-entries .transfer-launch:last-of-type{border-bottom:0}
 .eyebrow,.serial{color:var(--red);font:650 12px/1.5 system-ui;letter-spacing:.12em;text-transform:uppercase}
 .eyebrow{margin-bottom:12px}
 .serial{font-variant-numeric:tabular-nums}
@@ -382,9 +391,69 @@ footer{margin-top:32px!important;border-top:1px solid var(--ink);padding:18px 0 
  .art.z-book{flex-direction:column;gap:3px}.art.z-book b{font-size:39px}.art.z-book span{border:none;padding:0}
 }
 @page{size:A4;margin:15mm 17mm}
+@media screen{
+  html[data-theme="dark"]{--paper:#0d141d;--ink:#edf4fc;--red:#ffb673;--soft:#a8bacb;--line:#2d3f52;color-scheme:dark}
+  html[data-theme="dark"] body{background:var(--paper);color:var(--ink)}
+  html[data-theme="dark"] :is(button,select,input,textarea){border-color:#3b5166;background:#162332;color:var(--ink)}
+  html[data-theme="dark"] button:hover:not(:disabled),html[data-theme="dark"] .link:hover{background:#223447}
+  html[data-theme="dark"] .primary,html[data-theme="dark"] .tabs [aria-current=page],
+  html[data-theme="dark"] .header-tools button[aria-pressed=true],
+  html[data-theme="dark"] .trail button[aria-pressed=true]{background:#62dfc1;color:#082226;border-color:#62dfc1}
+  html[data-theme="dark"] .classroom-guide,html[data-theme="dark"] .more-entries,
+  html[data-theme="dark"] article .question,html[data-theme="dark"] .panel,html[data-theme="dark"] .worksheet,
+  html[data-theme="dark"] .inquiry,html[data-theme="dark"] .trail fieldset,html[data-theme="dark"] .zg-page,
+  html[data-theme="dark"] .xfer .phase,html[data-theme="dark"] .pilot-layout>section:first-child,
+  html[data-theme="dark"] #pilot-rates,html[data-theme="dark"] #mini{background:#151f2c;color:var(--ink);border-color:var(--line)}
+  html[data-theme="dark"] .classroom-guide strong,html[data-theme="dark"] .more-entries>summary,
+  html[data-theme="dark"] .edit-link,html[data-theme="dark"] .method-note,
+  html[data-theme="dark"] .reason summary,html[data-theme="dark"] .inquiry summary,
+  html[data-theme="dark"] .formula,html[data-theme="dark"] .ref-shelf a strong,
+  html[data-theme="dark"] .ref-copy .ref-idea,html[data-theme="dark"] .z-launch b{color:#62dfc1}
+  html[data-theme="dark"] .choice:hover,html[data-theme="dark"] .choice[aria-current=true],
+  html[data-theme="dark"] .ref-shelf a:hover,html[data-theme="dark"] .zg-entry:hover,
+  html[data-theme="dark"] .z-launch:hover,html[data-theme="dark"] .ladder li:last-child,
+  html[data-theme="dark"] .phase .recall,html[data-theme="dark"] .zg-project{background:#192938;color:var(--ink)}
+  html[data-theme="dark"] .trial-pair>div,html[data-theme="dark"] .trial-board{background:#172734}
+  html[data-theme="dark"] .trial-pair>div:nth-child(2){background:#27201d}
+  html[data-theme="dark"] .tag{background:#162432;border-color:#354a5e}
+  html[data-theme="dark"] .tag:hover,html[data-theme="dark"] .tag[aria-current=true]{background:#183a3f;border-color:#62dfc1;color:#8ff5dc}
+  html[data-theme="dark"] :focus-visible{outline-color:#ffd187}
+  /* Allow #demo workbench to switch cleanly into Bright Projector Light theme */
+  html[data-theme="light"] body:has(.demos){--paper:#f8f5ec;--ink:#152c37;--red:#ac3926;--soft:#4e6068;--line:#c4c7bc;color-scheme:light}
+  html[data-theme="light"] body:has(.demos) .pattern-open{background:#e3efe9;border-color:#72a79e;color:#0e5b59}
+  html[data-theme="light"] body:has(.demos) .pattern-open:hover{background:#d2e6de}
+  html[data-theme="light"] body:has(.demos) .pattern-open span{background:#c5ded7;color:#152c37}
+  html[data-theme="light"] body:has(.demos) .bench-tasks a{color:#184e57;text-decoration-color:#8cb2b8}
+  html[data-theme="light"] body:has(.demos) .demos .cover,
+  html[data-theme="light"] body:has(.demos) .pattern-shelves section{background:#fffdf7;border-color:#c4c7bc}
+  html[data-theme="light"] body:has(.demos) .demos .cover:hover,
+  html[data-theme="light"] body:has(.demos) .demos .cover:focus-visible{background:#eef3ec;border-color:#0e5b59}
+  html[data-theme="light"] body:has(.demos) .pattern-shelves .pattern-head{background:#efeae0}
+  html[data-theme="light"] body:has(.demos) .pattern-entry small{color:#4e6068}
+  html[data-theme="light"] body:has(.demos) .pattern-entry:is(:hover,:focus-visible){background:#eaf0e7;color:#ac3926}
+  html[data-theme="light"] body:has(.demos) #pattern-find{background:#fffdf7;border-color:#98a8a3;color:#152c37}
+  html[data-theme="light"] body:has(.demos) #lang:hover{background:#eae5d7}
+  /* Back-row classroom projector typography for index.html */
+  html.occ-projector body{font-size:20px;line-height:1.62}
+  html.occ-projector body>header,html.occ-projector main,html.occ-projector body>footer{width:min(1320px,95%)}
+  html.occ-projector nav a,html.occ-projector .header-tools button,
+  html.occ-projector .link,html.occ-projector .primary,html.occ-projector .tag,
+  html.occ-projector .tabs a,html.occ-projector button,html.occ-projector select{font-size:18px;min-height:46px}
+  html.occ-projector .hero p,html.occ-projector .intro p,html.occ-projector article>p,
+  html.occ-projector .classroom-guide,html.occ-projector .more-entries>summary,
+  html.occ-projector .cover p,html.occ-projector .cover .row,html.occ-projector .head span,
+  html.occ-projector small,html.occ-projector .muted{font-size:18px}
+  html.occ-projector .cover h3{font-size:24px}
+  html.occ-projector .plate .row{font-size:19px}
+  html.occ-projector .plate strong{font-size:32px}
+  html.occ-projector .ev-track b,html.occ-projector #ev-reading,html.occ-projector #cv-flow .cv-flow,
+  html.occ-projector .cv-totals strong{font-size:22px}
+}
 @media print{
   :root{--ink:#162e39;--accent:#155b59;--red:#a23924;--line:#abb9bb}
-  body{background:white;color:var(--ink);font-size:11pt;line-height:1.48;print-color-adjust:exact}
+  html[data-theme="dark"],html[data-theme="dark"] body{background:white!important;color:#162e39!important}
+  body{background:white;color:var(--ink);font-size:11pt!important;line-height:1.48;print-color-adjust:exact}
+  .classroom-guide,.more-entries,.header-tools{display:none!important}
   body>header,body>footer.row,.intro,.buttons,.tabs,.worksheet details,main .noprint{display:none}
   main,.zg-work{width:100%;max-width:none}
   body:has(>.inquiry-print)>main{display:none}
@@ -618,7 +687,11 @@ footer{margin-top:32px!important;border-top:1px solid var(--ink);padding:18px 0 
     <b>OCC</b><small id="brand">开放计算思维课堂</small>
   </a>
   <nav></nav>
-  <button id="lang">English</button>
+  <div class="header-tools">
+    <button id="stage-toggle" type="button" aria-pressed="false"></button>
+    <button id="theme-toggle" type="button" aria-pressed="false"></button>
+    <button id="lang">English</button>
+  </div>
 </header>
 <main id="content"><noscript>请开启 JavaScript 进入实验。Enable JavaScript to open the labs.</noscript></main>
 <footer class="row"><span>Open Computational Classroom　·　0.30.0</span><span><a href="LICENSE">MIT</a>　/　<a href="CONTENT-LICENSE.txt">CC BY 4.0</a></span><span id="status"></span></footer>
