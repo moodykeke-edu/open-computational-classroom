@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>OCC · 开放计算思维课堂</title>
-  <meta name="description" content="从海湾选路到符号演化，12 节中英文计算思维课，14 个实验页。在线试做，整包离线带进课堂。">
+  <meta name="description" content="12 节中英文离线计算思维课，14 个实验页。打开浏览器即上课，教师与学生分包离线直用。">
   <link rel="icon" href="mark.svg">
   <link rel="stylesheet" href="style.css">
   <script defer src="classroom/world-grid.js"></script>
@@ -12,14 +12,15 @@
   <script defer src="site.js"></script>
 </head>
 <body>
-<a class="skip" href="#main" data-en="Skip to experiments">跳到实验</a>
+<a class="skip" href="#main" data-en="Skip to main content">跳到主内容</a>
 <header>
   <div class="wrap bar">
     <a class="brand" href="#main"><img src="mark.svg" alt="" width="38" height="38">OCC <span data-en="Open Computational Classroom">开放计算思维课堂</span></a>
     <nav>
-      <a href="#signal" data-en="Try a puzzle">试一题</a>
-      <a href="classroom/index.html" data-en="Full offline classroom">进入完整课堂</a>
-      <a href="#teach" data-en="Download kits">下载教师/学生包</a>
+      <a href="#teach" data-en="Download kits">下载离线包</a>
+      <a href="classroom/index.html" data-en="Open classroom">进入完整课堂</a>
+      <a href="#signal" data-en="Try a puzzle">试做 1 题</a>
+      <a href="#cases" data-en="Featured labs">精选案例</a>
       <a href="#story" data-en="About">关于</a>
     </nav>
     <div class="tools">
@@ -33,34 +34,90 @@
     <img class="island" alt="" src="gallery/bay.png" width="2063" height="923" fetchpriority="high">
     <div class="wrap hero">
       <div class="intro">
-        <h1><span data-en="The nearest exit is full.">最近的出口满了，</span><span data-en="Where do you go?">下一户往哪走？</span></h1>
-        <p data-en="Pick a route for a family on the island. Follow the next round and see where the neighbours end up.">先在岛上挑一条路，再放行一户人家。<br>下一轮，邻居还能走同一条路吗？</p>
+        <span class="hero-tag" data-en="Open · Free · Offline ready · Bilingual">开源 · 免费 · 离线直开 · 中英双语</span>
+        <h1>
+          <span data-en="12 offline computational thinking lessons.">12 节离线双语计算思维课</span>
+          <span data-en="Open a browser and teach.">打开浏览器即上课</span>
+        </h1>
+        <p data-en="Predict first, change one condition and inspect the evidence. Download the Teacher kit for planning or Student kit for lab PCs — no account, server or internet needed.">先让学生猜，再改一个条件看证据。教师备课与机房学生分包下载，完整解压双击即用，无需账号、服务器或联网。</p>
         <div class="actions">
-          <a class="go" href="classroom/world-lab.html?mode=demo&amp;preset=lights"><svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><path d="M3 1 19 10 3 19Z" fill="currentColor"/></svg><span data-en="Explore the bay">进入海湾实验</span></a>
-          <a class="plain" href="classroom/harbor.html?mode=fog" data-en="Play Fog Harbor">玩雾港</a>
+          <a class="go" href="#teach"><span data-en="Download Teacher / Student kits ↓">立即下载教师 / 学生离线包 ↓</span></a>
+          <a class="go-ghost" href="classroom/index.html"><span data-en="Open online classroom →">在线进入完整课堂 →</span></a>
+        </div>
+        <div class="hero-sublinks">
+          <a class="plain" href="#signal" data-en="Try a 3-min classroom puzzle">先试 1 道 3 分钟课堂题</a>
           <a class="plain" href="classroom/expedition.html" data-en="Challenges">知识闯关</a>
+          <a class="plain" href="https://github.com/moodykeke-edu/open-computational-classroom/blob/main/PILOT.md" data-en="15-min pilot guide">15 分钟试教单</a>
         </div>
       </div>
-      <a class="credit" href="classroom/world-lab.html?mode=demo&amp;preset=lights" data-en="World growth · Bay lights">世界生成 · 海湾灯影</a>
     </div>
   </section>
-  <div class="wrap">
-    <section class="lesson">
-      <div class="question">
-        <h2 data-en="Coral saw you coming.">第三波，还走上路吗？</h2>
-        <p data-en="Coral remembers your last three moves. Spend one energy to see the towers, or sail blind and save it for a bigger ship.">赤港记得你最近三波走过的路。花一点能量看看对岸的炮塔，还是省下来换艘大船？</p>
-        <div class="actions">
-          <a class="go" href="classroom/harbor.html?mode=fog" data-en="Play Fog Harbor">开一局雾港</a>
-          <a class="text" href="https://github.com/moodykeke-edu/open-computational-classroom/releases/download/web-v1.1.0/OCC-Games.zip" data-en="Offline games">离线游戏包</a>
+
+  <section id="teach" class="kits-band">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <h2 data-en="Teaching tomorrow? Pick your offline kit in 1 second.">明天就要上课？1 秒选对离线包</h2>
+          <p class="section-lead" data-en="Extract the whole folder and double-click index.html. Version 0.30.0 is the offline classroom core (12 lessons · 14 labs · 24 pages); web-v1.1.0 is the website &amp; games release tag.">下载后完整解压，双击 index.html 即可。0.30.0 为离线课堂核心（12 节课 · 14 个实验页 · 共 24 页）；web-v1.1.0 为网站与游戏发布标签。</p>
+        </div>
+        <a class="text" href="https://github.com/moodykeke-edu/open-computational-classroom/blob/main/PILOT.md" data-en="15-minute pilot guide →">照着试教单带一次（15 分钟）→</a>
+      </div>
+
+      <div class="kit-grid">
+        <article class="kit-card featured">
+          <div class="kit-top">
+            <span class="kit-badge" data-en="Recommended for teachers">教师备课首选</span>
+            <span class="kit-ver">0.30.0</span>
+          </div>
+          <h3 data-en="Teacher Kit (OCC-Classroom)">教师包（备课与投影演示）</h3>
+          <p data-en="Complete 12 lessons, 14 interactive labs, teacher discussion prompts, worked reference answers, 15-min pilot log and 7 printable booklets. No dev tools required.">含全部 12 节主课、14 个交互实验页、课堂追问与参考答案、15 分钟试教单及 7 册可打印讲义。无需安装开发环境。</p>
+          <a class="kit-btn" href="https://github.com/moodykeke-edu/open-computational-classroom/releases/download/web-v1.1.0/OCC-Classroom-0.30.0.zip" data-en="Download Teacher Kit (.zip) ↓">下载教师包 OCC-Classroom-0.30.0.zip ↓</a>
+        </article>
+
+        <article class="kit-card">
+          <div class="kit-top">
+            <span class="kit-badge alt" data-en="For classroom &amp; lab PCs">学生机房分发</span>
+            <span class="kit-ver">0.30.0</span>
+          </div>
+          <h3 data-en="Student Kit (OCC-Student)">学生包（机房上机与空白记录单）</h3>
+          <p data-en="All 14 interactive labs, strategy games and blank printable student worksheets. Strictly strips teacher notes, reference answers and pilot scripts.">含全部 14 个实验页、策略游戏与空白学生记录单。严格不含教师备课笔记与参考答案，放心分发到每台学生机。</p>
+          <a class="kit-btn alt" href="https://github.com/moodykeke-edu/open-computational-classroom/releases/download/web-v1.1.0/OCC-Student-0.30.0.zip" data-en="Download Student Kit (.zip) ↓">下载学生包 OCC-Student-0.30.0.zip ↓</a>
+        </article>
+      </div>
+
+      <div class="extra-kits">
+        <div class="extra-label" data-en="Optional extras (not required for standard lessons)">专项与拓展包（普通上课无需下载）</div>
+        <div class="extra-grid">
+          <a href="https://github.com/moodykeke-edu/open-computational-classroom/releases/download/v0.30.0/OCC-Print-0.30.0.zip">
+            <b data-en="Print pack (PDFs)">打印包（分册 PDF）</b>
+            <span data-en="Ready-to-print EN &amp; ZH booklets with teacher copy">中英文分册打印稿，含教师参考</span>
+          </a>
+          <a href="https://github.com/moodykeke-edu/open-computational-classroom/releases/download/v0.30.0/OCC-Knowledge-0.30.0.zip">
+            <b data-en="Source texts">讲义源稿</b>
+            <span data-en="442 editable Markdown/SVG items per language">每种语言 442 份可编辑素材</span>
+          </a>
+          <a href="https://github.com/moodykeke-edu/open-computational-classroom/releases/download/web-v1.1.0/OCC-Games.zip">
+            <b data-en="Offline games">独立离线游戏包</b>
+            <span data-en="Fog Harbor, Island Race, Cargo Sort &amp; more">雾港、算法占岛、货运排序赛等单独体验</span>
+          </a>
+          <a href="https://github.com/moodykeke-edu/open-computational-classroom/releases/download/web-v1.1.0/OCC-Room-Windows.zip">
+            <b data-en="Windows Room Server">Windows 分桌对抗室</b>
+            <span data-en="Local LAN multiplayer room runner for class battles">局域网分桌策略对抗独立运行包</span>
+          </a>
         </div>
       </div>
-      <a href="classroom/harbor.html?mode=fog"><picture><source media="(prefers-reduced-motion: reduce)" srcset="gallery/fog.png"><img width="960" height="556" style="width:100%;height:auto;border-radius:14px" src="gallery/fog.gif" alt="雾港 · Fog Harbor"></picture></a>
-    </section>
+    </div>
+  </section>
+
+  <div class="wrap">
     <section id="signal" class="lesson">
       <div class="question">
+        <span class="eyebrow" data-en="3-MIN CLASSROOM OPENER">3 分钟课堂破冰体验</span>
         <h2 data-en="Which way does ▲ point?">这个 ▲ 指哪边？</h2>
         <p data-en="One partner sees a direction, the other sees a symbol. Each pair has learnt a code. Borrow a listener from the next group. How many directions will still make sense?">一个人看得见方向，另一个人只看得见符号。两组搭档都练到了四次全对。让隔壁组的人来听，还能对几次？</p>
-        <a class="text" href="classroom/index.html#convention" data-en="Run all 24 generations">看约定怎样一代代形成</a>
+        <div class="actions">
+          <a class="text" href="classroom/index.html#convention" data-en="Run all 24 generations →">进入完整课堂：看约定怎样一代代形成 →</a>
+        </div>
       </div>
       <div class="console" id="board">
         <div class="row">
@@ -83,32 +140,58 @@
         <noscript>请启用 JavaScript 操作实验。Please enable JavaScript to run the experiment.</noscript>
       </div>
     </section>
-    <section id="lab" class="lesson reverse">
-      <div class="question">
-        <h2 data-en="When did they split?">哪一步开始不一样？</h2>
-        <p data-en="Both patterns started in the same place. This is step 720. Scrub back to the first difference you can point to, then ask someone else to find it.">同一个起点，两片珊瑚长出了不同的纹路。图里已经走到第 720 步。拖动时间轴，找出你能指给同桌看的第一处差别。</p>
-        <a class="text" href="classroom/universe.html" data-en="Try reaction–diffusion">打开反应扩散实验</a>
-        <small data-en="Requires WebGL 2">需要 WebGL 2</small>
+
+    <section id="cases" class="cases-band">
+      <div class="section-head">
+        <div>
+          <h2 data-en="Featured interactive labs">精选进阶交互案例</h2>
+          <p class="section-lead" data-en="Preview three flagship classroom experiments online right now, or launch all 14 inside the full classroom.">无需下载即可先试 3 个代表性实验，或直接进入完整课堂打开全部 14 个实验台。</p>
+        </div>
+        <a class="text" href="classroom/index.html#demo" data-en="Open all 14 labs →">查看全部 14 个实验台 →</a>
       </div>
-      <a class="coral" href="classroom/universe.html"><img alt="A / B" src="gallery/lab.png" width="1629" height="813" loading="lazy"></a>
+      <div class="case-grid">
+        <article class="case-card">
+          <a class="case-media" href="classroom/world-lab.html?mode=demo&amp;preset=lights">
+            <img src="gallery/bay.png" width="2063" height="923" loading="lazy" alt="海湾灯影 · Bay lights">
+          </a>
+          <div class="case-body">
+            <span class="case-tag" data-en="World growth · Route capacity">世界生成 · 选路与容量</span>
+            <h3 data-en="The nearest exit is full. Where next?">最近的出口满了，下一户往哪走？</h3>
+            <p data-en="Pick a route for a family on the island, run the next round and inspect how traffic shifts.">在岛上放行一户人家，比较通行量与水深，观察局部选择如何改写全镇流向。</p>
+            <a class="text" href="classroom/world-lab.html?mode=demo&amp;preset=lights" data-en="Explore Bay Lights →">进入海湾实验 →</a>
+          </div>
+        </article>
+
+        <article class="case-card">
+          <a class="case-media" href="classroom/harbor.html?mode=fog">
+            <picture>
+              <source media="(prefers-reduced-motion: reduce)" srcset="gallery/fog.png">
+              <img src="gallery/fog.gif" width="960" height="556" loading="lazy" alt="雾港 · Fog Harbor">
+            </picture>
+          </a>
+          <div class="case-body">
+            <span class="case-tag" data-en="Strategy · Information cost">策略博弈 · 信息与代价</span>
+            <h3 data-en="Wave 3: still take the upper lane?">第三波，还走上路吗？</h3>
+            <p data-en="Coral remembers your last three moves. Spend energy to scout towers, or sail blind for a bigger ship.">赤港记得你最近三波走过的路。花一点能量侦察炮塔，还是省下来换艘大船？</p>
+            <a class="text" href="classroom/harbor.html?mode=fog" data-en="Play Fog Harbor →">开一局雾港 →</a>
+          </div>
+        </article>
+
+        <article class="case-card">
+          <a class="case-media" href="classroom/universe.html">
+            <img src="gallery/lab.png" width="1629" height="813" loading="lazy" alt="A / B 反应扩散">
+          </a>
+          <div class="case-body">
+            <span class="case-tag" data-en="WebGL 2 · Multi-field rules">WebGL 2 · 多维场与着色器</span>
+            <h3 data-en="Same start, step 720: when did they split?">同一起点走到第 720 步，何时分岔？</h3>
+            <p data-en="Scrub back to the first visible difference and switch visual lenses without changing the underlying state.">拖动时间轴找第一处差别，切换不同渲染透镜验证底层状态严格不变。</p>
+            <a class="text" href="classroom/universe.html" data-en="Try reaction–diffusion →">打开反应扩散实验 →</a>
+          </div>
+        </article>
+      </div>
     </section>
   </div>
-  <section id="teach">
-    <div class="wrap lesson">
-      <div class="question">
-        <h2 data-en="Taking this to class?">明天就要上课？</h2>
-        <p data-en="This website is for quick online preview. For real classes, download the Teacher kit for planning or Student kit for lab computers, extract the whole folder and open index.html. No sign-in, server or internet needed.">本页为在线体验网站；正式上课请下载离线课堂包，完整解压后双击 index.html。无需网络和账号。教师留教师包，机房只发学生包。</p>
-        <p class="kit-meta" data-en="Versions &amp; scope: 0.30.0 is the offline classroom core (12 lessons, 14 labs, 24 HTML pages); web-v1.1.0 is the website &amp; games release tag.">版本与范围：0.30.0 为离线课堂核心（12 节课 · 14 个实验页 · 共 24 页）；web-v1.1.0 为网站与游戏发布标签。</p>
-        <a class="text" href="https://github.com/moodykeke-edu/open-computational-classroom/blob/main/PILOT.md" data-en="Try a 15-minute lesson">照着试教单带一次，15 分钟</a>
-      </div>
-      <div class="downloads">
-        <a class="primary-kit" href="https://github.com/moodykeke-edu/open-computational-classroom/releases/download/web-v1.1.0/OCC-Classroom-0.30.0.zip"><b data-en="Teacher kit (Recommended)">教师包（备课首选）</b><span data-en="Notes, worked examples and 7 booklets · No dev tools">追问、参考答案、示范记录和 7 册讲义 · 解压即用</span></a>
-        <a class="primary-kit" href="https://github.com/moodykeke-edu/open-computational-classroom/releases/download/web-v1.1.0/OCC-Student-0.30.0.zip"><b data-en="Student kit (For class PCs)">学生包（机房分发）</b><span data-en="14 labs and blank worksheets · No answers included">14 个实验页及空白记录单 · 不含参考答案</span></a>
-        <a href="https://github.com/moodykeke-edu/open-computational-classroom/releases/download/v0.30.0/OCC-Print-0.30.0.zip"><b data-en="Print pack">打印包</b><span data-en="Separate English and Chinese PDFs">中英文分册，含教师参考</span></a>
-        <a href="https://github.com/moodykeke-edu/open-computational-classroom/releases/download/v0.30.0/OCC-Knowledge-0.30.0.zip"><b data-en="Source texts">讲义源稿</b><span data-en="442 editable items per language">每种语言 442 份可编辑素材</span></a>
-      </div>
-    </div>
-  </section>
+
   <section id="story" class="wrap">
     <h2 data-en="What happens after the demonstration?">老师演示完了，然后呢？</h2>
     <p data-en="moodykeke started OCC and maintains it. The maintainer worked closely with ChatGPT (including Codex), DeepSeek and other tools on lesson design, programming and repeated reviews. People decide what goes into the classroom and what gets released. Students can use OCC without connecting to any AI service.">OCC 由 moodykeke 发起和维护。教学设计、程序实现和反复审校的过程中，项目维护者与 ChatGPT（含 Codex）、DeepSeek 等都深度参与。课堂取舍与发布由人负责。学生使用时无需接入任何 AI 服务。</p>

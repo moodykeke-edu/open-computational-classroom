@@ -409,22 +409,111 @@ test("biosphere presenter remote steps forward and back and toggles light theme 
   assert.equal(rootClasses.has("occ-projector"), true);
 });
 
-test("home entry elevates Lesson 1 and core lessons ahead of collapsed extended presets and guards print output", () => {
+test("home entry elevates Lesson 1, complete 12-lesson grid with unit filters, clean demo fold, and teacher-first landing order", () => {
   const indexHtml = read("index.html");
   const classroomJs = read("classroom.js");
   assert.match(indexHtml, /id="stage-toggle"/);
   assert.match(indexHtml, /id="theme-toggle"/);
-  assert.match(indexHtml, /html\[data-theme="light"\] body:has\(\.demos\)/);
+  assert.match(indexHtml, /\.hero-steps/);
+  assert.match(indexHtml, /\.unit-filters/);
+  assert.match(indexHtml, /\.lesson-card/);
+  assert.match(indexHtml, /\.demo-extra/);
   assert.match(indexHtml, /@media print[\s\S]*background:white!important/);
+  assert.doesNotMatch(indexHtml, /body:has\(\.demos\)\{--paper:#0d141d/, "#demo must follow unified theme tokens instead of forced dark");
   assert.match(classroomJs, /primaryNav\s*=\s*\["labs",\s*"demo",\s*"teach",\s*"path"\]/);
   assert.match(classroomJs, /class="nav-more"/);
   assert.match(classroomJs, /开始第 1 课 · 迷宫/);
-  const coreIdx = classroomJs.indexOf("核心实验课 · 按序开讲");
+  assert.match(classroomJs, /class="hero-steps"/);
+  assert.match(classroomJs, /class="demo-extra"/);
+  const coreIdx = classroomJs.indexOf("核心 12 节主课");
   const drawerIdx = classroomJs.indexOf('<details class="more-entries">');
-  assert.ok(coreIdx > 0 && drawerIdx > coreIdx, "core lessons must appear before collapsed secondary drawer");
+  assert.ok(coreIdx > 0 && drawerIdx > coreIdx, "12 core lessons must appear before collapsed secondary drawer");
+
+  // Verify interactive home rendering & 4-unit filter behavior in both Teacher and Student modes
+  function runHome(student) {
+    const location = new URL("https://example.invalid/index.html");
+    const filterButtons = [];
+    const cardEls = [];
+    const nodes = new Map();
+    const makeNode = key => {
+      const node = {
+        innerHTML: "", value: "", hidden: false, attrs: {}, dataset: {},
+        scrollIntoView() {},
+        setAttribute(k, v) { this.attrs[k] = String(v); },
+        getAttribute(k) { return this.attrs[k] ?? null; },
+        querySelector: s => (s === ".mapping" ? null : find(s)),
+        querySelectorAll(sel) {
+          if (sel === ".unit-pill") return filterButtons;
+          if (sel === ".lesson-card") return cardEls;
+          return [];
+        }
+      };
+      if (key === "#content") {
+        let raw = "";
+        Object.defineProperty(node, "innerHTML", {
+          get: () => raw,
+          set(v) {
+            raw = String(v);
+            filterButtons.length = 0;
+            cardEls.length = 0;
+            for (const m of raw.matchAll(/class="unit-pill"\s+data-unit="([^"]+)"/g)) {
+              const btn = { dataset: { unit: m[1] }, attrs: { "aria-pressed": String(m[1] === "all") }, setAttribute(k, val) { this.attrs[k] = String(val); }, getAttribute(k) { return this.attrs[k] ?? null; } };
+              filterButtons.push(btn);
+            }
+            for (const m of raw.matchAll(/class="lesson-card"\s+data-unit="([^"]+)"/g)) {
+              cardEls.push({ dataset: { unit: m[1] }, hidden: false });
+            }
+          }
+        });
+      }
+      return node;
+    };
+    const find = key => {
+      if (!nodes.has(key)) nodes.set(key, makeNode(key));
+      return nodes.get(key);
+    };
+    const document = { documentElement: { dataset: {}, setAttribute() {}, classList: { toggle() {} } }, querySelector: s => (s === ".mapping" ? null : find(s)), getElementById: id => find("#" + id) };
+    const window = { scrollTo() {}, addEventListener(ev, fn) { this[ev] = fn; } };
+    const ctx = vm.createContext({ document, window, location, URL, URLSearchParams });
+    const scripts = [...indexHtml.matchAll(/<script\s+src="([^"]+)"/g)].map(m => m[1]);
+    for (const src of scripts) {
+      if (student && src === "teacher.js") continue;
+      vm.runInContext(read(src), ctx, { filename: src });
+    }
+    return { html: find("#content").innerHTML, filterButtons, cardEls, open(hash) { location.hash = hash; window.hashchange(); return find("#content").innerHTML; } };
+  }
+
+  const teacherHome = runHome(false);
+  assert.equal(teacherHome.cardEls.length, 12, "home must display all 12 core lessons");
+  assert.equal(teacherHome.filterButtons.length, 5, "home must offer All + 4 unit filter pills");
+  assert.match(teacherHome.html, /#pilot/);
+  assert.match(teacherHome.html, /#teach\/ring/);
+  assert.match(teacherHome.html, /#teach\/universe/);
+  // Clicking 'proof' unit shows only the 4 proof lessons; clicking 'all' restores all 12
+  teacherHome.filterButtons.find(b => b.dataset.unit === "proof").onclick();
+  assert.equal(teacherHome.cardEls.filter(c => !c.hidden).length, 4);
+  assert.equal(teacherHome.filterButtons.find(b => b.dataset.unit === "proof").attrs["aria-pressed"], "true");
+  teacherHome.filterButtons.find(b => b.dataset.unit === "all").onclick();
+  assert.equal(teacherHome.cardEls.filter(c => !c.hidden).length, 12);
+
+  // Student home has zero teacher links or copy
+  const studentHome = runHome(true);
+  assert.equal(studentHome.cardEls.length, 12);
+  assert.doesNotMatch(studentHome.html, /#pilot|参考答案/);
+
+  // #demo workbench folds secondary bars cleanly
+  const demoHtml = teacherHome.open("#demo");
+  assert.match(demoHtml, /<details class="demo-extra">/);
+  assert.equal((demoHtml.match(/class="demo-cue"/g) ?? []).length, 14);
+
+  // site/index.html elevates #teach kit picker immediately above #signal opener
   const siteHtml = read("site/index.html");
   assert.match(siteHtml, /0\.30\.0/);
   assert.match(siteHtml, /web-v1\.1\.0/);
+  assert.ok(siteHtml.indexOf('id="teach"') > 0 && siteHtml.indexOf('id="teach"') < siteHtml.indexOf('id="signal"'),
+    "site landing page must place #teach kit picker before #signal");
+  assert.match(siteHtml, /data-en="Challenges"/);
+  assert.match(siteHtml, /classroom\/expedition\.html/);
 });
 
 test("all 8 game and challenge pages provide a direct return link to index.html and heavy labs default to simple classroom mode", () => {
