@@ -19,13 +19,24 @@ header button{min-height:36px;padding:5px 11px;border-radius:6px;background:var(
 @media(max-width:980px){header .row span{display:none}}
 
 /* === 2. 课次与四级阶梯切换栏 === */
-.bar-wrap{margin-top:14px;gap:10px}
-nav,.tier-bar{display:inline-flex;align-items:center;background:var(--surface-alt);padding:4px;border-radius:8px;border:1px solid var(--edge);gap:4px;flex-wrap:wrap}
-nav button,.tier-bar button{font-weight:650;border:0;border-radius:6px;min-height:35px;padding:5px 12px;background:transparent;color:var(--soft);font-size:13.5px}
+.bar-wrap{margin-top:12px;gap:8px}
+nav,.tier-bar{display:inline-flex;align-items:center;background:var(--surface-alt);padding:3px;border-radius:8px;border:1px solid var(--edge);gap:3px;flex-wrap:wrap}
+nav button,.tier-bar button{font-weight:650;border:0;border-radius:6px;min-height:34px;padding:4px 10px;background:transparent;color:var(--soft);font-size:13px;white-space:nowrap}
 nav button:hover,.tier-bar button:hover{background:var(--surface);color:var(--ink)}
 nav button[aria-pressed=true],.tier-bar button[aria-pressed=true]{background:var(--surface);color:var(--teal);box-shadow:0 1px 4px rgba(21,44,55,.11)}
 .tier-bar button[aria-pressed=true]{background:var(--teal);color:#ffffff}
 .tier-bar button[aria-pressed=true]:hover{background:var(--teal);color:#ffffff}
+
+/* 问题导入条与六习惯标签 */
+.q-banner{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:6px 0 0;padding:8px 12px;border-radius:9px;background:var(--surface);border:1px solid var(--edge);border-left:4px solid var(--red);font-size:14.5px;color:var(--ink);line-height:1.45}
+.habit-pill{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;background:#eef5f2;color:var(--teal);border:1px solid #c3dbd4;font-size:12px;font-weight:750;white-space:nowrap;flex:none}
+
+/* 地图四视角抽象切换栏（导航 / 沙盘 / 3D / 数学图） */
+.view-bar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:6px 10px;background:var(--paper);border-bottom:1px solid var(--edge)}
+.view-bar button{min-height:30px;padding:3px 6px;font-size:12.5px;font-weight:650;border-radius:6px;background:var(--surface);color:var(--soft);border:1px solid var(--edge);white-space:nowrap}
+.view-bar button[aria-pressed=true]{background:var(--teal);color:#ffffff;border-color:var(--teal)}
+svg [data-iso-cell]{cursor:pointer}
+.next-q{display:block;margin-top:5px;padding-top:5px;border-top:1px dashed var(--edge);color:var(--soft);font-size:12.5px}
 
 h1{font:700 clamp(24px,2.8vw,34px)/1.22 Georgia,"Songti SC",SimSun,serif;letter-spacing:-.01em;margin:14px 0 4px}
 em{color:var(--red);font-style:normal}
@@ -70,10 +81,10 @@ svg{width:100%;display:block}
 .panel{min-width:0;background:var(--surface);border:1px solid var(--edge);border-radius:12px;padding:14px 16px;box-shadow:0 2px 10px rgba(21,44,55,.06);display:flex;flex-direction:column;gap:9px}
 .grp{display:flex;flex-direction:column;gap:5px}
 .grp-label{font-size:12.5px;font-weight:700;color:var(--soft);letter-spacing:.02em}
-.seg{display:grid;grid-template-columns:repeat(auto-fit,minmax(76px,1fr));gap:6px}
-.seg button{padding:6px 6px;min-height:36px;font-size:13px}
+.seg{display:grid;grid-template-columns:repeat(auto-fit,minmax(84px,1fr));gap:6px}
+.seg button{padding:5px 6px;min-height:35px;font-size:12.5px;white-space:nowrap}
 #maps,.panel .row:has([data-guess]){display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
-#maps button,.panel .row:has([data-guess]) button{padding:6px 4px;font-size:13px;min-height:36px}
+#maps button,.panel .row:has([data-guess]) button{padding:5px 4px;font-size:12.5px;min-height:35px;white-space:nowrap}
 .chips{display:flex;flex-wrap:wrap;gap:10px;padding:7px 10px;border-radius:8px;background:var(--surface-alt);border:1px solid var(--edge)}
 .rule{border-top:1px solid var(--edge);padding-top:11px}
 
@@ -233,7 +244,10 @@ footer{font-size:13px}
  html:not(.occ-demo)[data-theme="dark"] .race-table tbody tr:hover{background:#1f3042}
  html:not(.occ-demo)[data-theme="dark"] .race-table tbody tr[data-active=true]{background:#14383f}
  html:not(.occ-demo)[data-theme="dark"] .pq-line,
+ html:not(.occ-demo)[data-theme="dark"] .view-bar,
  html:not(.occ-demo)[data-theme="dark"] .challenge{background:#121b26;border-color:#2d3f52;color:#eaf1f8}
+ html:not(.occ-demo)[data-theme="dark"] .q-banner{background:#151f2c;border-color:#2d3f52;border-left-color:#ff9468;color:#eaf1f8}
+ html:not(.occ-demo)[data-theme="dark"] .habit-pill{background:#122b33;border-color:#3a6a73;color:#57d6b8}
  html:not(.occ-demo)[data-theme="dark"] .challenge[data-pass=true]{background:#11312e;border-color:#57d6b8}
  html:not(.occ-demo)[data-theme="dark"] button{background:#1a2838;color:#eaf1f8;border-color:#354a60}
  html:not(.occ-demo)[data-theme="dark"] #cells button{background:transparent;border:0}
@@ -286,58 +300,64 @@ footer{font-size:13px}
 <div class="bar-wrap">
   <nav><button id="distanceTab" data-en="01　Which station?">01　哪一站更近</button><button id="searchTab" data-en="02　Which path?">02　走通就是最短吗</button>
     <output id="wallStream" data-demo-only></output></nav>
-  <div class="tier-bar" id="tierBar" role="group" aria-label="等级阶梯">
-    <button id="tier1" data-en="L1 Metrics">L1 度量与分区</button>
-    <button id="tier2" data-en="L2 Cuts &amp; Parity">L2 障碍与证明</button>
-    <button id="tier3" data-en="L3 Dijkstra">L3 加权与代价</button>
-    <button id="tier4" data-en="L4 A* Race">L4 启发与竞速</button>
+  <div class="tier-bar" id="tierBar" role="group" aria-label="四关问题阶梯">
+    <button id="tier1" data-en="1 How to move">1 怎么走</button>
+    <button id="tier2" data-en="2 Roadblock">2 封路了</button>
+    <button id="tier3" data-en="3 Traffic">3 堵车了</button>
+    <button id="tier4" data-en="4 Fast search">4 怎么搜快</button>
   </div>
 </div>
 
 <section id="distance">
   <h1 id="tierHeading" data-explain><span data-en="Same stations. ">地点没动，</span><em data-en="Same winner?">谁更近？</em></h1>
-  <p class="hint" id="tierSub" data-explain data-en="Start at P (1, 4). The stations are A (0, 0) and B (4, 2). Each grid interval is one unit.">从 P (1, 4) 出发，去 A (0, 0) 或 B (4, 2)。相邻格点间距为 1。</p>
+  <div class="q-banner" data-explain><span class="habit-pill" id="habitPill">抽象 · 类比</span><span id="tierSub" data-en="Standing at P, drone flies straight while walking follows streets—which station A or B is closer?">站在 P 叫车派单：无人机直飞说 B 近，步行街区却说一样远——究竟该派哪一站？</span></div>
   <p data-demo-only id="demoMeta" data-en="Start P (1, 4)　·　A (0, 0)　·　B (4, 2)　·　Unit grid">起点 P (1, 4)　·　A (0, 0)　·　B (4, 2)　·　格距 1</p>
   <div class="arena">
     <figure>
       <figcaption><b id="ruleName"></b><span id="wallCount"></span></figcaption>
+      <div class="view-bar no-print" id="viewBar" role="group" aria-label="地图场景与数学抽象视角">
+        <button id="vNav" data-en="🗺 Nav">🗺 导航</button>
+        <button id="vGame" data-en="🎮 Game">🎮 沙盘</button>
+        <button id="vIso" data-en="🧊 3D">🧊 3D 地形</button>
+        <button id="vGraph" data-en="◇ Graph">◇ 数学图</button>
+      </div>
       <div class="surface"><div class="board" id="boardBox"><div id="map"></div><div id="cells" class="cells" role="group"></div></div></div>
       <div class="legend" id="legendBar"><span class="mark a" id="legendA">● A</span><span class="mark b">◆ B</span><span data-en="× Blocked">× 禁行</span><span id="shadeLegend"></span></div>
     </figure>
 
     <div class="panel">
-      <!-- === L1 工具区：度量与分区 === -->
+      <!-- === L1 工具区：怎么走（抽象与类比） === -->
       <div id="l1Box" class="grp">
         <div class="grp">
-          <span class="grp-label" data-en="Metric &amp; baseline maps">度量与经典图</span>
+          <span class="grp-label" data-en="Travel rule &amp; maps">出行规则与经典场景</span>
           <div class="row" id="maps">
-            <button data-map="line" data-en="L₂ Straight">① 直线 L₂</button>
-            <button data-map="grid" data-en="L₁ Grid">② 格路 L₁</button>
-            <button data-map="left" data-en="③ Left gap">③ 左缺口</button>
-            <button data-map="right" data-en="④ Right gap">④ 右缺口</button>
+            <button data-map="line" data-en="✈ Straight L₂">① ✈ 直线 L₂</button>
+            <button data-map="grid" data-en="🚶 Streets L₁">② 🚶 街区 L₁</button>
+            <button data-map="left" data-en="🚧 Left gap">③ 🚧 左缺口</button>
+            <button data-map="right" data-en="🚧 Right gap">④ 🚧 右缺口</button>
           </div>
           <div class="seg">
-            <button id="mLinf" data-en="L∞ Chebyshev (8-dir)">L∞ 切比雪夫（斜走）</button>
-            <button id="pFlip" data-en="Flip 5×5">对角反转 5×5</button>
+            <button id="mLinf" data-en="🧭 Diagonal L∞">🧭 斜穿 L∞</button>
+            <button id="pFlip" data-en="Flip 5×5">对角翻盘 5×5</button>
             <button id="pTriple" data-en="3-4-5 Triple 9×9">勾股三尺 9×9</button>
           </div>
         </div>
         <div class="grp">
-          <span class="grp-label" data-en="Board tool &amp; layers">点位编辑与几何图层</span>
+          <span class="grp-label" data-en="Edit map &amp; visual overlays">编辑地图与辅助线</span>
           <div class="seg">
-            <button id="toolWall" data-en="Wall ×">改墙 ×</button>
+            <button id="toolWall" data-en="Block ×">封路 ×</button>
             <button id="toolP" data-en="Move P">移 P</button>
             <button id="toolA" data-en="Move A">移 A</button>
             <button id="toolB" data-en="Move B">移 B</button>
           </div>
           <div class="chips">
-            <label><input type="checkbox" id="ballToggle"><span data-en="Metric ball">等距轮廓</span></label>
-            <label><input type="checkbox" id="shade"><span data-en="Voronoi">最近分区</span></label>
+            <label><input type="checkbox" id="ballToggle"><span data-en="Distance rings">同等距离圈</span></label>
+            <label><input type="checkbox" id="shade"><span data-en="Service zones">两站服务区</span></label>
           </div>
         </div>
         <p class="hint no-print" id="instruction" hidden></p>
         <div class="grp rule" data-explain>
-          <span class="grp-label" data-en="Prediction">预测</span>
+          <span class="grp-label" data-en="Your prediction">先猜哪站更近</span>
           <div class="row">
             <button data-guess="A" data-en="A closer">A 近</button>
             <button data-guess="tie" data-en="Tie">一样近</button>
@@ -347,61 +367,61 @@ footer{font-size:13px}
         </div>
       </div>
 
-      <!-- === L2 工具区：障碍、割点与奇偶不变量 === -->
+      <!-- === L2 工具区：封路了（找结构与证明） === -->
       <div id="l2Box" class="grp" hidden>
         <div class="grp">
-          <span class="grp-label" data-en="Grid size &amp; moves">尺度与邻域</span>
+          <span class="grp-label" data-en="Map scale &amp; movement">地图规模与走法</span>
           <div class="seg">
             <button id="s5">5×5</button>
             <button id="s9">9×9</button>
             <button id="s13">13×13</button>
-            <button id="d4" data-en="4-neighbor">4 邻域</button>
-            <button id="d8" data-en="8-neighbor">8 邻域</button>
+            <button id="d4" data-en="4-dir streets">4 方向街区</button>
+            <button id="d8" data-en="8-dir diagonal">8 方向斜穿</button>
           </div>
         </div>
         <div class="grp">
-          <span class="grp-label" data-en="Presets">结构预设</span>
+          <span class="grp-label" data-en="Roadblock layouts">封路结构预设</span>
           <div class="seg">
-            <button id="l2Left" data-en="Left gap">左缺口</button>
-            <button id="l2Double" data-en="Two gates">双门分流</button>
+            <button id="l2Left" data-en="Left gap">单缺口</button>
+            <button id="l2Double" data-en="Two gates">双缺口</button>
             <button id="l2Snake" data-en="Serpentine">蛇形回廊</button>
             <button id="l2Fort" data-en="13×13 Maze">十三阶迷城</button>
           </div>
         </div>
         <div class="grp">
-          <span class="grp-label" data-en="Mathematical overlays">数学透视图层</span>
+          <span class="grp-label" data-en="Structure overlays">结构透视图层</span>
           <div class="chips">
-            <label><input type="checkbox" id="ovWave" checked><span data-en="BFS wave">BFS 波面</span></label>
-            <label><input type="checkbox" id="ovCut" checked><span data-en="Cut vertices">必经割点</span></label>
-            <label><input type="checkbox" id="ovParity"><span data-en="Parity grid">棋盘奇偶</span></label>
-            <label><input type="checkbox" id="ovVor2"><span data-en="Voronoi">最近分区</span></label>
+            <label><input type="checkbox" id="ovWave" checked><span data-en="Step wave">扩散步数</span></label>
+            <label><input type="checkbox" id="ovCut" checked><span data-en="Cut vertex G">必经路口 G</span></label>
+            <label><input type="checkbox" id="ovParity"><span data-en="Parity">黑白路口</span></label>
+            <label><input type="checkbox" id="ovVor2"><span data-en="Service zones">两站服务区</span></label>
           </div>
         </div>
       </div>
 
-      <!-- === L3 工具区：加权地形与 Dijkstra === -->
+      <!-- === L3 工具区：堵车了（推广与反例） === -->
       <div id="l3Box" class="grp" hidden>
         <div class="grp">
-          <span class="grp-label" data-en="Terrain brush (click or drag)">地形画笔（点击或拖动绘制）</span>
+          <span class="grp-label" id="l3BrushLabel" data-en="Road condition brush (click or drag)">路况画笔（点击或拖动绘制）</span>
           <div class="seg">
-            <button id="bFlat" data-en="Flat 1"><span class="sw sw-flat"></span>平地 1</button>
-            <button id="bMud" data-en="Mud 3"><span class="sw sw-mud"></span>泥地 3</button>
-            <button id="bHill" data-en="Hill 5"><span class="sw sw-hill"></span>坡地 5</button>
-            <button id="bWall" data-en="Wall ∞"><span class="sw sw-wall"></span>墙 ∞</button>
+            <button id="bFlat"><span class="sw sw-flat"></span><span id="bFlatTxt">畅通 1</span></button>
+            <button id="bMud"><span class="sw sw-mud"></span><span id="bMudTxt">缓行 3</span></button>
+            <button id="bHill"><span class="sw sw-hill"></span><span id="bHillTxt">拥堵 5</span></button>
+            <button id="bWall"><span class="sw sw-wall"></span><span id="bWallTxt">封路 ∞</span></button>
           </div>
         </div>
         <div class="grp">
-          <span class="grp-label" data-en="Weighted scenarios">加权反例</span>
+          <span class="grp-label" data-en="Traffic counterexamples">路况反例场景</span>
           <div class="seg">
-            <button id="l3Toll" data-en="Toll trap">收费陷阱</button>
-            <button id="l3Mud" data-en="Mud valley">泥沼河谷</button>
-            <button id="l3Dual" data-en="Dual stations">双站博弈</button>
-            <button id="l3Blank" data-en="Blank 9×9">清空画布</button>
+            <button id="l3Toll" data-en="Jam trap">直路暴堵</button>
+            <button id="l3Mud" data-en="River jam">河谷慢行</button>
+            <button id="l3Dual" data-en="Two stations">两站派单</button>
+            <button id="l3Blank" data-en="Blank 9×9">清空自画</button>
           </div>
         </div>
         <div class="chips">
-          <label><input type="checkbox" id="ovBfs3" checked><span data-en="Overlay BFS route">叠加 BFS 路线</span></label>
-          <label><input type="checkbox" id="ovVor3"><span data-en="Weighted Voronoi">加权分区</span></label>
+          <label><input type="checkbox" id="ovBfs3" checked><span data-en="Compare hop-only BFS">叠加「只数路口」路线</span></label>
+          <label><input type="checkbox" id="ovVor3"><span data-en="Time service zones">耗时服务区</span></label>
         </div>
         <div class="playbar">
           <button id="l3Start">⏮</button>
@@ -415,31 +435,31 @@ footer{font-size:13px}
         <div class="pq-line" id="l3Pq"></div>
       </div>
 
-      <!-- === L4 工具区：A* 启发与竞速 === -->
+      <!-- === L4 工具区：怎么搜快（类比与提问） === -->
       <div id="l4Box" class="grp" hidden>
         <div class="grp">
-          <span class="grp-label" data-en="13×13 Arenas">13×13 竞速场</span>
+          <span class="grp-label" data-en="13×13 City Arenas">13×13 路网考场</span>
           <div class="seg">
-            <button id="l4U" data-en="U-trap">U 型陷阱</button>
-            <button id="l4Maze" data-en="Corridor">回廊迷宫</button>
-            <button id="l4Canyon" data-en="Weighted">加权峡谷</button>
-            <button id="l4Diag" data-en="8-dir mismatch">8 邻域错配</button>
+            <button id="l4U" data-en="U-detour">U 型绕路</button>
+            <button id="l4Maze" data-en="Corridor">回廊路网</button>
+            <button id="l4Canyon" data-en="Jam canyon">拥堵峡谷</button>
+            <button id="l4Diag" data-en="8-dir mismatch">斜穿错配</button>
           </div>
         </div>
         <div class="grp">
-          <span class="grp-label" data-en="Heuristic h(n) &amp; weight w">启发函数 h(n) 与权重 w</span>
+          <span class="grp-label" data-en="Compass estimate h(n) &amp; greediness w">指南针估时 h(n) 与激进倍率 w</span>
           <div class="seg">
-            <button id="hZero">h = 0</button>
-            <button id="hL1">h = L₁</button>
-            <button id="hL2">h = L₂</button>
-            <button id="hLinf">h = L∞</button>
+            <button id="hZero" data-en="h=0 Off">0 关</button>
+            <button id="hL1" data-en="h=L₁ Grid">L₁ 街区</button>
+            <button id="hL2" data-en="h=L₂ Line">L₂ 直线</button>
+            <button id="hLinf" data-en="h=L∞ Diag">L∞ 斜向</button>
           </div>
           <div class="seg">
-            <button id="w10">w = 1.0</button>
-            <button id="w15">w = 1.5</button>
-            <button id="w25">w = 2.5</button>
-            <button id="l4Diag4" data-en="4-dir">4 邻域</button>
-            <button id="l4Diag8" data-en="8-dir">8 邻域</button>
+            <button id="w10" data-en="w=1.0 Safe">1.0 稳妥</button>
+            <button id="w15" data-en="w=1.5 Fast">1.5 偏快</button>
+            <button id="w25" data-en="w=2.5 Greedy">2.5 盲冲</button>
+            <button id="l4Diag4" data-en="4-dir">4 方向</button>
+            <button id="l4Diag8" data-en="8-dir">8 方向</button>
           </div>
         </div>
         <div class="playbar">
@@ -527,23 +547,23 @@ footer{font-size:13px}
 </section>
 
 <details data-explain>
-  <summary data-en="L1–L4 Formulas &amp; Theorems">L1–L4 核心公式与定理速查</summary>
+  <summary data-en="Six Habits of Math &amp; L1–L4 Theorems">数学六循环（抽象 · 找结构 · 证明 · 推广 · 类比 · 提问）与定理速查</summary>
   <div class="ref-grid">
     <div class="ref-card">
-      <h3 data-en="L1 · Metric Spaces &amp; Balls">L1 · 度量空间与等距球</h3>
-      <p data-en="Euclidean L₂ = √(Δx²+Δy²) (circle), Manhattan L₁ = |Δx|+|Δy| (diamond), Chebyshev L∞ = max(|Δx|,|Δy|) (square). On a 3-4-5 triple ΔA=(5,0) vs ΔB=(4,3): L₂ ties (5=5), L₁ picks A (5&lt;7), L∞ picks B (5&gt;4).">欧氏 <code>L₂ = √(Δx²+Δy²)</code>（圆）、街区 <code>L₁ = |Δx|+|Δy|</code>（菱形）、切比雪夫 <code>L∞ = max(|Δx|,|Δy|)</code>（正方形）。勾股三尺 <code>ΔA=(5,0)</code> 与 <code>ΔB=(4,3)</code> 在三把尺下依次给出平手、A 近、B 近。</p>
+      <h3 data-en="1 · Abstract &amp; Analogize (Metrics L₂ / L₁ / L∞)">1 · 抽象与类比（三种尺子）</h3>
+      <p data-en="Navigation, tabletop games and 3D hills all abstract to one graph G=(V,E,w). Distance depends on rules: L₂ = √(Δx²+Δy²) (circle), L₁ = |Δx|+|Δy| (diamond), L∞ = max(|Δx|,|Δy|) (square). On 3-4-5 ΔA=(5,0) vs ΔB=(4,3): L₂ ties, L₁ picks A, L∞ picks B.">城市导航、战棋沙盘与 3D 地形剥离外衣后同构为图 <code>G=(V,E,w)</code>。欧氏 <code>L₂</code>（圆）、街区 <code>L₁</code>（菱形）、切比雪夫 <code>L∞</code>（正方形）在勾股三尺 <code>ΔA=(5,0), ΔB=(4,3)</code> 下依次给出平手、A 近、B 近。</p>
     </div>
     <div class="ref-card">
-      <h3 data-en="L2 · Cut Vertices &amp; Parity">L2 · 割点下界与奇偶不变量</h3>
-      <p data-en="If every P→X route must cross cut vertex G, then d(P,X) = d(P,G)+d(G,X) ≥ L₁(P,G)+L₁(G,X). On a 4-neighbor grid each step flips (x+y) mod 2; enabling 8-neighbor diagonal moves breaks this bipartite invariant.">若所有 <code>P→X</code> 路径必经割点 <code>G</code>，则 <code>d(P,X) = d(P,G)+d(G,X)</code>。四邻域每步翻转 <code>(x+y) mod 2</code>，一步排除奇偶不合的步数；开启八邻域斜走后该不变量失效。</p>
+      <h3 data-en="2 · Structure &amp; Prove (Cut Vertices &amp; Parity)">2 · 找结构与证明（割点与奇偶）</h3>
+      <p data-en="A route only proves an upper bound. Cut vertex G splits every path: d(P,X) = d(P,G)+d(G,X). On a 4-neighbor grid, every move flips (x+y) mod 2; adding diagonal edges (8-neighbor) immediately breaks this parity invariant.">一条路线只能说明「够用」，排掉更短路需要结构证明：必经割点 <code>G</code> 给出 <code>d(P,X)=d(P,G)+d(G,X)</code>；四邻域每步翻转 <code>(x+y) mod 2</code>，切到「◇ 数学图 + 8 方向」可亲眼看见斜边如何击破奇偶守恒。</p>
     </div>
     <div class="ref-card">
-      <h3 data-en="L3 · Weighted Graphs &amp; Dijkstra">L3 · 加权图与 Dijkstra 松弛</h3>
-      <p data-en="BFS minimizes hop count and ignores terrain weights. Dijkstra pops the minimum settled cost g(u) from a priority queue and relaxes g(v) = min(g(v), g(u)+w(v)); non-negative weights guarantee optimality on first pop.">BFS 仅最小化边数，在带权地形中可能选中高代价捷径。Dijkstra 按累计代价 <code>g(u)</code> 最小出队并执行松弛 <code>g(v) ← min(g(v), g(u)+w(v))</code>，非负权保证首次出队即全局最优。</p>
+      <h3 data-en="3 · Generalize &amp; Refute (Weighted Dijkstra)">3 · 推广与反例（加权与 Dijkstra）</h3>
+      <p data-en="Generalizing equal steps to traffic/terrain weights (1/3/5) breaks BFS. Dijkstra pops minimum cost g(u) from a priority queue and relaxes g(v) ← min(g(v), g(u)+w(v)); non-negative weights guarantee global optimality.">将「每步等长」推广为路况/地形权重 <code>1/3/5</code>，只数路口的 BFS 必然翻车。Dijkstra 按累计耗时 <code>g(u)</code> 最小出队并松弛邻边，非负权保证首次出队即全局最优。</p>
     </div>
     <div class="ref-card">
-      <h3 data-en="L4 · A* Admissibility">L4 · A* 启发与可采纳性</h3>
-      <p data-en="Priority f(n) = g(n) + w·h(n). Setting h=0 reduces A* to Dijkstra. When w=1 and h(n) ≤ h*(n) everywhere, A* stays optimal while pruning dead regions. Setting w&gt;1 or using L₁ on an 8-neighbor grid violates admissibility.">估价函数 <code>f(n) = g(n) + w·h(n)</code>；<code>h=0</code> 退化为 Dijkstra。当 <code>w=1</code> 且 <code>h(n) ≤ h*(n)</code> 时 A* 保持最优并大幅剪枝；过估计 <code>w&gt;1</code> 或 8 邻域误用 <code>L₁</code> 会击穿可采纳性。</p>
+      <h3 data-en="4 · Analogize &amp; Question (A* Admissibility)">4 · 类比与提问（A* 可采纳性）</h3>
+      <p data-en="f(n) = g(n) + w·h(n) unifies Dijkstra (h=0) and guided search. Admissibility (w=1, h ≤ h*) keeps optimality while pruning 60%–80%; breaking it via w&gt;1 or L₁ on 8-neighbor grids runs faster yet loses optimality."><code>f(n)=g(n)+w·h(n)</code> 统一了盲搜与定向启发。满足可采纳性（<code>w=1, h≤h*</code>）既快又准；<code>w&gt;1</code> 或 8 邻域误用 <code>L₁</code> 会更快却算错。进一步提问：若存在负权边或动态路况呢？</p>
     </div>
   </div>
 </details>
@@ -1000,14 +1020,23 @@ let presenting=Boolean(document.documentElement.classList?.contains('occ-demo'))
 let timer=null,stepTimer=null;
 let origin=null,round=0n,openCount=0n,flip=null;
 
+const validViews=['nav','game','iso3d','graph'];
 const lab={
   tier:Math.min(4,Math.max(1,Number(query.get('tier'))||1)),
+  view:validViews.includes(query.get('view'))?query.get('view'):'nav',
   l1Metric:'L2', l1Ball:false, l1Tool:'wall', l1Grid:null, l1Custom:false,
   l2Grid:Engine.presets.l2Left(), l2Preset:'left', l2Sub:'2A',
   l2Wave:true, l2Cut:true, l2Parity:false, l2Vor:false,
   l3Grid:Engine.presets.l3Toll(), l3Preset:'toll', l3Brush:3, l3ShowBfs:true, l3Vor:false, l3Tick:0, l3Frames:[], l3UserEdited:false,
   l4Grid:Engine.presets.l4U(), l4Preset:'u', l4H:'L1', l4W:1, l4Focus:'astar', l4Tick:0, l4Race:null, l4Bench:null,
   painting:false
+};
+
+const viewVocab={
+  nav:{tag:['🗺 城市导航','🗺 City Nav'],flat:['畅通 1','Clear 1'],mud:['缓行 3','Slow 3'],hill:['拥堵 5','Jam 5'],wall:['封路 ∞','Closed'],brushLbl:['路况画笔（点击或拖动绘制）','Traffic brush (click or drag)'],unit:['分','min']},
+  game:{tag:['🎮 战棋沙盘','🎮 Game Map'],flat:['草地 1','Grass 1'],mud:['沼泽 3','Swamp 3'],hill:['山地 5','Hill 5'],wall:['岩壁 ∞','Rock ∞'],brushLbl:['地形画笔（点击或拖动绘制）','Terrain brush (click or drag)'],unit:['点','AP']},
+  iso3d:{tag:['🧊 3D 地形','🧊 3D Terrain'],flat:['平谷 1','Valley 1'],mud:['湿地 3','Marsh 3'],hill:['高山 5','Peak 5'],wall:['峭壁 ∞','Cliff ∞'],brushLbl:['海拔地形笔（点击或拖动）','Elevation brush (click or drag)'],unit:['点','cost']},
+  graph:{tag:['◇ 数学图 G=(V,E,w)','◇ Graph G=(V,E,w)'],flat:['权 1','w = 1'],mud:['权 3','w = 3'],hill:['权 5','w = 5'],wall:['删点 ∞','Cut V'],brushLbl:['顶点权值笔（点击或拖动）','Vertex weight brush'],unit:['权值','w']}
 };
 
 function syncClassicGrid() {
@@ -1126,19 +1155,31 @@ function diagram(id,frame=null,show=false,shade=false) {
       line(i,j,blocked?'#c8c7ba':'#a2b5ad',blocked?1:1.4,blocked?'3 5':'');
     }
   }
-  // L1 等距度量球（仅在主图且勾选等距轮廓时渲染）
-  if(!frame&&lab.l1Ball&&show) {
+  // L1 同等距离圈：未核对时立即画 1..4 单位参考圈助推预测；核对后高亮最近站半径
+  if(!frame&&lab.l1Ball) {
+    const defs=svgNode('defs',{});
+    const clip=svgNode('clipPath',{id:'occClassicClip'});
+    clip.append(svgNode('rect',{x:25,y:8,width:300,height:300,rx:6}));
+    defs.append(clip);svg.append(defs);
+    const grp=svgNode('g',{'clip-path':'url(#occClassicClip)'});
     const [px,py]=at(P);
-    const r=Math.min(results.a,results.b);
-    if(Number.isFinite(r)&&r>0) {
-      const R=r*60;
-      if(state.map==='line') {
-        svg.append(svgNode('circle',{cx:px,cy:py,r:R,fill:'#0c626012',stroke:'#0c6260','stroke-width':2,'stroke-dasharray':'6 4'}));
-      } else {
+    const drawRing=(radius,bold)=>{
+      const R=radius*60;
+      const attrs=bold?{fill:'#0c626014',stroke:'#0c6260','stroke-width':2.2,'stroke-dasharray':'6 4'}
+        :{fill:'none',stroke:'#0c626066','stroke-width':1.4,'stroke-dasharray':'4 4'};
+      if(state.map==='line') grp.append(svgNode('circle',{cx:px,cy:py,r:R,...attrs}));
+      else {
         const pts=[[px,py-R],[px+R,py],[px,py+R],[px-R,py]].map(p=>p.join(',')).join(' ');
-        svg.append(svgNode('polygon',{points:pts,fill:'#0c626012',stroke:'#0c6260','stroke-width':2,'stroke-dasharray':'6 4'}));
+        grp.append(svgNode('polygon',{points:pts,...attrs}));
       }
+    };
+    if(show) {
+      const r=Math.min(results.a,results.b);
+      if(Number.isFinite(r)&&r>0) drawRing(r,true);
+    } else {
+      for(const r of [1,2,3,4]) drawRing(r,false);
     }
+    svg.append(grp);
   }
   if(frame) {
     route(frame.path,'#ad3723',4,false);
@@ -1184,8 +1225,148 @@ function diagram(id,frame=null,show=false,shade=false) {
   $(id).replaceChildren(svg);
 }
 
-/* === 5. 统一多尺寸 SVG 渲染器（L1 扩展 / L2 / L3 / L4） === */
+/* === 5. 四视角统一 SVG 渲染器（导航 / 战棋沙盘 / 3D 等轴地形 / 抽象数学图） === */
+function renderIsoBoard(grid,opts) {
+  const n=grid.size;
+  const tw=152/n, th=tw*0.54;
+  const hWall=Math.min(34,th*2.1);
+  const topY=172-(n-1)*th+hWall*0.32;
+  const elev=c=>c===0?hWall:c===5?th*1.45:c===3?th*0.16:th*0.46;
+  const centerOf=i=>{
+    const u=Engine.gx(n,i), v=n-1-Engine.gy(n,i);
+    return [170+(u-v)*tw, topY+(u+v)*th];
+  };
+  const topPt=i=>{const [ix,iy]=centerOf(i);return [ix,iy-elev(grid.costs[i])];};
+  const svg=svgNode('svg',{viewBox:'0 0 340 340','aria-hidden':'true'});
+  const addText=(cx,cy,str,fill='#4c5f68',size=10,weight=700,halo=false)=>svg.append(svgNode('text',{
+    x:cx,y:cy,'text-anchor':'middle','dominant-baseline':'central','font-size':size,'font-weight':weight,
+    'font-family':'system-ui, sans-serif',fill,...(halo?{stroke:'#fffdf7','stroke-width':2.8,'paint-order':'stroke'}:{})},str));
+
+  // 背景淡雅等高氛围底
+  svg.append(svgNode('rect',{x:6,y:6,width:328,height:328,rx:10,fill:'#f5f3ea'}));
+  const tint={A:'#bce3d8',B:'#f5cbb7',tie:'#f3e2a6',none:'#d4d8d6'};
+  const showStations=opts.showA!==false;
+  const maxWave=opts.wave?Math.max(1,...[...opts.wave.values()].filter(Number.isFinite)):1;
+  const cutSet=new Set(opts.cuts||[]);
+
+  // 1) 按画家算法从后往前绘制 3D 挤压柱体
+  for(let sum=0;sum<=2*(n-1);sum++) {
+    const uMin=Math.max(0,sum-(n-1)), uMax=Math.min(n-1,sum);
+    for(let u=uMin;u<=uMax;u++) {
+      const v=sum-u, cy=n-1-v, i=cy*n+u, c=grid.costs[i];
+      const [ix,iy]=centerOf(i), h=elev(c), baseDrop=th*0.65;
+      let topFill='#eef1e6', leftFill='#cdd4c4', rightFill='#b2bba9';
+      if(c===0){topFill='#415964';leftFill='#2a3c45';rightFill='#1d2b32';}
+      else if(c===3){topFill='#ebd59e';leftFill='#c8ae70';rightFill='#ac9255';}
+      else if(c===5){topFill='#e4a38a';leftFill='#bf7d64';rightFill='#9e6049';}
+      if(c>0&&opts.voronoi){topFill=tint[opts.voronoi[i]]||topFill;}
+      if(c>0&&opts.wave&&opts.wave.has(i)) {
+        const l=92-Math.round(Math.min(1,opts.wave.get(i)/maxWave)*25);
+        topFill='hsl(176 42% '+l+'%)';
+      }
+      if(c>0&&opts.closed?.has(i)) topFill=c===5?'#d1927d':c===3?'#d8c28e':'#c3e2dc';
+      if(c>0&&opts.open?.has(i)) topFill='#f5d888';
+      if(c>0&&opts.relaxedSet?.has(i)) topFill='#8ce0cc';
+
+      const ty=iy-h, by=iy+baseDrop;
+      const N=[ix,ty-th], E=[ix+tw,ty], S=[ix,ty+th], W=[ix-tw,ty];
+      const bE=[ix+tw,by], bS=[ix,by+th], bW=[ix-tw,by];
+      const gTile=svgNode('g',{'data-iso-cell':i});
+      gTile.append(svgNode('polygon',{points:[W,S,bS,bW].map(p=>p.join(',')).join(' '),fill:leftFill,stroke:'#50606133','stroke-width':0.5}));
+      gTile.append(svgNode('polygon',{points:[S,E,bE,bS].map(p=>p.join(',')).join(' '),fill:rightFill,stroke:'#50606133','stroke-width':0.5}));
+      gTile.append(svgNode('polygon',{points:[N,E,S,W].map(p=>p.join(',')).join(' '),fill:topFill,stroke:'#50606155','stroke-width':0.65}));
+      if(c>0&&opts.parity&&(u+cy)%2===1) {
+        gTile.append(svgNode('polygon',{points:[N,E,S,W].map(p=>p.join(',')).join(' '),fill:'rgba(21,44,55,0.16)'}));
+        gTile.append(svgNode('circle',{cx:ix,cy:ty-th*0.42,r:Math.max(1.5,tw*0.1),fill:'#152c37'}));
+      }
+      if(c===0&&n<=9) {
+        const r=tw*0.26;
+        gTile.append(svgNode('path',{d:'M'+(ix-r)+' '+(ty-r*0.5)+'L'+(ix+r)+' '+(ty+r*0.5)+'M'+(ix-r)+' '+(ty+r*0.5)+'L'+(ix+r)+' '+(ty-r*0.5),stroke:'#e6eff2','stroke-width':1.5,fill:'none'}));
+      } else if(c>1&&!isStation(grid,i,showStations)) {
+        gTile.append(svgNode('text',{x:ix,y:ty,'text-anchor':'middle','dominant-baseline':'central','font-size':n>9?7.5:10,'font-weight':800,'font-family':'system-ui,sans-serif',fill:c===5?'#631f10':'#664809'},String(c)));
+      }
+      gTile.addEventListener('click',()=>onCellAction(i,false));
+      gTile.addEventListener('pointerdown',()=>{if(lab.tier>=2){lab.painting=true;onCellAction(i,true);}});
+      gTile.addEventListener('pointerenter',()=>{if(lab.painting&&lab.tier>=2) onCellAction(i,true);});
+      svg.append(gTile);
+    }
+  }
+
+  // 2) 3D 顶面度量轮廓（映射到等轴平面）
+  if(opts.metricBall) {
+    const [px,py]=topPt(grid.P);
+    const drawIsoRing=(r,bold)=>{
+      const pts=[];
+      const steps=opts.metricBall.kind==='L2'?36:4;
+      for(let k=0;k<steps;k++) {
+        let dx,dy;
+        if(opts.metricBall.kind==='L2'){const a=k/steps*Math.PI*2;dx=Math.cos(a)*r;dy=Math.sin(a)*r;}
+        else if(opts.metricBall.kind==='L1'){const a=[[r,0],[0,r],[-r,0],[0,-r]][k];dx=a[0];dy=a[1];}
+        else {const a=[[r,r],[r,-r],[-r,-r],[-r,r]][k];dx=a[0];dy=a[1];}
+        pts.push([px+(dx+dy)*tw, py+(dx-dy)*th].join(','));
+      }
+      svg.append(svgNode('polygon',{points:pts.join(' '),fill:bold?'#0c626018':'none',stroke:bold?'#0c6260':'#0c626066','stroke-width':bold?2:1.3,'stroke-dasharray':bold?'6 4':'3 4','pointer-events':'none'}));
+    };
+    if(opts.metricBall.ref) for(const r of [1,2,3,4]) drawIsoRing(r,false);
+    else if(Number.isFinite(opts.metricBall.r)&&opts.metricBall.r>0) drawIsoRing(opts.metricBall.r,true);
+  }
+
+  // 3) 3D 路径折线（紧贴顶面起伏）
+  if(opts.paths) {
+    for(const p of opts.paths) {
+      if(!p.pts||p.pts.length<2) continue;
+      svg.append(svgNode('polyline',{points:p.pts.map(i=>topPt(i).join(',')).join(' '),fill:'none',
+        stroke:p.color,'stroke-width':Math.max(2.6,p.w*0.85),'stroke-linejoin':'round','stroke-linecap':'round',
+        'stroke-dasharray':p.dash||'none','pointer-events':'none'}));
+    }
+  }
+
+  // 4) 割点与波面数字
+  for(let i=0;i<n*n;i++) {
+    if(grid.costs[i]===0) continue;
+    const [ix,iy]=topPt(i);
+    if(cutSet.has(i)) {
+      const s=Math.max(5.5,Math.min(10,tw*0.36));
+      svg.append(svgNode('rect',{x:ix-s,y:iy-s-3,width:2*s,height:2*s,rx:2,fill:'#f6c84c',stroke:'#8c5200','stroke-width':1.8,transform:'rotate(45 '+ix+' '+(iy-3)+')','pointer-events':'none'}));
+      addText(ix,iy-3,'G','#152c37',n>9?8:10,800);
+    } else if(opts.wave&&opts.wave.has(i)&&!isStation(grid,i,showStations)&&n<=9) {
+      const val=opts.wave.get(i);
+      if(Number.isFinite(val)) addText(ix,iy,val,'#152c37',n>5?8.5:10.5,700,true);
+    }
+    if(opts.current===i) svg.append(svgNode('circle',{cx:ix,cy:iy,r:Math.max(6,tw*0.42),fill:'none',stroke:'#b23b24','stroke-width':2,'pointer-events':'none'}));
+  }
+
+  // 5) 3D 浮空站点标针 P / A / B
+  const pinR=Math.max(7.5,Math.min(13,tw*0.48));
+  const drawPin=(node,char,bg,diamond=false)=>{
+    const [ix,iy]=topPt(node);
+    const py=iy-pinR*0.95;
+    svg.append(svgNode('line',{x1:ix,y1:iy,x2:ix,y2:py,stroke:bg,'stroke-width':2.2,'pointer-events':'none'}));
+    if(diamond) {
+      const s=pinR*0.84;
+      svg.append(svgNode('rect',{x:ix-s,y:py-s,width:2*s,height:2*s,rx:2.5,fill:bg,stroke:'#fff','stroke-width':1.4,transform:'rotate(45 '+ix+' '+py+')','pointer-events':'none'}));
+    } else svg.append(svgNode('circle',{cx:ix,cy:py,r:pinR,fill:bg,stroke:'#fff','stroke-width':1.5,'pointer-events':'none'}));
+    addText(ix,py,char,'#ffffff',Math.max(9,pinR*0.95),800);
+  };
+  if(showStations) drawPin(grid.A,'A','#056869',false);
+  drawPin(grid.B,'B','#b23b24',true);
+  drawPin(grid.P,'P','#152c37',false);
+
+  // 方位轴标签（与投影方向严格一致：x 沿右下递增，y 沿右上递增）
+  addText(270,316,t('x 轴 ↘','x ↘'),'#506061',11,600);
+  addText(66,68,t('y 轴 ↗','y ↗'),'#506061',11,600);
+
+  $('map').setAttribute('role','img');
+  $('map').setAttribute('aria-label',opts.aria||t('3D 等轴地形沙盘','3D isometric terrain'));
+  $('map').replaceChildren(svg);
+}
+
 function renderEngineBoard(grid,opts) {
+  if(lab.view==='iso3d') {
+    $('cells').hidden=true;
+    return renderIsoBoard(grid,opts);
+  }
+  $('cells').hidden=false;
   const n=grid.size;
   const padL=34,padT=16,padR=16,padB=32;
   const inner=340-padL-padR; // 290
@@ -1212,51 +1393,98 @@ function renderEngineBoard(grid,opts) {
   const tint={A:'#cdeae2',B:'#f7d7c7',tie:'#f5e7b2',none:'#dcdfdd'};
   const showStations=opts.showA!==false;
   const maxWave=opts.wave?Math.max(1,...[...opts.wave.values()].filter(Number.isFinite)):1;
+  const isGraph=lab.view==='graph', isGame=lab.view==='game';
 
-  // 1) 格子底色：地形 / 奇偶 / Voronoi / 波面 / 搜索热图
-  for(let i=0;i<n*n;i++) {
-    const [cx,cy]=pos(i);
-    const x0=cx-cell/2,y0=cy-cell/2,c=grid.costs[i];
-    let fill='#fffdf7';
-    if(c===0) fill='#2f424a';
-    else if(c===3) fill='#ebd5a1';
-    else if(c===5) fill='#e3a68e';
-    if(c>0&&opts.voronoi) fill=tint[opts.voronoi[i]]||fill;
-    if(c>0&&opts.wave&&opts.wave.has(i)) {
-      const ratio=Math.min(1,opts.wave.get(i)/maxWave);
-      const l=94-Math.round(ratio*24);
-      fill='hsl(176 40% '+l+'%)';
+  if(isGraph) {
+    // === 抽象数学图模式 G=(V,E,w)：剥离地形外衣，显式绘制顶点与所有邻接边（含 8 邻域斜边！） ===
+    svg.append(svgNode('rect',{x:padL,y:padT,width:inner,height:inner,rx:6,fill:'#fcfbf7',stroke:'#d4dad6','stroke-width':1}));
+    // 先画底纹（Voronoi / 奇偶）
+    for(let i=0;i<n*n;i++) {
+      const [cx,cy]=pos(i), c=grid.costs[i];
+      if(c===0) continue;
+      if(opts.voronoi) svg.append(svgNode('rect',{x:cx-cell/2+1,y:cy-cell/2+1,width:cell-2,height:cell-2,rx:3,fill:tint[opts.voronoi[i]]||'#fff',opacity:0.65}));
+      if(opts.parity&&(Engine.gx(n,i)+Engine.gy(n,i))%2===1) {
+        svg.append(svgNode('rect',{x:cx-cell/2+1,y:cy-cell/2+1,width:cell-2,height:cell-2,rx:3,fill:'rgba(21,44,55,0.12)'}));
+      }
     }
-    if(c>0&&opts.closed?.has(i)) fill=c===5?'#d0937e':c===3?'#d8c28e':'#cde5e0';
-    if(c>0&&opts.open?.has(i)) fill='#f5d888';
-    if(c>0&&opts.relaxedSet?.has(i)) fill='#8ce0cc';
-    svg.append(svgNode('rect',{x:x0+0.6,y:y0+0.6,width:cell-1.2,height:cell-1.2,rx:n>9?2.5:4,fill,stroke:'#c7d0ca','stroke-width':0.85}));
-    // 棋盘奇偶叠加在波面/底色之上，确保同时勾选波面与奇偶时清晰可见
-    if(c>0&&opts.parity&&(Engine.gx(n,i)+Engine.gy(n,i))%2===1) {
-      svg.append(svgNode('rect',{x:x0+1,y:y0+1,width:cell-2,height:cell-2,rx:n>9?2:3.5,fill:'rgba(21,44,55,0.14)'}));
-      svg.append(svgNode('circle',{cx:x0+cell-Math.max(4,cell*0.14),cy:y0+Math.max(4,cell*0.14),r:Math.max(1.8,cell*0.055),fill:'#152c37'}));
+    // 显式绘制所有无向边 E（四邻域正交边 + 八邻域斜边一目了然）
+    for(let i=0;i<n*n;i++) {
+      if(grid.costs[i]===0) continue;
+      const [x1,y1]=pos(i);
+      for(const j of Engine.nbrs(grid,i)) {
+        if(j<=i) continue;
+        const [x2,y2]=pos(j);
+        const isDiag=Engine.gx(n,i)!==Engine.gx(n,j)&&Engine.gy(n,i)!==Engine.gy(n,j);
+        const heavy=grid.costs[i]>1||grid.costs[j]>1;
+        svg.append(svgNode('line',{x1,y1,x2,y2,stroke:isDiag?'#9eb4b8':heavy?'#c89c78':'#b2c2bc','stroke-width':isDiag?0.9:heavy?1.6:1.2,'stroke-dasharray':isDiag?'2 3':'none'}));
+      }
     }
-    if(c===0) {
-      const r=cell*0.24;
-      svg.append(svgNode('path',{d:'M'+(cx-r)+' '+(cy-r)+'l'+(2*r)+' '+(2*r)+'m'+(-2*r)+' 0l'+(2*r)+' '+(-2*r),stroke:'#eef4f6','stroke-width':n>9?1.6:2.2,fill:'none'}));
-    } else if(c>1&&i!==grid.P&&i!==grid.B&&(!showStations||i!==grid.A)) {
-      addText(cx,cy,c,c===5?'#6a2112':'#6a4b0b',n>9?9.5:12,700);
+    // 绘制删点（禁行）虚空标记
+    for(let i=0;i<n*n;i++) {
+      if(grid.costs[i]!==0) continue;
+      const [cx,cy]=pos(i), r=Math.max(3,cell*0.16);
+      svg.append(svgNode('path',{d:'M'+(cx-r)+' '+(cy-r)+'l'+(2*r)+' '+(2*r)+'m'+(-2*r)+' 0l'+(2*r)+' '+(-2*r),stroke:'#9aa9ae','stroke-width':1.5,fill:'none'}));
+    }
+  } else {
+    // === 城市导航 (nav) / 战棋沙盘 (game) 2D 格子底图 ===
+    for(let i=0;i<n*n;i++) {
+      const [cx,cy]=pos(i);
+      const x0=cx-cell/2,y0=cy-cell/2,c=grid.costs[i];
+      let fill=isGame?'#e9f2df':'#f8f7f2';
+      if(c===0) fill=isGame?'#33414a':'#2f424a';
+      else if(c===3) fill=isGame?'#d5cc98':'#f4d88c';
+      else if(c===5) fill=isGame?'#d8b094':'#e7a18a';
+      if(c>0&&opts.voronoi) fill=tint[opts.voronoi[i]]||fill;
+      if(c>0&&opts.wave&&opts.wave.has(i)) {
+        const ratio=Math.min(1,opts.wave.get(i)/maxWave);
+        const l=94-Math.round(ratio*24);
+        fill='hsl(176 40% '+l+'%)';
+      }
+      if(c>0&&opts.closed?.has(i)) fill=c===5?'#d0937e':c===3?'#d8c28e':'#cde5e0';
+      if(c>0&&opts.open?.has(i)) fill='#f5d888';
+      if(c>0&&opts.relaxedSet?.has(i)) fill='#8ce0cc';
+      svg.append(svgNode('rect',{x:x0+0.6,y:y0+0.6,width:cell-1.2,height:cell-1.2,rx:n>9?2.5:4,fill,stroke:isGame?'#b8c7ad':'#cdd4ce','stroke-width':0.85}));
+      if(c>0&&opts.parity&&(Engine.gx(n,i)+Engine.gy(n,i))%2===1) {
+        svg.append(svgNode('rect',{x:x0+1,y:y0+1,width:cell-2,height:cell-2,rx:n>9?2:3.5,fill:'rgba(21,44,55,0.14)'}));
+        svg.append(svgNode('circle',{cx:x0+cell-Math.max(4,cell*0.14),cy:y0+Math.max(4,cell*0.14),r:Math.max(1.8,cell*0.055),fill:'#152c37'}));
+      }
+      if(c===0) {
+        const r=cell*0.24;
+        if(isGame) {
+          // 战棋岩壁砖纹
+          svg.append(svgNode('rect',{x:x0+3,y:y0+3,width:cell-6,height:cell-6,rx:2,fill:'none',stroke:'#627783','stroke-width':1}));
+        } else {
+          // 导航施工警示条
+          svg.append(svgNode('line',{x1:x0+3,y1:y0+cell-3,x2:x0+cell-3,y2:y0+3,stroke:'#f0a54a66','stroke-width':Math.max(2,cell*0.09)}));
+        }
+        svg.append(svgNode('path',{d:'M'+(cx-r)+' '+(cy-r)+'l'+(2*r)+' '+(2*r)+'m'+(-2*r)+' 0l'+(2*r)+' '+(-2*r),stroke:'#eef4f6','stroke-width':n>9?1.6:2.2,fill:'none'}));
+      } else if(c>1&&i!==grid.P&&i!==grid.B&&(!showStations||i!==grid.A)) {
+        if(isGame&&c===5&&n<=9) {
+          svg.append(svgNode('path',{d:'M'+(cx-cell*0.26)+' '+(cy+cell*0.22)+'L'+cx+' '+(cy-cell*0.24)+'L'+(cx+cell*0.26)+' '+(cy+cell*0.22)+'Z',fill:'#a9694a44'}));
+        } else if(isGame&&c===3&&n<=9) {
+          svg.append(svgNode('path',{d:'M'+(cx-cell*0.24)+' '+(cy+cell*0.2)+'q4 -3 8 0t8 0',fill:'none',stroke:'#7a6b2866','stroke-width':1.4}));
+        }
+        addText(cx,cy,c,c===5?'#6a2112':'#6a4b0b',n>9?9.5:12,700);
+      }
     }
   }
 
-  // 2) L1 等距度量球（裁切在网格框内，不遮挡坐标轴数字）
-  if(opts.metricBall&&Number.isFinite(opts.metricBall.r)&&opts.metricBall.r>0) {
+  // 2) L1 同等距离圈（裁切在网格框内；未核对时画参考圈，核对后画精确半径）
+  if(opts.metricBall) {
     const [px,py]=pos(grid.P);
-    const R=opts.metricBall.r*cell;
     const grp=svgNode('g',{'clip-path':'url(#occGridClip)'});
-    if(opts.metricBall.kind==='L2') {
-      grp.append(svgNode('circle',{cx:px,cy:py,r:R,fill:'#0c626014',stroke:'#0c6260','stroke-width':2.2,'stroke-dasharray':'6 4'}));
-    } else if(opts.metricBall.kind==='L1') {
-      const pts=[[px,py-R],[px+R,py],[px,py+R],[px-R,py]].map(p=>p.join(',')).join(' ');
-      grp.append(svgNode('polygon',{points:pts,fill:'#0c626014',stroke:'#0c6260','stroke-width':2.2,'stroke-dasharray':'6 4'}));
-    } else {
-      grp.append(svgNode('rect',{x:px-R,y:py-R,width:2*R,height:2*R,fill:'#0c626014',stroke:'#0c6260','stroke-width':2.2,'stroke-dasharray':'6 4'}));
-    }
+    const drawBall=(radius,bold)=>{
+      const R=radius*cell;
+      const attrs=bold?{fill:'#0c626014',stroke:'#0c6260','stroke-width':2.2,'stroke-dasharray':'6 4'}
+        :{fill:'none',stroke:'#0c626066','stroke-width':1.4,'stroke-dasharray':'4 4'};
+      if(opts.metricBall.kind==='L2') grp.append(svgNode('circle',{cx:px,cy:py,r:R,...attrs}));
+      else if(opts.metricBall.kind==='L1') {
+        const pts=[[px,py-R],[px+R,py],[px,py+R],[px-R,py]].map(p=>p.join(',')).join(' ');
+        grp.append(svgNode('polygon',{points:pts,...attrs}));
+      } else grp.append(svgNode('rect',{x:px-R,y:py-R,width:2*R,height:2*R,...attrs}));
+    };
+    if(opts.metricBall.ref) for(const r of [1,2,3,4]) drawBall(r,false);
+    else if(Number.isFinite(opts.metricBall.r)&&opts.metricBall.r>0) drawBall(opts.metricBall.r,true);
     svg.append(grp);
   }
 
@@ -1268,11 +1496,24 @@ function renderEngineBoard(grid,opts) {
   };
   if(opts.paths) for(const p of opts.paths) drawPath(p.pts,p.color,p.w,p.dash);
 
-  // 4) 波面数字 / 割点高亮 / 当前焦点圈
+  // 4) 数学图顶点 / 波面数字 / 割点高亮 / 当前焦点圈
   const cutSet=new Set(opts.cuts||[]);
   for(let i=0;i<n*n;i++) {
     if(grid.costs[i]===0) continue;
     const [cx,cy]=pos(i);
+    if(isGraph&&!isStation(grid,i,showStations)&&!cutSet.has(i)) {
+      const c=grid.costs[i];
+      let vFill=c===5?'#e7a18a':c===3?'#f4d88c':'#ffffff';
+      if(opts.closed?.has(i)) vFill='#bfe0da';
+      if(opts.open?.has(i)) vFill='#f6d475';
+      if(opts.relaxedSet?.has(i)) vFill='#7fe0c8';
+      const vr=Math.max(4.5,Math.min(11,cell*0.26));
+      svg.append(svgNode('circle',{cx,cy,r:vr,fill:vFill,stroke:'#36585e','stroke-width':1.4}));
+      if(opts.wave&&opts.wave.has(i)) addText(cx,cy,opts.wave.get(i),'#152c37',n>9?7.5:10,700);
+      else if(c>1) addText(cx,cy,c,'#4c2312',n>9?7.5:10,700);
+      if(opts.current===i) svg.append(svgNode('circle',{cx,cy,r:vr+4,fill:'none',stroke:'#b23b24','stroke-width':2.2}));
+      continue;
+    }
     if(cutSet.has(i)) {
       const s=Math.min(13,cell*0.27);
       svg.append(svgNode('rect',{x:cx-s,y:cy-s,width:2*s,height:2*s,rx:3,fill:'#f6c84c',stroke:'#8c5200','stroke-width':2,transform:'rotate(45 '+cx+' '+cy+')'}));
@@ -1446,13 +1687,15 @@ function explain(kind) {
 
 function renderTier1() {
   const classic=!lab.l1Custom&&lab.l1Metric!=='Linf';
-  $('tierHeading').innerHTML=t('<span>地点没动，</span><em>谁更近？</em>','<span>Same stations. </span><em>Same winner?</em>');
+  const V=viewVocab[lab.view];
   const g=lab.l1Grid;
-  $('tierSub').textContent=t('起点 P '+Engine.gcoord(g.size,g.P)+' · A '+Engine.gcoord(g.size,g.A)+' · B '+Engine.gcoord(g.size,g.B)+' · 切换 L₂ / L₁ / L∞ 观察度量球与 Voronoi 分区',
-    'P '+Engine.gcoord(g.size,g.P)+' · A '+Engine.gcoord(g.size,g.A)+' · B '+Engine.gcoord(g.size,g.B)+' · Switch L₂ / L₁ / L∞ to compare metric balls & Voronoi.');
-  $('demoMeta').textContent=$('tierSub').textContent;
+  $('habitPill').textContent=t('抽象 · 类比','Abstract & Analogize');
+  $('tierHeading').innerHTML=t('<span>地点没动，</span><em>谁更近？</em>','<span>Same stations. </span><em>Same winner?</em>');
+  $('tierSub').textContent=t('你在 P'+Engine.gcoord(g.size,g.P)+' 下单派车：无人机直飞、步行走街区、广场斜穿——换一种走法，该派 A 站还是 B 站？切上方视角看导航、沙盘与 3D 如何抽象成同一张数学图。',
+    'Dispatch from P'+Engine.gcoord(g.size,g.P)+': straight drone, street walk, or diagonal plaza—which station wins? Switch views above to abstract nav, game & 3D into one math graph.');
+  $('demoMeta').textContent=t('起点 P '+Engine.gcoord(g.size,g.P)+' · A '+Engine.gcoord(g.size,g.A)+' · B '+Engine.gcoord(g.size,g.B),'Start P '+Engine.gcoord(g.size,g.P)+' · A '+Engine.gcoord(g.size,g.A)+' · B '+Engine.gcoord(g.size,g.B));
   $('kpiPair').hidden=false;$('l4Table').hidden=true;
-  $('l1Actions').hidden=false;$('why').hidden=!classic;
+  $('l1Actions').hidden=false;
   $('sameMap').hidden=lab.l1Custom||g.size!==5;
   $('labelA').textContent=t('P 到 A','P to A');
   $('labelB').textContent=t('P 到 B','P to B');
@@ -1468,12 +1711,12 @@ function renderTier1() {
 
   if(classic) {
     buildCells(5);
-    if($('cells').style) $('cells').style.inset='2.94% 4.41% 8.82% 7.35%';
     const kind=mapKind(),line=kind==='line';
     const show=presenting||state.revealed,shade=presenting?demoShade:state.shade;
-    $('ruleName').textContent=t(...names[kind]);
-    $('wallCount').textContent=t(walls.size+' 个禁行点',walls.size+' blocked');
-    $('instruction').textContent=t('当前工具：改墙 ×。点空位加墙，点 × 拆墙；切「移 P/A/B」可自由改坐标。','Tool: Wall ×. Click empty cell to block or switch to Move P/A/B.');
+    $('why').hidden=!show;
+    $('ruleName').textContent=t(...V.tag)+' · '+t(...names[kind]);
+    $('wallCount').textContent=t(walls.size+' 处封路',walls.size+' blocked');
+    $('instruction').textContent=t('点空位封路或切换「移 P/A/B」。','Click cells to block or move stations.');
     $('cells').setAttribute('aria-label',t('编辑横纵坐标为 0 到 4 的地图','Edit points on the map, with coordinates from 0 to 4'));
     for(const btn of $('cells').children) {
       const i=Number(btn.dataset.cell);
@@ -1496,7 +1739,7 @@ function renderTier1() {
     $('subB').textContent=show?('L₂ √'+Engine.d2sq(5,P,B)+' · L₁ '+r3.L1.b+' · L∞ '+r3.Linf.b):'';
     $('shade').checked=shade;$('shade').disabled=!show;
     $('shadeLegend').textContent=shade&&show?t('青 A 近 · 橙 B 近 · 黄平手 · 灰不可达','Teal A · Orange B · Gold tie · Grey none'):
-      line||show?t('实线到 A · 虚线到 B','Solid A · Dashed B'):t('P 出发点','P Start');
+      line||show?t('实线到 A · 虚线到 B','Solid A · Dashed B'):t('P 起点','P Start');
     $('reveal').textContent=state.revealed?t('收起答案','Hide answer'):t('核对距离','Check distances');
     $('why').textContent=explain(kind);
     $('verdict').textContent=show?t('实测　','Result · ')+t(...guesses[results.winner]):'';
@@ -1506,17 +1749,42 @@ function renderTier1() {
       line?t('距离差约 ','Distance difference ≈ ')+gap.toFixed(3):
       t('相差 '+gap+' 步','Difference · '+gap+' steps');
     $('sameMap').textContent=line?t('改沿格路寻找 B →','Search the grid for B →'):t('沿这张图寻找 B →','Follow the search to B →');
-    $('mathProof').innerHTML=t('三尺同测（无墙参考）：<b>L₂</b> '+t(...guesses[r3.L2.winner])+' · <b>L₁</b> '+t(...guesses[r3.L1.winner])+' · <b>L∞</b> '+t(...guesses[r3.Linf.winner]),
-      'Three rulers (open): <b>L₂</b> '+t(...guesses[r3.L2.winner])+' · <b>L₁</b> '+t(...guesses[r3.L1.winner])+' · <b>L∞</b> '+t(...guesses[r3.Linf.winner]));
-    diagram('map',null,show,shade);
+    if(!show) {
+      // 未核对前严禁剧透结果！仅给观察切入点与提问
+      $('mathProof').innerHTML=t('<b>观察与猜想</b>：'+(line?'比较横纵格差（1 与 4 对 3 与 2），勾选「同等距离圈」可看同心圆。':'沿网格数步数，勾选「同等距离圈」可看菱形等距线。')+'先选上方预测，再点「核对距离」。',
+        '<b>Observe &amp; predict</b>: check horizontal/vertical deltas, optionally toggle Distance rings, pick a prediction, then Check distances.');
+    } else {
+      $('mathProof').innerHTML=t('<b>三把尺子对照</b>：直飞 L₂ 判 <b>'+t(...guesses[r3.L2.winner])+'</b> · 街区 L₁ 判 <b>'+t(...guesses[r3.L1.winner])+'</b> · 斜穿 L∞ 判 <b>'+t(...guesses[r3.Linf.winner])+'</b><span class="next-q">提问：能否只挪动站点，让三种走法分别给出「平手 / A 近 / B 近」三种完全不同派单？</span>',
+        '<b>Three metrics</b>: L₂ → <b>'+t(...guesses[r3.L2.winner])+'</b> · L₁ → <b>'+t(...guesses[r3.L1.winner])+'</b> · L∞ → <b>'+t(...guesses[r3.Linf.winner])+'</b><span class="next-q">Question: can one layout yield three distinct verdicts (Tie, A, B) across all three rulers?</span>');
+    }
+    if(lab.view==='nav') {
+      $('cells').hidden=false;
+      if($('cells').style) $('cells').style.inset='2.94% 4.41% 8.82% 7.35%';
+      diagram('map',null,show,shade);
+    } else {
+      if($('cells').style) $('cells').style.inset='4.71% 4.71% 9.41% 10%';
+      const paths=[];
+      if(show) {
+        if(results.aPath.length>1) paths.push({pts:results.aPath,color:'#056869',w:4.5});
+        if(results.bPath.length>1) paths.push({pts:results.bPath,color:'#b23b24',w:3.5,dash:'6 6'});
+      } else if(line) {
+        paths.push({pts:[P,A],color:'#056869',w:2.2},{pts:[P,B],color:'#b23b24',w:2.2,dash:'5 5'});
+      }
+      renderEngineBoard(g,{
+        paths,voronoi:show&&shade?results.colors:null,
+        metricBall:lab.l1Ball?(show?{kind:line?'L2':'L1',r:Math.min(results.a,results.b)}:{kind:line?'L2':'L1',ref:true}):null,
+        aria:t('多视角实验地图','Multi-view lab map')
+      });
+    }
   } else {
     // L1 扩展模式：支持 L∞ 八邻域、自定义移点、9×9 勾股三尺
     buildCells(g.size);
+    if($('cells').style) $('cells').style.inset='4.71% 4.71% 9.41% 10%';
+    $('why').hidden=true;
     const openOnly=g.costs.every(c=>c===1);
     g.diag=lab.l1Metric==='Linf';
     let da,db,aPath=[],bPath=[],vor=null;
     const shade=presenting?demoShade:state.shade;
-    const show=true;
     if(lab.l1Metric==='L2'&&openOnly) {
       da=Math.sqrt(Engine.d2sq(g.size,g.P,g.A));
       db=Math.sqrt(Engine.d2sq(g.size,g.P,g.B));
@@ -1532,11 +1800,10 @@ function renderTier1() {
       }
     }
     const w=Maze.winner(da,db);
-    const mName={L2:'L₂ 欧氏',L1:'L₁ 街区',Linf:'L∞ 切比雪夫（8 邻域）'}[lab.l1Metric];
-    $('ruleName').textContent=t(mName+' · '+g.size+'×'+g.size,lab.l1Metric+' · '+g.size+'×'+g.size);
+    const mName={L2:'✈ 直线 L₂',L1:'🚶 街区 L₁',Linf:'🧭 斜穿 L∞'}[lab.l1Metric];
+    $('ruleName').textContent=t(...V.tag)+' · '+t(mName+' · '+g.size+'×'+g.size,lab.l1Metric+' · '+g.size+'×'+g.size);
     const wc=g.costs.filter(c=>c===0).length;
-    $('wallCount').textContent=t(wc+' 个禁行点',wc+' blocked');
-    $('instruction').textContent=t('点击格子执行「'+{wall:'加/拆墙',P:'移动 P',A:'移动 A',B:'移动 B'}[lab.l1Tool]+'」。','Click any cell to apply active tool.');
+    $('wallCount').textContent=t(wc+' 处封路',wc+' blocked');
     for(const btn of $('cells').children) {
       const i=Number(btn.dataset.cell);
       btn.disabled=lab.l1Tool==='wall'&&isStation(g,i,true);
@@ -1552,9 +1819,9 @@ function renderTier1() {
     $('verdict').textContent=t('实测　','Result · ')+t(...guesses[w]);
     $('difference').textContent=t('L₂ '+t(...guesses[r3.L2.winner])+' · L₁ '+t(...guesses[r3.L1.winner])+' · L∞ '+t(...guesses[r3.Linf.winner]),
       'L₂ '+t(...guesses[r3.L2.winner])+' · L₁ '+t(...guesses[r3.L1.winner])+' · L∞ '+t(...guesses[r3.Linf.winner]));
-    $('mathProof').innerHTML=t('三尺对照：<b>L₂</b> '+t(...guesses[r3.L2.winner])+'（√'+Engine.d2sq(g.size,g.P,g.A)+' vs √'+Engine.d2sq(g.size,g.P,g.B)+'）· <b>L₁</b> '+t(...guesses[r3.L1.winner])+'（'+r3.L1.a+' vs '+r3.L1.b+'）· <b>L∞</b> '+t(...guesses[r3.Linf.winner])+'（'+r3.Linf.a+' vs '+r3.Linf.b+'）',
-      'Three rulers: <b>L₂</b> '+t(...guesses[r3.L2.winner])+' · <b>L₁</b> '+t(...guesses[r3.L1.winner])+' · <b>L∞</b> '+t(...guesses[r3.Linf.winner]));
-    $('shadeLegend').textContent=shade?t('青 A 近 · 橙 B 近 · 黄平手','Teal A · Orange B · Gold tie'):t('实线到 A · 虚线到 B','Solid A · Dashed B');
+    $('mathProof').innerHTML=t('<b>抽象规律</b>：同一组坐标在直飞 L₂（圆）判 <b>'+t(...guesses[r3.L2.winner])+'</b>、街区 L₁（菱形）判 <b>'+t(...guesses[r3.L1.winner])+'</b>、斜穿 L∞（正方形）判 <b>'+t(...guesses[r3.Linf.winner])+'</b>。<span class="next-q">提问：为什么任何满足 L₁ 平手的两点，L₂ 与 L∞ 必偏向同一站，只有 L₂ 平手（如 3-4-5）才能三尺三果？</span>',
+      '<b>Metric law</b>: L₂ (circle) → <b>'+t(...guesses[r3.L2.winner])+'</b> · L₁ (diamond) → <b>'+t(...guesses[r3.L1.winner])+'</b> · L∞ (square) → <b>'+t(...guesses[r3.Linf.winner])+'</b>.<span class="next-q">Question: why does an L₂ tie (like 3-4-5) allow three different winners while an L₁ tie cannot?</span>');
+    $('shadeLegend').textContent=shade?t('青 A 区 · 橙 B 区 · 黄平手','Teal A · Orange B · Gold tie'):t('实线到 A · 虚线到 B','Solid A · Dashed B');
     const paths=[];
     if(aPath.length>1) paths.push({pts:aPath,color:'#056869',w:4.5});
     if(bPath.length>1) paths.push({pts:bPath,color:'#b23b24',w:3.5,dash:'6 6'});
@@ -1565,17 +1832,20 @@ function renderTier1() {
     });
   }
 
-  // L1 挑战判定：同一组无墙坐标在 L₂/L₁/L∞ 下实现胜者反转（A 与 B 同时出现，或三尺三果！）
+  // L1 挑战判定：未揭晓时隐藏当前胜者防止剧透
   const r3=Engine.threeRulers(g.size,g.P,g.A,g.B);
   const wSet=new Set([r3.L2.winner,r3.L1.winner,r3.Linf.winner]);
   const fullTriple=wSet.has('A')&&wSet.has('B')&&wSet.has('tie');
   const flipped=wSet.has('A')&&wSet.has('B');
+  const revealChallenge=!classic||presenting||state.revealed;
   setChallenge(
-    flipped,
-    fullTriple?t('★ 三尺三果','★ Triple'):flipped?t('✓ 已达成','✓ Passed'):t('L1 挑战','L1 Goal'),
-    t('构造「尺子翻盘」：让同一组 P, A, B 在三尺中同时出现 A 近与 B 近','Build a ruler flip: same P, A, B give both A and B winners across metrics'),
-    t('当前：L₂='+t(...guesses[r3.L2.winner])+' / L₁='+t(...guesses[r3.L1.winner])+' / L∞='+t(...guesses[r3.Linf.winner]),
-      'Now: L₂='+t(...guesses[r3.L2.winner])+' / L₁='+t(...guesses[r3.L1.winner])+' / L∞='+t(...guesses[r3.Linf.winner])),
+    revealChallenge&&flipped,
+    !revealChallenge?t('第 1 关挑战','L1 Goal'):fullTriple?t('★ 三尺三果','★ Triple'):flipped?t('✓ 已达成','✓ Passed'):t('第 1 关挑战','L1 Goal'),
+    t('构造「派单翻盘」：用同一组 P, A, B 让不同走法分别判 A 近与 B 近','Build a dispatch flip: same P, A, B give both A and B across rulers'),
+    revealChallenge
+      ?t('当前：L₂='+t(...guesses[r3.L2.winner])+' / L₁='+t(...guesses[r3.L1.winner])+' / L∞='+t(...guesses[r3.Linf.winner]),
+        'Now: L₂='+t(...guesses[r3.L2.winner])+' / L₁='+t(...guesses[r3.L1.winner])+' / L∞='+t(...guesses[r3.Linf.winner]))
+      :t('核对距离或切「移 P/A/B」后实时判定（也可直接体验 3-4-5 勾股三尺）','Check distances or move stations to test live (or open the 3-4-5 triple).'),
     t('看勾股三尺','3-4-5 Demo'),
     ()=>{lab.l1Grid=Engine.presets.l1Triple();lab.l1Custom=true;lab.l1Ball=true;render();}
   );
@@ -1583,10 +1853,13 @@ function renderTier1() {
 
 function renderTier2() {
   const g=lab.l2Grid;
+  const V=viewVocab[lab.view];
   buildCells(g.size);
-  $('tierHeading').innerHTML=t('<span>障碍之下，</span><em>如何证明最短？</em>','<span>With obstacles, </span><em>prove optimality</em>');
-  $('tierSub').textContent=t('点击或拖动加/拆墙 · 观察 BFS 等距波面、必经割点分段下界与二部图棋盘奇偶性',
-    'Click/drag walls · Inspect BFS waves, cut-vertex lower bounds, and checkerboard parity.');
+  if($('cells').style) $('cells').style.inset='4.71% 4.71% 9.41% 10%';
+  $('habitPill').textContent=t('找结构 · 证明','Structure & Prove');
+  $('tierHeading').innerHTML=t('<span>封路之后，</span><em>如何证明最短？</em>','<span>Road blocked: </span><em>prove optimality</em>');
+  $('tierSub').textContent=t('主路施工只留一个缺口，导航画出 7 步——不穷举所有走法，怎样用「必经路口」和「黑白奇偶」一秒证明 6 步绝对走不到？',
+    'One gap remains in a roadblock and a 7-step route works. Without testing every path, how do cut vertices and parity prove 6 steps is impossible?');
   $('demoMeta').textContent=$('tierSub').textContent;
   $('kpiPair').hidden=false;$('l4Table').hidden=true;
   $('l1Actions').hidden=true;$('why').hidden=true;$('sameMap').hidden=true;
@@ -1618,14 +1891,13 @@ function renderTier2() {
     vor=Array.from({length:g.size*g.size},(_,i)=>Maze.winner(dA[i],dB[i]));
   }
   const wc=g.costs.filter(c=>c===0).length;
-  $('ruleName').textContent=t(g.size+'×'+g.size+' · '+(g.diag?'8 邻域':'4 邻域'),g.size+'×'+g.size+' · '+(g.diag?'8-dir':'4-dir'));
-  $('wallCount').textContent=t(wc+' 墙 · '+allCuts.length+' 割点',wc+' walls · '+allCuts.length+' cuts');
+  $('ruleName').textContent=t(...V.tag)+' · '+t(g.size+'×'+g.size+' · '+(g.diag?'8 方向':'4 方向'),g.size+'×'+g.size+' · '+(g.diag?'8-dir':'4-dir'));
+  $('wallCount').textContent=t(wc+' 封路 · '+allCuts.length+' 割点',wc+' blocked · '+allCuts.length+' cuts');
   $('va').textContent=sa.found?sa.steps+t(' 步',' steps'):t('不可达','No path');
   $('vb').textContent=sb.found?sb.steps+t(' 步',' steps'):t('不可达','No path');
   $('subA').textContent=t('必经割点 ','Cut vertices ')+cutsA.length+(cutsA.length?' ('+Engine.gcoord(g.size,cutsA[Math.floor(cutsA.length/2)])+')':'');
   $('subB').textContent=t('必经割点 ','Cut vertices ')+cutsB.length+(cutsB.length?' ('+Engine.gcoord(g.size,cutsB[Math.floor(cutsB.length/2)])+')':'');
 
-  // 数学推导行：割点分解式 + 奇偶性检验
   const lines=[];
   if(cutsB.length) {
     const c=cutsB[Math.floor(cutsB.length/2)];
@@ -1633,26 +1905,28 @@ function renderTier2() {
     const d2=Engine.search(g,{algo:'bfs',start:c,target:g.B}).steps;
     const lb1=Engine.heuristic(g.size,g.P,c,g.diag?'Linf':'L1');
     const lb2=Engine.heuristic(g.size,c,g.B,g.diag?'Linf':'L1');
-    lines.push(t('<b>割点证明 (P→B)</b>：必经 G'+Engine.gcoord(g.size,c)+'，d(P,B) = d(P,G)+d(G,B) = '+d1+'+'+d2+' = '+sb.steps+'（无墙下界 ≥ '+lb1+'+'+lb2+'）',
+    lines.push(t('<b>割点证明 (P→B)</b>：必经咽喉 G'+Engine.gcoord(g.size,c)+'，d(P,B) = d(P,G)+d(G,B) = '+d1+'+'+d2+' = '+sb.steps+'（无墙下界 ≥ '+lb1+'+'+lb2+'）',
       '<b>Cut Proof (P→B)</b>: forced G'+Engine.gcoord(g.size,c)+', d = '+d1+'+'+d2+' = '+sb.steps+' (bound ≥ '+lb1+'+'+lb2+')'));
   } else if(sb.found) {
-    lines.push(t('<b>无单点割点</b>：P→B 存在多路绕行，单一缺口分段下界不再直接适用。','<b>No cut vertex</b>: multiple bypasses exist to B; single-gate split fails.'));
+    lines.push(t('<b>无单点咽喉</b>：存在双路绕行，单一割点分段下界不再适用。','<b>No cut vertex</b>: multiple bypasses exist; single-gate split fails.'));
   } else {
-    lines.push(t('<b>连通性断裂</b>：B 与 P 处于不同连通分量，所有路径被完全隔断。','<b>Disconnected</b>: B lies outside P’s connected component.'));
+    lines.push(t('<b>连通性断裂</b>：B 与 P 分属不同连通分量，所有路线被切断。','<b>Disconnected</b>: B lies outside P’s connected component.'));
   }
   const pPar=(Engine.gx(g.size,g.P)+Engine.gy(g.size,g.P))%2;
   const bPar=(Engine.gx(g.size,g.B)+Engine.gy(g.size,g.B))%2;
   if(!g.diag) {
-    lines.push(t('<b>奇偶不变量</b>：P('+(pPar?'奇':'偶')+')→B('+(bPar?'奇':'偶')+')，4 邻域只允许<b>'+(pPar===bPar?'偶数':'奇数')+'步</b>。',
-      '<b>Parity</b>: P→B requires strictly <b>'+(pPar===bPar?'even':'odd')+'</b> steps on 4-neighbor grid.'));
+    lines.push(t('<b>奇偶不变量</b>：P('+(pPar?'奇':'偶')+')→B('+(bPar?'奇':'偶')+')，4 方向每步必换色，只允许<b>'+(pPar===bPar?'偶数':'奇数')+'步</b>。',
+      '<b>Parity</b>: P→B requires strictly <b>'+(pPar===bPar?'even':'odd')+'</b> steps on 4-dir streets.'));
   } else {
-    lines.push(t('<span class="warn">奇偶失效</span>：8 邻域斜走一步不改变 (x+y) mod 2，奇偶步数限制被破坏。',
-      '<span class="warn">Parity broken</span>: diagonal moves preserve (x+y) mod 2, breaking bipartite parity.'));
+    lines.push(t('<span class="warn">奇偶失效</span>：8 方向斜穿不改变 (x+y) mod 2（切到「◇ 数学图」可见新增斜边），二部图奇偶限制崩塌。',
+      '<span class="warn">Parity broken</span>: diagonal edges in 8-dir preserve (x+y) mod 2 (visible in ◇ Graph view).'));
   }
+  lines.push(t('<span class="next-q">提问：再开第二个缺口或开启 8 方向斜穿，上面哪条证明前提会最先崩塌？</span>',
+    '<span class="next-q">Question: open a second gate or enable 8-dir—which proof assumption breaks first?</span>'));
   $('mathProof').innerHTML=lines.join('<br>');
   $('verdict').textContent=t('A '+$('va').textContent+' · B '+$('vb').textContent,'A '+$('va').textContent+' · B '+$('vb').textContent);
   $('difference').textContent=t('割点数 '+allCuts.length,'Cut vertices: '+allCuts.length);
-  $('shadeLegend').textContent=t('金菱 G 必经割点 · 实线 A · 虚线 B','Gold G cut vertex · Solid A · Dashed B');
+  $('shadeLegend').textContent=t('金菱 G 必经路口 · 实线 A · 虚线 B','Gold G cut vertex · Solid A · Dashed B');
 
   for(const btn of $('cells').children) {
     const i=Number(btn.dataset.cell);
@@ -1662,18 +1936,17 @@ function renderTier2() {
   renderEngineBoard(g,{
     paths:[{pts:sa.path,color:'#056869',w:4.2},{pts:sb.path,color:'#b23b24',w:3.4,dash:'6 5'}],
     wave:waveMap,cuts:allCuts,parity:lab.l2Parity,voronoi:vor,
-    aria:t('L2 障碍割点与奇偶实验板','L2 obstacles, cut vertices & parity board')
+    aria:t('L2 封路割点与奇偶实验板','L2 roadblocks, cut vertices & parity board')
   });
 
-  // L2 挑战判定：2A 最小封锁（5×5 ≤2墙只封A留B） / 2B 瓶颈拉远（9×9 有割点且 d(P,B)≥16）
   const is2A=lab.l2Sub==='2A';
   const pass=is2A?(g.size===5&&!g.diag&&!sa.found&&sb.found&&wc<=2):(g.size>=9&&!g.diag&&sb.found&&cutsB.length>=1&&sb.steps>=16);
   setChallenge(
     pass,
     pass?t('✓ 已达成','✓ Passed'):(is2A?'L2-A':'L2-B'),
-    is2A?t('最小封锁：5×5 四邻域用 ≤2 个墙仅隔绝 A、保留 B','Min-Cut: block only A (keep B) on 5×5 with ≤2 walls')
-      :t('瓶颈构造：9×9+ 四邻域造出 P→B 割点且最短路 ≥16 步','Bottleneck: 9×9+ with cut vertex and d(P,B) ≥ 16'),
-    is2A?t('当前墙数 '+wc+' · A '+(sa.found?'可达':'已封')+' · B '+(sb.found?'可达':'已封'),'Walls '+wc+' · A '+(sa.found?'open':'cut')+' · B '+(sb.found?'open':'cut'))
+    is2A?t('最小封锁：5×5 四方向用 ≤2 处封路仅隔绝 A、保留 B','Min-Cut: isolate A (keep B) on 5×5 with ≤2 blocks')
+      :t('瓶颈构造：9×9+ 四方向造出 P→B 割点且最短路 ≥16 步','Bottleneck: 9×9+ with cut vertex and d(P,B) ≥ 16'),
+    is2A?t('当前封路 '+wc+' · A '+(sa.found?'可达':'已封')+' · B '+(sb.found?'可达':'已封'),'Blocks '+wc+' · A '+(sa.found?'open':'cut')+' · B '+(sb.found?'open':'cut'))
       :t('当前割点 '+cutsB.length+' 个 · d(P,B) = '+fmtNum(sb.steps),'Cuts '+cutsB.length+' · d(P,B) = '+fmtNum(sb.steps)),
     is2A?t('切 2B 挑战','Switch 2B'):t('切 2A 挑战','Switch 2A'),
     ()=>{
@@ -1694,14 +1967,24 @@ function recomputeL3(jumpEnd=true) {
 
 function renderTier3() {
   const g=lab.l3Grid;
+  const V=viewVocab[lab.view];
   buildCells(g.size);
+  if($('cells').style) $('cells').style.inset='4.71% 4.71% 9.41% 10%';
   if(!lab.l3Frames.length) recomputeL3(true);
-  $('tierHeading').innerHTML=t('<span>步数最少，</span><em>代价最低吗？</em>','<span>Fewest steps, </span><em>lowest cost?</em>');
-  $('tierSub').textContent=t('选画笔在 9×9 网格绘制平地(1) / 泥地(3) / 坡地(5) / 墙(∞) · 对比 BFS 最少步与 Dijkstra 最低代价',
-    'Paint Flat(1) / Mud(3) / Hill(5) / Wall(∞) on 9×9 · Compare BFS hops vs Dijkstra cost.');
+  $('habitPill').textContent=t('推广 · 反例','Generalize & Refute');
+  $('tierHeading').innerHTML=t('<span>路程最短，</span><em>耗时最少吗？</em>','<span>Fewest blocks, </span><em>fastest trip?</em>');
+  $('tierSub').textContent=t('直走 6 格全线拥堵（22 分），绕远 10 格一路畅通（10 分）——把「每步等长」推广到真实路况/山谷地形，为什么只数路口的导航会算错？',
+    'Direct 6-block jam costs 22 while a 10-block clear detour costs 10. Generalizing to weighted roads/hills—why does hop-counting BFS fail?');
   $('demoMeta').textContent=$('tierSub').textContent;
   $('kpiPair').hidden=false;$('l4Table').hidden=true;
   $('l1Actions').hidden=true;$('why').hidden=true;$('sameMap').hidden=true;
+
+  // 画笔文字随当前地图视角同步切换（导航/沙盘/3D/数学图同构）
+  $('l3BrushLabel').textContent=t(...V.brushLbl);
+  $('bFlatTxt').textContent=t(...V.flat);
+  $('bMudTxt').textContent=t(...V.mud);
+  $('bHillTxt').textContent=t(...V.hill);
+  $('bWallTxt').textContent=t(...V.wall);
 
   for(const [id,val] of [['bFlat',1],['bMud',3],['bHill',5],['bWall',0]]) $(id).setAttribute('aria-pressed',lab.l3Brush===val);
   for(const [id,k] of [['l3Toll','toll'],['l3Mud','mud'],['l3Dual','dual'],['l3Blank','blank']]) $(id).setAttribute('aria-pressed',lab.l3Preset===k);
@@ -1720,26 +2003,26 @@ function renderTier3() {
   $('l3Next').disabled=$('l3End').disabled=lab.l3Tick===last;
   $('l3Play').textContent=stepTimer?t('暂停','Pause'):lab.l3Tick===last?t('重播','Replay'):t('回放','Play');
 
-  $('labelA').textContent=t('Dijkstra 最低代价（P→B）','Dijkstra Min Cost (P→B)');
-  $('labelB').textContent=t('BFS 最少步数（P→B）','BFS Min Hops (P→B)');
-  $('va').textContent=dijB.found?t('代价 '+dijB.cost,'Cost '+dijB.cost):t('不可达','No path');
-  $('vb').textContent=bfsB.found?t('代价 '+bfsB.cost,'Cost '+bfsB.cost):t('不可达','No path');
-  $('subA').textContent=dijB.found?t(dijB.steps+' 步 · 展开 '+dijB.expanded+' 格 · P→A 代价 '+fmtNum(dijA.cost),dijB.steps+' steps · '+dijB.expanded+' expanded'):'';
+  const unit=t(...V.unit);
+  $('labelA').textContent=t('真正最省（Dijkstra）','Optimal (Dijkstra)');
+  $('labelB').textContent=t('只数路口（BFS）','Hop-only (BFS)');
+  $('va').textContent=dijB.found?t(dijB.cost+' '+unit,dijB.cost+' '+unit):t('不可达','No path');
+  $('vb').textContent=bfsB.found?t(bfsB.cost+' '+unit,bfsB.cost+' '+unit):t('不可达','No path');
+  $('subA').textContent=dijB.found?t(dijB.steps+' 步 · 展开 '+dijB.expanded+' 格 · P→A '+fmtNum(dijA.cost)+' '+unit,dijB.steps+' steps · '+dijB.expanded+' expanded'):'';
   const diff=bfsB.found&&dijB.found?bfsB.cost-dijB.cost:0;
-  $('subB').textContent=bfsB.found?t(bfsB.steps+' 步 · '+(diff>0?'比最优贵 +'+diff:'与最优持平'),bfsB.steps+' steps · '+(diff>0?'+'+diff+' over optimal':'matches optimal')):'';
+  $('subB').textContent=bfsB.found?t(bfsB.steps+' 步 · '+(diff>0?'比最优多花 +'+diff:'与最优持平'),bfsB.steps+' steps · '+(diff>0?'+'+diff+' over optimal':'matches optimal')):'';
 
-  // 松弛队列实时轨迹
   const pqTop=(fr?.open||[]).slice(0,4).map(u=>Engine.gcoord(g.size,u)+':'+fmtNum(fr.g.get(u))).join(' → ')||'—';
   const relText=(fr?.relaxed||[]).map(r=>Engine.gcoord(g.size,r.node)+'→'+r.to).join(', ')||t('无松弛更新','none');
-  $('l3Pq').textContent=t('出队 '+Engine.gcoord(g.size,fr.current)+'（g='+fmtNum(fr.g.get(fr.current))+'） · 松弛：'+relText+' · 优先队列：'+pqTop,
+  $('l3Pq').textContent=t('定稿 '+Engine.gcoord(g.size,fr.current)+'（累计='+fmtNum(fr.g.get(fr.current))+'） · 更新：'+relText+' · 优先队列：'+pqTop,
     'Pop '+Engine.gcoord(g.size,fr.current)+' (g='+fmtNum(fr.g.get(fr.current))+') · Relax: '+relText+' · PQ: '+pqTop);
 
   if(diff>0) {
-    $('mathProof').innerHTML=t('<b>BFS 失效反例成立</b>：BFS 仅用 '+bfsB.steps+' 步却花 <b>'+bfsB.cost+'</b>；Dijkstra 绕行 '+dijB.steps+' 步仅花 <b>'+dijB.cost+'</b>，节省 <b>'+diff+'</b> 点代价。',
-      '<b>BFS fails</b>: '+bfsB.steps+' hops cost <b>'+bfsB.cost+'</b>; Dijkstra takes '+dijB.steps+' hops for <b>'+dijB.cost+'</b> (saves <b>'+diff+'</b>).');
+    $('mathProof').innerHTML=t('<b>反例成立（BFS 失效）</b>：只数路口走 '+bfsB.steps+' 步却花 <b>'+bfsB.cost+'</b>；Dijkstra 绕行 '+dijB.steps+' 步仅花 <b>'+dijB.cost+'</b>，节省 <b>'+diff+'</b>。<span class="next-q">提问：切到 3D 地形或战棋沙盘看同一条绕路；若某条路出现「负耗时」（如加速奖励），Dijkstra 还会保证最优吗？</span>',
+      '<b>Counterexample (BFS fails)</b>: '+bfsB.steps+' hops cost <b>'+bfsB.cost+'</b>; Dijkstra detours '+dijB.steps+' hops for <b>'+dijB.cost+'</b> (saves <b>'+diff+'</b>).<span class="next-q">Question: switch to 3D or Game view—same optimum! What if an edge had negative cost?</span>');
   } else {
-    $('mathProof').innerHTML=t('当前地形下 BFS 与 Dijkstra 同代价（'+fmtNum(dijB.cost)+'）。在直路上涂坡地(5)或泥地(3)可触发反例。',
-      'BFS and Dijkstra tie at cost '+fmtNum(dijB.cost)+'. Paint Hill(5) or Mud(3) across the direct lane to break BFS.');
+    $('mathProof').innerHTML=t('当前路况下两者同代价（'+fmtNum(dijB.cost)+'）。在直路上涂 '+t(...V.hill)+' 或 '+t(...V.mud)+' 即可击溃 BFS。',
+      'Tie at cost '+fmtNum(dijB.cost)+'. Paint '+t(...V.hill)+' or '+t(...V.mud)+' across the direct path to break BFS.');
   }
 
   let vor=null;
@@ -1753,11 +2036,11 @@ function renderTier3() {
   const relaxedSet=new Set((fr?.relaxed||[]).map(r=>r.node));
   const atEnd=lab.l3Tick===last;
 
-  $('ruleName').textContent=t('9×9 加权地形 · Dijkstra 松弛','9×9 Weighted · Dijkstra');
-  $('wallCount').textContent=diff>0?t('BFS 多花 +'+diff,'BFS +'+diff+' cost'):t('代价一致','Equal cost');
+  $('ruleName').textContent=t(...V.tag)+' · 9×9 '+t('加权最短路','Weighted');
+  $('wallCount').textContent=diff>0?t('BFS 多花 +'+diff,'BFS +'+diff):t('代价一致','Equal cost');
   $('verdict').textContent=t('Dijkstra '+fmtNum(dijB.cost)+' vs BFS '+fmtNum(bfsB.cost),'Dijkstra '+fmtNum(dijB.cost)+' vs BFS '+fmtNum(bfsB.cost));
-  $('difference').textContent=diff>0?t('省 '+diff+' 点代价','Saves '+diff):'';
-  $('shadeLegend').innerHTML='<span class="sw sw-flat"></span>1 <span class="sw sw-mud"></span>3 <span class="sw sw-hill"></span>5 · '+t('青实线 Dijkstra · 红虚线 BFS','Teal Dijkstra · Red dashed BFS');
+  $('difference').textContent=diff>0?t('省 '+diff,'Saves '+diff):'';
+  $('shadeLegend').innerHTML='<span class="sw sw-flat"></span>'+t(...V.flat)+' <span class="sw sw-mud"></span>'+t(...V.mud)+' <span class="sw sw-hill"></span>'+t(...V.hill)+' · '+t('青线 Dijkstra · 红虚线 BFS','Teal Dijkstra · Red dashed BFS');
 
   for(const btn of $('cells').children) {
     const i=Number(btn.dataset.cell);
@@ -1770,17 +2053,17 @@ function renderTier3() {
     open:atEnd?null:new Set(fr?.open||[]),
     relaxedSet:atEnd?null:relaxedSet,
     current:atEnd?null:fr?.current,
-    aria:t('L3 加权地形与 Dijkstra 实验板','L3 weighted Dijkstra board')
+    aria:t('L3 加权路况与 Dijkstra 实验板','L3 weighted Dijkstra board')
   });
 
   const pass=lab.l3UserEdited&&bfsB.found&&dijB.found&&diff>=6;
   setChallenge(
     pass,
-    pass?t('✓ 已达成','✓ Passed'):diff>=6?t('预设达标','Preset Demo'):t('L3 挑战','L3 Goal'),
-    t('击溃 BFS：自绘地形让 BFS 总代价比 Dijkstra 至少贵 6 点','Break BFS: paint terrain where BFS costs ≥ 6 more than Dijkstra'),
-    t('当前差值：+'+diff+' 点'+(diff>=6&&!lab.l3UserEdited?'（点右侧空图自绘完成挑战）':''),
+    pass?t('✓ 已达成','✓ Passed'):diff>=6?t('预设达标','Preset Demo'):t('第 3 关挑战','L3 Goal'),
+    t('击溃 BFS：自画路况让「只数路口」比 Dijkstra 至少多花 6 '+unit,'Break BFS: paint terrain where BFS costs ≥ 6 more than Dijkstra'),
+    t('当前差值：+'+diff+' '+unit+(diff>=6&&!lab.l3UserEdited?'（点右侧清空自画完成挑战）':''),
       'Gap: +'+diff+(diff>=6&&!lab.l3UserEdited?' (click Blank to build your own)':'')),
-    t('空图自绘','Blank Canvas'),
+    t('清空自画','Blank Canvas'),
     ()=>{lab.l3Grid=Engine.presets.l3Blank();lab.l3Preset='blank';lab.l3UserEdited=true;recomputeL3(true);render();}
   );
 }
@@ -1799,11 +2082,14 @@ function recomputeL4(jumpEnd=true) {
 
 function renderTier4() {
   const g=lab.l4Grid;
+  const V=viewVocab[lab.view];
   buildCells(g.size);
+  if($('cells').style) $('cells').style.inset='4.71% 4.71% 9.41% 10%';
   if(!lab.l4Bench) recomputeL4(true);
-  $('tierHeading').innerHTML=t('<span>定向启发，</span><em>快而不偏？</em>','<span>Guided search: </span><em>faster &amp; optimal?</em>');
-  $('tierSub').textContent=t('f(n) = g(n) + w·h(n) · 点击下方指标表任意算法行切换画布展开热图 · 点击格子可改墙',
-    'f(n) = g(n) + w·h(n) · Click any row below to inspect its expansion heatmap · Click cells to toggle walls.');
+  $('habitPill').textContent=t('类比 · 提问','Analogize & Question');
+  $('tierHeading').innerHTML=t('<span>定向搜路，</span><em>快而不偏？</em>','<span>Guided search: </span><em>fast &amp; optimal?</em>');
+  $('tierSub').textContent=t('全城盲目扩散太慢，装上「朝终点估时」的指南针 f = g + w·h 能少查 75% 路口——但如果把剩余时间估得太高，会付出什么代价？',
+    'Flooding the whole city is slow. Adding a compass estimate f = g + w·h prunes 75% of intersections—what breaks if the estimate is too high?');
   $('demoMeta').textContent=$('tierSub').textContent;
   $('kpiPair').hidden=true;$('l4Table').hidden=false;
   $('l1Actions').hidden=true;$('why').hidden=true;$('sameMap').hidden=true;
@@ -1827,7 +2113,6 @@ function renderTier4() {
   $('l4Next').disabled=$('l4End').disabled=lab.l4Tick===last;
   $('l4Play').textContent=stepTimer?t('暂停','Pause'):lab.l4Tick===last?t('重播','Replay'):t('回放','Play');
 
-  // 四算法实时指标表
   const rows=[
     ['bfs','BFS'],
     ['dfs','DFS'],
@@ -1856,20 +2141,20 @@ function renderTier4() {
   const admissible=(lab.l4W<=1)&&(lab.l4H==='0'||(!g.diag)||(lab.l4H==='Linf'));
 
   if(!B.astar.found) {
-    $('mathProof').innerHTML=t('<b>无解</b>：目标 B 被完全封死，算法已展开全部 '+B.astar.expanded+' 个可达节点后安全终止。','<b>Unreachable</b>: search exhausted all '+B.astar.expanded+' reachable nodes.');
+    $('mathProof').innerHTML=t('<b>无解</b>：终点 B 被完全封死，算法已展开全部 '+B.astar.expanded+' 个可达路口后安全终止。','<b>Unreachable</b>: search exhausted all '+B.astar.expanded+' reachable nodes.');
   } else if(!astarOpt) {
-    $('mathProof').innerHTML=t('<span class="warn">可采纳性被击穿（✗ 非最优）</span>：A* 仅展开 '+B.astar.expanded+' 格（比 Dijkstra 少 '+savedPct+'%），但总代价涨至 <b>'+B.astar.cost+'</b>（最优为 '+optCost+'）——'+(!admissible&&g.diag&&lab.l4H!=='Linf'?'8 邻域斜走代价为 1，误用 '+lab.l4H+' 高估了真实剩余代价。':'权重 w='+lab.l4W+' 过估计导致贪心偏航。'),
-      '<span class="warn">Admissibility broken (✗ Suboptimal)</span>: A* expanded '+B.astar.expanded+' ('+savedPct+'% less) yet cost rose to <b>'+B.astar.cost+'</b> vs optimal '+optCost+'.');
+    $('mathProof').innerHTML=t('<span class="warn">可采纳性被击穿（✗ 非最优）</span>：A* 仅查 '+B.astar.expanded+' 格（比 Dijkstra 少 '+savedPct+'%），但耗时涨至 <b>'+B.astar.cost+'</b>（最优为 '+optCost+'）——'+(!admissible&&g.diag&&lab.l4H!=='Linf'?'8 方向斜穿步长为 1，误用 '+lab.l4H+' 高估了剩余距离。':'倍率 w='+lab.l4W+' 盲冲偏航。')+'<span class="next-q">提问：真实导航路况随时在变，静态一次算完的 A* 还会遇到什么新问题？</span>',
+      '<span class="warn">Admissibility broken (✗ Suboptimal)</span>: A* expanded '+B.astar.expanded+' ('+savedPct+'% less) yet cost rose to <b>'+B.astar.cost+'</b> vs optimal '+optCost+'.<span class="next-q">Question: what new challenge arises when real-time traffic changes mid-trip?</span>');
   } else {
-    $('mathProof').innerHTML=t('<b>最优保持（✓）</b>：总代价 = '+optCost+' · A* 展开 '+B.astar.expanded+' 格，较 Dijkstra（'+B.dijkstra.expanded+' 格）<b>'+(savedPct>=0?'少展开 '+savedPct+'%':'多展开 '+(-savedPct)+'%')+'</b>。',
-      '<b>Optimal (✓)</b>: cost = '+optCost+' · A* expanded '+B.astar.expanded+' vs Dijkstra '+B.dijkstra.expanded+' ('+(savedPct>=0?'-'+savedPct:'+'+(-savedPct))+'%).');
+    $('mathProof').innerHTML=t('<b>最优保持（✓）</b>：耗时 = '+optCost+' · A* 仅查 '+B.astar.expanded+' 格，较 Dijkstra（'+B.dijkstra.expanded+' 格）<b>'+(savedPct>=0?'少查 '+savedPct+'%':'多查 '+(-savedPct)+'%')+'</b>。<span class="next-q">提问：怎样调整指南针 h 或倍率 w，才能让 A*「查得更少却带错路」？</span>',
+      '<b>Optimal (✓)</b>: cost = '+optCost+' · A* expanded '+B.astar.expanded+' vs Dijkstra '+B.dijkstra.expanded+' ('+(savedPct>=0?'-'+savedPct:'+'+(-savedPct))+'%).<span class="next-q">Question: how can you adjust h or w to make A* expand fewer nodes yet lose optimality?</span>');
   }
 
-  $('ruleName').textContent=t('13×13 竞速 · 当前查看 '+rows.find(r=>r[0]===lab.l4Focus)[1],'13×13 · Viewing '+rows.find(r=>r[0]===lab.l4Focus)[1]);
-  $('wallCount').textContent=t('展开 '+focus.expanded+' 格 · 代价 '+fmtNum(focus.cost),focus.expanded+' expanded · Cost '+fmtNum(focus.cost));
-  $('verdict').textContent=t('A* 代价 '+fmtNum(B.astar.cost)+' · 展开 '+B.astar.expanded,'A* cost '+fmtNum(B.astar.cost)+' · '+B.astar.expanded+' nodes');
+  $('ruleName').textContent=t(...V.tag)+' · '+t('查看 '+rows.find(r=>r[0]===lab.l4Focus)[1],'View '+rows.find(r=>r[0]===lab.l4Focus)[1]);
+  $('wallCount').textContent=t('查 '+focus.expanded+' 格 · 耗时 '+fmtNum(focus.cost),focus.expanded+' seen · Cost '+fmtNum(focus.cost));
+  $('verdict').textContent=t('A* '+fmtNum(B.astar.cost)+' · 查 '+B.astar.expanded+' 格','A* cost '+fmtNum(B.astar.cost)+' · '+B.astar.expanded+' nodes');
   $('difference').textContent=astarOpt?t('较 Dijkstra 剪枝 '+savedPct+'%','Pruned '+savedPct+'%'):t('非最优 (+'+(B.astar.cost-optCost)+')','Suboptimal (+'+(B.astar.cost-optCost)+')');
-  $('shadeLegend').innerHTML='<span class="sw sw-closed"></span>'+t('已展开 Closed','Closed')+' <span class="sw sw-open"></span>'+t('待展开 Open','Open')+' · '+t('青线当前算法 · 红虚线最优参照','Teal active · Red dashed optimal');
+  $('shadeLegend').innerHTML='<span class="sw sw-closed"></span>'+t('已查 Closed','Closed')+' <span class="sw sw-open"></span>'+t('待查 Open','Open')+' · '+t('青线当前 · 红虚线最优','Teal active · Red dashed optimal');
 
   for(const btn of $('cells').children) {
     const i=Number(btn.dataset.cell);
@@ -1885,16 +2170,15 @@ function renderTier4() {
     aria:t('L4 四算法竞速与可采纳性实验板','L4 A* admissibility race board')
   });
 
-  // L4 双里程碑判定：4A 最优剪枝(≥45% 剪枝) 或 4B 击穿可采纳性(更少展开但更贵)
   const hitPrune=astarOpt&&savedPct>=45;
   const hitBreak=B.astar.found&&!astarOpt&&B.astar.expanded<B.dijkstra.expanded;
   setChallenge(
     hitPrune||hitBreak,
-    hitBreak?t('✓ 击穿可采纳性','✓ Broken'):hitPrune?t('✓ 最优剪枝达成','✓ Pruned'):t('L4 双挑战','L4 Dual Goal'),
-    t('4A 最优且剪枝 ≥45%  |  4B 制造「展开更少但非最优」反例','4A Optimal + ≥45% pruned  |  4B Trigger faster-yet-suboptimal failure'),
-    t('当前：'+(astarOpt?'最优 ✓':'非最优 ✗')+' · 剪枝 '+savedPct+'%（提示：切「加权峡谷 + w=2.5」或「8 邻域错配 + h=L₁」）',
+    hitBreak?t('✓ 击穿可采纳性','✓ Broken'):hitPrune?t('✓ 最优剪枝达成','✓ Pruned'):t('第 4 关挑战','L4 Dual Goal'),
+    t('4A 最优且少查 ≥45%  |  4B 制造「更快却带错路」反例','4A Optimal + ≥45% pruned  |  4B Trigger faster-yet-suboptimal failure'),
+    t('当前：'+(astarOpt?'最优 ✓':'非最优 ✗')+' · 剪枝 '+savedPct+'%',
       'Now: '+(astarOpt?'Optimal ✓':'Suboptimal ✗')+' · Pruned '+savedPct+'%'),
-    t('一键试 8 邻域错配','Try 8-dir Mismatch'),
+    t('试斜穿错配','Try 8-dir Mismatch'),
     ()=>{lab.l4Grid=Engine.presets.l4Diag();lab.l4Preset='diag';lab.l4H='L1';lab.l4W=1;lab.l4Focus='astar';recomputeL4(true);render();}
   );
 }
@@ -1960,6 +2244,7 @@ function render() {
   $('distanceTab').setAttribute('aria-pressed',!search);
   $('searchTab').setAttribute('aria-pressed',search);
   for(let k=1;k<=4;k++) $('tier'+k).setAttribute('aria-pressed',lab.tier===k);
+  for(const [id,vk] of [['vNav','nav'],['vGame','game'],['vIso','iso3d'],['vGraph','graph']]) $(id).setAttribute('aria-pressed',lab.view===vk);
   $('l1Box').hidden=lab.tier!==1;
   $('l2Box').hidden=lab.tier!==2;
   $('l3Box').hidden=lab.tier!==3;
@@ -2031,8 +2316,9 @@ $('shade').onchange=()=>{
 };
 $('east').onchange=()=>{endTrials();state.east=$('east').checked;state.tick=0;compute();render();};
 
-// 四级阶梯切换
+// 四级阶梯切换与四视角切换
 for(let k=1;k<=4;k++) $('tier'+k).onclick=()=>switchTier(k);
+for(const [id,vk] of [['vNav','nav'],['vGame','game'],['vIso','iso3d'],['vGraph','graph']]) $(id).onclick=()=>{lab.view=vk;render();};
 
 // L1 扩展控件
 $('mLinf').onclick=()=>{lab.l1Metric=lab.l1Metric==='Linf'?(state.map==='line'?'L2':'L1'):'Linf';if(!lab.l1Custom)syncClassicGrid();render();};

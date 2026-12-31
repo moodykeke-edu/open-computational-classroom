@@ -685,11 +685,34 @@ test("maze-lab L1-L4 engine verifies metric flips, cut vertices, weighted Dijkst
     setInterval: () => 1, clearInterval() {}
   };
   vm.runInNewContext(labCode, app);
+  // L1 must NOT spoil answers before reveal, and ballToggle must render reference rings immediately
+  assert.doesNotMatch(idMap.mathProof.innerHTML || "", /B 近|一样近/);
+  assert.doesNotMatch(idMap.chDetail.textContent || "", /B 近|一样近/);
+  assert.equal(idMap.why.hidden, true);
+  idMap.ballToggle.checked = true;
+  idMap.ballToggle.onchange();
+  assert.ok(idMap.map.children[0].children.some(c => c["clip-path"] === "url(#occClassicClip)"));
+
+  // All 4 worldviews (nav / game / iso3d / graph) switch cleanly across tiers and adapt terrain vocabulary
   for (const k of [2, 3, 4, 1]) {
     idMap["tier" + k].onclick();
     assert.equal(idMap["l" + k + "Box"].hidden, false);
     assert.doesNotMatch(idMap.mathProof.innerHTML || "", /\bundefined\b/);
+    assert.ok((idMap.habitPill.textContent || "").length > 0);
   }
+  idMap.tier3.onclick();
+  for (const [btnId, expectedLabel, expectHiddenCells] of [
+    ["vNav", "畅通 1", false],
+    ["vGame", "草地 1", false],
+    ["vIso", "平谷 1", true],
+    ["vGraph", "权 1", false]
+  ]) {
+    idMap[btnId].onclick();
+    assert.equal(idMap.bFlatTxt.textContent, expectedLabel);
+    assert.equal(idMap.cells.hidden, expectHiddenCells);
+    assert.ok(idMap.map.children.length === 1);
+  }
+  idMap.vNav.onclick();
   idMap.tier4.onclick();
   idMap.l4Diag.onclick();
   idMap.hL1.onclick();
