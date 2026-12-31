@@ -215,6 +215,11 @@ p{margin:8px 0;font-size:13px;color:var(--sub);overflow-wrap:anywhere}
  html.occ-projector .knob,html.occ-projector .knob output,html.occ-projector table,
  html.occ-projector #timeline-range,html.occ-projector #parity-box{font-size:15.5px}
  html.occ-projector h2{font-size:17px}
+ html.occ-simple #backend-badge,html.occ-simple #backend,html.occ-simple #lens-pills,
+ html.occ-simple #lens,html.occ-simple #tool-probe,html.occ-simple #tool-paint,
+ html.occ-simple #undo,html.occ-simple #redo,html.occ-simple #step24,html.occ-simple #tabs,
+ html.occ-simple #boundary,html.occ-simple #agent-count,html.occ-simple #apply-space,
+ html.occ-simple #pane-lab section:nth-of-type(n+4){display:none!important}
 }
 @media print{
  body,#app{background:white!important;color:#152c37!important;height:auto!important;overflow:visible!important}
@@ -229,6 +234,7 @@ p{margin:8px 0;font-size:13px;color:var(--sub);overflow-wrap:anywhere}
   <select id="model"></select>
   <span id="backend-badge"></span>
   <span class="grow"></span>
+  <button id="simple-btn" type="button" aria-pressed="false"></button>
   <button id="stage-btn" type="button" aria-pressed="false"></button>
   <button id="theme-btn" type="button" aria-pressed="false"></button>
   <button id="focus-btn" type="button" aria-pressed="false"></button>

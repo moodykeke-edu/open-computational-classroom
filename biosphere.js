@@ -219,6 +219,7 @@ function restoreSetup(data){window.occSession.restore(data);}
       "agent-title":["个体追踪","Track an animal"],"agent-show":["找个体","Locate"],release:["在观察格放置 A、B 两只个体","Place in both at probe"],
       "locate-id":["定位","Find"],peak:["本案最高","Peak"],"peak-diff":["最大差异","Max gap"],
       "title-name":["生态演化","Living worlds"],"toolbar-save":["保存现场","Save"],"toolbar-load":["打开","Open"],lang:["English","简体中文"],help:["指南","Guide"],focus:["专注","Focus"],publish:["作品 ↗","Share ↗"],
+      "simple-btn":[simpleOn?"课堂精简":"完整研究",simpleOn?"Simple":"Full lab"],
       "stage-btn":[projectorOn?"退出大屏":"大屏字号",projectorOn?"Normal text":"Large text"],
       "theme-btn":[themePref==="light"?"亮屏投影":themePref==="dark"?"暗光机房":"外观:自动",themePref==="light"?"Bright":themePref==="dark"?"Dark":"Theme: Auto"],
       orbit:["旋转","Orbit"],pan:["平移","Pan"],paint:["画笔","Paint"],"panel-btn":["面板","Panel"],"exit-focus":["退出","Exit"],branch:["新分支","Fork"],swap:["交换分支","Swap"],reset:["最早一轮","First"],
@@ -939,6 +940,7 @@ function restoreSetup(data){window.occSession.restore(data);}
   const validTheme=v=>v==="auto"||v==="light"||v==="dark";
   let themePref=validTheme(query.get("theme"))?query.get("theme"):(validTheme(readPref("occ-theme"))?readPref("occ-theme"):"auto");
   let projectorOn=query.get("stage")==="large"?true:query.get("stage")==="normal"?false:readPref("occ-projector")==="on";
+  let simpleOn=!query.get("panel")&&query.get("research")!=="1"&&readPref("occ-simple-biosphere")!=="off";
   const colorQuery=typeof window.matchMedia==="function"?window.matchMedia("(prefers-color-scheme: dark)"):null;
   function applyDisplayPrefs(){
     const resolved=themePref==="light"||themePref==="dark"?themePref:(colorQuery?.matches?"dark":"light");
@@ -946,12 +948,15 @@ function restoreSetup(data){window.occSession.restore(data);}
     if(root.dataset)root.dataset.theme=resolved;
     root.setAttribute?.("data-theme",resolved);
     root.classList?.toggle("occ-projector",projectorOn);
+    root.classList?.toggle("occ-simple",simpleOn);
+    $("simple-btn").setAttribute("aria-pressed",String(!simpleOn));
     $("stage-btn").setAttribute("aria-pressed",String(projectorOn));
     $("theme-btn").setAttribute("aria-pressed",String(themePref!=="auto"));
   }
   colorQuery?.addEventListener?.("change",()=>{if(themePref==="auto"){applyDisplayPrefs();labels();}});
   function focus(){ $("app").toggleAttribute("data-focus");schedule(); }
   on("focus",focus);on("exit-focus",focus);
+  on("simple-btn",()=>{simpleOn=!simpleOn;writePref("occ-simple-biosphere",simpleOn?"on":"off");applyDisplayPrefs();labels();schedule();});
   on("stage-btn",()=>{projectorOn=!projectorOn;writePref("occ-projector",projectorOn?"on":"off");applyDisplayPrefs();labels();schedule();});
   on("theme-btn",()=>{themePref=themePref==="auto"?"light":themePref==="light"?"dark":"auto";writePref("occ-theme",themePref);applyDisplayPrefs();labels();});
   on("publish",()=>{pause();section("work");});

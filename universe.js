@@ -51,6 +51,7 @@
   const validTheme=v=>v==="auto"||v==="light"||v==="dark";
   let themePref=validTheme(query.get("theme"))?query.get("theme"):(validTheme(readPref("occ-theme"))?readPref("occ-theme"):"auto");
   let projectorOn=query.get("stage")==="large"?true:query.get("stage")==="normal"?false:readPref("occ-projector")==="on";
+  let simpleOn=!query.get("panel")&&query.get("research")!=="1"&&readPref("occ-simple-universe")!=="off";
   const colorQuery=typeof window.matchMedia==="function"?window.matchMedia("(prefers-color-scheme: dark)"):null;
   function isPaperTheme(){
     if(themePref==="light")return true;
@@ -65,6 +66,7 @@
     if(root.dataset)root.dataset.theme=paper?"light":"dark";
     root.setAttribute?.("data-theme",paper?"light":"dark");
     root.classList?.toggle("occ-projector",projectorOn);
+    root.classList?.toggle("occ-simple",simpleOn);
   }
   colorQuery?.addEventListener?.("change",()=>{if(themePref==="auto"){applyDisplayPrefs();applyLabels();render();}});
   let shA=S.create($("gl-a")),shB=S.create($("gl-b"));
@@ -478,6 +480,7 @@
     applyDisplayPrefs();
     $("app").dataset.focus=String(focusMode);
     press("focus-btn",focusMode);
+    press("simple-btn",!simpleOn);
     press("stage-btn",projectorOn);
     press("theme-btn",themePref!=="auto");
     for(const b of $("lens-pills").querySelectorAll("button"))b.setAttribute("aria-pressed",String(b.dataset.lens===view.lens));
@@ -535,6 +538,7 @@
     $("link-world").href="world-lab.html?mode=demo"+(en?"&lang=en":"");
     $("link-life").href="life-lab.html?mode=demo"+(en?"&lang=en":"");
     text("title-name",t("多维场与着色器","Universe & Shaders"));
+    text("simple-btn",simpleOn?t("课堂精简","Simple"):t("完整研究","Full lab"));
     text("stage-btn",projectorOn?t("退出大屏","Normal text"):t("大屏字号","Large text"));
     text("theme-btn",themePref==="light"?t("亮屏投影","Bright"):themePref==="dark"?t("暗光机房","Dark"):t("外观:自动","Theme: Auto"));
     text("focus-btn",focusMode?t("退出专注","Exit focus"):t("专注画布","Focus"));
@@ -764,6 +768,14 @@
     focusMode=!focusMode;
     text("focus-btn",focusMode?t("退出专注","Exit focus"):t("专注画布","Focus"));
     updateVisibility();render();
+  };
+  $("simple-btn").onclick=()=>{
+    simpleOn=!simpleOn;
+    writePref("occ-simple-universe",simpleOn?"on":"off");
+    applyDisplayPrefs();
+    text("simple-btn",simpleOn?t("课堂精简","Simple"):t("完整研究","Full lab"));
+    press("simple-btn",!simpleOn);
+    render();
   };
   $("stage-btn").onclick=()=>{
     projectorOn=!projectorOn;

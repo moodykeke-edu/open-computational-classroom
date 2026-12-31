@@ -166,8 +166,9 @@
   function mast(){
     const closed=phase==="pass"||!!locked||phase==="guard";
     const editing=closed||pane==="design";
-    $("mast").innerHTML=`<div class="line">${crest}<h1>${document.title}</h1></div>
-      <nav class="nav">${each(["fight","fog","code","lab","breed","museum","design"],k=>button("pane:"+k,n(k),"",k===pane,closed))}</nav>
+    const studioTabs=["code","lab","breed","museum","design"];
+    $("mast").innerHTML=`<div class="line"><a class="back-home" href="index.html${en?"?lang=en":""}">← OCC</a>${crest}<h1>${document.title}</h1></div>
+      <nav class="nav">${each(["fight","fog"],k=>button("pane:"+k,n(k),"",k===pane,closed))}<details class="studio-nav"${studioTabs.includes(pane)?" open":""}><summary>${t("进阶工坊","Studio")} ▾</summary><span class="studio-items">${each(studioTabs,k=>button("pane:"+k,n(k),"",k===pane,closed))}</span></details></nav>
       <div id="kit"><label for="seed">${t("海图","Map")}</label><input id="seed" type="number" inputmode="numeric" max="9999" min="0" aria-label="${t("海图编号","Map number")}" value="${st().seed}" ${editing||st().config.grid?"disabled":""}>
       ${button("reset",t("新局","New"),"",undefined,editing)}${button("language",t("English","中文"))}</div>`;
   }

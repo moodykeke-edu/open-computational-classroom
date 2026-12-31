@@ -128,6 +128,7 @@ const experimentLog = (() => {
   controls.id="occ-stage";
   const related=["ant","life","sierpinski","rules","world"];
   const canSwitch=related.includes(lab);
+  const canSimplify=["world","life","ant","rules"].includes(lab);
   controls.innerHTML=`<style>
     @media screen {
       header{flex-wrap:wrap;gap:8px}
@@ -497,6 +498,7 @@ const experimentLog = (() => {
     ${window.occSession?'<button type="button" id="occ-session" data-demo-only aria-haspopup="dialog"></button>':""}
   </div>
   <button type="button" id="occ-fold" data-demo-only></button>
+  ${canSimplify?'<button type="button" id="occ-simple" aria-pressed="true"></button>':""}
   <button type="button" id="occ-projector" aria-pressed="false"></button>
   <button type="button" id="occ-theme"></button>
   <a id="occ-read" target="_blank" rel="noopener" data-explain></a>
@@ -547,6 +549,7 @@ const experimentLog = (() => {
   const validTheme=v=>v==="auto"||v==="light"||v==="dark";
   let themePref=validTheme(urlPrefs.get("theme"))?urlPrefs.get("theme"):(validTheme(readPref("occ-theme"))?readPref("occ-theme"):"auto");
   let projectorOn=urlPrefs.get("stage")==="large"?true:urlPrefs.get("stage")==="normal"?false:readPref("occ-projector")==="on";
+  let simpleOn=canSimplify&&urlPrefs.get("research")!=="1"&&!urlPrefs.has("graph")&&readPref("occ-simple-"+lab)!=="off";
   const colorQuery=typeof window.matchMedia==="function"?window.matchMedia("(prefers-color-scheme: dark)"):null;
   function resolvedTheme(){
     if(themePref==="light"||themePref==="dark")return themePref;
@@ -557,6 +560,7 @@ const experimentLog = (() => {
     if(root.dataset)root.dataset.theme=theme;
     root.setAttribute?.("data-theme",theme);
     root.classList.toggle("occ-projector",projectorOn);
+    if(canSimplify)root.classList.toggle("occ-simple",simpleOn);
   }
   colorQuery?.addEventListener?.("change",()=>{if(themePref==="auto"){applyDisplayPrefs();labels();}});
   function focusView(active){
@@ -1008,6 +1012,12 @@ const experimentLog = (() => {
     label("more","more",t("文件与语言","Files & language"),"");
     label("fold","fold",t("参数","Parameters"));
     get("fold").setAttribute("aria-pressed",String(!root.classList.contains("occ-fold")));
+    if(canSimplify){
+      const sb=get("simple");
+      sb.textContent=simpleOn?t("课堂精简","Simple"):t("完整研究","Full lab");
+      sb.title=simpleOn?t("当前为课堂精简视图，点击展开全部研究控件","Classroom simple view — click for full lab controls"):t("当前为完整研究视图，点击切回课堂精简","Full lab view — click for classroom simple view");
+      sb.setAttribute("aria-pressed",String(!simpleOn));
+    }
     label("projector","stage",projectorOn?t("退出大屏字号","Exit large text"):t("投影大屏字号","Large screen text"),t("大屏","Large"));
     get("projector").setAttribute("aria-pressed",String(projectorOn));
     const themeText=themePref==="light"?t("亮屏","Light"):themePref==="dark"?t("暗光","Dark"):t("自动","Auto");
@@ -1069,6 +1079,13 @@ const experimentLog = (() => {
     labels();
     window.dispatchEvent(new Event("resize"));
   }
+  if(canSimplify)get("simple").onclick=()=>{
+    simpleOn=!simpleOn;
+    writePref("occ-simple-"+lab,simpleOn?"on":"off");
+    applyDisplayPrefs();
+    labels();
+    window.dispatchEvent(new Event("resize"));
+  };
   get("projector").onclick=()=>{
     projectorOn=!projectorOn;
     writePref("occ-projector",projectorOn?"on":"off");

@@ -409,18 +409,35 @@ test("biosphere presenter remote steps forward and back and toggles light theme 
   assert.equal(rootClasses.has("occ-projector"), true);
 });
 
-test("home entry elevates core lessons ahead of collapsed extended presets and guards print output", () => {
+test("home entry elevates Lesson 1 and core lessons ahead of collapsed extended presets and guards print output", () => {
   const indexHtml = read("index.html");
   const classroomJs = read("classroom.js");
   assert.match(indexHtml, /id="stage-toggle"/);
   assert.match(indexHtml, /id="theme-toggle"/);
   assert.match(indexHtml, /html\[data-theme="light"\] body:has\(\.demos\)/);
   assert.match(indexHtml, /@media print[\s\S]*background:white!important/);
-  assert.match(classroomJs, /class="classroom-guide noprint"/);
-  const coreIdx = classroomJs.indexOf("数学与计算 · 核心课");
+  assert.match(classroomJs, /primaryNav\s*=\s*\["labs",\s*"demo",\s*"teach",\s*"path"\]/);
+  assert.match(classroomJs, /class="nav-more"/);
+  assert.match(classroomJs, /开始第 1 课 · 迷宫/);
+  const coreIdx = classroomJs.indexOf("核心实验课 · 按序开讲");
   const drawerIdx = classroomJs.indexOf('<details class="more-entries">');
   assert.ok(coreIdx > 0 && drawerIdx > coreIdx, "core lessons must appear before collapsed secondary drawer");
   const siteHtml = read("site/index.html");
   assert.match(siteHtml, /0\.30\.0/);
   assert.match(siteHtml, /web-v1\.1\.0/);
+});
+
+test("all 8 game and challenge pages provide a direct return link to index.html and heavy labs default to simple classroom mode", () => {
+  for (const page of ["expedition.html", "territory.html", "channels.html", "shipyard.html", "cargo.html", "oracle.html", "tidal-duel.html"]) {
+    assert.match(read(page), /href="index\.html"/, page + " must link back to index.html");
+  }
+  assert.match(read("harbor-ui.js"), /href="index\.html/, "harbor must link back to index.html");
+  assert.match(read("harbor-ui.js"), /class="studio-nav"/, "harbor folds studio tabs by default");
+  for (const heavy of ["world-lab.html", "life-lab.html", "ant-lab.html", "rules-lab.html", "universe.html", "biosphere.html"]) {
+    assert.match(read(heavy), /html\.occ-simple/, heavy + " must define Classroom Simple Mode rules");
+  }
+  const worldEnv = openRecordsEnv({ lab: "world", search: "?mode=demo" });
+  assert.equal(worldEnv.rootClasses.has("occ-simple"), true);
+  worldEnv.get("occ-simple").click();
+  assert.equal(worldEnv.rootClasses.has("occ-simple"), false);
 });

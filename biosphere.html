@@ -254,6 +254,12 @@ body{margin:0;background:#0a151f;color:#e0edf0;font:14px/1.5 system-ui,"Microsof
  html.occ-projector #app .probegrid button b{font-size:18px}
  html.occ-projector #app .muted,html.occ-projector #app small,html.occ-projector #app p,
  html.occ-projector #app label,html.occ-projector #app h2{font-size:16px}
+ html.occ-simple #research,html.occ-simple #toolbar-load,html.occ-simple #toolbar-save,
+ html.occ-simple #publish,html.occ-simple #origin,html.occ-simple #orbit,html.occ-simple #pan,
+ html.occ-simple #paint,html.occ-simple #undo,html.occ-simple #redo,html.occ-simple #branch,
+ html.occ-simple #swap,html.occ-simple #jump,html.occ-simple #rate,html.occ-simple #tabs,
+ html.occ-simple #kymo-head,html.occ-simple #kymo,html.occ-simple #fork,html.occ-simple #back,
+ html.occ-simple #locate,html.occ-simple #drivers,html.occ-simple #assign,html.occ-simple #brush{display:none!important}
 }
 @media print{
  @page{size:A4;margin:15mm}
@@ -275,7 +281,7 @@ body{margin:0;background:#0a151f;color:#e0edf0;font:14px/1.5 system-ui,"Microsof
 <header>
 <a id="home" href="index.html#demo">OCC</a><span class="divider"></span><strong id="title-name"></strong>
 <select id="cases"></select><span class="grow" id="origin"></span>
-<button id="research"></button><button id="toolbar-load"></button><button id="toolbar-save"></button><button id="help"></button><button id="stage-btn" type="button" aria-pressed="false"></button><button id="theme-btn" type="button" aria-pressed="false"></button><button id="lang"></button><button id="focus"></button><button id="publish" class="primary"></button>
+<button id="research"></button><button id="toolbar-load"></button><button id="toolbar-save"></button><button id="help"></button><button id="simple-btn" type="button" aria-pressed="false"></button><button id="stage-btn" type="button" aria-pressed="false"></button><button id="theme-btn" type="button" aria-pressed="false"></button><button id="lang"></button><button id="focus"></button><button id="publish" class="primary"></button>
 </header>
 <main>
 <div id="left">
