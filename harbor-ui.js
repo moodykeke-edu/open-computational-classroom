@@ -675,7 +675,7 @@
         stop();
         if(e.key==="PageDown"){
           if(watch.tick<watch.record.frames.length-1)seek(watch.tick+1);
-          else action("advance");
+          else if(watch.history!==game.history||!st().done)action("advance");
         }else seek(watch.tick-1);
         return;
       }
@@ -686,7 +686,7 @@
         const maxTick=last(fog.history).frames.length-1;
         if(e.key==="PageDown"){
           if(fog.tick<maxTick){fog.tick++;render();}
-          else fogAction("next");
+          else if(!fog.state.done)fogAction("next");
         }else if(fog.tick>0){fog.tick--;render();}
         return;
       }

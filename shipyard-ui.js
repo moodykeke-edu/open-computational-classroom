@@ -31,6 +31,7 @@
   const active=()=>teams[pair[side]];
   function controls(){
     document.documentElement.lang=en?"en":"zh-CN";
+    $("home").href=en?"index.html?lang=en":"index.html";
     document.title=t("算法工坊","Fleet Workshop");
     put("print",t("打印实验单","Print sheet"));
     const words={title:document.title,load:t("载入","Load"),newMap:t("下一张","Next"),lang:t("English","中文"),

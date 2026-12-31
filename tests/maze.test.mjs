@@ -41,6 +41,165 @@ test('the four classroom cases give B, a tie, A, then B', () => {
   }
 });
 
+test('mission refinement keeps the same terrain, lower-left coordinates and centered endpoints', () => {
+  const E=m.Engine;
+  const terrain=Array.from({length:81},(_,id)=>[1,0,3,5][id%4]);
+  const plan={start:[0,0],end:[8,8],terrain};
+  for(const size of [9,27,45]) {
+    const g=E.missionGrid(plan,size),scale=size/9,offset=(scale-1)/2;
+    assert.equal(g.diag,false);
+    assert.equal(g.P,offset*(size+1));
+    assert.equal(g.B,size*size-1-g.P);
+    for(let y=0;y<size;y++) for(let x=0;x<size;x++) {
+      assert.equal(g.costs[y*size+x],terrain[Math.floor(y/scale)*9+Math.floor(x/scale)]);
+    }
+    g.costs[0]=5;
+    assert.equal(terrain[0],1);
+  }
+});
+
+test('city traffic rewards a longer but cheaper route at every mission scale', () => {
+  const E=m.Engine;
+  const city=E.presets.l3Toll();
+  const plan={start:[1,4],end:[7,4],terrain:city.costs};
+  for(const [size,optimal] of [[9,10],[27,28],[45,46]]) {
+    const {grid,rows}=E.compareMission(plan,size);
+    assert.deepEqual(Array.from(rows,r=>r.algo),['bfs','dfs','dijkstra','astar']);
+    for(const r of rows) {
+      assert.equal(r.found,true);
+      assert.equal(r.path[0],grid.P);
+      assert.equal(r.path.at(-1),grid.B);
+      assert.equal(r.steps,r.path.length-1);
+      assert.ok(r.expanded>=r.path.length&&r.expanded<=size*size);
+      assert.equal('frames' in r,false);
+      let sum=0;
+      for(let k=1;k<r.path.length;k++) {
+        const prev=r.path[k-1],node=r.path[k];
+        assert.equal(E.d2sq(size,prev,node),1);
+        assert.ok(grid.costs[node]>0);
+        sum+=grid.costs[node];
+      }
+      assert.equal(r.cost,sum);
+    }
+    const [bfs,,dijkstra,astar]=rows;
+    assert.deepEqual([bfs.steps,bfs.cost],[6*(size/9),22*(size/9)]);
+    assert.deepEqual([dijkstra.cost,astar.cost],[optimal,optimal]);
+    assert.ok(astar.expanded<dijkstra.expanded);
+    assert.ok(bfs.steps<astar.steps&&bfs.cost>astar.cost);
+  }
+});
+
+test('mission barriers cannot be crossed diagonally and malformed sketches are rejected', () => {
+  const E=m.Engine;
+  const plan={start:[0,0],end:[1,1],terrain:Array(81).fill(1)};
+  plan.terrain[1]=plan.terrain[9]=0;
+  for(const size of [9,27,45]) {
+    for(const r of E.compareMission(plan,size).rows) {
+      assert.equal(r.found,false);
+      assert.equal(r.path.length,0);
+      assert.equal(r.expanded,(size/9)**2);
+      assert.equal(r.cost,Infinity);
+      assert.equal(r.steps,Infinity);
+    }
+  }
+  for(const size of [0,18,46,'9']) assert.throws(()=>E.missionGrid(plan,size),/Invalid mission/);
+  for(const patch of [
+    {start:[1,1]},{start:[1,0]},{end:[0,1]},{end:[0,9]},{end:[0,-1]},{start:[1.5,0]},
+    {start:[0]},{terrain:Array(80).fill(1)},{terrain:Array(81)},{terrain:Array(81).fill(3)},
+    {terrain:plan.terrain.with(80,2)},{terrain:plan.terrain.with(0,5)}
+  ]) assert.throws(()=>E.missionGrid({...plan,...patch},9),/Invalid mission/);
+});
+
+const mouseConfig={mass:100,force:0.4,grip:6,speed:2,turn:0.3};
+
+test('the mouse gains time on a longer route until turns or acceleration become fast enough',()=>{
+  const E=m.Engine,plan=E.mousePlan();
+  const {shortest,fastest,outer,accel}=E.mouseRace(plan,mouseConfig);
+  assert.equal(accel,4);
+  assert.deepEqual([shortest.steps,shortest.turns,fastest.steps,fastest.turns],[10,4,20,2]);
+  assert.deepEqual(fastest,outer);
+  assert.ok(Math.abs(shortest.seconds-4.097056274847714)<1e-10);
+  assert.ok(Math.abs(outer.seconds-3.9)<1e-10);
+  assert.deepEqual([outer.straight,outer.turning],[3.3,0.6]);
+  assert.ok(outer.straight>shortest.straight&&outer.seconds<shortest.seconds);
+  for(const patch of [{turn:0.1},{mass:50,force:0.8,grip:16}]) {
+    const race=E.mouseRace(plan,{...mouseConfig,...patch});
+    assert.deepEqual(race.fastest.path,shortest.path);
+    assert.deepEqual(race.outer.path,outer.path);
+    assert.ok(race.shortest.seconds<race.outer.seconds);
+  }
+  const gripLimited=E.mouseRace(plan,{...mouseConfig,force:0.8});
+  assert.equal(gripLimited.accel,6);
+  assert.deepEqual(E.mouseRace(plan,{...mouseConfig,force:1}),gripLimited);
+});
+
+test('student paths use the same stopped turns, triangular acceleration and speed cap as the race',()=>{
+  const E=m.Engine,plan=E.mousePlan();
+  const path=[0,1,2,11,20,29,38,47,56,65,74];
+  const r=E.mouseTiming(path,mouseConfig);
+  assert.deepEqual([r.steps,r.turns,r.turning],[10,1,0.3]);
+  assert.deepEqual({...r.segments[0]},{from:0,to:2,distance:0.36,peak:1.2,seconds:0.6});
+  assert.deepEqual({...r.segments[1]},{from:2,to:74,distance:1.44,peak:2,seconds:1.22});
+  assert.equal(E.mouseTiming([0,1,0],mouseConfig).turns,2);
+  assert.equal(E.mouseTiming([0],mouseConfig).seconds,0);
+  const race=E.mouseRace(plan,mouseConfig);
+  for(const row of E.compareMission(plan,9).rows) {
+    const result=E.mouseTiming(row.path,mouseConfig);
+    assert.ok(result.seconds>=race.fastest.seconds);
+    if(row.algo==='bfs') assert.deepEqual(result,race.shortest);
+  }
+  for(const bad of [[],[0,0],[0,10],[8,9],[0,2],[80,81],[0,1.5]]) {
+    assert.throws(()=>E.mouseTiming(bad,mouseConfig),/Invalid mouse path/);
+  }
+  for(const patch of [{mass:0},{mass:201},{force:0},{grip:17},{speed:0.3},{turn:-1},{turn:NaN}]) {
+    assert.throws(()=>E.mouseRace(plan,{...mouseConfig,...patch}),/Invalid mouse configuration/);
+  }
+});
+
+test('the mouse treats all passable terrain alike and respects closures without changing the sketch',()=>{
+  const E=m.Engine,plan=E.mousePlan();
+  const original=E.mouseRace(plan,mouseConfig);
+  plan.terrain[11]=3;
+  plan.terrain[76]=5;
+  const snapshot=JSON.stringify(plan);
+  assert.deepEqual(E.mouseRace(plan,mouseConfig),original);
+  assert.equal(JSON.stringify(plan),snapshot);
+  plan.terrain[76]=0;
+  const detourClosed=E.mouseRace(plan,mouseConfig);
+  assert.equal(detourClosed.outer,null);
+  assert.deepEqual(detourClosed.fastest.path,original.shortest.path);
+  plan.terrain[11]=0;
+  const blocked=E.mouseRace(plan,mouseConfig);
+  assert.deepEqual([blocked.shortest,blocked.fastest,blocked.outer],[null,null,null]);
+});
+
+test('time-optimal mouse search agrees with all simple paths on every 3×3 wall layout',()=>{
+  const E=m.Engine;
+  for(let mask=0;mask<128;mask++) {
+    const terrain=Array(81).fill(0);
+    terrain[0]=terrain[20]=1;
+    [1,2,9,10,11,18,19].forEach((id,i)=>{terrain[id]=(mask>>i)&1;});
+    const plan={start:[0,0],end:[2,2],terrain};
+    const grid=E.missionGrid(plan,9);
+    let optimum=Infinity;
+    function visit(path) {
+      const cell=path.at(-1);
+      if(cell===grid.B) {
+        optimum=Math.min(optimum,E.mouseTiming(path,mouseConfig).seconds);
+        return;
+      }
+      for(const next of E.nbrs(grid,cell)) if(!path.includes(next)) visit([...path,next]);
+    }
+    visit([grid.P]);
+    const {fastest}=E.mouseRace(plan,mouseConfig);
+    if(!Number.isFinite(optimum)) assert.equal(fastest,null);
+    else {
+      assert.ok(fastest.path.every(id=>terrain[id]===1));
+      assert.ok(Math.abs(fastest.seconds-optimum)<1e-10);
+    }
+  }
+});
+
 test('closing the only gap terminates both searches, with DFS backtracking', () => {
   const walls = new Set([...m.maps.left, 15]);
   const measured = m.measure(walls);
@@ -181,6 +340,344 @@ function openMaze(hash='') {
   runInNewContext(lab,app);
   return {app,ids,maps,guesses,advance:()=>timer(),paused:()=>timer===null};
 }
+
+const fullMazeRecord=app=>JSON.parse(JSON.stringify(app.mazeRecord(true)));
+
+function openMission() {
+  const {app,ids}=openMaze();
+  ids.missionTab.onclick();
+  const buttons=node=>node.children.flatMap(c=>c.onclick?[c]:buttons(c));
+  const press=(label,host=ids.missionTools)=>{
+    const button=buttons(host).find(b=>b.textContent===label);
+    assert.ok(button&&!button.disabled,label);
+    button.onclick();
+  };
+  const scene=label=>press(label,ids.missionTabs);
+  const step=n=>ids.missionSteps.children[n-1].onclick();
+  const cell=id=>ids.missionCells.children.find(b=>b.dataset.point===String(id)).onclick();
+  const row=label=>{
+    const rows=ids.missionTools.children.filter(c=>c.className==='map-table').flatMap(t=>t.children.slice(1));
+    const tr=rows.find(({children:[c]})=>(c.children[0]?.textContent??c.textContent)===label);
+    assert.ok(tr,label);
+    return tr.children.slice(1).map(c=>c.textContent);
+  };
+  const result=()=>ids.missionResult.textContent;
+  return {app,ids,press,scene,step,cell,row,result};
+}
+
+test('map mission pairs each illustrated scene with its own route comparison',()=>{
+  const {app,ids,scene,step,row}=openMission();
+  for(const [label,key,landmarks,direct,detour] of [
+    ['城市送件','city',['湖滨公园'],['6','22'],['10','10']],
+    ['塔防补给','tower',['北桥','南桥','敌方炮台'],['8','28'],['14','14']],
+    ['房屋通行','house',['薄地毯','厚地毯'],['6','18'],['14','14']],
+    ['故宫外绕','palace',['神武门','午门','西华门','东华门'],['14','26'],['18','18']]
+  ]) {
+    scene(label);
+    const record=fullMazeRecord(app);
+    assert.deepEqual([record.mission,record.step],[key,1]);
+    const labels=ids.missionDrawing.children[0].children.map(c=>c.textContent);
+    for(const name of ['P','B',...landmarks]) assert.ok(labels.includes(name),name);
+    step(4);
+    assert.deepEqual(row('BFS').slice(0,2),direct);
+    assert.deepEqual(row('Dijkstra').slice(0,2),detour);
+  }
+});
+
+test('map mission takes the city prediction through a manual walk, budget, scale and goal changes',()=>{
+  const {app,ids,press,cell,row,result}=openMission();
+  press('走近路');
+  ids.missionNext.onclick();
+  assert.equal(ids.missionCells.children.length,81);
+  assert.equal(ids.missionCells.children[0].dataset.point,'72');
+  ids.missionNext.onclick();
+  cell(47);
+  assert.deepEqual(fullMazeRecord(app).route,[]);
+  [38,39,40,41,42,43].forEach(cell);
+  assert.match(result(),/6 步 · 22 分钟 · 已到达/);
+  ids.missionNext.onclick();
+  assert.match(result(),/BFS 超出预算/);
+  press('Dijkstra');
+  assert.match(result(),/Dijkstra 可以到达/);
+  ids.missionNext.onclick();
+  for(const [size,steps,cost] of [['27×27','28','9.33'],['45×45','46','9.2'],['9×9','10','10']]) {
+    press(size);
+    assert.equal(fullMazeRecord(app).pick,null);
+    assert.deepEqual(row('Dijkstra').slice(0,2),[steps,cost]);
+    assert.equal(row(size)[1],cost);
+    assert.equal(row(size)[0],steps);
+    press('A*');
+    assert.match(result(),/选择成立.*代价最低/);
+    assert.equal(row(size)[2],row('A*')[2]);
+  }
+  press('步数最少');
+  assert.equal(fullMazeRecord(app).pick,null);
+  press('A*');
+  assert.match(result(),/还不是最小/);
+  press('DFS');
+  assert.match(result(),/选择成立.*步数最少/);
+  assert.match(ids.paperState.textContent,/原猜想.*走近路/);
+});
+
+test('map mission restores evidence, strips it from setups and rejects invalid imports atomically',async()=>{
+  const {app,ids,press,step,cell}=openMission();
+  press('绕远路');
+  step(3);
+  [38,39,40,41,42,43].forEach(cell);
+  step(5);
+  press('27×27');
+  press('步数最少');
+  press('DFS');
+  ids.missionNote.value='我选步数最少的路线。';
+  ids.missionNote.oninput();
+  const record=fullMazeRecord(app);
+  assert.deepEqual([record.step,record.size,record.goal,record.guess,record.pick,record.note],
+    [5,27,'steps','detour','dfs',ids.missionNote.value]);
+  let file;
+  app.Blob=Blob;
+  app.experimentLog={download:blob=>{file=blob;}};
+  ids.save.onclick();
+  const restored=openMaze();
+  restored.ids.file.files=[file];
+  await restored.ids.file.onchange();
+  assert.deepEqual(fullMazeRecord(restored.app),record);
+  assert.equal(restored.ids.missionNote.value,record.note);
+  assert.match(restored.ids.paperState.textContent,/6 步 · 22 分钟 · 已到达/);
+  restored.app.restoreSetup(app.readSetup());
+  assert.deepEqual(fullMazeRecord(restored.app),{...record,step:2,route:[],guess:null,pick:null,note:''});
+  const active=openMission();
+  active.scene('塔防补给');
+  active.step(4);
+  const before=fullMazeRecord(active.app),shown=active.result();
+  const plan=structuredClone(record.plan);
+  plan.terrain[39]=0;
+  for(const patch of [{plan},{route:[47]},{route:[...record.route,42]},{mission:'__proto__'},
+    {algo:'constructor'},{pick:'__proto__'},{size:10},{goal:'speed'},{note:'x'.repeat(481)}]) {
+    assert.throws(()=>active.app.loadMazeRecord({...record,...patch},true),/Invalid/);
+    assert.deepEqual(fullMazeRecord(active.app),before);
+    assert.equal(active.result(),shown);
+  }
+});
+
+test('the optional final race preserves the original map, hides times until revealed and reverses on turn time alone',()=>{
+  const {app,ids,step,press,result,row}=openMission();
+  step(5);
+  press('A*');
+  const baseline=fullMazeRecord(app);
+  ids.missionNext.onclick();
+  assert.equal(ids.missionSteps.hidden,true);
+  assert.equal(fullMazeRecord(app).track,'own');
+  assert.match(ids.missionLegend.textContent,/A\*/);
+  assert.match(ids.missionLegend.textContent,/模拟计时.*起终点和转角停稳.*0\.30 秒/);
+  press('经典赛道');
+  assert.deepEqual(row('近路'),['10','4','—','—']);
+  press('看用时');
+  assert.match(result(),/外圈快了 0\.197/);
+  assert.deepEqual(row('外圈'),['20','2','3.300','3.900']);
+  press('0.10 秒 / 弯');
+  assert.match(ids.paperState.textContent,/每弯 0\.10 秒/);
+  assert.doesNotMatch(result(),/快了/);
+  press('看用时');
+  assert.match(result(),/近路快了 0\.203/);
+  const record=fullMazeRecord(app);
+  const restored=openMission();
+  restored.app.loadMazeRecord(record,true);
+  assert.equal(restored.result(),result());
+  assert.equal(restored.ids.missionLegend.textContent,ids.missionLegend.textContent);
+  assert.throws(()=>app.loadMazeRecord({...record,turn:-1},true),/Invalid/);
+  assert.deepEqual(fullMazeRecord(app),record);
+  ids.missionBack.onclick();
+  assert.equal(ids.missionSteps.hidden,false);
+  assert.deepEqual(fullMazeRecord(app),{...baseline,track:'classic',turn:.1});
+});
+
+test('map mission sketch edits invalidate old walks and comparisons, including unreachable routes',()=>{
+  const {app,press,step,cell,row,result}=openMission();
+  press('走近路');
+  step(3);
+  cell(38);
+  step(5);
+  press('A*');
+  assert.equal(row('BFS')[1],'22');
+  step(2);
+  press('普通 1');
+  cell(39);
+  const edited=fullMazeRecord(app);
+  assert.deepEqual([edited.route,edited.pick,edited.guess],[[],null,'short']);
+  step(4);
+  assert.equal(row('BFS')[1],'18');
+  step(2);
+  press('禁行');
+  [36,38,28,46].forEach(cell);
+  for(const n of [4,5]) {
+    step(n);
+    assert.match(result(),/终点不可达/);
+    for(const algo of ['BFS','DFS','Dijkstra','A*']) assert.deepEqual(row(algo).slice(0,2),['—','—']);
+  }
+  step(2);
+  press('撤回一笔');
+  step(4);
+  assert.notEqual(row('A*')[1],'—');
+});
+
+test('saving a diagonal 9×9 triple restores the actual map and still opens legacy classroom files',async()=>{
+  const {app,ids,guesses}=openMaze();
+  ids.st5.onclick();
+  guesses[0].onclick();
+  ids.reveal.onclick();
+  ids.pTriple.onclick();
+  ids.mLinf.onclick();
+  ids.vGraph.onclick();
+  let file;
+  app.Blob=Blob;
+  app.experimentLog={download:blob=>{file=blob;}};
+  ids.save.onclick();
+  const record=JSON.parse(await file.text());
+  assert.equal(record.version,'occ-maze-2');
+  assert.deepEqual([record.grid.size,record.grid.P,record.grid.A,record.grid.B],[9,56,61,33]);
+  assert.equal(record.options.l1Metric,'Linf');
+  assert.deepEqual([record.base.guess,record.base.revealed],['A',true]);
+  const setup=app.readSetup();
+  assert.deepEqual([setup.base.guess,setup.base.revealed,setup.tick],[null,false,0]);
+  const restored=openMaze();
+  restored.ids.file.files=[file];
+  await restored.ids.file.onchange();
+  assert.deepEqual(fullMazeRecord(restored.app),record);
+  assert.deepEqual([restored.ids.va.textContent,restored.ids.vb.textContent],['5 步','4 步']);
+  assert.equal(restored.ids.vGraph['aria-pressed'],'true');
+  const legacy={...m.entry('#trial-right'),tick:3};
+  restored.app.loadMazeRecord(legacy,true);
+  assert.equal(restored.ids.comparison.hidden,false);
+  assert.equal(restored.ids.tick.value,3);
+  assert.equal(restored.ids.east.checked,true);
+  assert.equal(restored.app.readSetup().tick,0);
+});
+
+test('edited maps, search choices and replay positions survive full records while setup resets playback',()=>{
+  for(const tier of [2,3,4]) {
+    const {app,ids}=openMaze();
+    ids['tier'+tier].onclick();
+    ids.st5.onclick();
+    if(tier===2) {
+      ids.s9.onclick();
+      ids.d8.onclick();
+      ids.ovCut.checked=false;
+      ids.ovCut.onchange();
+    } else if(tier===3) {
+      ids.l3Blank.onclick();
+      ids.bHill.onclick();
+    } else {
+      ids.l4Diag.onclick();
+      ids.hL2.onclick();
+      ids.w15.onclick();
+      ids.l4Body.children[1].onclick();
+    }
+    ids.cells.children.find(b=>b.dataset.cell===2).click();
+    if(tier>=3) {
+      const slider=ids['l'+tier+'Tick'];
+      slider.value=4;
+      slider.oninput();
+    }
+    const record=fullMazeRecord(app);
+    assert.equal(record.grid.costs[2],tier===3?5:0);
+    assert.equal(record.tick,tier===2?0:4);
+    if(tier===2) assert.deepEqual([record.grid.diag,record.options.l2Cut],[true,false]);
+    if(tier===3) assert.equal(record.options.l3Brush,5);
+    if(tier===4) assert.deepEqual([record.options.l4H,record.options.l4W,record.options.l4Focus],['L2',1.5,'dfs']);
+    const restored=openMaze();
+    restored.app.loadMazeRecord(record,true);
+    assert.deepEqual(fullMazeRecord(restored.app),record);
+    assert.equal(restored.ids.verdict.textContent,ids.verdict.textContent);
+    if(tier>=3) assert.equal(restored.ids['l'+tier+'Tick'].value,4);
+    restored.app.restoreSetup(record);
+    assert.deepEqual(fullMazeRecord(restored.app),{...record,tick:0});
+    assert.equal(app.readSetup().tick,0);
+  }
+});
+
+test('trial walks replay from moves in either language without leaking a seven-step result into traffic',()=>{
+  const {app,ids}=openMaze();
+  const panel=key=>ids.stBody.children.find(node=>node.className===key);
+  const walk=path=>path.forEach(id=>ids.cells.children.find(b=>b.dataset.cell===id).click());
+  ids.tier2.onclick();
+  panel('st-guess').children[1].onclick();
+  ids.st4.onclick();
+  walk([20,15,10,5,0]);
+  assert.match(panel('trial-msg').textContent,/A.*5 步已经最短/);
+  panel('row').children.find(node=>node.textContent==='重走一次').onclick();
+  walk([20,15,10,11,12,13,14]);
+  assert.match(panel('trial-msg').textContent,/B.*7 步/);
+  ids.lang.onclick();
+  assert.match(panel('trial-msg').textContent,/Reached B in 7 steps/);
+  assert.match(panel('trial-log').children[1].innerHTML,/A.*5 steps/);
+  const record=fullMazeRecord(app);
+  assert.equal(record.guess,'7');
+  assert.deepEqual(record.moves,[20,15,10,5,0,'reset',20,15,10,11,12,13,14]);
+  assert.equal(app.readSetup().moves.length,0);
+  assert.equal(app.readSetup().guess,null);
+  ids.st5.onclick();
+  ids.tier3.onclick();
+  ids.st4.onclick();
+  assert.equal(panel('trial-log'),undefined);
+  assert.equal(fullMazeRecord(app).moves.length,0);
+  ids.lang.onclick();
+  app.loadMazeRecord({...record,log:[{who:'B',cost:0}],cost:0},true);
+  assert.match(panel('trial-msg').textContent,/B.*7 步/);
+  assert.equal(panel('trial-log').children.length,2);
+  assert.match(panel('trial-log').children[0].innerHTML,/B.*7 步 ✓/);
+  assert.match(panel('trial-log').children[1].innerHTML,/A.*5 步 ✓/);
+  app.restoreSetup(record);
+  assert.equal(panel('trial-log'),undefined);
+  assert.equal(fullMazeRecord(app).guess,null);
+});
+
+test('invalid extended records are rejected without replacing the open map or stopping playback',()=>{
+  const {app,ids,paused,advance}=openMaze();
+  ids.tier3.onclick();
+  ids.st5.onclick();
+  ids.l3Start.onclick();
+  ids.l3Play.onclick();
+  advance();
+  const before=fullMazeRecord(app);
+  const other=openMaze();
+  other.ids.tier4.onclick();
+  other.ids.st5.onclick();
+  const candidate=fullMazeRecord(other.app);
+  const diagonal=structuredClone(before);
+  diagonal.grid.diag=true;
+  assert.throws(()=>app.loadMazeRecord(diagonal,true));
+  assert.deepEqual(fullMazeRecord(app),before);
+  for(const change of [
+    r=>{r.grid.P=r.grid.costs.length;},r=>{r.grid.B=r.grid.P;},
+    r=>{r.grid.costs[0]=2;},r=>{r.grid.costs[r.grid.B]=0;},
+    r=>{r.moves=['unknown'];},r=>{r.tick=100000;},
+    r=>{r.options.l4W=-1;},r=>{r.options.l4Focus='unknown';}
+  ]) {
+    const invalid=structuredClone(candidate);
+    change(invalid);
+    assert.throws(()=>app.loadMazeRecord(invalid,true));
+    assert.deepEqual(fullMazeRecord(app),before);
+    assert.equal(paused(),false);
+  }
+  advance();
+  assert.equal(ids.l3Tick.value,before.tick+1);
+});
+
+test('the lesson two edit button opens the current ring for immediate editing and replay',()=>{
+  const {app,ids}=openMaze('#trial-right');
+  ids.edit.onclick();
+  assert.equal(ids.distance.hidden,false);
+  assert.equal(ids.stagePanel.hidden,true);
+  assert.equal(ids.cells.hidden,false);
+  assert.equal(ids.st5['aria-pressed'],'true');
+  ids.cells.children.find(b=>b.dataset.cell===6).click();
+  assert.deepEqual([...app.readSetup().walls],[...m.maps.ring].filter(id=>id!==6));
+  ids.sameMap.onclick();
+  assert.equal(ids.comparison.hidden,false);
+  assert.equal(ids.tick.value,0);
+  assert.equal(ids.east.checked,true);
+  assert.ok(!app.readSetup().walls.includes(6));
+});
 
 test('presentation measures immediately and leaves classroom predictions, shading and print state intact',()=>{
   const {app,ids,maps,guesses}=openMaze();

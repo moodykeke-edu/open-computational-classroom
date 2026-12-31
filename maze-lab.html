@@ -245,6 +245,7 @@ footer{font-size:13px}
  html.occ-demo #distance .arena,html.occ-demo #comparison .arena{flex:1;min-height:0;margin:0;padding:8px 14px 10px;gap:12px}
  html.occ-demo #distance .arena{grid-template-columns:minmax(0,1fr) clamp(400px,38vw,590px)}
  html.occ-demo .arena figure{display:grid;grid-template-rows:auto minmax(0,1fr) auto;align-self:stretch;min-height:0}
+ html.occ-demo #distance .arena figure{grid-template-rows:auto auto minmax(0,1fr) auto}
  html.occ-demo .surface{container-type:size;display:grid;place-items:center;margin:8px}
  html.occ-demo .surface .board,html.occ-demo #comparison .board{width:min(100cqw,100cqh);max-width:none;margin:0}
  html.occ-demo .panel{display:flex;flex-direction:column;gap:clamp(8px,1.2vh,16px);min-height:0;overflow:auto}
@@ -338,6 +339,54 @@ footer{font-size:13px}
  .paper h3{margin-top:14px}
  #comparison figcaption{display:flex}
 }
+#missionLab{padding-top:10px}
+#missionLab h1{margin:2px 0}
+.mission-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(16px,3vw,42px);margin-top:14px;align-items:start}
+.mission-layout figure{width:100%;max-width:clamp(390px,62vh,570px);justify-self:center}
+#missionBoard{position:relative;aspect-ratio:1;background:#f0eee3;isolation:isolate}
+#missionBoard>*{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;user-select:none}
+#missionPhoto{pointer-events:none}
+#missionCells{display:grid;grid-template-columns:repeat(9,1fr);grid-template-rows:repeat(9,1fr);touch-action:none}
+#missionCells button{background:transparent!important;border:0;border-radius:0;min-height:0;min-width:0;padding:0}
+#missionCells button:is(:hover,:focus-visible){box-shadow:inset 0 0 0 3px #056869,inset 0 0 0 5px #fff}
+#missionLab figcaption{font-size:13px;line-height:1.55;border:0;border-top:1px solid var(--edge)}
+.mission-sheet{display:grid;gap:13px;align-content:start;padding:8px 0;min-width:0}
+.mission-sheet h2{font-size:clamp(21px,1.85vw,27px);line-height:1.36;text-wrap:balance}
+#missionBrief{line-height:1.65;color:var(--soft)}
+#missionTools{display:grid;gap:12px;min-width:0}
+#missionLab button{line-height:1.32;white-space:normal}
+#missionTools .row button[aria-pressed=true],#missionTools table button[aria-pressed=true]{background:var(--teal);color:var(--surface);border-color:var(--teal)}
+#missionTools [data-cost]::before{content:"";width:.8em;height:.8em;background:var(--swatch);display:inline-block;margin-right:6px;border:1px solid #526469;vertical-align:middle}
+#missionTools table button{padding:3px 7px;min-height:29px;font-size:inherit}
+#missionTools table :is(td,th){padding:5px 7px;text-align:right;font-variant-numeric:tabular-nums}
+#missionTools table :first-child{text-align:left}
+#missionResult{padding:11px 14px;border-left:4px solid var(--teal);background:var(--surface-alt);line-height:1.6;font-size:15px;white-space:pre-line}
+#missionResult:empty{display:none}
+#missionReflection{display:grid;gap:5px;font-weight:650}
+#missionNote{width:100%;font:inherit;font-weight:400;color:var(--ink);background:var(--surface);border:1px solid var(--edge);border-radius:5px;padding:8px;resize:vertical}
+html.occ-demo #missionLab{display:block;padding:10px 3vw 24px;overflow:auto}
+html.occ-demo #missionLab .mission-layout figure{display:block;max-width:clamp(335px,55vh,650px);align-self:start}
+html.occ-projector #missionLab :is(button,p,table,figcaption,#missionResult){font-size:clamp(15px,1.3vw,22px)}
+html.occ-mission #occ-dock :is(#occ-run,#occ-once,#occ-reset,#occ-speed,.occ-stat){display:none!important}
+html.occ-mission main>details,html.occ-mission .paper>p:not(#paperState){display:none!important}
+#paperState{white-space:pre-line;overflow-wrap:anywhere}
+@media(max-width:800px){
+  .mission-layout{grid-template-columns:minmax(0,1fr);gap:8px}
+  #missionLab .spread{gap:10px}
+  #missionLab .tier-bar{flex:1 1 100%}
+  #missionLab .tier-bar button{flex:1 1 19%}
+  #missionLab .stage-bar button{padding:4px 1px;font-size:12px;overflow-wrap:anywhere}
+  #missionTools table :is(td,th){padding:4px;font-size:12px}
+  #missionLab h2{font-size:20px}
+  #missionBrief{font-size:15px}
+  .mission-sheet{gap:10px}
+  .mission-layout figure{max-width:410px}
+}
+@media print{
+  #missionLab .mission-layout{grid-template-columns:46% 51%;gap:3%;break-inside:avoid}
+  #missionLab #missionTools button{display:inline!important;border:0;padding:0}
+  #missionCells,#missionReflection,#missionPhoto{display:none!important}
+}
 </style>
 <main>
 <header><a href="index.html" id="home" data-en="← OCC / Classroom">← OCC　/　开放计算思维课堂</a>
@@ -345,6 +394,7 @@ footer{font-size:13px}
 </header>
 <div class="bar-wrap">
   <nav><button id="distanceTab" data-en="01　Which station?">01　哪一站更近</button><button id="searchTab" data-en="02　Which path?">02　走通就是最短吗</button>
+    <button id="missionTab" data-en="Map mission">地图任务</button>
     <output id="wallStream" data-demo-only></output></nav>
   <div class="tier-bar" id="tierBar" role="group" aria-label="四关问题阶梯">
     <button id="tier1" data-en="1 How to move">1 怎么走</button>
@@ -354,6 +404,37 @@ footer{font-size:13px}
   </div>
 </div>
 
+<section id="missionLab" hidden>
+  <div class="spread">
+    <h1 id="missionTitle"></h1>
+    <div class="tier-bar no-print" id="missionTabs"></div>
+  </div>
+  <div class="stage-bar no-print" id="missionSteps"></div>
+  <div class="mission-layout">
+    <figure>
+      <div id="missionBoard">
+        <img id="missionPhoto" hidden alt="">
+        <div id="missionDrawing"></div>
+        <div id="missionCells" hidden></div>
+      </div>
+      <figcaption id="missionLegend"></figcaption>
+    </figure>
+    <div class="mission-sheet">
+      <h2 id="missionQuestion"></h2>
+      <p id="missionBrief"></p>
+      <div id="missionTools"></div>
+      <div id="missionResult" role="status"></div>
+      <label id="missionReflection" hidden><span data-en="My decision and evidence">我的选择与证据</span>
+        <textarea id="missionNote" rows="2" maxlength="480"></textarea>
+      </label>
+      <div class="stage-foot no-print">
+        <button id="missionBack" data-en="Back">上一步</button>
+        <button id="missionNext" class="primary"></button>
+      </div>
+    </div>
+  </div>
+  <input id="missionImage" type="file" hidden accept="image/png,image/jpeg,image/webp">
+</section>
 <section id="distance">
   <h1 id="tierHeading" data-explain><span data-en="Same stations. ">地点没动，</span><em data-en="Same winner?">谁更近？</em></h1>
   <div class="q-banner" data-explain><span class="habit-pill" id="habitPill">抽象 · 类比</span><span id="tierSub" data-en="Standing at P, drone flies straight while walking follows streets—which station A or B is closer?">站在 P 叫车派单：无人机直飞说 B 近，步行街区却说一样远——究竟该派哪一站？</span></div>
@@ -627,11 +708,11 @@ footer{font-size:13px}
     </div>
     <div class="ref-card">
       <h3 data-en="3 · Generalize &amp; Refute (Weighted Dijkstra)">3 · 推广与反例（加权与 Dijkstra）</h3>
-      <p data-en="Generalizing equal steps to traffic/terrain weights (1/3/5) breaks BFS. Dijkstra pops minimum cost g(u) from a priority queue and relaxes g(v) ← min(g(v), g(u)+w(v)); non-negative weights guarantee global optimality.">将「每步等长」推广为路况/地形权重 <code>1/3/5</code>，只数路口的 BFS 必然翻车。Dijkstra 按累计耗时 <code>g(u)</code> 最小出队并松弛邻边，非负权保证首次出队即全局最优。</p>
+      <p data-en="BFS minimizes the number of edges. With travel costs of 1, 3 or 5, the fewest steps may take longer. Dijkstra expands the lowest cumulative cost first. With nonnegative costs, that cost is final when the point is settled.">BFS 找到的路步数最少。每段路分别耗时 1、3 或 5 分钟时，步数少的路可能更慢。Dijkstra 每次先处理累计耗时最少的路口。只要各段耗时非负，该路口的最短耗时就可以确定。</p>
     </div>
     <div class="ref-card">
       <h3 data-en="4 · Analogize &amp; Question (A* Admissibility)">4 · 类比与提问（A* 可采纳性）</h3>
-      <p data-en="f(n) = g(n) + w·h(n) unifies Dijkstra (h=0) and guided search. Admissibility (w=1, h ≤ h*) keeps optimality while pruning 60%–80%; breaking it via w&gt;1 or L₁ on 8-neighbor grids runs faster yet loses optimality."><code>f(n)=g(n)+w·h(n)</code> 统一了盲搜与定向启发。满足可采纳性（<code>w=1, h≤h*</code>）既快又准；<code>w&gt;1</code> 或 8 邻域误用 <code>L₁</code> 会更快却算错。进一步提问：若存在负权边或动态路况呢？</p>
+      <p data-en="A* ranks points by f = g + w·h. On these grids, a consistent estimate with w = 1 preserves the minimum cost. How many points it saves depends on the map. An overestimate can miss the cheapest route. Compare costs and counts on the canyon map.">A* 按 <code>f = g + w·h</code> 选择路口。在这些地图上，用一致的估计并取 <code>w=1</code> 能保留最小代价。能少查多少格取决于地图。高估剩余耗时可能错过最优路线。请在峡谷图上分别比较查询格数和耗时。</p>
     </div>
   </div>
 </details>
@@ -1010,6 +1091,136 @@ const Maze = (() => {
       g.costs[g.P]=1;g.costs[g.A]=1;g.costs[g.B]=1;
       return g;
     }
+    function missionGrid(plan,size) {
+      if(![9,27,45].includes(size)||!isRecord(plan)) throw Error('Invalid mission grid');
+      const {start,end,terrain}=plan;
+      const validCoord=k=>Number.isInteger(k)&&k>=0&&k<9;
+      const validPoint=p=>Array.isArray(p)&&p.length===2&&validCoord(p[0])&&validCoord(p[1]);
+      if(!validPoint(start)||!validPoint(end)||!Array.isArray(terrain)||terrain.length!==81) throw Error('Invalid mission plan');
+      for(const cost of terrain) if(![0,1,3,5].includes(cost)) throw Error('Invalid mission terrain');
+      const from=idx(9,...start),to=idx(9,...end);
+      if(from===to||terrain[from]!==1||terrain[to]!==1) throw Error('Invalid mission endpoints');
+      const scale=size/9;
+      const center=point=>point.map(c=>c*scale+(scale-1)/2);
+      const p=center(start);
+      const grid=makeGrid(size,p,p,center(end));
+      for(let y=0;y<size;y++) {
+        for(let x=0;x<size;x++) {
+          grid.costs[idx(size,x,y)]=terrain[idx(9,Math.floor(x/scale),Math.floor(y/scale))];
+        }
+      }
+      return grid;
+    }
+    function compareMission(plan,size) {
+      const grid=missionGrid(plan,size);
+      const rows=['bfs','dfs','dijkstra','astar'].map(algo=>{
+        const {found,steps,cost,expanded,path}=search(grid,{algo,h:'L1',w:1});
+        return {algo,found,steps,cost,expanded,path};
+      });
+      return {grid,rows};
+    }
+    function mousePlan() {
+      const terrain=new Array(81).fill(0);
+      for(let x=0;x<9;x++) {
+        terrain[idx(9,x,8)]=1;
+        if(x!==3) terrain[idx(9,x,2)]=1;
+        if(x>=2&&x<=4) terrain[idx(9,x,1)]=1;
+      }
+      for(let y=3;y<8;y++) terrain[idx(9,0,y)]=terrain[idx(9,8,y)]=1;
+      return {start:[0,2],end:[8,2],terrain};
+    }
+    function mouseKinematics(config) {
+      const {mass,force,grip,speed,turn}=config??{};
+      const within=(value,lo,hi)=>Number.isFinite(value)&&value>=lo&&value<=hi;
+      if(!within(mass,40,200)||!within(force,0.1,1)||!within(grip,1,16)
+        ||!within(speed,0.4,4)||!within(turn,0,0.6)) throw Error('Invalid mouse configuration');
+      const accel=Math.min(force*1000/mass,grip);
+      const runs=Array.from({length:8},(_,i)=>{
+        const distance=(i+1)*0.18;
+        const peak=Math.min(speed,Math.sqrt(accel*distance));
+        return {distance,peak,seconds:distance/peak+peak/accel};
+      });
+      function timing(path) {
+        if(!Array.isArray(path)||!path.length) throw Error('Invalid mouse path');
+        for(let i=0;i<path.length;i++) {
+          const p=path[i];
+          if(!Number.isInteger(p)||p<0||p>=81||(i&&d2sq(9,path[i-1],p)!==1)) throw Error('Invalid mouse path');
+        }
+        const segments=[];
+        let straight=0,turns=0;
+        for(let i=0;i<path.length-1;) {
+          const delta=path[i+1]-path[i];
+          if(i>0) turns+=path[i+1]===path[i-1]?2:1;
+          let j=i+1;
+          while(j+1<path.length&&path[j+1]-path[j]===delta) j++;
+          const run=runs[j-i-1];
+          segments.push({from:path[i],to:path[j],...run});
+          straight+=run.seconds;
+          i=j;
+        }
+        const turning=turns*turn;
+        return {path:path.slice(),steps:path.length-1,turns,seconds:straight+turning,straight,turning,segments};
+      }
+      return {accel,runs,timing};
+    }
+    function mouseTiming(path,config) {
+      return mouseKinematics(config).timing(path);
+    }
+    function mouseRace(plan,config) {
+      const grid=missionGrid(plan,9);
+      const {accel,runs,timing}=mouseKinematics(config);
+      const {turn}=config;
+      const bfs=search(grid,{algo:'bfs'});
+      if(!bfs.found) return {accel,shortest:null,fastest:null,outer:null};
+      function expand(corners) {
+        const path=[corners[0]];
+        for(let k=1;k<corners.length;k++) {
+          const from=corners[k-1],to=corners[k];
+          const delta=Math.sign(to-from)*(gx(9,from)===gx(9,to)?9:1);
+          for(let i=from+delta;i!==to+delta;i+=delta) path.push(i);
+        }
+        return path;
+      }
+      // 每个状态表示在一个路口刹停，方向取上一段的朝向。起点不计转向。
+      const launch=-1,open=new Set([launch]),parent=new Map(),elapsed=new Map([[launch,0]]);
+      let fastest=null;
+      while(open.size) {
+        let key,best=Infinity;
+        for(const k of open) {
+          if(elapsed.get(k)<best){key=k;best=elapsed.get(k);}
+        }
+        open.delete(key);
+        const u=key===launch?grid.P:Math.floor(key/4);
+        if(u===grid.B) {
+          const corners=rebuild(parent,key).map(k=>k===launch?grid.P:Math.floor(k/4));
+          fastest=timing(expand(corners));
+          break;
+        }
+        for(const [dir,[dx,dy]] of DIRS4.entries()) {
+          // 同向可以合并为一段，原路折返只会增加耗时。
+          if(key!==launch&&key%2===dir%2) continue;
+          let x=gx(9,u),y=gy(9,u);
+          for(const run of runs) {
+            x+=dx;y+=dy;
+            if(x<0||x>=9||y<0||y>=9) break;
+            const v=idx(9,x,y);
+            if(!grid.costs[v]) break;
+            const next=v*4+dir;
+            const candidate=best+run.seconds+(key===launch?0:turn);
+            if(candidate>=(elapsed.get(next)??Infinity)) continue;
+            elapsed.set(next,candidate);
+            parent.set(next,key);
+            open.add(next);
+          }
+        }
+      }
+      let outer=null;
+      if(grid.P===idx(9,0,2)&&grid.B===idx(9,8,2)) {
+        const path=expand([grid.P,idx(9,0,8),idx(9,8,8),grid.B]);
+        if(path.every(i=>grid.costs[i]!==0)) outer=timing(path);
+      }
+      return {accel,shortest:timing(bfs.path),fastest,outer};
+    }
     /** 全部 L1-L4 预设地图 */
     const presets={
       l1Flip:()=>makeGrid(5,[0,4],[3,4],[2,2]),
@@ -1067,7 +1278,7 @@ const Maze = (() => {
         return makeGrid(13,[1,6],[1,1],[11,6],{diag:true,walls:w,mud:m});
       }
     };
-    return {idx,gx,gy,gcoord,d2sq,heuristic,nbrs,search,costMap,cutVertices,threeRulers,makeGrid,presets};
+    return {idx,gx,gy,gcoord,d2sq,heuristic,nbrs,search,costMap,cutVertices,threeRulers,makeGrid,missionGrid,compareMission,mousePlan,mouseTiming,mouseRace,presets};
   })();
 
   return {P,A,B,ids,labels,maps,entry,x,y,coord,squared,winner,neighbors,measure,compare,restore,wallTrial,Engine};
@@ -1083,6 +1294,7 @@ const {P,A,B,ids,labels,maps,x,y,coord,Engine}=Maze;
 
 /* === 1. 状态：保留 occ-maze-1 经典状态 + 扩展 L1-L4 实验态 === */
 let state=Maze.entry(location.hash,query.get('lesson'));
+let mission=null;
 let walls,results,race;
 let presenting=Boolean(document.documentElement.classList?.contains('occ-demo')),demoShade=false;
 let timer=null,stepTimer=null;
@@ -1091,16 +1303,16 @@ let origin=null,round=0n,openCount=0n,flip=null;
 const validViews=['nav','game','iso3d','graph'];
 const initStep=Number(query.get('step'));
 const lab={
-  tier:Math.min(4,Math.max(1,Number(query.get('tier'))||1)),
-  stage:initStep>=1&&initStep<=5?initStep:(query.has('view')?5:1),
+  tier:[1,2,3,4].includes(Number(query.get('tier')))?Number(query.get('tier')):1,
+  stage:Number.isInteger(initStep)&&initStep>=1&&initStep<=5?initStep:(query.has('view')?5:1),
   view:validViews.includes(query.get('view'))?query.get('view'):'nav',
   l1Metric:'L2', l1Ball:false, l1Tool:'wall', l1Grid:null, l1Custom:false,
   l2Grid:Engine.presets.l2Left(), l2Preset:'left', l2Sub:'2A',
   l2Wave:true, l2Cut:true, l2Parity:false, l2Vor:false,
   l3Grid:Engine.presets.l3Toll(), l3Preset:'toll', l3Brush:3, l3ShowBfs:true, l3Vor:false, l3Tick:0, l3Frames:[], l3UserEdited:false,
-  l4Grid:Engine.presets.l4U(), l4Preset:'u', l4H:'L1', l4W:1, l4Focus:'astar', l4Tick:0, l4Race:null, l4Bench:null,
-  trial:{path:[],cost:0,bumps:0,msg:'',kind:'info',showStraight:false,l4Mode:'none',log:[],guesses:{1:null,2:null,3:null,4:null}},
-  painting:false
+  l4Grid:Engine.presets.l4Canyon(), l4Preset:'canyon', l4H:'L1', l4W:1, l4Focus:'astar', l4Tick:0, l4Race:null, l4Bench:null,
+  trial:null,
+  painting:null
 };
 
 function tierBaseGrid(tier) {
@@ -1109,20 +1321,16 @@ function tierBaseGrid(tier) {
   if(tier===3) return Engine.presets.l3Toll();
   return Engine.presets.l4Canyon();
 }
-function resetTrial(clearLog=false) {
-  const g=tierBaseGrid(lab.tier);
-  lab.trial.path=[g.P];
-  lab.trial.cost=0;
-  lab.trial.bumps=0;
-  lab.trial.showStraight=false;
-  lab.trial.l4Mode='none';
-  lab.trial.kind='info';
-  lab.trial.msg=lab.tier===4
-    ?t('点下方三种策略依次试跑，对比「查了多少路口」与「路线耗时」。','Try the three strategies below and compare intersections searched vs trip cost.')
-    :t('从 P 出发，点击带青圈的相邻路口一步步走到目标站（可点上一格撤回）。','Start from P and click highlighted adjacent intersections step by step.');
-  if(clearLog) lab.trial.log=[];
+function newTrial(tier) {
+  return {
+    path:[tierBaseGrid(tier).P],cost:0,bumps:0,kind:'info',showStraight:false,
+    l4Mode:'none',log:[],moves:[],guess:null,
+    msg:tier===4
+      ?['依次尝试三种策略，比较查过的路口数和路线耗时。','Try the three strategies and compare intersections searched and trip time.']
+      :['从 P 出发，点击带青圈的相邻路口。点上一格可以撤回。','Start at P and select an adjacent teal ring. Select the previous point to undo.']
+  };
 }
-resetTrial(true);
+lab.trial=newTrial(lab.tier);
 
 const viewVocab={
   nav:{tag:['🗺 城市导航','🗺 City Nav'],flat:['畅通 1','Clear 1'],mud:['缓行 3','Slow 3'],hill:['拥堵 5','Jam 5'],wall:['封路 ∞','Closed'],brushLbl:['路况画笔（点击或拖动绘制）','Traffic brush (click or drag)'],unit:['分','min']},
@@ -1153,9 +1361,11 @@ function endTrials() {
 window.occStream={
   label:['逐图换墙','Vary walls'],delay:800,
   step(){
+    if(mission) return;
     if(!origin) origin=Maze.restore(state);
     const trial=Maze.wallTrial(origin.walls,++round);
     flip=trial.flip;
+    if(lab.tier!==1) lab.trial=newTrial(1);
     lab.tier=1;lab.l1Custom=false;lab.l1Metric='L1';
     state={...origin,map:origin.map==='line'?'grid':origin.map,walls:trial.walls,
       tick:0,guess:null,revealed:!presenting,shade:false};
@@ -1171,13 +1381,83 @@ window.occStream={
   }
 };
 function readSetup() {
-  return {...state,walls:state.walls.slice(),guess:null,revealed:false,shade:false,tick:0};
+  return mazeRecord(false);
 }
 function restoreSetup(value) {
-  state=Maze.restore(value);
-  lab.tier=1;lab.stage=5;lab.l1Custom=false;
-  lab.l1Metric=state.map==='line'?'L2':'L1';
-  changed();
+  loadMazeRecord(value,false);
+}
+
+const tierOptions=[
+  {},
+  {l1Metric:['L1','L2','Linf'],l1Custom:null,l1Ball:null},
+  {l2Preset:['','left','double','snake','fort'],l2Sub:['2A','2B'],l2Cut:null,l2Wave:null,l2Parity:null,l2Vor:null},
+  {l3Preset:['toll','mud','dual','blank'],l3UserEdited:null,l3ShowBfs:null,l3Vor:null,l3Brush:[0,1,3,5]},
+  {l4Preset:['u','maze','canyon','diag'],l4H:['0','L1','L2','Linf'],l4W:[1,1.5,2.5],l4Focus:['bfs','dfs','dijkstra','astar']}
+];
+function mazeRecord(full) {
+  if(mission) return missionRecord(full);
+  const base={...state,walls:state.walls.slice()};
+  if(!full) Object.assign(base,{guess:null,revealed:false,shade:false,tick:0});
+  const {tier,stage,view,trial}=lab;
+  if(state.lesson==='search'||(tier===1&&!lab.l1Custom&&lab.l1Metric!=='Linf'&&view==='nav'&&!lab.l1Ball
+    &&(!full||stage===5&&!trial.moves.length))) return base;
+  const options=Object.fromEntries(Object.keys(tierOptions[tier]).map(k=>[k,lab[k]]));
+  const g=lab['l'+tier+'Grid'];
+  return {version:'occ-maze-2',base,tier,stage:presenting?5:stage,view,options,
+    grid:{...g,diag:tier===1?lab.l1Metric==='Linf':g.diag,costs:g.costs.slice()},guess:full?trial.guess:null,moves:full?trial.moves.slice():[],
+    tick:full&&tier>=3?lab['l'+tier+'Tick']:0};
+}
+function requireMaze(ok) {
+  if(!ok) throw Error('Invalid maze record');
+}
+function checkedGrid(tier,g) {
+  const {size,P,A,B,diag,costs}=g;
+  requireMaze([[],[5,9],[5,9,13],[9],[13]][tier].includes(size)&&typeof diag==='boolean'
+    &&Array.isArray(costs)&&costs.length===size*size&&costs.every(c=>(tier<=2?[0,1]:[0,1,3,5]).includes(c))
+    &&new Set([P,A,B]).size===3&&[P,A,B].every(i=>Number.isInteger(i)&&i>=0&&i<costs.length)
+    &&costs[P]===1&&costs[B]===1&&(tier===4||costs[A]===1));
+  return {size,P,A,B,diag,costs:costs.slice()};
+}
+function loadMazeRecord(value,full) {
+  if(value?.version==='occ-maze-2'&&value.mission) return restoreMission(value,full);
+  const extended=value?.version==='occ-maze-2';
+  const base=Maze.restore(extended?value.base:value);
+  const next={tier:1,stage:5,view:'nav',l1Tool:'wall',l1Custom:false,l1Ball:false,l1Metric:base.map==='line'?'L2':'L1',trial:newTrial(1)};
+  if(extended) {
+    const {tier,stage,view,grid,options,moves,guess,tick}=value;
+    requireMaze(base.lesson==='distance'&&[1,2,3,4].includes(tier)&&[1,2,3,4,5].includes(stage)
+      &&validViews.includes(view)&&Number.isSafeInteger(tick)&&tick>=0
+      &&[[],[null],[null,'6','7'],[null,'direct','detour'],[null,'flood','safe','risk']][tier].includes(guess)
+      &&Array.isArray(moves)&&moves.length<=8192&&(tier!==4||moves.length<=3));
+    const g=checkedGrid(tier,grid);
+    requireMaze(tier!==3||!g.diag);
+    for(const [key,choices] of Object.entries(tierOptions[tier])) {
+      requireMaze(choices?choices.includes(options[key]):typeof options[key]==='boolean');
+      next[key]=options[key];
+    }
+    if(tier===1) requireMaze(g.diag===(next.l1Metric==='Linf'));
+    if(tier===1&&!next.l1Custom) {
+      requireMaze(g.size===5&&g.P===P&&g.A===A&&g.B===B&&g.costs.every((c,i)=>!c===base.walls.includes(i)));
+    }
+    const trial=newTrial(tier);
+    trial.guess=guess;
+    for(const move of moves) applyTrialMove(tier,trial,move);
+    Object.assign(next,{tier,stage,view,trial:full?trial:newTrial(tier),['l'+tier+'Grid']:g});
+    if(tier<3) requireMaze(tick===0);
+    else {
+      if(tier===3) next.l3Frames=Engine.search(g,{algo:'dijkstra',record:true}).frames;
+      else next.l4Bench=searchBench(g,next.l4H,next.l4W);
+      const frames=tier===3?next.l3Frames:next.l4Bench[next.l4Focus].frames;
+      requireMaze(tick<frames.length);
+      next['l'+tier+'Tick']=full?tick:0;
+    }
+  }
+  if(!full) Object.assign(base,{guess:null,revealed:false,shade:false,tick:0});
+  endTrials();
+  mission=null;
+  state=base;
+  Object.assign(lab,next);
+  compute();render();
 }
 function compute() {
   pause();
@@ -1332,7 +1612,7 @@ function renderIsoBoard(grid,opts) {
   const svg=svgNode('svg',{viewBox:'0 0 340 340','aria-hidden':'true'});
   const addText=(cx,cy,str,fill='#4c5f68',size=10,weight=700,halo=false)=>svg.append(svgNode('text',{
     x:cx,y:cy,'text-anchor':'middle','dominant-baseline':'central','font-size':size,'font-weight':weight,
-    'font-family':'system-ui, sans-serif',fill,...(halo?{stroke:'#fffdf7','stroke-width':2.8,'paint-order':'stroke'}:{})},str));
+    'font-family':'system-ui, sans-serif','pointer-events':'none',fill,...(halo?{stroke:'#fffdf7','stroke-width':2.8,'paint-order':'stroke'}:{})},str));
 
   // 背景淡雅等高氛围底
   svg.append(svgNode('rect',{x:6,y:6,width:328,height:328,rx:10,fill:'#f5f3ea'}));
@@ -1377,9 +1657,7 @@ function renderIsoBoard(grid,opts) {
       } else if(c>1&&!isStation(grid,i,showStations)) {
         gTile.append(svgNode('text',{x:ix,y:ty,'text-anchor':'middle','dominant-baseline':'central','font-size':n>9?7.5:10,'font-weight':800,'font-family':'system-ui,sans-serif',fill:c===5?'#631f10':'#664809'},String(c)));
       }
-      gTile.addEventListener('click',()=>onCellAction(i,false));
-      gTile.addEventListener('pointerdown',()=>{if(lab.tier>=2){lab.painting=true;onCellAction(i,true);}});
-      gTile.addEventListener('pointerenter',()=>{if(lab.painting&&lab.tier>=2) onCellAction(i,true);});
+      bindCell(gTile,i);
       svg.append(gTile);
     }
   }
@@ -1651,6 +1929,276 @@ function renderEngineBoard(grid,opts) {
 }
 
 /* === 5B. 真实场景实景图 / 简化草图 / 套上方格 渐进抽象渲染器（步骤 ①–③） === */
+function missionPlan(key) {
+  if(key==='city') {
+    const {size,P,B,costs}=Engine.presets.l3Toll();
+    const point=i=>[Engine.gx(size,i),Engine.gy(size,i)];
+    return {start:point(P),end:point(B),terrain:costs};
+  }
+  if(key==='tower') {
+    const terrain=Array.from({length:81},(_,i)=>{
+      const x=Engine.gx(9,i),y=Engine.gy(9,i);
+      if(x===4&&y!==3&&y!==7)return 0;
+      const range=Math.hypot(x-4,y-2);
+      return range<1.6?5:range<2.4?3:1;
+    });
+    return {start:[1,2],end:[7,4],terrain};
+  }
+  if(key==='palace') {
+    const terrain=Array.from({length:81},(_,i)=>{
+      const x=Engine.gx(9,i),y=Engine.gy(9,i);
+      if(x>0&&x<8&&y>0&&y<8)return 0;
+      return y===0&&x>=3&&x<=5?5:1;
+    });
+    return {start:[0,3],end:[8,3],terrain};
+  }
+  if(key==='house') {
+    const rooms=[
+      '000001000','001111110','133301111','133301111',
+      '001000100','055501100','055501100','011111111','000100000'
+    ];
+    return {start:[2,1],end:[2,7],terrain:Array.from(rooms.reverse().join(''),Number)};
+  }
+  return {start:[1,1],end:[7,7],terrain:Array(81).fill(1)};
+}
+
+function drawMissionScene(svg,key) {
+  const rect=(x,y,width,height,fill,rx=0,stroke='none')=>
+    svg.append(svgNode('rect',{x,y,width,height,fill,rx,stroke}));
+  const dot=(cx,cy,r,fill,stroke='none',dash='none')=>
+    svg.append(svgNode('circle',{cx,cy,r,fill,stroke,'stroke-width':1.6,'stroke-dasharray':dash}));
+  const shape=(d,fill,stroke='none',width=1,dash='none')=>
+    svg.append(svgNode('path',{d,fill,stroke,'stroke-width':width,'stroke-linejoin':'round','stroke-linecap':'round','stroke-dasharray':dash}));
+  const line=(d,color,w,dash)=>shape(d,'none',color,w,dash);
+  const name=(x,y,zh,en,fill='#314f4e')=>svg.append(svgNode('text',{
+    x,y,fill,'font-size':13,'font-weight':700,'font-family':'system-ui, sans-serif','text-anchor':'middle',
+    stroke:'#fffcf0','stroke-width':3,'paint-order':'stroke'
+  },t(zh,en)));
+  function tree(x,y,r=9) {
+    dot(x+3,y+4,r,'#30453933');
+    dot(x,y,r,'#558666');
+    dot(x-r*.15,y-r*.16,r*.84,'#7fa765');
+    dot(x-r*.34,y-r*.36,r*.43,'#a4c879');
+  }
+  if(key==='city') {
+    rect(0,0,450,450,'#e9e6da');
+    shape('M89 0H344Q323 25 341 71L356 102H98Q112 61 89 0','#b5d4a3');
+    line('M100 24Q153 19 174 60T246 70Q296 45 338 61','#fff2cc',7);
+    shape('M200 33C176 5 275 1 293 30S262 48 247 66Q219 88 215 62Z','#7cbac0','#deefdc',3);
+    line('M256 22h16m-8 7h14m-56 22h10','#d4f1eb',2);
+    const roofs=['#bf896e','#90a4ac','#bbaa92','#82999b'];
+    function block(x,y,w,h,kind) {
+      rect(x+4,y+6,w,h,'#41536033',3);
+      rect(x,y+3,w,h,'#787f81',3);
+      rect(x,y,w,h,roofs[kind],2,'#fffbeb');
+      if(kind%2===0) {
+        shape(`M${x} ${y}h${w}l-7 ${h/2}h${14-w}Z`,'#fff5d744');
+        line(`M${x+7} ${y+h/2}h${w-14}`,'#fff4e1',1.3);
+      }else{
+        rect(x+5,y+5,w-10,h-10,'#cee0e0',1);
+        for(let i=8;i<w-12;i+=11)rect(x+i,y+8,7,h-16,'#728e9b',1);
+      }
+    }
+    [[9,12,38,42,0],[10,65,46,34,1],[374,7,62,28,3],[389,47,47,49,2],
+     [9,148,44,43,2],[97,151,40,42,1],[316,148,37,45,0],[399,153,40,38,3],
+     [14,250,38,64,3],[98,260,41,36,0],[313,250,39,44,1],[399,256,40,62,2],
+     [95,347,58,49,2],[175,354,41,30,3],[254,350,48,37,0],[316,351,38,47,3],
+     [30,420,59,22,1],[124,416,50,25,0],[248,404,60,35,1],[354,414,66,25,2]
+    ].forEach(args=>block(...args));
+    for(const x of [190,240])for(const y of [191,241])block(x,y,20,18,1);
+    for(const [x,y] of [[110,72],[125,46],[161,20],[186,88],[271,79],[304,21],[322,84],[298,91],
+      [24,332],[42,359],[22,380],[401,349],[417,369],[364,413],[155,300],[303,303],[24,201]])tree(x,y);
+    const roads='M-5 125H455M-5 225H455M75 -5V355Q75 389 42 401L-5 418M355 -5Q352 59 375 97V336Q375 395 455 406M75 325H375M175 125V325M275 125V325M225 125V325M175 175H275M175 275H275';
+    line(roads,'#c3c2b7',22);line(roads,'#fffef7',19);
+    line('M100 225H350M205 325H245','#edb54c',18);
+    line('M154 225H296M175 159V291M225 159V291M275 159V291M175 175H275M175 275H275','#dc6a50',18);
+    line(roads,'#6c706e66',1,'5 6');
+    for(const x of [56,90,356,390])line(`M${x} 117v16m4 -16v16`,'#929d99',2,'2 2');
+    for(const [x,y] of [[116,86],[143,87],[312,62],[63,108],[127,245],[388,315],[341,311],[48,378]])tree(x,y,6);
+    const car=(x,y,color)=>{
+      rect(x-7,y-4,15,8,'#46332266',2);
+      rect(x-7,y-5,14,8,color,2,'#764233');
+      rect(x-4,y-4,8,6,'#335065',1);
+      rect(x-2,y-4,4,6,color);
+    };
+    for(const y of [175,225,275]) {
+      for(const x of [174,192,211,230,249,268])car(x,y-3,x%2?'#fff3c9':'#a83129');
+      for(const x of [183,222,259])car(x,y+6,'#f6cf73');
+    }
+    for(const [x,y] of [[122,225],[321,225],[224,325],[147,128],[344,122]])car(x,y,'#fffaed');
+    for(const x of [93,357]){
+      rect(x-4,133,9,20,'#344b52',3);
+      dot(x+.5,139,2.5,'#e58467');dot(x+.5,147,2.5,'#79edbb');
+    }
+    name(220,97,'湖滨公园','Lakeside Park');
+    name(225,129,'北环路','North Loop');
+    name(225,310,'南街','South St');
+  } else if(key==='tower') {
+    rect(0,0,450,450,'#c4d29c');
+    shape('M0 0H140Q108 64 55 65T0 146ZM450 450H275Q350 426 342 372T450 296Z','#a2bd83');
+    line('M-9 157Q26 123 64 146T154 114M320 370Q346 325 400 335T458 313','#dae3ad',3);
+    const route='M75 325Q57 282 108 276L182 275H280Q327 284 375 225M75 325Q27 201 74 110Q87 74 134 75H287Q377 68 375 225';
+    line(route,'#aa956a',22);line(route,'#e8cf95',19);line(route,'#f9e3ad',3,'6 7');
+    const river='M224 -10C208 67 241 129 224 196S223 276 224 336Q231 411 219 460';
+    line(river,'#8c9f77',60);line(river,'#ead3a4',54);line(river,'#4c96a4',49);line(river,'#6bbbc1',39);
+    line('M216 10q-4 17 1 29m13 65q4 21 0 46m-9 49q-6 15 -5 31m18 128q1 18 -5 33m-11 18l-5 24','#bde3d5',2);
+    for(const y of [75,275]) {
+      rect(188,y-15,75,36,'#1b475655',3);
+      rect(185,y-17,80,34,'#875836',3);
+      for(let x=187;x<264;x+=8)rect(x,y-14,7,28,x%3?'#d6a869':'#edc991',1);
+      for(const x of [187,262])for(const dy of [-15,15])dot(x,y+dy,4,'#754a31','#f5d298');
+    }
+    for(const [x,y,r] of [[13,23,17],[41,29,14],[18,52,18],[59,12,9],[119,38,12],[173,110,11],
+      [393,96,18],[422,105,17],[431,76,16],[369,74,10],[293,119,10],[282,136,13],[95,171,10],
+      [35,228,12],[15,207,15],[126,239,10],[303,413,14],[355,313,12],[427,407,16],[404,431,17],
+      [379,413,12],[416,385,11],[17,421,15],[36,408,11],[101,390,10],[115,423,12]])tree(x,y,r);
+    for(const x of [26,77]) {
+      shape(`M${x} 367l20 -27l22 27Z`,'#fbefce','#776744',2);
+      shape(`M${x+20} 340l8 27h14Z`,'#cf8655');
+      shape(`M${x+12} 367l6 -15l6 15Z`,'#624f40');
+    }
+    rect(331,170,86,44,'#746451',3);
+    rect(336,165,76,42,'#eadab5',2,'#877558');
+    for(const x of [330,389]) {
+      rect(x,152,30,55,'#c8b795',2,'#796b5a');
+      shape(`M${x-4} 153l19 -30l19 30Z`,'#416789','#35485a',2);
+      rect(x+12,163,6,15,'#50493c',3);
+    }
+    shape('M362 209V193a13 13 0 0 1 26 0V209Z','#493929');
+    line('M375 165V116','#665746',2);
+    shape('M375 116l27 8l-27 8Z','#236780');
+    dot(225,325,120,'#fbc85250','#b08426','6 6');
+    dot(225,325,80,'#d9533f57','#a83b29','6 4');
+    shape('M201 316l9 -17l20 -3l16 13l5 18l-13 21l-19 6l-16 -13Z','#827c69','#f2cb86',2);
+    dot(225,325,22,'#d4b692','#64533e');
+    dot(225,325,16,'#af382a','#fff4db');
+    line('M225 325l-16 -22','#493c38',12);line('M225 325l-16 -22','#655d58',7);
+    dot(225,325,8,'#e7b164','#6c392e');
+    name(224,47,'北桥','North bridge');name(224,246,'南桥','South bridge');
+    name(225,367,'敌方炮台','Enemy cannon','#7b281d');
+  } else if(key==='palace') {
+    rect(0,0,450,450,'#ede4cf');
+    rect(46,46,358,358,'#c5cd9e',15);
+    const road='M39 25H411Q425 25 425 39V411Q425 425 411 425H39Q25 425 25 411V39Q25 25 39 25Z';
+    line(road,'#c5b89c',28);line(road,'#fff9e8',25);
+    line('M152 425H298','#f2af8a',25);
+    for(let i=0;i<15;i++){
+      const x=157+9.7*i,y=425+Math.sin(i*4)*4;
+      line(`M${x} ${y+3}v-5`,['#9d3a28','#3d6473','#ba6121'][i%3],5);
+      dot(x,y-5,2.6,'#594135');
+    }
+    for(const x of [63,387]){
+      for(const y of [98,136,177,214,245,318,364]){
+        tree(x,y,9);tree(x+5,y+11,6);
+      }
+    }
+    rect(81,50,288,350,'#6badac',10,'#407f83');
+    rect(86,55,278,340,'none',7,'#a8d7c8');
+    line('M92 154v36m266 109v35M140 58h34m99 334h39','#c0e6d9',2);
+    rect(96,62,258,326,'#e2cf9f',4);
+    rect(103,69,244,312,'#984032',2,'#6c3830');
+    rect(109,75,232,300,'#ebd6ad',1,'#79352d');
+    for(const d of ['M224 47V89','M225 361V401','M48 275H124','M326 275H402']){
+      line(d,'#9e8b6f',15);line(d,'#f5e6c9',11);
+    }
+    function hall(x,y,w,h) {
+      const l=x-w/2,r=x+w/2,top=y-h;
+      rect(l+3,y-2,w-3,10,'#5b33284d',2);
+      rect(l+4,y-5,w-8,11,'#a83826',1,'#733628');
+      rect(x-3,y-1,6,7,'#4c342c');
+      line(`M${l+2} ${y}H${r-2}`,'#295957',3);
+      shape(`M${l} ${y-3}Q${l+w*.2} ${y-2} ${l+w*.25} ${top}H${r-w*.25}Q${r-w*.2} ${y-2} ${r} ${y-3}Q${x} ${y+2} ${l} ${y-3}Z`,'#e99729','#975021');
+      shape(`M${l+w*.25} ${top}H${r-w*.25}L${r-w*.14} ${y-3}H${l+w*.14}Z`,'#fac759');
+      if(w>40)for(let k=-3;k<=3;k++)line(`M${x+k*w*.07} ${top+1}l${k*1.3} ${h-5}`,'#e7a03a',.8);
+      line(`M${l+w*.22} ${top-1}q2 2 5 1H${r-w*.22-5}q3 1 5 -1`,'#b65b20',2);
+      line(`M${l+w*.24} ${top}H${r-w*.24}`,'#ffdf89',1.5);
+    }
+    line('M225 83V368','#fff3d7',12);
+    for(const x of [143,307]){
+      for(const y of [101,153,205,312]){
+        rect(x-27,y-14,54,46,'#e2c798',1,'#ae6350');
+        rect(x-22,y-8,44,35,'#efdcb8',1,'#fff4d8');
+        hall(x,y+1,36,10);hall(x,y+22,24,8);
+      }
+      for(const dy of [0,14]) tree(x-19,256+dy,6);
+      tree(x+15,283,8);tree(x,353,8);
+    }
+    rect(180,85,90,35,'#a3b880',2,'#a58352');
+    for(const x of [188,203,247,262])tree(x,97+x%12,7);
+    hall(225,106,24,9);
+    rect(184,121,82,74,'none',1,'#a75a42');
+    for(const [y,w] of [[132,48],[154,29],[177,52]])hall(225,y,w,12);
+    rect(179,204,92,78,'#d1ae81',2);
+    for(let i=0;i<3;i++){
+      rect(176+i*4,201+i*4,98-i*8,84-i*7,'#efe4cd',2,'#baa789');
+      rect(217,282+i*3,16,3,'#fff4de',0,'#cbb997');
+    }
+    hall(225,219,58,13);hall(225,238,30,11);
+    hall(225,268,85,17);hall(225,258,69,16);
+    hall(225,311,60,12);
+    line('M110 293Q153 274 172 302C192 350 258 350 278 302Q297 274 340 293','#8db1a4',7);
+    for(const x of [194,209,225,241,256]){
+      const y=336-(x-225)**2/146;
+      rect(x-4,y-7,8,14,'#fcf3da',1,'#b59d76');
+    }
+    for(const x of [104,346])for(const y of [72,379]){
+      hall(x,y,36,10);hall(x,y-7,27,10);dot(x,y-19,2,'#ffca55','#944627');
+    }
+    for(const x of [103,347])hall(x,275,34,13);
+    hall(225,74,46,12);
+    for(const x of [188,262]){
+      rect(x-5,369,10,18,'#90382e');hall(x,383,24,10);
+    }
+    line('M188 371H262','#9e3f2a',8);
+    hall(225,374,56,13);
+    shape('M388 59l-8 21l8 -5l8 5Z','#304f52');
+    name(388,54,'北','N');
+    name(225,56,'神武门','Shenwu Gate');
+    name(103,255,'西华门','Xihua Gate');name(347,255,'东华门','Donghua Gate');
+    name(225,403,'午门','Meridian Gate');
+  } else if(key==='house') {
+    rect(0,0,450,450,'#f0dfc3');
+    for(let y=14;y<450;y+=15)line(`M0 ${y}H450`,'#d2b48c',.7);
+    rect(250,250,200,200,'#e3e7dd');
+    const wall='#425763';
+    const walls='M5 5H445V445H5ZM225 5V45M225 105V345M225 405V445M5 225H95M155 225H295M355 225H445';
+    line(walls,'#b8aa93',14);line(walls,wall,10);
+    for(const x of [35,293])line(`M${x} 5h68M${x} 445h68`,'#acd5d8',5);
+    for(const y of [72,314])line(`M445 ${y}v52`,'#acd5d8',5);
+    for(const [y,base,rim] of [[103,'#edc77d','#b37d31'],[253,'#cf7860','#97402c']]) {
+      rect(53,y,144,94,base,4,rim);
+      rect(59,y+6,132,82,'none',2,'#fff0cc');
+      for(const x of [66,92,118,144,170])line(`M${x} ${y+22}l7 -7l7 7l-7 7Z M${x} ${y+72}l7 -7l7 7l-7 7Z`,'#fff1ce',2);
+    }
+    for(const d of ['M101 225V177A48 48 0 0 1 149 225','M301 225V177A48 48 0 0 1 349 225',
+      'M225 51H273A48 48 0 0 1 225 99','M225 351H273A48 48 0 0 1 225 399'])line(d,'#8a785d',1.6);
+    for(const y of [108,151,255,298])rect(204,y,15,40,'#b89a79',2,'#826745');
+    for(const x of [17,54,163,252,363,400])rect(x,208,33,11,'#8ea8a6',2,'#5c777c');
+    rect(11,11,86,86,'#976f4f',4);
+    rect(15,16,78,77,'#faf8eb',5);
+    for(const x of [18,56])rect(x,19,33,18,'#fffbf0',6,'#c3bfb8');
+    rect(15,41,78,52,'#689a9d',3);rect(15,40,78,11,'#92babb',3);
+    for(const x of [105,152,255,302,349])rect(x,x<200?10:405,45,34,'#caa681',2,'#8a674c');
+    rect(305,11,133,36,'#b38960',3,'#846345');
+    rect(387,20,34,20,'#e6ebdf',1);rect(324,18,43,20,'#466978',2);
+    line('M330 37h31M392 25h22m-22 5h17','#a5b9bf',2);
+    dot(364,18,6,'#75492e');dot(364,18,4,'#edc480');
+    rect(404,52,34,38,'#8dada7',7,'#597973');
+    rect(12,255,35,137,'#577d78',7);
+    rect(12,399,137,38,'#577d78',7);
+    for(const p of [257,302,347])rect(17,p,30,42,'#8eb1a1',6,'#40665f');
+    for(const x of [17,61,105])rect(x,398,41,32,'#8eb1a1',6,'#40665f');
+    for(const y of [264,300])for(const x of [355,412])rect(x,y,26,31,'#c7a880',7,'#856b48');
+    rect(368,254,56,91,'#be8c55',10,'#8a623e');
+    for(const y of [274,322])for(const x of [382,410])dot(x,y,9,'#fff7e3','#c39f76');
+    dot(396,298,8,'#48785b','#eee8ce');
+    rect(395,404,44,34,'#9aaead',3);
+    rect(401,408,31,23,'#ebeeea',4);
+    name(125,154,'薄地毯','Thin rug');name(125,304,'厚地毯','Thick rug');
+    name(341,155,'书房','Study');name(309,327,'餐厨区','Kitchen');
+  }
+}
+
 function renderSceneSVG(tier,mode) {
   const g=tierBaseGrid(tier), n=g.size;
   const padL=34,padT=16,padR=16,padB=32,inner=290,cell=inner/n;
@@ -1840,28 +2388,59 @@ function renderSceneSVG(tier,mode) {
 }
 
 /* === 5C. 步骤 ④ 亲手试错交互（走格、撞墙反馈、实时计步/耗时与试错日志） === */
-function handleTrialStep(id) {
-  const g=tierBaseGrid(lab.tier), tr=lab.trial;
-  if(lab.tier===4) return; // 第 4 关用三策略对比试错
+const strategies=[
+  ['dijkstra','① 无指南针盲搜','① Blind flood','dijkstra','0',0],
+  ['astarSafe','② 稳妥指南针','② Safe compass','astar','L1',1],
+  ['astarGreedy','③ 盲冲倍率 2.5','③ Greedy 2.5×','astar','L1',2.5]
+];
+
+function applyTrialMove(tier,tr,id) {
+  const g=tierBaseGrid(tier);
+  if(tier===4) {
+    const strategy=strategies.find(row=>row[0]===id);
+    if(!strategy) throw Error('Invalid strategy');
+    const [tag,zh,en,algo,h,w]=strategy;
+    const opt=Engine.search(g,{algo:'dijkstra'});
+    const r=Engine.search(g,{algo,h,w});
+    const ok=r.cost===opt.cost;
+    tr.l4Mode=tag;
+    tr.kind=ok?(r.expanded<opt.expanded?'ok':'info'):'warn';
+    tr.msg=[zh+'查了 '+r.expanded+' 格，耗时 '+r.cost+' 分。'+(ok?'已找到最快路线。':'比最快路线多用 '+(r.cost-opt.cost)+' 分。'),
+      en+' checked '+r.expanded+' points. Cost '+r.cost+'. '+(ok?'Optimal route.':'Extra cost '+(r.cost-opt.cost)+'.')];
+    tr.log=tr.log.filter(item=>item.tag!==tag);
+    tr.log.unshift({tag,who:[zh,en],steps:r.expanded,cost:r.cost,opt:opt.cost,best:ok&&r.expanded<opt.expanded});
+    tr.moves=tr.log.map(item=>item.tag).reverse();
+    return;
+  }
+  if(id==='reset') {
+    Object.assign(tr,newTrial(tier),{log:tr.log,guess:tr.guess,moves:tr.moves});
+    tr.moves.push(id);
+    return;
+  }
+  if(id==='line'&&tier===1) {
+    tr.showStraight=!tr.showStraight;
+    tr.moves.push(id);
+    return;
+  }
+  if(!Number.isInteger(id)||id<0||id>=g.costs.length) throw Error('Invalid point');
   const head=tr.path[tr.path.length-1];
   if(id===head) return;
+  tr.moves.push(id);
   if(tr.path.length>=2&&id===tr.path[tr.path.length-2]) {
-    const removed=tr.path.pop();
-    tr.cost-=g.costs[removed];
+    tr.cost-=g.costs[tr.path.pop()];
     tr.kind='info';
-    tr.msg=t('已撤回一步，回到 '+Engine.gcoord(g.size,id)+'。','Stepped back to '+Engine.gcoord(g.size,id)+'.');
-    render();return;
+    tr.msg=['已撤回一步，回到 '+Engine.gcoord(g.size,id)+'。','Stepped back to '+Engine.gcoord(g.size,id)+'.'];
+    return;
   }
   if(g.costs[id]===0) {
     tr.bumps++;tr.kind='warn';
-    tr.msg=t('🚧 撞墙了！'+Engine.gcoord(g.size,id)+' 施工封路无法通行，换个方向绕行。','🚧 Blocked! '+Engine.gcoord(g.size,id)+' is closed. Detour around it.');
-    render();return;
+    tr.msg=['🚧 撞墙了！'+Engine.gcoord(g.size,id)+' 施工封路，换个方向绕行。','🚧 Blocked! '+Engine.gcoord(g.size,id)+' is closed. Try another way.'];
+    return;
   }
-  const adj=Engine.nbrs(g,head);
-  if(!adj.includes(id)) {
+  if(!Engine.nbrs(g,head).includes(id)) {
     tr.kind='warn';
-    tr.msg=t('只能走相邻路口：请点击当前位置旁边带青圈的格子。','Step one intersection at a time: click a teal-ringed neighbor.');
-    render();return;
+    tr.msg=['每次只能走一格，请点旁边带青圈的路口。','Step one intersection at a time. Select a neighboring teal ring.'];
+    return;
   }
   tr.path.push(id);
   tr.cost+=g.costs[id];
@@ -1869,46 +2448,37 @@ function handleTrialStep(id) {
   if(id===g.A||id===g.B) {
     const who=id===g.A?'A':'B';
     const opt=Engine.search(g,{algo:'dijkstra',start:g.P,target:id});
-    const isOpt=tr.cost===opt.cost;
-    tr.log.unshift({who,steps,cost:tr.cost,opt:opt.cost,best:isOpt});
+    const best=tr.cost===opt.cost;
+    tr.log.unshift({who,steps,cost:tr.cost,opt:opt.cost,best});
     if(tr.log.length>6) tr.log.pop();
-    if(lab.tier===1) {
-      tr.kind='ok';
-      tr.msg=t('走到了 '+who+' 站！沿街区走了 '+steps+' 步。再点「重走」试另一站，或点「叠看无人机直线」对比！',
-        'Reached '+who+' in '+steps+' street steps! Try the other station or overlay the straight drone line.');
-    } else if(lab.tier===2) {
-      if(isOpt&&who==='B') {
-        tr.kind='ok';
-        tr.msg=t('走到 B，用了 '+steps+' 步！试着再重走一次，看能不能压到 6 步——每条路是不是都逃不开 (0, 3)？',
-          'Reached B in '+steps+' steps! Try beating it in 6—can any route avoid (0, 3)?');
-      } else {
-        tr.kind='warn';
-        tr.msg=t('走通到 '+who+'（'+steps+' 步），但还能更短（最短 '+opt.steps+' 步）！点「重走」继续找更短路线。',
-          'Reached '+who+' in '+steps+' steps, but shorter exists ('+opt.steps+'). Reset and try again!');
-      }
-    } else if(lab.tier===3) {
-      if(who==='B'&&tr.cost>opt.cost) {
-        tr.kind='warn';
-        tr.msg=t('踩进堵车坑了！走了 '+steps+' 步却花了 '+tr.cost+' 分（最优仅 '+opt.cost+' 分）。点「重走」，试试绕开红色拥堵区！',
-          'Stuck in traffic! '+steps+' steps cost '+tr.cost+' min (optimal '+opt.cost+'). Reset and try detouring around the red jam!');
-      } else if(who==='B'&&isOpt) {
-        tr.kind='ok';
-        tr.msg=t('反转成功！虽然走了 '+steps+' 步，但一路畅通仅花 '+tr.cost+' 分——亲手证明了「步数最少 ≠ 耗时最少」！',
-          'Breakthrough! '+steps+' clear steps cost only '+tr.cost+' min—proving fewest steps ≠ lowest cost!');
-      } else {
-        tr.kind='ok';
-        tr.msg=t('到达 '+who+' 站：'+steps+' 步，累计耗时 '+tr.cost+' 分。','Reached '+who+': '+steps+' steps, cost '+tr.cost+'.');
-      }
+    tr.kind=best?'ok':'warn';
+    if(tier===1) {
+      tr.msg=['到 '+who+' 站走了 '+steps+' 步。'+(best?'试试另一站，再叠看无人机直线。':'能用更少的步数到达吗？'),
+        'Reached '+who+' in '+steps+' steps. '+(best?'Try the other station, then overlay the drone line.':'Can you get there in fewer steps?')];
+    } else if(tier===2) {
+      if(!best) tr.msg=['到 '+who+' 站走了 '+steps+' 步，最短可以走 '+opt.steps+' 步。请再试一次。',
+        'Reached '+who+' in '+steps+' steps. The shortest route takes '+opt.steps+'. Try again.'];
+      else if(who==='B') tr.msg=['到 B 用了 '+steps+' 步。每条路都要经过 (0, 3) 吗？怎样排除 6 步的走法？',
+        'Reached B in '+steps+' steps. Must every path pass (0, 3)? How can you rule out six steps?'];
+      else tr.msg=['到 A 的 '+steps+' 步已经最短。点「重走一次」，再试试到 B。',
+        'Your '+steps+' steps to A are optimal. Reset the walk and try B.'];
+    } else {
+      tr.msg=['到 '+who+' 站走了 '+steps+' 步，耗时 '+tr.cost+' 分。'+(best?'已找到最快路线。':'比最快路线多用 '+(tr.cost-opt.cost)+' 分，试试绕行。'),
+        'Reached '+who+' in '+steps+' steps at a cost of '+tr.cost+'. '+(best?'Optimal route.':'Extra cost '+(tr.cost-opt.cost)+'. Try a detour.')];
     }
-  } else if(lab.tier===3&&g.costs[id]>=3) {
+  } else if(tier===3&&g.costs[id]>=3) {
     tr.kind='warn';
-    tr.msg=t('踩进'+(g.costs[id]===5?'拥堵区（+5 分）':'缓行区（+3 分）')+'！当前累计 '+tr.cost+' 分，继续走或点上一格撤回。',
-      'Entered '+(g.costs[id]===5?'heavy jam (+5)':'slow lane (+3)')+'! Total cost '+tr.cost+'.');
+    tr.msg=[(g.costs[id]===5?'拥堵区（+5 分）':'缓行区（+3 分）')+'，累计 '+tr.cost+' 分。可以继续走或点上一格撤回。',
+      (g.costs[id]===5?'Heavy traffic (+5)':'Slow lane (+3)')+'. Total cost '+tr.cost+'.'];
   } else {
     tr.kind='info';
-    tr.msg=t('已走到 '+Engine.gcoord(g.size,id)+' · '+steps+' 步'+(lab.tier===3?' · 累计 '+tr.cost+' 分':'')+'。',
-      'At '+Engine.gcoord(g.size,id)+' · '+steps+' steps'+(lab.tier===3?' · cost '+tr.cost:'')+'.');
+    tr.msg=['已走到 '+Engine.gcoord(g.size,id)+' · '+steps+' 步'+(tier===3?' · 累计 '+tr.cost+' 分':'')+'。',
+      'At '+Engine.gcoord(g.size,id)+' · '+steps+' steps'+(tier===3?' · cost '+tr.cost:'')+'.'];
   }
+}
+function handleTrialStep(id) {
+  if(lab.tier===4&&typeof id==='number') return;
+  applyTrialMove(lab.tier,lab.trial,id);
   render();
 }
 
@@ -1998,16 +2568,16 @@ function renderStageFlow() {
     for(const [val,zh,en] of choices) {
       const b=document.createElement('button');
       b.textContent=t(zh,en);
-      b.setAttribute('aria-pressed',String((tier===1?state.guess:lab.trial.guesses[tier])===val));
+      b.setAttribute('aria-pressed',String((tier===1?state.guess:lab.trial.guess)===val));
       b.onclick=()=>{
         if(tier===1) state.guess=val;
-        else lab.trial.guesses[tier]=val;
+        else lab.trial.guess=val;
         render();
       };
       wrap.append(b);
     }
     body.append(wrap);
-    const picked=tier===1?state.guess:lab.trial.guesses[tier];
+    const picked=tier===1?state.guess:lab.trial.guess;
     if(picked) {
       const note=document.createElement('div');
       note.className='trial-msg';
@@ -2067,15 +2637,15 @@ function renderStageFlow() {
       tools.className='row';
       const bUndo=document.createElement('button');bUndo.textContent=t('撤回一步','Undo');
       bUndo.disabled=tr.path.length<=1;
-      bUndo.onclick=()=>{if(tr.path.length>1){const rm=tr.path.pop();tr.cost-=g.costs[rm];render();}};
+      bUndo.onclick=()=>{if(tr.path.length>1) handleTrialStep(tr.path[tr.path.length-2]);};
       const bClear=document.createElement('button');bClear.textContent=t('重走一次','Reset walk');
-      bClear.onclick=()=>{resetTrial(false);render();};
+      bClear.onclick=()=>handleTrialStep('reset');
       tools.append(bUndo,bClear);
       if(tier===1) {
         const bLine=document.createElement('button');
         bLine.textContent=tr.showStraight?t('隐藏无人机直线','Hide drone line'):t('叠看无人机直线','Overlay drone line');
         bLine.setAttribute('aria-pressed',String(tr.showStraight));
-        bLine.onclick=()=>{tr.showStraight=!tr.showStraight;render();};
+        bLine.onclick=()=>handleTrialStep('line');
         tools.append(bLine);
       }
       body.append(tools);
@@ -2084,31 +2654,13 @@ function renderStageFlow() {
       $('stTitle').textContent=t('亲手试错：对比 3 种导航搜路策略','Try 3 search strategies side-by-side');
       $('stDesc').textContent=t('依次点下方 3 个试错方案，看「盲搜全城」「稳妥指南针」「盲冲指南针」各自查了多少路口、路线是否最快。',
         'Run all 3 strategies to see intersections checked vs whether the route stays optimal.');
-      const opt=Engine.search(g,{algo:'dijkstra',start:g.P,target:g.B});
       const btns=document.createElement('div');
       btns.className='seg';
-      const runMode=(key,label,algo,h,w)=>{
-        const r=Engine.search(g,{algo,h,w,start:g.P,target:g.B});
-        tr.l4Mode=key;
-        const ok=r.cost===opt.cost;
-        tr.kind=ok?(r.expanded<opt.expanded*0.5?'ok':'info'):'warn';
-        tr.msg=ok
-          ?t(label+'：查了 '+r.expanded+' 格，找到最优耗时 '+r.cost+' 分'+(r.expanded<opt.expanded?'（比盲搜少查 '+Math.round((1-r.expanded/opt.expanded)*100)+'%！）':'（准确但几乎翻遍全城！）')+'.',
-            label+': checked '+r.expanded+' nodes, optimal cost '+r.cost+'.')
-          :t(label+' 翻车了！只查 '+r.expanded+' 格就急着停下，路线耗时飙到 '+r.cost+' 分（比最优贵 +'+(r.cost-opt.cost)+' 分）！',
-            label+' failed! Checked only '+r.expanded+' nodes but cost jumped to '+r.cost+' (+'+(r.cost-opt.cost)+' worse)!');
-        if(!tr.log.some(x=>x.tag===key)) tr.log.unshift({tag:key,who:label,steps:r.expanded,cost:r.cost,opt:opt.cost,best:ok&&r.expanded<opt.expanded});
-        render();
-      };
-      for(const [key,zh,en,algo,h,w] of [
-        ['dijkstra','① 无指南针盲搜','① Blind flood','dijkstra','0',0],
-        ['astarSafe','② 稳妥指南针','② Safe compass','astar','L1',1],
-        ['astarGreedy','③ 盲冲倍率 2.5','③ Greedy 2.5×','astar','L1',2.5]
-      ]) {
+      for(const [key,zh,en] of strategies) {
         const b=document.createElement('button');
         b.textContent=t(zh,en);
         b.setAttribute('aria-pressed',String(tr.l4Mode===key));
-        b.onclick=()=>runMode(key,t(zh,en),algo,h,w);
+        b.onclick=()=>handleTrialStep(key);
         btns.append(b);
       }
       body.append(btns);
@@ -2116,7 +2668,7 @@ function renderStageFlow() {
     const msgBox=document.createElement('div');
     msgBox.className='trial-msg';
     msgBox.setAttribute('data-kind',tr.kind);
-    msgBox.textContent=tr.msg;
+    msgBox.textContent=t(...tr.msg);
     body.append(msgBox);
 
     if(tr.log.length) {
@@ -2126,7 +2678,7 @@ function renderStageFlow() {
         const li=document.createElement('li');
         if(item.best) li.className='best';
         li.innerHTML=tier===4
-          ?'<span>'+item.who+'</span><span>'+t('查 '+item.steps+' 格 · 耗时 '+item.cost+(item.cost===item.opt?' ✓':' ✗'),'Seen '+item.steps+' · Cost '+item.cost+(item.cost===item.opt?' ✓':' ✗'))+'</span>'
+          ?'<span>'+t(...item.who)+'</span><span>'+t('查 '+item.steps+' 格 · 耗时 '+item.cost+(item.cost===item.opt?' ✓':' ✗'),'Seen '+item.steps+' · Cost '+item.cost+(item.cost===item.opt?' ✓':' ✗'))+'</span>'
           :'<span>'+t('尝试 #'+(tr.log.length-idx)+' · 到 '+item.who,'Try #'+(tr.log.length-idx)+' → '+item.who)+'</span><span>'+item.steps+t(' 步',' steps')+(tier===3?t(' · 耗时 '+item.cost+' 分',' · Cost '+item.cost):'')+(item.best?' ✓':'')+'</span>';
         ul.append(li);
       }
@@ -2137,32 +2689,58 @@ function renderStageFlow() {
 /* === 6. 动态构建 #cells 交互层（兼容 classic 5×5 与 9×9 / 13×13 拖画） === */
 let cellGridSize=0;
 function buildCells(size) {
-  if(cellGridSize===size&&$('cells').children.length===size*size) return;
-  cellGridSize=size;
   const host=$('cells');
+  host.classList?.toggle('grid-dense',size>5||lab.tier>1);
+  if(cellGridSize===size&&host.children.length===size*size) {
+    for(const btn of host.children) if(btn.title) btn.title='';
+    return;
+  }
+  cellGridSize=size;
   if(host.style) {
     host.style.gridTemplateColumns='repeat('+size+',1fr)';
     host.style.gridTemplateRows='repeat('+size+',1fr)';
-    if(size===5&&lab.tier===1&&!lab.l1Custom) {
-      host.style.inset='2.94% 4.41% 8.82% 7.35%';
-    } else {
-      host.style.inset='4.71% 4.71% 9.41% 10%';
-    }
   }
-  host.classList?.toggle('grid-dense',size>5||lab.tier>1);
   const btns=[];
   const all=Array.from({length:size*size},(_,i)=>i).sort((i,j)=>Engine.gy(size,j)-Engine.gy(size,i)||Engine.gx(size,i)-Engine.gx(size,j));
   for(const id of all) {
     const btn=document.createElement('button');
     btn.dataset.cell=id;
-    btn.addEventListener('click',()=>onCellAction(id,false));
-    btn.addEventListener('pointerdown',()=>{if((lab.stage===5||presenting)&&lab.tier>=2){lab.painting=true;onCellAction(id,true);}});
-    btn.addEventListener('pointerenter',()=>{if(lab.painting&&(lab.stage===5||presenting)&&lab.tier>=2) onCellAction(id,true);});
+    bindCell(btn,id);
     btns.push(btn);
   }
   host.replaceChildren(...btns);
 }
-window.addEventListener('pointerup',()=>{lab.painting=false;});
+function bindCell(node,id) {
+  let stroke=null;
+  node.addEventListener('click',event=>{
+    if(!event?.detail||!stroke?.dragged) onCellAction(id,false);
+    stroke=null;
+  });
+  node.addEventListener('pointerdown',event=>{
+    stroke=null;
+    if((lab.stage!==5&&!presenting)||lab.tier<2||event.button!==0||event.isPrimary===false) return;
+    stroke={pointer:event.pointerId,last:id,dragged:false};
+    lab.painting=stroke;
+  });
+}
+window.addEventListener('pointermove',event=>{
+  const stroke=lab.painting;
+  if(!stroke||event.pointerId!==stroke.pointer) return;
+  if(event.buttons===0){lab.painting=null;return;}
+  const hit=document.elementFromPoint(event.clientX,event.clientY)?.closest('#cells [data-cell],#map [data-iso-cell]');
+  if(!hit) return;
+  const id=Number(hit.dataset.cell??hit.dataset.isoCell);
+  if(id===stroke.last) return;
+  if(!stroke.dragged) onCellAction(stroke.last,true);
+  stroke.dragged=true;
+  stroke.last=id;
+  onCellAction(id,true);
+});
+function endStroke(event) {
+  if(lab.painting?.pointer===event.pointerId) lab.painting=null;
+}
+window.addEventListener('pointerup',endStroke);
+window.addEventListener('pointercancel',endStroke);
 
 function isStation(grid,id,includeA=true) {
   return id===grid.P||id===grid.B||(includeA&&id===grid.A);
@@ -2374,7 +2952,7 @@ function renderTier1() {
     g.diag=lab.l1Metric==='Linf';
     let da,db,aPath=[],bPath=[],vor=null;
     const shade=presenting?demoShade:state.shade;
-    if(lab.l1Metric==='L2'&&openOnly) {
+    if(lab.l1Metric==='L2') {
       da=Math.sqrt(Engine.d2sq(g.size,g.P,g.A));
       db=Math.sqrt(Engine.d2sq(g.size,g.P,g.B));
       aPath=[g.P,g.A];bPath=[g.P,g.B];
@@ -2390,7 +2968,9 @@ function renderTier1() {
     }
     const w=Maze.winner(da,db);
     const mName={L2:'✈ 直线 L₂',L1:'🚶 街区 L₁',Linf:'🧭 斜穿 L∞'}[lab.l1Metric];
-    $('ruleName').textContent=t(...V.tag)+' · '+t(mName+' · '+g.size+'×'+g.size,lab.l1Metric+' · '+g.size+'×'+g.size);
+    const rule=openOnly?t(mName,lab.l1Metric):lab.l1Metric==='L2'?t('直线 L₂ · 飞越封路','L₂ · Fly over roadblocks'):
+      g.diag?t('八方向绕行','8-direction detour'):t('四方向绕行','4-direction detour');
+    $('ruleName').textContent=t(...V.tag)+' · '+rule+' · '+g.size+'×'+g.size;
     const wc=g.costs.filter(c=>c===0).length;
     $('wallCount').textContent=t(wc+' 处封路',wc+' blocked');
     for(const btn of $('cells').children) {
@@ -2398,8 +2978,8 @@ function renderTier1() {
       btn.disabled=lab.l1Tool==='wall'&&isStation(g,i,true);
       btn.setAttribute('aria-label',Engine.gcoord(g.size,i));
     }
-    $('va').textContent=!Number.isFinite(da)?t('不可达','∞'):lab.l1Metric==='L2'&&openOnly?'√'+Engine.d2sq(g.size,g.P,g.A):da+t(' 步',' steps');
-    $('vb').textContent=!Number.isFinite(db)?t('不可达','∞'):lab.l1Metric==='L2'&&openOnly?'√'+Engine.d2sq(g.size,g.P,g.B):db+t(' 步',' steps');
+    $('va').textContent=!Number.isFinite(da)?t('不可达','∞'):lab.l1Metric==='L2'?'√'+Engine.d2sq(g.size,g.P,g.A):da+t(' 步',' steps');
+    $('vb').textContent=!Number.isFinite(db)?t('不可达','∞'):lab.l1Metric==='L2'?'√'+Engine.d2sq(g.size,g.P,g.B):db+t(' 步',' steps');
     const r3=Engine.threeRulers(g.size,g.P,g.A,g.B);
     $('subA').textContent='L₂ √'+Engine.d2sq(g.size,g.P,g.A)+' · L₁ '+r3.L1.a+' · L∞ '+r3.Linf.a;
     $('subB').textContent='L₂ √'+Engine.d2sq(g.size,g.P,g.B)+' · L₁ '+r3.L1.b+' · L∞ '+r3.Linf.b;
@@ -2421,6 +3001,13 @@ function renderTier1() {
     });
   }
 
+  const hasWalls=g.costs.includes(0);
+  const baseline=hasWalls?t('无墙时 · ','Without walls · '):'';
+  if(hasWalls&&(presenting||state.revealed||!classic)) {
+    for(const id of ['subA','subB']) $(id).textContent=baseline+$(id).textContent;
+    if(!classic) $('difference').textContent=baseline+$('difference').textContent;
+    $('mathProof').innerHTML=baseline+$('mathProof').innerHTML;
+  }
   // L1 挑战判定：未揭晓时隐藏当前胜者防止剧透
   const r3=Engine.threeRulers(g.size,g.P,g.A,g.B);
   const wSet=new Set([r3.L2.winner,r3.L1.winner,r3.Linf.winner]);
@@ -2432,7 +3019,7 @@ function renderTier1() {
     !revealChallenge?t('第 1 关挑战','L1 Goal'):fullTriple?t('★ 三尺三果','★ Triple'):flipped?t('✓ 已达成','✓ Passed'):t('第 1 关挑战','L1 Goal'),
     t('构造「派单翻盘」：用同一组 P, A, B 让不同走法分别判 A 近与 B 近','Build a dispatch flip: same P, A, B give both A and B across rulers'),
     revealChallenge
-      ?t('当前：L₂='+t(...guesses[r3.L2.winner])+' / L₁='+t(...guesses[r3.L1.winner])+' / L∞='+t(...guesses[r3.Linf.winner]),
+      ?baseline+t('当前：L₂='+t(...guesses[r3.L2.winner])+' / L₁='+t(...guesses[r3.L1.winner])+' / L∞='+t(...guesses[r3.Linf.winner]),
         'Now: L₂='+t(...guesses[r3.L2.winner])+' / L₁='+t(...guesses[r3.L1.winner])+' / L∞='+t(...guesses[r3.Linf.winner]))
       :t('核对距离或切「移 P/A/B」后实时判定（也可直接体验 3-4-5 勾股三尺）','Check distances or move stations to test live (or open the 3-4-5 triple).'),
     t('看勾股三尺','3-4-5 Demo'),
@@ -2465,8 +3052,8 @@ function renderTier2() {
 
   const sa=Engine.search(g,{algo:'bfs',start:g.P,target:g.A});
   const sb=Engine.search(g,{algo:'bfs',start:g.P,target:g.B});
-  const cutsA=lab.l2Cut?Engine.cutVertices(g,g.P,g.A):[];
-  const cutsB=lab.l2Cut?Engine.cutVertices(g,g.P,g.B):[];
+  const cutsA=Engine.cutVertices(g,g.P,g.A);
+  const cutsB=Engine.cutVertices(g,g.P,g.B);
   const allCuts=[...new Set([...cutsA,...cutsB])];
   const waveDist=lab.l2Wave?Engine.costMap(g,g.P,false):null;
   let waveMap=null;
@@ -2515,7 +3102,7 @@ function renderTier2() {
   $('mathProof').innerHTML=lines.join('<br>');
   $('verdict').textContent=t('A '+$('va').textContent+' · B '+$('vb').textContent,'A '+$('va').textContent+' · B '+$('vb').textContent);
   $('difference').textContent=t('割点数 '+allCuts.length,'Cut vertices: '+allCuts.length);
-  $('shadeLegend').textContent=t('金菱 G 必经路口 · 实线 A · 虚线 B','Gold G cut vertex · Solid A · Dashed B');
+  $('shadeLegend').textContent=(lab.l2Cut?t('金菱 G 必经路口 · ','Gold G cut vertex · '):'')+t('实线 A · 虚线 B','Solid A · Dashed B');
 
   for(const btn of $('cells').children) {
     const i=Number(btn.dataset.cell);
@@ -2524,7 +3111,7 @@ function renderTier2() {
   }
   renderEngineBoard(g,{
     paths:[{pts:sa.path,color:'#056869',w:4.2},{pts:sb.path,color:'#b23b24',w:3.4,dash:'6 5'}],
-    wave:waveMap,cuts:allCuts,parity:lab.l2Parity,voronoi:vor,
+    wave:waveMap,cuts:lab.l2Cut?allCuts:[],parity:lab.l2Parity,voronoi:vor,
     aria:t('L2 封路割点与奇偶实验板','L2 roadblocks, cut vertices & parity board')
   });
 
@@ -2657,15 +3244,13 @@ function renderTier3() {
   );
 }
 
+function searchBench(g,h,w) {
+  return Object.fromEntries(['bfs','dfs','dijkstra','astar'].map(algo=>[algo,Engine.search(g,{algo,h,w,record:true})]));
+}
 function recomputeL4(jumpEnd=true) {
   stopLabTimer();
-  const g=lab.l4Grid;
-  const bfs=Engine.search(g,{algo:'bfs',start:g.P,target:g.B,record:true});
-  const dfs=Engine.search(g,{algo:'dfs',start:g.P,target:g.B,record:true});
-  const dijkstra=Engine.search(g,{algo:'dijkstra',start:g.P,target:g.B,record:true});
-  const astar=Engine.search(g,{algo:'astar',h:lab.l4H,w:lab.l4W,start:g.P,target:g.B,record:true});
-  lab.l4Bench={bfs,dfs,dijkstra,astar};
-  const focus=lab.l4Bench[lab.l4Focus]||astar;
+  lab.l4Bench=searchBench(lab.l4Grid,lab.l4H,lab.l4W);
+  const focus=lab.l4Bench[lab.l4Focus];
   lab.l4Tick=jumpEnd?Math.max(0,focus.frames.length-1):0;
 }
 
@@ -2677,8 +3262,8 @@ function renderTier4() {
   if(!lab.l4Bench) recomputeL4(true);
   $('habitPill').textContent=t('类比 · 提问','Analogize & Question');
   $('tierHeading').innerHTML=t('<span>定向搜路，</span><em>快而不偏？</em>','<span>Guided search: </span><em>fast &amp; optimal?</em>');
-  $('tierSub').textContent=t('全城盲目扩散太慢，装上「朝终点估时」的指南针 f = g + w·h 能少查 75% 路口——但如果把剩余时间估得太高，会付出什么代价？',
-    'Flooding the whole city is slow. Adding a compass estimate f = g + w·h prunes 75% of intersections—what breaks if the estimate is too high?');
+  $('tierSub').textContent=t('加入朝终点估时的指南针 f = g + w·h，能少查多少路口？高估剩余时间会付出什么代价？',
+    'How many intersections can a compass estimate f = g + w·h save? What if it overestimates?');
   $('demoMeta').textContent=$('tierSub').textContent;
   $('kpiPair').hidden=true;$('l4Table').hidden=false;
   $('l1Actions').hidden=true;$('why').hidden=true;$('sameMap').hidden=true;
@@ -2742,7 +3327,7 @@ function renderTier4() {
   $('ruleName').textContent=t(...V.tag)+' · '+t('查看 '+rows.find(r=>r[0]===lab.l4Focus)[1],'View '+rows.find(r=>r[0]===lab.l4Focus)[1]);
   $('wallCount').textContent=t('查 '+focus.expanded+' 格 · 耗时 '+fmtNum(focus.cost),focus.expanded+' seen · Cost '+fmtNum(focus.cost));
   $('verdict').textContent=t('A* '+fmtNum(B.astar.cost)+' · 查 '+B.astar.expanded+' 格','A* cost '+fmtNum(B.astar.cost)+' · '+B.astar.expanded+' nodes');
-  $('difference').textContent=astarOpt?t('较 Dijkstra 剪枝 '+savedPct+'%','Pruned '+savedPct+'%'):t('非最优 (+'+(B.astar.cost-optCost)+')','Suboptimal (+'+(B.astar.cost-optCost)+')');
+  $('difference').textContent=!B.astar.found?t('终点不可达','No path to B'):astarOpt?t('较 Dijkstra 剪枝 '+savedPct+'%','Pruned '+savedPct+'%'):t('非最优 (+'+(B.astar.cost-optCost)+')','Suboptimal (+'+(B.astar.cost-optCost)+')');
   $('shadeLegend').innerHTML='<span class="sw sw-closed"></span>'+t('已查 Closed','Closed')+' <span class="sw sw-open"></span>'+t('待查 Open','Open')+' · '+t('青线当前 · 红虚线最优','Teal active · Red dashed optimal');
 
   for(const btn of $('cells').children) {
@@ -2765,7 +3350,7 @@ function renderTier4() {
     hitPrune||hitBreak,
     hitBreak?t('✓ 击穿可采纳性','✓ Broken'):hitPrune?t('✓ 最优剪枝达成','✓ Pruned'):t('第 4 关挑战','L4 Dual Goal'),
     t('4A 最优且少查 ≥45%  |  4B 制造「更快却带错路」反例','4A Optimal + ≥45% pruned  |  4B Trigger faster-yet-suboptimal failure'),
-    t('当前：'+(astarOpt?'最优 ✓':'非最优 ✗')+' · 剪枝 '+savedPct+'%',
+    !B.astar.found?t('请先打通一条到 B 的路。','Open a path to B first.'):t('当前：'+(astarOpt?'最优 ✓':'非最优 ✗')+' · 剪枝 '+savedPct+'%',
       'Now: '+(astarOpt?'Optimal ✓':'Suboptimal ✗')+' · Pruned '+savedPct+'%'),
     t('试斜穿错配','Try 8-dir Mismatch'),
     ()=>{lab.l4Grid=Engine.presets.l4Diag();lab.l4Preset='diag';lab.l4H='L1';lab.l4W=1;lab.l4Focus='astar';recomputeL4(true);render();}
@@ -2825,7 +3410,18 @@ function renderRace() {
 }
 
 function render() {
+  stopMouseRace();
   showTrial();
+  $('missionTab').setAttribute('aria-pressed',Boolean(mission));
+  $('missionLab').hidden=!mission;
+  document.documentElement.classList?.toggle?.('occ-mission',Boolean(mission));
+  if(mission) {
+    $('comparison').hidden=$('distance').hidden=$('tierBar').hidden=true;
+    $('distanceTab').setAttribute('aria-pressed',false);
+    $('searchTab').setAttribute('aria-pressed',false);
+    renderMission();
+    return;
+  }
   const search=state.lesson==='search';
   const guided=!search&&!presenting&&lab.stage<5;
   $('comparison').hidden=!search;
@@ -2845,7 +3441,8 @@ function render() {
   $('l4Box').hidden=guided||lab.tier!==4;
   $('legendA').hidden=lab.tier===4;
   document.title=(search?t('走通就是最短吗？','Which path?'):t('哪一站更近？','Which station?'))+' · OCC';
-  for(const el of document.querySelectorAll('[data-map]')) el.setAttribute('aria-pressed',!lab.l1Custom&&lab.l1Metric!=='Linf'&&el.dataset.map===mapKind());
+  const activeMap=search?mapKind():lab.l1Metric==='Linf'?null:lab.l1Custom?(lab.l1Metric==='L2'?'line':'grid'):mapKind();
+  for(const el of document.querySelectorAll('[data-map]')) el.setAttribute('aria-pressed',el.dataset.map===activeMap);
   if(search) {
     renderRace();
   } else if(guided) {
@@ -2891,6 +3488,11 @@ function changed() {
 }
 function choose(key) {
   lab.stage=5;
+  if(lab.l1Custom&&state.lesson==='distance'&&(key==='line'||key==='grid')) {
+    lab.l1Metric=key==='line'?'L2':'L1';
+    render();
+    return;
+  }
   lab.l1Custom=false;
   lab.l1Metric=key==='line'?'L2':'L1';
   state.map=key;state.walls=maps[key].slice();
@@ -2898,6 +3500,7 @@ function choose(key) {
   changed();
 }
 function openLesson(lesson) {
+  mission=null;
   endTrials();
   pause();
   stopLabTimer();
@@ -2907,8 +3510,9 @@ function openLesson(lesson) {
 }
 function switchTier(n) {
   stopLabTimer();
+  if(lab.tier!==n) lab.trial=newTrial(n);
   lab.tier=n;
-  if(lab.stage<5) {lab.stage=1;resetTrial(true);}
+  if(lab.stage<5) lab.stage=1;
   if(n===3&&!lab.l3Frames.length) recomputeL3(true);
   if(n===4&&!lab.l4Bench) recomputeL4(true);
   render();
@@ -2916,7 +3520,6 @@ function switchTier(n) {
 function setStage(k) {
   stopLabTimer();
   lab.stage=k;
-  if(k===4) resetTrial(false);
   if(k===5) {
     if(lab.tier===3&&!lab.l3Frames.length) recomputeL3(true);
     if(lab.tier===4&&!lab.l4Bench) recomputeL4(true);
@@ -2928,7 +3531,14 @@ function setStage(k) {
 for(const el of document.querySelectorAll('[data-map]')) el.onclick=()=>choose(el.dataset.map);
 for(const el of document.querySelectorAll('[data-guess]')) el.onclick=()=>{state.guess=el.dataset.guess;render();};
 $('lang').onclick=()=>{english=!english;language();};
-$('distanceTab').onclick=$('edit').onclick=()=>openLesson('distance');
+$('distanceTab').onclick=()=>openLesson('distance');
+$('edit').onclick=()=>{
+  if(lab.tier!==1) lab.trial=newTrial(1);
+  lab.tier=1;lab.stage=5;lab.l1Custom=false;lab.l1Tool='wall';lab.l1Metric='L1';
+  if(state.map==='line') state.map='grid';
+  compute();
+  openLesson('distance');
+};
 $('searchTab').onclick=()=>openLesson('search');
 $('sameMap').onclick=()=>{state.tick=0;openLesson('search');};
 $('reset').onclick=()=>{
@@ -3062,7 +3672,7 @@ $('play').onclick=()=>{
 };
 document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();stopLabTimer();}});
 window.occPause=()=>{pause();stopLabTimer();};
-window.addEventListener('pagehide',()=>{pause();stopLabTimer();});
+window.addEventListener('pagehide',()=>{pause();stopLabTimer();stopMouseRace();});
 function syncDisplay(){
   const demo=Boolean(document.documentElement.classList?.contains('occ-demo'))&&!printing;
   if(demo===presenting)return;
@@ -3080,7 +3690,12 @@ $('next').onclick=()=>seek(state.tick+1);
 $('end').onclick=()=>seek(race.last);
 $('print').onclick=()=>window.print();
 $('save').onclick=()=>{
-  experimentLog.download(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),'occ-maze.json');
+  const data=mazeRecord(true);
+  if(data.moves?.length>8192) {
+    $('notice').textContent=t('本关操作过多，请先打印记录，再开始新一关。','This run is too long to save. Print it before starting another level.');
+    return;
+  }
+  experimentLog.download(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),'occ-maze.json');
 };
 $('load').onclick=()=>{pause();stopLabTimer();$('file').click();};
 $('file').onchange=async()=>{
@@ -3088,22 +3703,558 @@ $('file').onchange=async()=>{
   if(!file) return;
   $('file').value='';
   try {
-    if(file.size>4096) throw Error('Oversized');
-    state=Maze.restore(JSON.parse(await file.text()));
-    lab.tier=1;lab.l1Custom=false;lab.l1Metric=state.map==='line'?'L2':'L1';
-    endTrials();
-    compute();render();
+    if(file.size>1048576) throw Error('Oversized');
+    loadMazeRecord(JSON.parse(await file.text()),true);
     $('notice').textContent=t('记录已打开。','Record loaded.');
   } catch {
     $('notice').textContent=t('无法读取，请选择本实验保存的 JSON 文件。','Choose a valid JSON record saved by this lab.');
   }
 };
 window.addEventListener('hashchange',()=>{
+  mission=null;
   endTrials();
   state=Maze.entry(location.hash,query.get('lesson'));
-  lab.tier=1;lab.l1Custom=false;lab.l1Metric=state.map==='line'?'L2':'L1';
+  lab.tier=1;lab.trial=newTrial(1);lab.l1Custom=false;lab.l1Metric=state.map==='line'?'L2':'L1';
   compute();render();
 });
+const missions={
+  city:{
+    name:['城市送件','City delivery'],title:['哪条路能准时送到？','Can the parcel arrive on time?'],
+    question:['午高峰，从 P 到 B 能赶上 12 分钟的时限吗？','Can you deliver from P to B in 12 minutes at rush hour?'],
+    brief:['直穿商业街能少过几个路口，可是车流很慢。绕到街区外侧会更早到吗？','The direct route crosses fewer intersections but traffic is heavy. Could a detour arrive earlier?'],
+    legend:['畅通 1 分钟 · 缓行 3 分钟 · 拥堵 5 分钟','Clear 1 min · Slow 3 min · Jam 5 min'],unit:['分钟','min'],limit:12
+  },
+  tower:{
+    name:['塔防补给','Supply run'],title:['补给车该过哪座桥？','Which bridge should the convoy take?'],
+    question:['补给车只剩 16 点护甲，能从营地 P 抵达城堡 B 吗？','Can the convoy get from camp P to castle B with 16 armor points?'],
+    brief:['河面不能通行。近桥离炮台近，远桥更安全，却要多走一段。每前进一步都要消耗护甲。','Water blocks movement. The near bridge is under fire. The far bridge is safer but every step costs armor.'],
+    legend:['普通地 1 · 警戒区 3 · 炮火区 5 · 河面禁行','Clear 1 · Exposed 3 · Heavy fire 5 · Water blocked'],unit:['点护甲','armor'],limit:16
+  },
+  house:{
+    name:['房屋通行','Floor plan'],title:['扫地机能回到充电座吗？','Can the robot reach its dock?'],
+    question:['从客厅 P 到卧室 B，剩下 15 格电够用吗？','Is 15 units of battery enough to go from the lounge P to the bedroom B?'],
+    brief:['扫地机在地毯上更费电。估一估，直接穿过地毯和绕到另一扇门，哪条路更省电？','Carpets drain the battery. Predict whether crossing the rug or using the other doorway will save power.'],
+    legend:['地板 1 · 薄毯 3 · 厚毯 5 · 墙柜禁行','Floor 1 · Thin rug 3 · Thick rug 5 · Walls and furniture blocked'],unit:['格电','units'],limit:15
+  },
+  palace:{
+    name:['故宫外绕','Palace'],title:['从西华门到东华门，绕哪边？','Which way around the palace?'],
+    question:['不进宫，从西侧 P 到东侧 B，走南边还是北边？','Stay outside the palace. Which way from P to B, north or south?'],
+    brief:['北京故宫南北长 961 米，东西宽 753 米。把城墙和护城河圈在一起。假设南侧有三段慢行路，绕北侧值得吗？','The Forbidden City measures 961 m north to south and 753 m east to west. Treat the walls and moat as a single obstacle. Would three slow sections in the south justify going north?'],
+    legend:['普通 1 · 南侧拥挤 5 · 城区与水域禁行','Open 1 · Crowded south 5 · Palace and moat blocked'],unit:['点','units']
+  },
+  local:{
+    name:['我的地图','My map'],title:['把身边的路画成一张图','Map a route you know'],
+    question:['选两个你熟悉的地点，哪一条路最省力？','Which path between two familiar places takes the least effort?'],
+    brief:['选一张本机地图、校园照片或房屋平面图。下一步标起点、终点和障碍。请自己判断通路，图片只作描图底图。','Choose a local map, campus photo or floor plan. Mark endpoints and obstacles in the next step. Trace the routes yourself.'],
+    legend:['普通 1 · 较慢 3 · 很慢 5 · 禁行 0','Normal 1 · Slow 3 · Very slow 5 · Blocked 0'],unit:['点','units']
+  }
+};
+const missionSteps=[['① 看实景','① Scene'],['② 画草图','② Sketch'],['③ 走方格','③ Walk'],['④ 比算法','④ Compare'],['⑤ 换规模','⑤ Scale']];
+const missionAlgos={bfs:'BFS',dfs:'DFS',dijkstra:'Dijkstra',astar:'A*'};
+const missionSizes=[9,27,45];
+const missionPaint=['#364f5a','#fcfbf2',null,'#f3c65e',null,'#e68b72'];
+const missionCases=new Map();
+let missionKey='city',photoURL='',photoRequest=0;
+function newMission(key) {
+  return {key,plan:missionPlan(key),step:1,brush:0,guess:null,route:[],size:9,algo:'bfs',
+    goal:'cost',pick:null,note:'',feedback:'',undo:[],results:null,track:'own',turn:.30,reality:false};
+}
+function selectMission(key) {
+  endTrials();pause();stopLabTimer();
+  missionKey=key;
+  if(!missionCases.has(key)) missionCases.set(key,newMission(key));
+  mission=missionCases.get(key);
+  render();
+}
+function missionRecord(full) {
+  const {key,step,plan,route,guess,algo,size,goal,pick,note}=mission;
+  return {version:'occ-maze-2',mission:key,plan:{start:[...plan.start],end:[...plan.end],terrain:[...plan.terrain]},
+    track:mission.track,turn:mission.turn,reality:full&&mission.reality,timed:full&&mission.reality&&Boolean(mission.timed),
+    step:full?step:2,route:full?route.slice():[],guess:full?guess:null,algo,size,goal,pick:full?pick:null,note:full?note:''};
+}
+function restoreMission(data,full) {
+  const {mission:key,step,plan,route,guess,algo,size,goal,pick,note,turn,track,reality}=data;
+  requireMaze([.30,.10].includes(turn)&&['own','classic'].includes(track)&&typeof reality==='boolean'&&(!reality||step===5)&&typeof data.timed==='boolean'&&(!data.timed||reality));
+  requireMaze(typeof key==='string'&&Object.hasOwn(missions,key)&&[1,2,3,4,5].includes(step)
+    &&missionSizes.includes(size)&&['cost','steps'].includes(goal)&&[null,'short','detour','none'].includes(guess)
+    &&typeof algo==='string'&&Object.hasOwn(missionAlgos,algo)
+    &&(pick===null||pick===algo)
+    &&typeof note==='string'&&note.length<=480&&Array.isArray(route)&&route.length<=4096);
+  const grid=Engine.missionGrid(plan,9);
+  let at=grid.P;
+  for(const id of route) {
+    requireMaze(at!==grid.B&&Engine.nbrs(grid,at).includes(id));
+    at=id;
+  }
+  const next=newMission(key);
+  next.plan={start:[...plan.start],end:[...plan.end],terrain:[...plan.terrain]};
+  Object.assign(next,{algo,size,goal,step:2,turn,track,reality:full&&reality});
+  if(full) Object.assign(next,{step,route:route.slice(),guess,pick,note,timed:data.timed});
+  if(key==='local') clearPhoto();
+  missionCases.set(key,next);
+  selectMission(key);
+}
+function clearPhoto() {
+  photoRequest++;
+  if(photoURL) URL.revokeObjectURL(photoURL);
+  photoURL='';
+  $('missionPhoto').removeAttribute('src');
+}
+$('missionImage').onchange=async()=>{
+  const input=$('missionImage'),file=input.files[0],owner=mission;
+  input.value='';
+  if(!file||owner?.key!=='local') return;
+  const request=++photoRequest;
+  let url;
+  try {
+    if(file.size>12*1024*1024||!['image/png','image/jpeg','image/webp'].includes(file.type)) throw Error('Invalid image');
+    url=URL.createObjectURL(file);
+    const photo=new Image();
+    photo.src=url;
+    await photo.decode();
+    if(request!==photoRequest||owner!==mission) return;
+    clearPhoto();
+    photoURL=url;
+    $('missionPhoto').src=url;
+    owner.feedback='';
+    renderMission();
+  } catch {
+    if(request===photoRequest&&owner===mission) $('missionResult').textContent=t('请选择不超过 12 MiB 的 PNG、JPEG 或 WebP 图片。','Choose a PNG, JPEG or WebP image up to 12 MiB.');
+  } finally {
+    if(url&&url!==photoURL) URL.revokeObjectURL(url);
+  }
+};
+$('missionTab').onclick=()=>selectMission(missionKey);
+$('missionNote').oninput=()=>{
+  if(mission) {
+    mission.note=$('missionNote').value;
+    $('paperState').textContent=mission.evidence+'\n'+mission.note;
+  }
+};
+function missionStep(step) {
+  mission.reality=step===6;
+  mission.timed=false;
+  mission.step=Math.max(1,Math.min(5,step));
+  mission.feedback='';
+  renderMission();
+}
+$('missionBack').onclick=()=>missionStep(mission.reality?5:mission.step-1);
+$('missionNext').onclick=()=>mission.reality?window.print():missionStep(mission.step+1);
+window.occMissionStep=dir=>{
+  if(!mission) return false;
+  missionStep(Math.min(6,(mission.reality?6:mission.step)+dir));
+  return true;
+};
+function missionPoint(pair) {return Engine.idx(9,...pair);}
+function changePlan(plan) {
+  mission.plan=plan;
+  mission.results=null;mission.pick=null;mission.route=[];mission.feedback='';
+}
+function markMissionCell(id) {
+  const m=mission,{plan,brush}=m;
+  const start=missionPoint(plan.start),end=missionPoint(plan.end);
+  if(m.step===2) {
+    if(brush==='start'||brush==='end') {
+      if(id===start||id===end) return;
+      plan[brush]=[id%9,Math.floor(id/9)];
+      plan.terrain[id]=1;
+    } else {
+      if(id===start||id===end||plan.terrain[id]===brush) return;
+      plan.terrain[id]=brush;
+    }
+    changePlan(plan);
+  } else if(m.step===3) {
+    const last=m.route.at(-1)??start;
+    m.feedback='';
+    if(m.route.length&&id===(m.route.at(-2)??start)) m.route.pop();
+    else if(last===end) m.feedback=t('已到终点。可以重走或切到算法对比。','You arrived. Reset or compare algorithms.');
+    else if(!plan.terrain[id]) m.feedback=t('这里不能通行，试着绕开它。','Blocked. Try a detour.');
+    else if(!Engine.nbrs(Engine.missionGrid(plan,9),last).includes(id)) m.feedback=t('每步只能横走或竖走一格。','Move one square horizontally or vertically.');
+    else if(m.route.length>=4096) m.feedback=t('路线过长，请重走。','Reset this long route.');
+    else m.route.push(id);
+  }
+}
+function rememberSketch() {
+  const {undo,plan}=mission;
+  undo.push({start:[...plan.start],end:[...plan.end],terrain:plan.terrain.slice()});
+  if(undo.length>32) undo.shift();
+}
+function missionCellClick(id) {
+  if(mission.step===2) rememberSketch();
+  markMissionCell(id);
+  renderMission();
+}
+let stroke=null;
+const missionCells=$('missionCells');
+missionCells.addEventListener('pointerdown',event=>{
+  if(mission?.step!==2||event.button!==0||typeof mission.brush!=='number'||!event.target.dataset.point) return;
+  stroke={id:event.pointerId,point:Number(event.target.dataset.point),moving:false};
+  missionCells.setPointerCapture(event.pointerId);
+});
+missionCells.addEventListener('pointermove',event=>{
+  if(!stroke||stroke.id!==event.pointerId||mission?.step!==2) return;
+  const box=missionCells.getBoundingClientRect();
+  const x=Math.floor((event.clientX-box.left)*9/box.width),y=8-Math.floor((event.clientY-box.top)*9/box.height);
+  const point=y*9+x;
+  if(x<0||x>8||y<0||y>8||point===stroke.point) return;
+  if(!stroke.moving) {rememberSketch();markMissionCell(stroke.point);stroke.moving=true;}
+  const dx=x-stroke.point%9,dy=y-Math.floor(stroke.point/9),n=Math.max(Math.abs(dx),Math.abs(dy));
+  for(let j=1;j<=n;j++) markMissionCell(stroke.point+Math.round(dx*j/n)+9*Math.round(dy*j/n));
+  stroke.point=point;
+  drawMission();
+});
+missionCells.addEventListener('pointerup',event=>{
+  if(stroke?.id!==event.pointerId) return;
+  const last=stroke;stroke=null;
+  if(last.moving) renderMission();
+  else missionCellClick(last.point);
+});
+missionCells.addEventListener('pointercancel',()=>{stroke=null;if(mission) renderMission();});
+
+function drawMission() {
+  const m=mission,{plan,key,step}=m;
+  const n=step===5?m.size:9;
+  const svg=svgNode('svg',{viewBox:'0 0 450 450',role:'img','aria-label':t(...missions[key].name)});
+  const add=(tag,attrs,text)=>svg.append(svgNode(tag,attrs,text));
+  const photo=$('missionPhoto');
+  photo.hidden=key!=='local'||!photoURL||step>2;
+  if(step<3&&key!=='local') drawMissionScene(svg,key);
+  if(step>1) {
+    if(step===2) add('rect',{width:450,height:450,fill:'#f7f3e8',opacity:.33});
+    for(let id=0;id<81;id++) {
+      const x=id%9*50,y=400-Math.floor(id/9)*50,c=plan.terrain[id];
+      if(step===2&&c===1) continue;
+      add('rect',{x:x+(step===2?1:0),y:y+(step===2?1:0),width:step===2?48:50,height:step===2?48:50,
+        fill:missionPaint[c],opacity:step===2?.72:1,rx:step===2?7:0});
+      if(c!==1&&n===9) add('text',{x:x+25,y:y+31,'text-anchor':'middle',fill:c?'#142f38':'white','font-size':17,'font-weight':750},c||'×');
+    }
+    if(step>2) {
+      let lines='';
+      for(let i=0;i<=n;i++) lines+='M'+i*450/n+' 0v450 M0 '+i*450/n+'h450 ';
+      add('path',{d:lines,stroke:'#204655','stroke-width':n===9?1.2:.65,opacity:.32});
+    }
+  }
+  const pos=(id,size)=>[(id%size+.5)*450/size,450-(Math.floor(id/size)+.5)*450/size];
+  const route=(ids,size,color,width,dash='')=>{
+    if(ids.length<2) return;
+    const points=ids.map(id=>pos(id,size).join(',')).join(' ');
+    for(const [stroke,w] of [['#fffef6',width+3],[color,width]]) add('polyline',{points,stroke,'stroke-width':w,
+      fill:'none','stroke-linejoin':'round','stroke-linecap':'round','stroke-dasharray':dash||'none'});
+  };
+  const a=missionPoint(plan.start),b=missionPoint(plan.end);
+  if(step===3) {
+    const last=m.route.at(-1)??a;
+    if(last!==b) for(const id of Engine.nbrs(Engine.missionGrid(plan,9),last)) {
+      const [cx,cy]=pos(id,9);
+      add('circle',{cx,cy,r:18,fill:'none',stroke:'#00736c','stroke-width':2.5,'stroke-dasharray':'5 3'});
+    }
+    route([a,...m.route],9,'#066b68',6);
+    if(last!==a&&last!==b) {
+      const [cx,cy]=pos(last,9);
+      add('circle',{cx,cy,r:9,fill:'#055c59',stroke:'white','stroke-width':3});
+    }
+  }
+  if(step>=4) {
+    const sample=m.results[n].rows.find(r=>r.algo===m.algo);
+    route(sample.path,n,'#006560',n===9?7:4);
+    if(m.route.length) route([a,...m.route],9,'#99502c',2.5,'5 7');
+  }
+  for(const [id,char,color] of [[a,'P','#153948'],[b,'B','#ab3b25']]) {
+    const [cx,cy]=pos(id,9);
+    add('circle',{cx,cy,r:17,stroke:'#fffef6','stroke-width':3,fill:color});
+    add('text',{x:cx,y:cy+6,'text-anchor':'middle','font-size':18,'font-weight':800,fill:'#fff'},char);
+  }
+  $('missionDrawing').replaceChildren(svg);
+  missionCells.hidden=step!==2&&step!==3;
+  if(!missionCells.hidden) {
+    if(!missionCells.children.length) for(let i=0;i<81;i++) {
+      const id=(8-Math.floor(i/9))*9+i%9;
+      const btn=document.createElement('button');
+      btn.dataset.point=String(id);
+      btn.onclick=event=>{
+        if(!event?.detail||mission.step===3||typeof mission.brush!=='number') missionCellClick(id);
+      };
+      missionCells.append(btn);
+    }
+    for(const el of missionCells.children) {
+      const id=Number(el.dataset.point);
+      el.setAttribute('aria-label',Engine.gcoord(9,id)+' '+(id===a?'P':id===b?'B':plan.terrain[id]||t('禁行','Blocked')));
+    }
+  }
+}
+const mouseSettings={mass:100,force:.4,grip:6,speed:2};
+let mouseFrame=null;
+function stopMouseRace() {
+  if(mouseFrame!==null) cancelAnimationFrame(mouseFrame);
+  mouseFrame=null;
+}
+function renderReality({group,button,table,prompt}) {
+  const m=mission,classic=m.track==='classic',config={...mouseSettings,turn:m.turn};
+  const plan=classic?Engine.mousePlan():m.plan;
+  const race=Engine.mouseRace(plan,config);
+  const original=m.results[9].rows.find(r=>r.algo===m.algo);
+  const red=classic?race.shortest:race.fastest&&Engine.mouseTiming(original.path,config);
+  const teal=classic?race.outer:race.fastest;
+  const a=classic?t('近路','Shortcut'):missionAlgos[m.algo],b=classic?t('外圈','Outer'):t('按用时重算','Fastest');
+  $('missionTabs').hidden=true;
+  $('missionSteps').hidden=true;
+  const row=group();
+  for(const [key,zh,en] of [['own','原图复赛','My route'],['classic','经典赛道','Test track']]) {
+    button(row,t(zh,en),()=>{m.track=key;m.timed=false;renderMission();},m.track===key);
+  }
+  $('missionTitle').textContent=t('现实检验 · 电子鼠','Reality check · Robot mouse');
+  document.title=$('missionTitle').textContent+' · OCC';
+  $('missionBack').textContent=t('返回算法比较','Back to comparison');
+  prompt(classic?t('10 格转 4 次，20 格转 2 次，谁先到？','10 steps and four turns, or 20 and two?'):
+    t('回到 9×9，用刚才选的算法，小车能最快到达吗？','Back on the 9×9 grid, will your chosen algorithm give the fastest robot route?'),
+    classic?t('先看两条固定路线。小车要加速，拐弯前要刹停。只改变每次转弯的时间，再比一次。','Compare two fixed routes. The robot accelerates and stops to turn. Change only its turn time and compare again.'):
+    t('保留 9×9 原图的障碍，把能通行的格子铺成同一种地板。红线沿用 '+a+' 的走法，青线按加速、刹停和转向时间重新选路。',
+      'Keep the 9×9 walls and use one floor surface. Red follows '+a+'. Teal accounts for acceleration, braking and turning.'));
+  $('missionLegend').textContent=t('红 · ','Red · ')+a+t('　青 · ','　Teal · ')+b+
+    t('　模拟计时 · 每格 18 厘米，起终点和转角停稳，每弯 '+m.turn.toFixed(2)+' 秒',
+      '　Simulation · 18 cm cells, at rest at the start, finish and each corner, '+m.turn.toFixed(2)+' s per turn');
+  $('missionPhoto').hidden=missionCells.hidden=true;
+  const svg=svgNode('svg',{viewBox:'0 0 450 450',role:'img','aria-label':t('电子鼠赛道','Robot track')});
+  const center=id=>[25+50*(id%9),425-50*Math.floor(id/9)];
+  svg.append(svgNode('rect',{width:450,height:450,fill:'#173642'}));
+  for(let id=0;id<81;id++) {
+    const [x,y]=center(id);
+    svg.append(svgNode('rect',{x:x-24,y:y-24,width:48,height:48,rx:4,fill:plan.terrain[id]?'#f4f0e4':'#23495a'}));
+  }
+  $('missionDrawing').replaceChildren(svg);
+  const result=$('missionResult');
+  if(!teal) {
+    result.textContent=t('原图没有通路。回草图打开一个缺口，或用经典赛道。','No path. Open a gap on your sketch or use the test track.');
+    $('paperState').textContent=result.textContent;
+    return;
+  }
+  const colors=['#c24828','#036b65'];
+  const routes=[red,teal];
+  routes.forEach((r,i)=>svg.append(svgNode('polyline',{points:r.path.map(center).join(' '),fill:'none',stroke:colors[i],
+    'stroke-width':i?6:11,'stroke-dasharray':i?'9 7':'none','stroke-linecap':'round','stroke-linejoin':'round'})));
+  for(const [id,label] of [[red.path[0],'P'],[red.path.at(-1),'B']]) {
+    const [x,y]=center(id);
+    svg.append(svgNode('circle',{cx:x,cy:y,r:16,fill:'#132f39',stroke:'white','stroke-width':2}),
+      svgNode('text',{x,y:y+6,fill:'white','font-weight':700,'text-anchor':'middle'},label));
+  }
+  const controls=group();
+  for(const turn of [.30,.10]) {
+    button(controls,turn.toFixed(2)+t(' 秒 / 弯',' s / turn'),()=>{m.turn=turn;m.timed=false;renderMission();},m.turn===turn);
+  }
+  const run=button(controls,m.timed?t('再跑一次','Replay'):t('同时发车','Race both'),()=>runRace());
+  run.className='primary';
+  const reveal=button(controls,t('看用时','Show times'),()=>{m.timed=true;renderMission();});
+  reveal.hidden=Boolean(m.timed);
+  const add=table([t('路线','Route'),t('格数','Steps'),t('弯数','Turns'),t('直行 / 秒','Drive (s)'),t('总计 / 秒','Total (s)')]);
+  routes.forEach((r,i)=>add([i?b:a,r.steps,r.turns,m.timed?r.straight.toFixed(3):'—',m.timed?r.seconds.toFixed(3):'—']));
+  const delta=red.seconds-teal.seconds;
+  const fact=Math.abs(delta)<.0005?t('两条路线同时到达。','A tie.'):
+    (delta>0?b:a)+t('快了 ',' wins by ')+Math.abs(delta).toFixed(3)+t(' 秒。',' seconds.');
+  const end=t('若近路是泥泞小道，远路是平坦官道，你还要知道什么，才能判断哪条更快？',
+    'If a shortcut is muddy and the longer road is paved, what else would you need to know?');
+  result.textContent=m.timed?fact+(classic?'':t(' 换到经典赛道，看看路更长能否先到。',' Try the test track. Can a longer path win?'))+'\n'+end:
+    t('先预测谁先到，再同时发车。哪条路要反复刹车？','Predict the winner, then race both. Which route requires more braking?');
+  $('paperState').textContent=[$('missionTitle').textContent,$('missionLegend').textContent,result.textContent,m.note].join('\n');
+  const cars=colors.map(fill=>{
+    const g=svgNode('g',{visibility:'hidden'});
+    g.append(svgNode('rect',{x:-13,y:-10,width:26,height:20,rx:5,fill,stroke:'white','stroke-width':2}),
+      svgNode('path',{d:'M-2 -6L8 0L-2 6Z',fill:'white'}));
+    svg.append(g);return g;
+  });
+  function place(car,route,time) {
+    let angle;
+    for(const seg of route.segments) {
+      const [x,y]=center(seg.from),[u,v]=center(seg.to),dir=Math.atan2(v-y,u-x)*180/Math.PI;
+      if(angle!==undefined&&m.turn) {
+        const rotation=(dir-angle+540)%360-180;
+        if(time<m.turn) {car.setAttribute('transform','translate('+x+' '+y+') rotate('+(angle+rotation*time/m.turn)+')');return;}
+        time-=m.turn;
+      }
+      angle=dir;
+      if(time<=seg.seconds) {
+        const coast=seg.peak/race.accel,left=seg.seconds-time;
+        const d=time<coast?race.accel*time*time/2:left<coast?seg.distance-race.accel*left*left/2:seg.peak*(time-coast/2);
+        const part=d/seg.distance;
+        car.setAttribute('transform','translate('+(x+(u-x)*part)+' '+(y+(v-y)*part)+') rotate('+dir+')');
+        return;
+      }
+      time-=seg.seconds;
+    }
+    car.setAttribute('visibility','hidden');
+  }
+  function runRace() {
+    if(mouseFrame!==null) {
+      stopMouseRace();
+      cars.forEach(car=>car.setAttribute('visibility','hidden'));
+      run.textContent=t('同时发车','Race both');return;
+    }
+    const start=performance.now();
+    run.textContent=t('停止','Stop');
+    cars.forEach(car=>car.setAttribute('visibility','visible'));
+    const tick=now=>{
+      const time=Math.max(0,(now-start)/1000);
+      cars.forEach((car,i)=>place(car,routes[i],time));
+      if(time<Math.max(red.seconds,teal.seconds)) mouseFrame=requestAnimationFrame(tick);
+      else {mouseFrame=null;m.timed=true;renderMission();}
+    };
+    mouseFrame=requestAnimationFrame(tick);
+  }
+}
+function renderMission() {
+  stopMouseRace();
+  const m=mission,{plan,step,key,algo,goal}=m,topic=missions[key],unit=t(...topic.unit);
+  const n=step===5?m.size:9;
+  if(step>=4&&!m.results) m.results=Object.fromEntries(missionSizes.map(size=>[size,Engine.compareMission(plan,size)]));
+  const tools=$('missionTools'),result=$('missionResult');
+  const group=(host=tools)=>{
+    const row=document.createElement('div');row.className='row';host.append(row);return row;
+  };
+  const button=(host,text,action,active)=>{
+    const el=document.createElement('button');
+    el.textContent=text;el.onclick=action;
+    if(active!==undefined) el.setAttribute('aria-pressed',String(active));
+    host.append(el);
+    return el;
+  };
+  const table=headings=>{
+    const el=document.createElement('table');el.className='map-table';
+    const row=(cells,header=false)=>{
+      const tr=document.createElement('tr');
+      for(const item of cells) {
+        const cell=document.createElement(header?'th':'td');
+        if(typeof item==='function') item(cell);
+        else cell.textContent=String(item);
+        tr.append(cell);
+      }
+      el.append(tr);
+    };
+    row(headings,true);tools.append(el);
+    return row;
+  };
+  const fmt=v=>Number.isFinite(v)?String(+v.toFixed(2)):'—';
+  const cost=m.route.reduce((sum,id)=>sum+plan.terrain[id],0);
+  const arrived=m.route.at(-1)===missionPoint(plan.end);
+  const walk=t('我的路线','My route')+' · '+m.route.length+t(' 步',' steps')+' · '+cost+' '+unit+
+    (arrived?t(' · 已到达',' · Arrived'):t(' · 未到达',' · In progress'));
+  const prediction=[['short','走近路','Short route'],['detour','绕远路','Detour'],['none','可能到不了','May be impossible']];
+  const predicted=prediction.find(row=>row[0]===m.guess);
+  const title=t(...topic.title);
+  document.title=title+' · OCC';
+  $('missionTitle').textContent=title;
+  const tabs=$('missionTabs'),steps=$('missionSteps');
+  tabs.hidden=steps.hidden=false;
+  tabs.replaceChildren();steps.replaceChildren();
+  $('missionBack').textContent=t('上一步','Back');
+  for(const [id,task] of Object.entries(missions)) button(tabs,t(...task.name),()=>selectMission(id),key===id);
+  missionSteps.forEach((label,i)=>button(steps,t(...label),()=>missionStep(i+1),step===i+1));
+  $('missionBack').disabled=step===1;
+  $('missionNext').textContent=m.reality?t('打印我的证据','Print evidence'):step===5?t('选做 · 现实检验 →','Optional · Reality check →'):t(...missionSteps[step]).slice(2)+' →';
+  $('missionReflection').hidden=step!==5||m.reality;
+  $('missionNote').value=m.note;
+  $('missionNote').placeholder=t('我选……。相同地图上，数据表明……。如果……，我会改选……。','I chose … . My evidence is … . I would change my choice if … .');
+  $('missionLegend').textContent=step===1?t('P 出发　→　B 目的地','P Start　→　B Destination')+
+    (key==='local'?t(' · 自选底图',' · Your background'):key==='palace'?t(' · 据故宫博物院城垣资料示意，路况为设定',' · Based on Palace Museum geography, simulated traffic'):t(' · 教学示意图',' · Model scene')):
+    t(...topic.legend)+(step>=4?t('　青线为算法路线','　Teal = algorithm')+(m.route.length?t('，虚线为我的路线',', dashed = mine'):''):'');
+  tools.replaceChildren();
+  result.textContent='';
+  const prompt=(q,brief)=>{$('missionQuestion').textContent=q;$('missionBrief').textContent=brief;};
+  if(m.reality) {renderReality({group,button,table,prompt});return;}
+  if(step===1) {
+    prompt(t(...topic.question),t(...topic.brief));
+    if(key==='local') {
+      button(group(),photoURL?t('更换底图','Change image'):t('选取本机图片','Choose local image'),()=>$('missionImage').click());
+      const info=document.createElement('p');info.className='hint';
+      info.textContent=t('图片仅在当前页面显示。记录与打印只保留草图，重新打开可再选底图。','Images stay in this tab. Records and prints keep the sketch only. Reattach the image after reopening.');
+      tools.append(info);
+    }
+    const row=group();
+    for(const [id,zh,en] of prediction) button(row,t(zh,en),()=>{m.guess=id;renderMission();},id===m.guess);
+    result.textContent=predicted?t('先保留这个猜想。哪几处路况最可能改变你的判断？','Keep that prediction. Which features could change your mind?'):
+      t('先指出一条准备走的路，和同桌各说一条理由。','Trace a route with your finger and compare reasons with a partner.');
+  } else if(step===2) {
+    prompt(t('哪些细节会改变路线？','Which details affect your route?'),
+      t('只留下起终点、不能走的地方和通行代价。选画笔后点按或拖画。试着改变一处，再看原来的判断还成立吗？','Mark endpoints, barriers and costs. Pick a brush and tap or drag. Change one feature and test your prediction.'));
+    const brushes=group();
+    for(const [value,zh,en] of [[0,'禁行','Block'],[1,'普通 1','Clear 1'],[3,'较慢 3','Slow 3'],[5,'很慢 5','Heavy 5'],['start','移 P','Move P'],['end','移 B','Move B']]) {
+      const b=button(brushes,t(zh,en),()=>{m.brush=value;renderMission();},m.brush===value);
+      if(typeof value==='number') {b.dataset.cost=value;b.style?.setProperty?.('--swatch',missionPaint[value]);}
+    }
+    const row=group();
+    button(row,t('撤回一笔','Undo'),()=>{changePlan(m.undo.pop());renderMission();}).disabled=!m.undo.length;
+    button(row,t('留空重画','Clear terrain'),()=>{rememberSketch();changePlan({...plan,terrain:Array(81).fill(1)});renderMission();});
+    button(row,t('恢复原图','Reset plan'),()=>{rememberSketch();changePlan(missionPlan(key));renderMission();});
+    if(key==='local') button(row,t('选择底图','Choose image'),()=>$('missionImage').click());
+    result.textContent=t('禁行 '+plan.terrain.filter(x=>!x).length+' 格，慢区 '+plan.terrain.filter(x=>x>1).length+' 格。修改草图会清除旧路线，保留原猜想。',
+      plan.terrain.filter(x=>!x).length+' blocked, '+plan.terrain.filter(x=>x>1).length+' slow. Edits reset the route but keep your prediction.');
+  } else if(step===3) {
+    prompt(t('你走的路要花多少？','What does your route cost?'),
+      t('从 P 出发，点青圈，每步横走或竖走一格。进入哪格，就加上那格的代价。起点不收费，点上一格撤回。','Start at P. Follow the rings one square at a time, horizontally or vertically. Pay the cost of each square you enter. Tap the previous square to undo.'));
+    const row=group();
+    button(row,t('撤回一步','Undo'),()=>{m.route.pop();m.feedback='';renderMission();}).disabled=!m.route.length;
+    button(row,t('重新走','Restart'),()=>{m.route=[];m.feedback='';renderMission();}).disabled=!m.route.length;
+    result.textContent=walk+'\n'+(m.feedback||(arrived?t('再和算法比一比，能否走得更省？','Could an algorithm reduce the cost?'):t('方格是路口，相邻路口之间连一条边。慢区改变边的代价。','Each square is a vertex. Edges connect neighbors. Slow terrain changes what an edge costs.')));
+  } else {
+    const rows=m.results[n].rows,selected=rows.find(r=>r.algo===algo);
+    const objective=goal==='cost'?t('代价最低','Lowest cost'):t('步数最少','Fewest steps');
+    const best=items=>{
+      const min=Math.min(...items.map(item=>item[goal]));
+      const candidates=items.filter(item=>item.found&&item[goal]===min);
+      const expanded=Math.min(...candidates.map(item=>item.expanded));
+      return candidates.filter(item=>item.expanded===expanded);
+    };
+    if(step===4) {
+      prompt(t('少走几步，一定更省吗？','Do fewer steps always cost less?'),
+        t('点算法名，在同一张图上比较。展开格数记录算法取出检查的不同格子，包含起终点。','Select an algorithm to see its path. Expanded counts distinct squares checked, including the start and the goal when reached.'));
+    } else {
+      prompt(t('格子更细，值得吗？','Is a finer grid worth it?'),
+        t('把每格细分成 3×3 或 5×5。细格代价除以 3 或 5，才和原图可比。先满足目标，再选展开格数最少的算法。','Split each cell into 3×3 or 5×5 parts. Divide cost by 3 or 5 to compare. Meet your goal first, then minimize expanded squares.'));
+      const sizes=group();
+      for(const size of missionSizes) button(sizes,size+'×'+size,()=>{m.size=size;m.pick=null;renderMission();},size===n);
+      const goalRow=group();
+      for(const [id,zh,en] of [['cost','代价最低','Lowest cost'],['steps','步数最少','Fewest steps']])
+        button(goalRow,t(zh,en),()=>{m.goal=id;m.pick=null;renderMission();},id===goal);
+    }
+    const addRow=table([step===5?t('选算法','Pick'):t('看路线','Path'),t('步数','Steps'),step===4?t('代价','Cost'):t('折算代价','Scaled cost'),t('展开格','Expanded')]);
+    for(const r of rows) addRow([cell=>button(cell,missionAlgos[r.algo],()=>{m.algo=r.algo;m.pick=step===5?r.algo:null;renderMission();},(step===4?algo:m.pick)===r.algo),
+      fmt(r.steps),fmt(r.cost*9/n),r.expanded]);
+    if(!selected.found) result.textContent=t('终点不可达。回到草图，试着只打开一个缺口。','No route. Return to the sketch and open one gap.');
+    else if(step===4) {
+      const explain={
+        bfs:['BFS 一层层查，先找步数最少的路线。经过慢区时，少走的路也可能更贵。','BFS explores by layers. The fewest steps can still cross costly terrain.'],
+        dfs:['DFS 沿一条路走到底，碰壁再退回。能先走通，未必最短。','DFS follows one branch and backtracks at dead ends. Its first route can be longer.'],
+        dijkstra:['Dijkstra 先查累计代价最低的格子。每次发现更便宜的走法，就更新到达那里的代价。','Dijkstra takes the lowest cost so far and updates neighbors whenever it finds a cheaper route.'],
+        astar:['A* 把已用代价加上到 B 的横纵差之和。每步至少花 1，这个估计不会偏高。','A* adds horizontal and vertical gaps to cost so far. Each step costs at least one, so the estimate cannot overstate the remaining cost.']
+      };
+      const answer=topic.limit?t('预算 '+topic.limit+' '+unit+'，'+missionAlgos[algo]+(selected.cost<=topic.limit?' 可以到达。':' 超出预算。'),
+        'Budget '+topic.limit+' '+unit+'. '+missionAlgos[algo]+(selected.cost<=topic.limit?' fits.':' exceeds the budget.')):'';
+      result.textContent=[m.route.length?walk:'',answer,t(...explain[algo])].filter(Boolean).join('\n');
+    } else {
+      const ranked=best(rows);
+      const compare=table([t('网格','Grid'),missionAlgos[algo]+t(' 原值',' raw'),t('最低折算','Min scaled'),missionAlgos[algo]+t(' 展开格',' expanded')]);
+      for(const size of missionSizes) {
+        const data=m.results[size].rows;
+        const actual=data.find(r=>r.algo===algo);
+        compare([size+'×'+size,fmt(actual.cost),fmt(data.find(r=>r.algo==='dijkstra').cost*9/size),actual.expanded]);
+      }
+      const names=ranked.map(r=>missionAlgos[r.algo]).join(' / ');
+      const reason=selected[goal]!==ranked[0][goal]?t('先比较目标列，你选的值还不是最小。','Check the goal column first. Your value is above the minimum.'):
+        t('目标相同，还可以少查 '+(selected.expanded-ranked[0].expanded)+' 格。','Same objective, but another method checks '+(selected.expanded-ranked[0].expanded)+' fewer cells.');
+      result.textContent=(m.pick?((ranked.includes(selected)?t('选择成立。','Good choice. '):reason)+t(' 本图按「'+objective+'」可选 '+names+'，展开 '+ranked[0].expanded+' 格。',' For '+objective+': '+names+', '+ranked[0].expanded+' expanded.')):
+        t('点选上表中的算法检验判断。下表跟随你选的算法。','Pick an algorithm in the first table. The second follows your selection.'))+
+        '\n'+t('细网格能更贴近边界，仍沿用原草图的路况。多查的格子换来了什么？','Refinement follows boundaries more closely but adds no new road data. What did the extra work buy?');
+    }
+  }
+  m.evidence=[title,predicted?t('原猜想　','Prediction · ')+t(predicted[1],predicted[2]):'',m.route.length?walk:'',step>=4?result.textContent:''].filter(Boolean).join('\n');
+  $('paperState').textContent=m.evidence+'\n'+m.note;
+  drawMission();
+}
+if(Object.hasOwn(missions,query.get('mission'))||query.get('mission')==='mouse') {
+  const mouse=query.get('mission')==='mouse';
+  missionKey=mouse?'city':query.get('mission');
+  mission=newMission(missionKey);
+  if(mouse) Object.assign(mission,{step:5,track:'classic',reality:true});
+  missionCases.set(missionKey,mission);
+}
 compute();language();
 </script>
 <script src="records.js" data-lab="maze"></script>

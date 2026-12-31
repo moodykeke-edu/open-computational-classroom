@@ -272,7 +272,7 @@ nav{gap:18px;padding:12px 0 24px;border-top:1px solid var(--line)}
  html.occ-projector .reading,html.occ-projector .pairTitle,html.occ-projector #bits strong,
  html.occ-projector #bits small,html.occ-projector #work .key,html.occ-projector .pattern{font-size:18px}
  html.occ-projector #work button,html.occ-projector .setup button{font-size:17px;min-height:44px}
- html.occ-simple #live-camera,html.occ-simple #identify{display:none!important}
+ html.occ-simple #live-camera{display:none!important}
 }
 @media print{
  body{width:100%;background:white;font-size:13px;print-color-adjust:exact}
@@ -312,6 +312,7 @@ nav{gap:18px;padding:12px 0 24px;border-top:1px solid var(--line)}
 <div class="line setup" id="live-controls">
 <div class="flow">
 <button id="live-run" class="primary"></button>
+<button id="live-back" data-en="Back">退一步</button>
 <button id="live-step" data-en="Step">单步</button>
 <button id="live-reset" data-en="Reset to row 0">重置到第 0 行</button>
 <button id="live-copy" data-en="Use lesson settings">沿用课例规则和种子</button>
@@ -814,6 +815,8 @@ function experimentEvidence(translate=t){
     (first?translate(" · 首次 "," · First ")+"n="+first.row+", x="+first.x+" ("+Rules.bits(first.word)+")":"");
 }
 let live=null, timer=null, liveError="", stopReason="";
+const pastReadings=new Array(Rules.historySize);
+let viewedRow=0;
 let printing=false,ringCamera=null,drag=null,probe=null;
 const desk=()=>!printing&&document.documentElement.classList?.contains("occ-demo");
 const onLine=()=>$("live-boundary").value==="line";
@@ -865,6 +868,7 @@ function resetLive(){
   clearProbe();
   ringCamera=null;
   liveError=stopReason="";
+  viewedRow=0;
   try{live=Rules.stream(readSetup());}
   catch(error){live=null;liveError=error.message;}
   renderLive();
@@ -907,8 +911,23 @@ function pause(){
   timer=null;
   labelRun();
 }
+function liveReading(){
+  const current=live.stats();
+  if(viewedRow===current.row)return current;
+  const i=viewedRow%Rules.historySize;
+  let delta=0;
+  for(let j=0;j<live.settings.size;j++)delta+=live.A[i][j]^live.B[i][j];
+  return {...pastReadings[i],from:current.from,delta};
+}
 function advance(){
-  try{live.step();}
+  try{
+    const current=live.stats();
+    if(viewedRow===current.row){
+      pastReadings[viewedRow%Rules.historySize]=current;
+      live.step();
+    }
+    viewedRow++;
+  }
   catch(error){
     pause();
     liveError=stopReason=error.message;
@@ -944,7 +963,7 @@ function clearProbe(){
 }
 function inspectLive(){
   if(!probe||!live||!desk())return;
-  const {size,lo,offset,width}=camera(),{from,row}=live.stats();
+  const {size,lo,offset,width}=camera(),{from,row}=liveReading();
   const col=Math.floor(probe.px*size),height=plots[0].canvas.height;
   const n=from+Math.floor(probe.py*height);
   const x=width?wrap(lo+col,width):lo+col;
@@ -1084,9 +1103,11 @@ function renderLive(){
   $("live-run").disabled=$("live-step").disabled=!live||!!liveError;
   $("live-reset").disabled=!live;
   $("live-error").textContent=liveError?inputError():"";
-  $("live-locate").hidden=live?.stats().first?.x==null;
+  const stats=live&&liveReading();
+  $("live-back").disabled=!stats||!!liveError||stats.row===stats.from;
+  $("live-locate").hidden=stats?.first?.x==null;
   if(!live)return;
-  const stats=live.stats(),{row,from,first,delta,differences}=stats;
+  const {row,from,first,delta,differences}=stats;
   const {size}=live.settings,view=camera(),{lo,width}=view;
   const hi=width?wrap(lo+view.size-1,width):lo+view.size-1;
   if(!line&&desk()&&document.activeElement!==$("live-center"))$("live-center").value=view.center;
@@ -1393,7 +1414,7 @@ $("live-boundary").onchange=()=>{$("live-center").value=0;resetLive()};
 $("live-size").oninput=()=>onLine()?changeView():resetLive();
 $("live-center").oninput=changeView;
 $("live-home").onclick=homeView;
-$("live-locate").onclick=()=>setView(live.stats().first.x,camera().size);
+$("live-locate").onclick=()=>setView(liveReading().first.x,camera().size);
 for(const [id,d] of [["left",-1],["right",1],["in",-1],["out",1]]){
   $("live-"+id).onclick=()=>{
     const {center,size}=camera();
@@ -1403,6 +1424,10 @@ for(const [id,d] of [["left",-1],["right",1],["in",-1],["out",1]]){
 }
 $("live-reset").onclick=resetLive;
 $("live-run").onclick=()=>timer===null?play():pause();
+$("live-back").onclick=()=>{
+  pause();
+  if(live&&viewedRow>live.stats().from){viewedRow--;renderLive();}
+};
 $("live-step").onclick=()=>{pause();advance()};
 $("live-rate").oninput=()=>{if(timer!==null)play();else labelRun()};
 $("live-rows").ontoggle=()=>{if($("live-rows").open){pause();renderLive()}};

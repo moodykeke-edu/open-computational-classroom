@@ -62,6 +62,8 @@ const labUrl = (id, ring = false, demo = false) => {
   return (Object.hasOwn(standalone,id)?id+"-lab.html":labs[id].file) + (query.size ? "?" + query : "");
 };
 const labLink = id => `<a class="primary" href="${labUrl(id)}">${say("进入实验","Open lab")} →</a>`;
+const missionLink = (mouse=false) => `<a class="textlink" href="${labs.maze.file}?mission=${mouse?"mouse":"city"}${en?"&lang=en":""}" target="_blank" rel="noopener">${mouse?say("现实检验（选做）","Optional reality check"):say("地图任务","Map mission")} ↗</a>`;
+const missionSheet = () => `<a class="link" href="#investigation/maze">${say("地图任务单","Mission sheet")} →</a>`;
 const tags = ids => `<div class="tags">${ids.map(id =>
   `<a class="tag" href="#concepts/${id}">${t(concepts[id])}</a>`).join("")}</div>`;
 const intro = (title, lead) => `<div class="intro"><h1>${title}</h1><p>${lead}</p></div>`;
@@ -169,16 +171,16 @@ function artwork(id, number) {
     <svg aria-hidden="true" viewBox="0 0 240 133">${drawings[id]}</svg></div>`;
 }
 function lessonCards(selectedUnit) {
-  const ordered = curriculumUnits.flatMap(([unit, zh, eng, ids]) =>
-    ids.map(id => ({ id, unit, label: say(zh, eng) }))
+  const ordered = curriculumUnits.flatMap(([unit, , , ids]) =>
+    ids.map(id => ({ id, unit }))
   );
-  return ordered.map(({ id, unit, label }, idx) => {
+  return ordered.map(({ id, unit }) => {
     const item = lesson(id);
     const lead = item.lead ? t(item.lead) : say("有环图上的广搜队列与深搜栈对比。","Compare BFS queue and DFS stack on a ring.");
     const hidden = selectedUnit !== "all" && unit !== selectedUnit;
     return `<article class="lesson-card" data-unit="${unit}"${hidden?" hidden":""}>
       <a class="lesson-main" href="${lessonUrl(id)}">
-        ${artwork(id, serialNo(idx + 1))}
+        ${artwork(id, serialNo(lessonIds.indexOf(id) + 1))}
         <div class="lesson-meta"><span>${t(item.field)}</span><span>${item.time}${say(" 分钟"," min")}</span></div>
         <h3>${t(item.title)}</h3>
         <p class="lesson-lead">${lead}</p>
@@ -195,11 +197,11 @@ function unitHeaderContent(unitKey) {
     return {
       title: say("全部 12 课","All 12 lessons"),
       aim: say("按距离与搜索、猜想与证明、程序世界、空间几何四个单元编排。","Four units: Distance & search, Conjecture & proof, Procedural worlds, Spatial geometry."),
-      pathHref: "#path/search"
+      pathHref: "#path/search", sheetHref: "#teach/" + lessonIds[0]
     };
   }
   const p = paths[unitKey];
-  return { title: t(p.title), aim: t(p.aim), pathHref: "#path/" + unitKey };
+  return { title: t(p.title), aim: t(p.aim), pathHref: "#path/" + unitKey, sheetHref: "#teach/" + p.steps[0] };
 }
 function gameLinks(){
   return `<a class="textlink" href="${labUrl("harbor")}">${say("双港塔防 · 六波攻守","Twin Harbors · Six waves")}</a>
@@ -229,8 +231,9 @@ function home(){
         <p id="unit-aim">${headInfo.aim}</p>
       </div>
       <div class="unit-links">
+        <span id="unit-mission"${["search","all"].includes(activeHomeUnit)?"":" hidden"}>${missionLink()}</span>
         <a id="unit-path-link" href="${headInfo.pathHref}">${say("本单元路线","Unit path")} ↗</a>
-        <a href="#teach">${say("打印记录单","Worksheets")} ↗</a>
+        <a id="unit-sheet-link" href="${headInfo.sheetHref}">${say("打印记录单","Worksheets")} ↗</a>
       </div>
     </div>
     <div class="cards core-lessons" id="lesson-grid" data-cols="${cols}">${lessonCards(activeHomeUnit)}</div>
@@ -286,6 +289,8 @@ function home(){
   const titleEl = document.getElementById?.("unit-title");
   const aimEl = document.getElementById?.("unit-aim");
   const pathLinkEl = document.getElementById?.("unit-path-link");
+  const sheetLinkEl = document.getElementById?.("unit-sheet-link");
+  const missionEl = document.getElementById?.("unit-mission");
   for (const btn of filterBtns) {
     btn.onclick = () => {
       const unit = btn.dataset?.unit ?? btn.getAttribute?.("data-unit") ?? "search";
@@ -300,6 +305,8 @@ function home(){
       if (titleEl) titleEl.textContent = info.title;
       if (aimEl) aimEl.textContent = info.aim;
       if (pathLinkEl) pathLinkEl.href = info.pathHref;
+      if (sheetLinkEl) sheetLinkEl.href = info.sheetHref;
+      if (missionEl) missionEl.hidden = unit !== "search" && unit !== "all";
     };
   }
 }
@@ -738,6 +745,7 @@ function learningPath(key){
         <div><h2>${t(sheet.title)}</h2><p>${occMaterial.inquiry(id,en).problem}${methodNote(subjectNote(id))}</p>
         ${inquiryPanel(id,path.steps[i-1])}
         <div class="buttons"><a class="primary" href="${lessonUrl(id)}" target="_blank" rel="noopener">${say("打开实验","Open lab")} ↗</a>
+        ${id==="maze"?missionLink()+missionSheet():""}
         ${id==="rules"?`<a class="link" href="#investigation/rules">${say("从图案反推规则","Inferring a rule from its pattern")} →</a>`:""}
         <a class="link" href="#note/${noteFor(id)}">${t(sections.notes)}</a>
         <a class="link" href="#teach/${id}">${say("记录单","Worksheet")}</a></div>
@@ -844,22 +852,35 @@ function ruleInvestigation(){
     ${printFooter("01 / 01")}</section>`;
   document.getElementById("print-rule").onclick=()=>window.print();
 }
-function sheets(key) {
+function missionSteps() {
+  const headings = [
+    say("边长","Grid"),say("算法","Algorithm"),say("步数","Steps"),say("代价","Cost"),
+    say("展开格","Expanded"),say("代价 ÷ 倍数","Cost ÷ scale")
+  ];
+  const rows = [["9×9","BFS"],["9×9","DFS"],["9×9","Dijkstra"],["9×9","A*"],["27×27",""],["45×45",""]];
+  const table = `<table class="studentOnly"><thead><tr>${headings.map(h=>`<th scope="col">${h}</th>`).join("")}</tr></thead>
+    <tbody>${rows.map(([label,choice])=>`<tr><th scope="row">${label}</th><td>${choice}</td><td></td><td></td><td></td><td></td></tr>`).join("")}</tbody></table>`;
+  return labs.maze.mission.steps.map(([heading,prompt],i)=>
+    `<div class="step"><h3><b>${serialNo(i+1)}</b> ${t(heading)}</h3><p>${t(prompt)}</p>
+      ${i===3?table:`<div class="space">${printLines(i===4?2:1)}</div>`}</div>`).join("");
+}
+function sheets(key,mission=false) {
   const id = lessonIds.includes(key) ? key : "maze";
   const item = lesson(id);
   const note = noteFor(id);
-  const reference = guide?.[id];
+  const reference = mission ? guide?.maze.mission : guide?.[id];
   content.innerHTML = intro(t(sections.teach),reference ? say(
     "选一课，先发学生记录单。打印教师版时会加上参考答案和讨论要点。","Choose a lesson. Hand out the student sheet first. The teacher copy adds answers and discussion prompts.") :
     say("先写下预测，再进入实验。用测量结果说明你的想法有没有改变。","Write your prediction before opening the lab. Use your measurements to explain whether you changed your mind.")) +
     `<div class="tabs">${lessonIds.map(k=>`<a href="#teach/${k}" ${k===id?'aria-current="page"':""}>${t(lesson(k).field)}</a>`).join("")}</div>
-    <section class="worksheet" data-lesson-id="${id}">
+    <section class="worksheet${mission?" transfer-paper infer-paper":""}" data-lesson-id="${id}">
       <div class="buttons noprint">
         <button class="primary" id="student">${say("打印学生记录单","Print student sheet")}</button>
-        ${editLink("lesson",id)}
-        ${editLink("inquiry",id,say("四步探究单","Inquiry sheet"))}
+        ${mission?missionLink()+`<a class="link" href="#teach/maze">${say("返回基础记录单","Basic worksheet")}</a>`:
+          editLink("lesson",id)+editLink("inquiry",id,say("四步探究单","Inquiry sheet"))}
+        ${id==="maze"&&!mission?missionSheet():""}
         ${reference ? `<a class="link" href="#pilot">${say("试教记录","Pilot log")}</a><button id="teacher">${say("打印教师版","Print teacher copy")}</button>` : ""}
-        <a class="textlink" href="${lessonUrl(id)}">${say("进入实验","Open lab")} ↗</a>
+        ${mission?"":`<a class="textlink" href="${lessonUrl(id)}">${say("进入实验","Open lab")} ↗</a>`}
         <a class="textlink" href="#note/${note}">${t(sections.notes)}</a>
         ${id==="proof" ? '<a class="textlink" href="Ant.lean">Ant.lean</a>' : ""}
         ${id==="rules"?`<a class="textlink" href="#investigation/rules">${say("拓展探究单","Investigation")} →</a>`:""}
@@ -867,8 +888,8 @@ function sheets(key) {
       <div class="sheethead row noprint"><span>OCC&#x3000;/&#x3000;${serialNo(lessonIds.indexOf(id)+1)}&#x3000;${t(item.field)}&#x3000;·&#x3000;${item.time}${say(" 分钟"," min")}</span>
         <span class="studentOnly">${say("学生记录单","Student worksheet")}</span><span class="teacherOnly">${say("教师参考","Teacher copy")}</span></div>
       ${printHeader(`<span class="studentOnly">${say("学生记录单","Student worksheet")}</span><span class="teacherOnly">${say("教师参考","Teacher copy")}</span>`,t(item.field),item.time+say(" 分钟"," min"))}
-      <div class="sheet-title"><h2>${t(item.title)}</h2><span class="printOnly studentOnly">${say("组别","Group")}</span></div>
-      ${[["task","预测","Predict"],["paper","纸笔推演","On paper"],
+      <div class="sheet-title"><h2>${t(mission?item.mission.title:item.title)}</h2><span class="printOnly studentOnly">${say("组别","Group")}</span></div>
+      ${mission?missionSteps():[["task","预测","Predict"],["paper","纸笔推演","On paper"],
       ["check","解释","Explain"],["transfer","换个条件","Vary a condition"]].map(
         ([name,zh,eng],i)=>`<div class="step stage-${name}"><h3><b>${serialNo(i+1)}</b> ${say(zh,eng)}</h3><p>${t(item[name])}${name==="paper"?methodNote("polya"):name==="check"?methodNote("socrates"):""}</p>
           <div class="space ${name}">${name==="paper"?paperSpace(id,en):printLines(name==="check"?3:2)}</div></div>`).join("")}
@@ -878,6 +899,7 @@ function sheets(key) {
         <p class="noprint">${say("记下需要额外提示的步骤和一条匿名解释。换条件后，学生能举出支持理由或反例吗？","Note one step that needed prompting and one anonymous explanation. Can students justify their answer or find a counterexample when the conditions change?")}</p>
         ${printLines(5)}
         ${tags(item.concepts)}</details>` : ""}
+      ${mission?`<div class="buttons noprint">${missionLink(true)}</div>`:""}
       ${printFooter(serialNo(lessonIds.indexOf(id)+1)+" / "+serialNo(lessonIds.length))}
     </section>`;
   const student = document.getElementById("student");
@@ -902,7 +924,7 @@ function sheets(key) {
 
 function render() {
   const [route,key,focus] = location.hash.slice(1).split("/");
-  const investigation=route==="investigation"&&key==="rules";
+  const investigation=route==="investigation"&&(key==="rules"||key==="maze");
   const section = (investigation || route==="pilot" && guide) ? "teach" : route === "transfer" ? "path" : route === "note" ? "notes" : route === "study" ? "concepts" : Object.hasOwn(sections,route) ? route : "labs";
   const sameIndex = section === "concepts" && content.querySelector(".mapping");
   document.documentElement.lang = en ? "en" : "zh-CN";
@@ -943,8 +965,8 @@ function render() {
   else if (section === "notes") journal(route === "note" ? key : "");
   else if (section === "demo" && key === "patterns") patternLibrary();
   else if (section === "demo") demonstrations();
-  else if (investigation) ruleInvestigation();
-  else if (section === "teach") sheets(key);
+  else if (investigation && key==="rules") ruleInvestigation();
+  else if (section === "teach") sheets(key,investigation);
   else home();
   if(route==="path" && paths[key]?.steps?.includes(focus)){
     document.getElementById("trail-"+focus).scrollIntoView();

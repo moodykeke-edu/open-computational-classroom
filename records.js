@@ -77,6 +77,7 @@ const experimentLog = (() => {
     const data=typeof raw==="string"?JSON.parse(raw):raw;
     if (data?.version===version && data.lab===lab) return data.current;
     if (lab==="rules" && data?.version==="occ-rules-live-1") return data;
+    if (lab==="maze" && data?.version==="occ-maze-2") return data;
     if (lab==="world" && ["occ-world-2","occ-world-rain-1","occ-world-eco-1","occ-world-route-1","occ-world-network-1","occ-bridge-1"].includes(data?.version)) return data;
     if (data?.version==="occ-"+lab+"-1") return data;
     throw new Error("Wrong experiment");
@@ -594,7 +595,7 @@ const experimentLog = (() => {
   const native=get("native");
   const byId=id=>document.getElementById(id);
   const transport=lab==="ant"?["play","prev","next","ant-reset","speed","ant-counter"]:
-    lab==="rules"?["live-run","live-step","live-reset","live-rate"]:[];
+    lab==="rules"?["live-run","live-back","live-step","live-reset","live-rate"]:[];
   const mounts=[];
   function moveInto(node,host){
     const marker=document.createComment("occ");
@@ -826,6 +827,7 @@ const experimentLog = (() => {
   let timer=null,steps=0n,maxSpeed,fileRequest=0;
   const part=id=>panel.querySelector("#occ-"+id);
   const canReview=Boolean(stream?.history&&stream.seek);
+  const presenterBack=canReview||["ant","rules","maze","proof"].includes(lab);
   let trackOrigin=0n;
   function historyView(){
     if(!canReview)return;
@@ -1050,7 +1052,7 @@ const experimentLog = (() => {
       else reset.textContent=lab==="ant"?t("重置","Reset"):t("重置到第 0 行","Reset to row 0");
       reset.title=reset.textContent;
       byId(lab==="ant"?"next":"live-step").dataset.step="next";
-      if(lab==="ant")byId("prev").dataset.step="prev";
+      byId(lab==="ant"?"prev":"live-back").dataset.step="prev";
     }
     if(canReview){
       const back=get("back");
@@ -1069,7 +1071,9 @@ const experimentLog = (() => {
       ...(lab==="proof"?[["A / B / C",t("选择答案","Choose an answer")]]:[]),
       ...(art?[["G",t("显示或隐藏网格线","Toggle grid")]]:[]),
       ...(hasPanel?[["P",t("参数区","Parameters")]]:[]),
-      ["PageDown / PageUp",t("翻页笔：下一步 / 上一步","Presenter: next / previous")],
+      ...(liveKeys?[presenterBack
+        ?["PageDown / PageUp",t("翻页笔：下一步 / 上一步","Presenter: next / previous")]
+        :["PageDown",t("翻页笔：下一步","Presenter: next")]]:[]),
       ["F",t("专注视图","Focus view")],["Esc",t("退出专注","Exit focus")],["?",t("快捷键","Shortcuts")]];
     help.innerHTML=`<div><strong id="occ-key-title">${t("快捷键","Keyboard shortcuts")}</strong><button type="button" aria-label="${t("关闭","Close")}">${icon("close")}</button></div>`+
       keys.map(([key,text])=>`<div>${text}<kbd>${key}</kbd></div>`).join("");
@@ -1122,6 +1126,7 @@ const experimentLog = (() => {
   }
   function presenterStep(dir){
     if(lab==="maze"){
+      if(window.occMissionStep?.(dir))return;
       const cmp=byId("comparison");
       if(cmp&&!cmp.hidden){
         const btn=byId(dir>0?"next":"prev");
@@ -1143,9 +1148,7 @@ const experimentLog = (() => {
       return;
     }
     if(lab==="rules"){
-      if(byId("live")?.hidden)return;
-      if(dir>0)byId("live-step")?.click();
-      else if(canReview&&!get("history").hidden)byId("occ-back")?.click();
+      byId(dir>0?"live-step":"live-back")?.click();
       return;
     }
     if(dir>0){
@@ -1187,6 +1190,8 @@ const experimentLog = (() => {
     if(event.target.closest("input,select,textarea,summary,[contenteditable=true],[role=slider],.cm-editor"))return;
     const key=event.key.toLowerCase();
     if(key==="pagedown"||key==="pageup"){
+      if(lab==="rules"&&byId("live").hidden)return;
+      if(key==="pageup"&&!presenterBack)return;
       event.preventDefault();
       if(event.repeat)return;
       presenterStep(key==="pagedown"?1:-1);
@@ -1199,7 +1204,7 @@ const experimentLog = (() => {
     if(hasPanel)actions.p="occ-fold";
     if(lab==="ant")Object.assign(actions,{" ":"play",arrowright:"next",arrowleft:"prev",r:"ant-reset","+":"plus","=":"plus","-":"minus"});
     else if(lab==="rules"){
-      if(!byId("live").hidden)Object.assign(actions,{" ":"live-run",arrowright:"live-step",r:"live-reset"});
+      if(!byId("live").hidden)Object.assign(actions,{" ":"live-run",arrowleft:"live-back",arrowright:"live-step",r:"live-reset"});
     }else Object.assign(actions,{" ":"occ-run",arrowright:"occ-once",r:"occ-reset"});
     if(canReview&&!get("history").hidden)Object.assign(actions,{arrowleft:"occ-back",end:"occ-latest"});
     if(!Object.hasOwn(actions,key))return;

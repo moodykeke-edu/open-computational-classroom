@@ -47,8 +47,8 @@ function openRecordsEnv({ lab = "life", search = "?mode=demo", stream = null, st
         toggle(name, on = !localClasses.has(name)) { if (on) localClasses.add(name); else localClasses.delete(name); }
       },
       add(option) { this.option = option; },
-      blur() {}, select() {}, append() {}, prepend() {}, before() {}, replaceWith() {}, insertBefore() {}, addEventListener() {},
-      closest: () => null, contains: () => false,
+      blur() {}, select() {}, append() {}, prepend() {}, before() {}, after() {}, replaceWith() {}, insertBefore() {}, addEventListener() {},
+      closest: selector => selector === "[data-dock-speed]" ? get("speed-holder") : null, contains: () => false,
       querySelector: s => get(s.slice(1)),
       querySelectorAll: () => [],
       setAttribute(k, v) { this.attrs[k] = String(v); this[k] = String(v); },
@@ -144,6 +144,20 @@ test("records.js presenter remote steps safely in demo mode, ignores repeat and 
   const evExplain = env.press("PageDown");
   assert.equal(evExplain.defaultPrevented, false);
   assert.equal(steps, 1);
+
+  const rules = openRecordsEnv({ lab: "rules" });
+  let row = 0;
+  rules.get("live-step").onclick = () => row++;
+  rules.get("live-back").onclick = () => row--;
+  rules.press("PageDown");
+  assert.equal(row, 1);
+  rules.press("PageUp");
+  assert.equal(row, 0);
+  rules.get("live").hidden = true;
+  assert.equal(rules.press("PageUp").defaultPrevented, false);
+  assert.equal(rules.press("PageDown").defaultPrevented, false);
+  assert.equal(openRecordsEnv({ lab: "timber" }).press("PageUp").defaultPrevented, false);
+  assert.doesNotMatch(read("rules-lab.html"), /html\.occ-simple #identify/);
 });
 
 test("records.js theme and projector controls persist preferences and degrade cleanly when localStorage throws", () => {
@@ -171,6 +185,7 @@ test("records.js theme and projector controls persist preferences and degrade cl
 
 test("universe theme toggle preserves exact simulation state and presenter remote steps forward and back safely", () => {
   const noop = () => {}, elements = {}, keys = [];
+  const scheme = { matches: false, addEventListener(type, listener) { this[type] = listener; } };
   const ctx = new Proxy({
     createImageData: (w, h) => ({ data: new Uint8ClampedArray(w * h * 4) }),
     measureText: () => ({ width: 1 }),
@@ -191,9 +206,9 @@ test("universe theme toggle preserves exact simulation state and presenter remot
   const root = { dataset: {}, setAttribute() {}, classList: { toggle(n, on) { if (on) rootClasses.add(n); else rootClasses.delete(n); } } };
   const c = vm.createContext({
     console, Math, Number, Array, Object, Float32Array, Uint16Array, Int32Array, URLSearchParams,
-    location: { search: "", hash: "" }, URL, Blob, performance,
+    location: { search: "?model=custom&panel=code", hash: "" }, URL, Blob, performance,
     localStorage: makeStorage(true),
-    matchMedia: () => ({ matches: false, addEventListener() {} }),
+    matchMedia: () => scheme,
     requestAnimationFrame: () => 1, cancelAnimationFrame: noop,
     ResizeObserver: class { observe() {} }, setTimeout: noop, clearTimeout: noop,
     Option: class { constructor(k, v) { this.value = v; } },
@@ -235,6 +250,12 @@ test("universe theme toggle preserves exact simulation state and presenter remot
   const beforeTick = captured["gl-b"].tick;
   const beforeU = Array.from(captured["gl-b"].channels[0].slice(0, 16));
   const beforeV = Array.from(captured["gl-b"].channels[1].slice(0, 16));
+  const draft = { "rule-u": "u+v", "rule-v": "v-u", curve: "x*x", seed: "91" };
+  for (const [key, value] of Object.entries(draft)) $(key).value = value;
+  scheme.matches = true;
+  scheme.change();
+  assert.equal($("app").dataset.theme, "cosmos");
+  for (const [key, value] of Object.entries(draft)) assert.equal($(key).value, value);
   $("theme-btn").onclick(); // auto -> light (paper)
   assert.equal($("app").dataset.theme, "paper");
   $("theme-btn").onclick(); // light -> dark (cosmos)
@@ -305,6 +326,10 @@ test("territory presenter remote advances and rewinds turns safely and honors pa
   assert.equal(paperEv.defaultPrevented, false);
   assert.match($("turn").textContent, /0 \/ 28/);
   bodyClasses.delete("paper");
+
+  assert.equal($("home").href, "index.html");
+  $("lang").onclick();
+  assert.equal($("home").href, "index.html?lang=en");
 
   // Theme & projector toggles work cleanly
   $("themeBtn").onclick();
@@ -401,11 +426,19 @@ test("biosphere presenter remote steps forward and back and toggles light theme 
   assert.equal(ctx.occSession.capture().run.track.cursor, 1);
   fire("PageUp");
   assert.equal(ctx.occSession.capture().run.track.cursor, 0);
+  while (frames.length) frames.shift()();
+  const readings = () => $("probe-grid").children.map(button => button.children[1].textContent);
+  const before = readings();
+  assert.equal(before.length, 9);
+  assert.ok(before.every(value => value.endsWith("%")));
   $("theme-btn").onclick();
+  assert.deepEqual(readings(), before);
   assert.equal(root.dataset.theme, "light");
   $("theme-btn").onclick();
+  assert.deepEqual(readings(), before);
   assert.equal(root.dataset.theme, "dark");
   $("stage-btn").onclick();
+  assert.deepEqual(readings(), before);
   assert.equal(rootClasses.has("occ-projector"), true);
 });
 
@@ -478,7 +511,9 @@ test("home opens cleanly on Unit 1 without preachy copy, supports unit switching
       if (student && src === "teacher.js") continue;
       vm.runInContext(read(src), ctx, { filename: src });
     }
-    return { navHtml: find("nav").innerHTML, html: find("#content").innerHTML, filterButtons, cardEls, open(hash) { location.hash = hash; window.hashchange(); return find("#content").innerHTML; } };
+    return { navHtml: find("nav").innerHTML, html: find("#content").innerHTML, filterButtons, cardEls,
+      sheetLink: find("#unit-sheet-link"), mission: find("#unit-mission"),
+      open(hash) { location.hash = hash; window.hashchange(); return find("#content").innerHTML; } };
   }
 
   const teacherHome = runHome(false);
@@ -489,11 +524,17 @@ test("home opens cleanly on Unit 1 without preachy copy, supports unit switching
   assert.doesNotMatch(teacherHome.html, /#pilot/, "homepage stays free of teacher pilot clutter");
   assert.match(teacherHome.html, /#teach\/ring/);
   assert.match(teacherHome.html, /#teach\/universe/);
+  assert.match(teacherHome.html, /id="unit-sheet-link" href="#teach\/maze"/);
+  assert.match(teacherHome.html, /id="unit-mission"><a [^>]*href="maze-lab\.html\?mission=city"/);
   // Switching units shows only that unit's lessons; clicking 'all' reveals all 12
   teacherHome.filterButtons.find(b => b.dataset.unit === "proof").onclick();
   assert.equal(teacherHome.cardEls.filter(c => !c.hidden).length, 4);
   assert.equal(teacherHome.filterButtons.find(b => b.dataset.unit === "proof").attrs["aria-pressed"], "true");
-  teacherHome.filterButtons.find(b => b.dataset.unit === "all").onclick();
+  for (const [unit, first] of Object.entries({ proof: "ant", materials: "texture", zome: "polyhedra", search: "maze", all: "maze" })) {
+    teacherHome.filterButtons.find(b => b.dataset.unit === unit).onclick();
+    assert.equal(teacherHome.sheetLink.href, "#teach/" + first);
+    assert.equal(teacherHome.mission.hidden, first !== "maze");
+  }
   assert.equal(teacherHome.cardEls.filter(c => !c.hidden).length, 12);
 
   // Student home has zero teacher links or copy
@@ -679,8 +720,11 @@ test("maze-lab L1-L4 engine verifies metric flips, cut vertices, weighted Dijkst
     addEventListener(k, fn) { this[k] = fn; }
   });
   const idMap = Object.fromEntries([...html.matchAll(/\bid="([^"]+)"/g)].map(([, id]) => [id, node()]));
+  const mapButtons = [...html.matchAll(/data-map="([^"]+)"/g)].map(([, map]) => ({ ...node(), dataset: { map } }));
+  const dense = new Set();
+  idMap.cells.classList = { toggle: (key, on) => on ? dense.add(key) : dense.delete(key) };
   const app = {
-    document: { ...node(), documentElement: {}, getElementById: id => idMap[id], querySelectorAll: () => [], createElement: node, createElementNS: node },
+    document: { ...node(), documentElement: {}, getElementById: id => idMap[id], querySelectorAll: selector => selector === "[data-map]" ? mapButtons : [], createElement: node, createElementNS: node },
     window: { ...node(), scrollTo() {} }, location: { hash: "", search: "" }, URLSearchParams,
     setInterval: () => 1, clearInterval() {}
   };
@@ -724,6 +768,65 @@ test("maze-lab L1-L4 engine verifies metric flips, cut vertices, weighted Dijkst
   idMap.ballToggle.checked = true;
   idMap.ballToggle.onchange();
   assert.ok(idMap.map.children[0].children.some(c => c["clip-path"] === "url(#occClassicClip)"));
+  const selectMap = key => mapButtons.find(b => b.dataset.map === key).onclick();
+  const pair = () => [idMap.va.textContent, idMap.vb.textContent];
+  idMap.pTriple.onclick();
+  assert.deepEqual(pair(), ["√25", "√25"]);
+  selectMap("grid");
+  assert.deepEqual(pair(), ["5 步", "7 步"]);
+  idMap.mLinf.onclick();
+  assert.deepEqual(pair(), ["5 步", "4 步"]);
+  selectMap("line");
+  tapCell(57);
+  assert.equal(idMap.cells.children.length, 81);
+  assert.deepEqual(pair(), ["√25", "√25"]);
+  assert.match(idMap.ruleName.textContent, /飞越封路/);
+  selectMap("grid");
+  assert.deepEqual(pair(), ["7 步", "7 步"]);
+  assert.match(idMap.mathProof.innerHTML, /无墙时/);
+  idMap.reset.onclick();
+
+  const pointer = { button: 0, pointerId: 1 };
+  const buttonAt = id => idMap.cells.children.find(b => b.dataset.cell === id);
+  const clickWithPointer = button => {
+    button.pointerdown(pointer);
+    app.window.pointerup(pointer);
+    button.click({ detail: 1 });
+  };
+  assert.equal(dense.has("grid-dense"), false);
+  idMap.tier2.onclick();
+  assert.equal(dense.has("grid-dense"), true);
+  idMap.s5.onclick();
+  clickWithPointer(buttonAt(1));
+  clickWithPointer(buttonAt(5));
+  assert.equal(idMap.challengeBox["data-pass"], "true");
+  const drag = (start, next) => {
+    start.pointerdown(pointer);
+    app.document.elementFromPoint = () => ({ closest: () => next });
+    app.window.pointermove(pointer);
+    app.window.pointerup(pointer);
+    start.click({ detail: 1 });
+  };
+  idMap.s5.onclick();
+  drag(buttonAt(1), buttonAt(5));
+  assert.equal(idMap.challengeBox["data-pass"], "true");
+  idMap.vIso.onclick();
+  const tileAt = id => idMap.map.children[0].children.find(c => c["data-iso-cell"] === String(id));
+  clickWithPointer(tileAt(1));
+  assert.equal(idMap.challengeBox["data-pass"], "false");
+  idMap.s5.onclick();
+  drag(tileAt(1), { dataset: { isoCell: "5" } });
+  assert.equal(idMap.challengeBox["data-pass"], "true");
+  idMap.vNav.onclick();
+  idMap.chAction.onclick();
+  idMap.l2Snake.onclick();
+  const proof = idMap.mathProof.innerHTML;
+  assert.match(proof, /割点证明/);
+  idMap.ovCut.checked = false;
+  idMap.ovCut.onchange();
+  assert.equal(idMap.challengeBox["data-pass"], "true");
+  assert.equal(idMap.mathProof.innerHTML, proof);
+  assert.doesNotMatch(idMap.shadeLegend.textContent, /金菱/);
 
   for (const k of [2, 3, 4, 1]) {
     idMap["tier" + k].onclick();
@@ -745,6 +848,13 @@ test("maze-lab L1-L4 engine verifies metric flips, cut vertices, weighted Dijkst
   }
   idMap.vNav.onclick();
   idMap.tier4.onclick();
+  idMap.st4.onclick();
+  idMap.st5.onclick();
+  assert.equal(idMap.l4Canyon["aria-pressed"], "true");
+  assert.match(idMap.verdict.textContent, /A\* 16/);
+  for (const id of [76, 88, 90, 102]) clickWithPointer(buttonAt(id));
+  assert.match(idMap.difference.textContent, /不可达/);
+  assert.doesNotMatch(idMap.chDetail.textContent, /NaN|非最优/);
   idMap.l4Diag.onclick();
   idMap.hL1.onclick();
   assert.equal(idMap.challengeBox["data-pass"], "true");

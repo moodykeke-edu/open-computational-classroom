@@ -62,6 +62,7 @@
   }
   function labels(){
     document.documentElement.lang=en?"en":"zh-CN";
+    $("home").href=en?"index.html?lang=en":"index.html";
     document.title=tr("算法占岛","Island Race");
     put("title",document.title);
     put("lang",tr("English","中文"));

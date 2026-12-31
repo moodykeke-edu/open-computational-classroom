@@ -710,6 +710,33 @@ test('the 32 MiB budget evicts old rows while keeping absolute evidence, both vi
   assert.match(ids['live-metric'].textContent,/Row 21.*Full row 4.*Total 84/);
 });
 
+test('continuous review reuses retained rows, respects eviction and resumes at the same frontier',()=>{
+  const {ids,api,timers}=labUi('#live');
+  const step=()=>ids['live-step'].onclick();
+  const back=()=>ids['live-back'].onclick();
+  const metric=()=>ids['live-metric'].textContent;
+  for(const setup of [Rules.liveInitial,Rules.lineInitial]){
+    api.restoreSetup({...setup,size:17,ruleA:0,ruleB:90,seed:'1'});
+    assert.equal(ids['live-back'].disabled,true);
+    const readings=[metric()];
+    for(let i=1;i<=70;i++){step();readings.push(metric());}
+    ids['live-run'].onclick();
+    for(let i=69;i>=7;i--){back();assert.equal(metric(),readings[i]);}
+    assert.equal(timers.size,0);
+    assert.equal(ids['live-back'].disabled,true);
+    back();assert.equal(metric(),readings[7]);
+    if(setup.boundary==='line'){
+      ids['live-center'].value=100;
+      ids['live-center'].oninput();
+      assert.match(metric(),/Row 7.*0 \/ 17/);
+      ids['live-center'].value=0;
+      ids['live-center'].oninput();
+    }
+    for(let i=8;i<=70;i++){step();assert.equal(metric(),readings[i]);}
+    step();assert.match(metric(),/^Row 71/);
+  }
+});
+
 test('allocation failure on the second side keeps both previous rows intact and stops the timer',()=>{
   let allocations=0;
   class LimitedBytes extends Uint8Array{
