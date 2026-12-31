@@ -230,6 +230,31 @@ body{margin:0;background:#0a151f;color:#e0edf0;font:14px/1.5 system-ui,"Microsof
  #desk .d-head .row{gap:5px}
 }
 @media(max-width:520px){#app header #publish{display:none}#app #transport .group button{padding:5px 6px}}
+@media screen{
+ html[data-theme="light"] body{background:#f8f5ec;color:#152c37;color-scheme:light}
+ html[data-theme="light"] #app{--line:#c3c9bf;--mint:#0c6260;--sub:#495d66}
+ html[data-theme="light"] #app header,html[data-theme="light"] #topbar,html[data-theme="light"] #transport{background:#eee9db;color:#152c37;border-color:var(--line)}
+ html[data-theme="light"] #panel{background:#fffdf7;border-left-color:var(--line)}
+ html[data-theme="light"] #stage{background:#e5e2d5}
+ html[data-theme="light"] #app :is(button,input,select,textarea){background:#fffdf7;color:#152c37;border-color:#98a8a3}
+ html[data-theme="light"] #app :is(button,select):hover:not(:disabled){background:#e4ece6;border-color:#0c6260}
+ html[data-theme="light"] #app button[aria-pressed=true],html[data-theme="light"] #app .primary{background:#0c6260;color:#ffffff;border-color:#0c6260}
+ html[data-theme="light"] #app #tabs button[aria-pressed=true]{background:#e3efe9;color:#0c6260;box-shadow:inset 0 -2px #0c6260}
+ html[data-theme="light"] #app a,html[data-theme="light"] #app #probe{color:#0c6260}
+ html[data-theme="light"] #app label,html[data-theme="light"] #app label output,
+ html[data-theme="light"] #app .probegrid button b,html[data-theme="light"] #transport #clock{color:#152c37}
+ html[data-theme="light"] #app .probegrid button{background:#f4f0e4;border-color:#c2c9bf}
+ html[data-theme="light"] #stage .caption,html[data-theme="light"] #legend,html[data-theme="light"] #app #status{
+  background:rgba(255,253,247,0.92);color:#152c37;border-color:#9eb3ad}
+ html[data-theme="light"] #app #research{color:#7c3a00;border-color:#c48b3b;background:#fff4df}
+ html.occ-projector body{font-size:18px}
+ html.occ-projector #app :is(button,select,input:not([type=range])){font-size:16.5px;min-height:42px}
+ html.occ-projector #transport #clock{font-size:24px}
+ html.occ-projector #stage .caption,html.occ-projector #legend,html.occ-projector #app #status,
+ html.occ-projector #app .probegrid button b{font-size:18px}
+ html.occ-projector #app .muted,html.occ-projector #app small,html.occ-projector #app p,
+ html.occ-projector #app label,html.occ-projector #app h2{font-size:16px}
+}
 @media print{
  @page{size:A4;margin:15mm}
  #app,#guide{display:none!important}body{background:white;color:#132e36}
@@ -250,7 +275,7 @@ body{margin:0;background:#0a151f;color:#e0edf0;font:14px/1.5 system-ui,"Microsof
 <header>
 <a id="home" href="index.html#demo">OCC</a><span class="divider"></span><strong id="title-name"></strong>
 <select id="cases"></select><span class="grow" id="origin"></span>
-<button id="research"></button><button id="toolbar-load"></button><button id="toolbar-save"></button><button id="help"></button><button id="lang"></button><button id="focus"></button><button id="publish" class="primary"></button>
+<button id="research"></button><button id="toolbar-load"></button><button id="toolbar-save"></button><button id="help"></button><button id="stage-btn" type="button" aria-pressed="false"></button><button id="theme-btn" type="button" aria-pressed="false"></button><button id="lang"></button><button id="focus"></button><button id="publish" class="primary"></button>
 </header>
 <main>
 <div id="left">

@@ -10,7 +10,7 @@ main{max-width:1080px;margin:auto;padding:18px clamp(14px,4vw,42px) 32px}
 h1,h2,h3,p,figure{margin:0}
 header,nav,.row,.spread,figcaption,footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 header,figcaption,.spread,footer{justify-content:space-between}
-header{border-bottom:1px solid var(--ink);padding-bottom:10px;font-size:13px;letter-spacing:.04em}
+header{border-bottom:1px solid var(--ink);padding-bottom:10px;font-size:14px;letter-spacing:.04em}
 header a{font-weight:700;color:var(--red);text-decoration:none}
 header a:hover{text-decoration:underline}
 header button{min-height:34px;padding:4px 11px}
@@ -57,7 +57,7 @@ svg{width:100%;display:block}
 #comparison .board{max-width:308px}
 #comparison .trace{min-height:75px}
 .trace b{color:var(--ink);display:block}
-.trace span{font-size:13px;overflow-wrap:anywhere}
+.trace span{font-size:14px;overflow-wrap:anywhere}
 .trace{font-variant-numeric:tabular-nums}
 .controls{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
 .controls input{flex:1;min-width:130px;height:26px;margin:0}
@@ -152,6 +152,22 @@ footer{font-size:13px}
 @media screen and (max-width:899px){
  html.occ-demo .arena{margin-inline:10px}
  html.occ-demo .surface{padding:6px}
+}
+@media screen{
+ html.occ-demo[data-theme="light"] #play{background:#0c6260;border-color:#0c6260;color:#ffffff}
+ html.occ-demo[data-theme="light"] .board{background:#ffffff;border:1px solid var(--edge)}
+ html.occ-demo[data-theme="light"] .value{background:#f2eee3}
+ html:not(.occ-demo)[data-theme="dark"] .board{background:#f8fafb;border-radius:6px}
+ html:not(.occ-demo)[data-theme="dark"] .value.a{background:#122b33;border-color:#62dfc1}
+ html:not(.occ-demo)[data-theme="dark"] .value.b{background:#2d211d;border-color:#ffb673}
+ html.occ-projector h1{font-size:clamp(38px,4.8vw,58px)}
+ html.occ-projector .value strong{font-size:clamp(34px,3.6vw,52px)!important}
+ html.occ-projector #verdict:not(:empty){font-size:clamp(22px,2vw,30px)!important}
+ html.occ-projector #difference,html.occ-projector figcaption,html.occ-projector .legend,
+ html.occ-projector .trace,html.occ-projector .trace span,html.occ-projector #order,html.occ-projector #count,
+ html.occ-projector #wallStream{font-size:clamp(17px,1.4vw,22px)!important}
+ html.occ-projector nav button,html.occ-projector #maps button,html.occ-projector .controls button,
+ html.occ-projector .measure button,html.occ-projector #sameMap{font-size:18px;min-height:46px;padding:9px 15px}
 }
 @media print{
  @page{margin:12mm}

@@ -24,7 +24,7 @@ header button{padding:6px 12px;background:transparent;border:1px solid #859997;b
 .intro{padding:12px 24px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap}
 #work{height:750px;display:grid;grid-template-columns:minmax(0,1fr) clamp(290px,23vw,360px);background:#0e1923;color:#e8eff5;line-height:1.45;font-size:14px;color-scheme:dark;font-variant-numeric:tabular-nums}
 .occ-demo #work{height:100%;min-height:445px}
-#work button,#work select,#work input:not([type=range]){font-size:13px;font-weight:550;border:1px solid #354557;border-radius:7px;min-height:34px;padding:6px 10px;color:#deebef;background:#1b2b3a}
+#work button,#work select,#work input:not([type=range]){font-size:14px;font-weight:550;border:1px solid #354557;border-radius:7px;min-height:36px;padding:6px 10px;color:#deebef;background:#1b2b3a}
 #work button:hover:not(:disabled){border-color:#789f9f;background:#24404a}
 #work button[aria-pressed=true]{color:#88f0d2;background:#143f40;border-color:#498877}
 #work .go{background:#71dcc1;color:#0d2e29;border-color:#71dcc1}
@@ -41,7 +41,7 @@ header button{padding:6px 12px;background:transparent;border:1px solid #859997;b
 #map-tools{justify-content:flex-start}
 #map-tools #analysis{border-left:1px solid #36495d;padding-left:6px}
 #work #map-tools button{padding-inline:8px;white-space:nowrap}
-#map-tools #counts{margin-left:auto;font-size:12px;color:#b2c8d5;white-space:pre-wrap;letter-spacing:.2px}
+#map-tools #counts{margin-left:auto;font-size:14px;color:#b2c8d5;white-space:pre-wrap;letter-spacing:.2px}
 #paper{position:relative;overflow:hidden}
 #world-canvas{position:absolute;width:100%;height:100%;touch-action:none;outline-offset:-3px!important;cursor:crosshair}
 #world-canvas:active{cursor:grabbing}
@@ -66,7 +66,7 @@ header button{padding:6px 12px;background:transparent;border:1px solid #859997;b
 #controls section,#controls details{padding:14px 16px;border-bottom:1px solid #2d3e50}
 #controls strong,#controls summary{font-size:14px;font-weight:680;color:#e7f0f4}
 #controls summary{cursor:pointer}
-#controls label,.dim{font-size:12px;color:#a5bdca}
+#controls label,.dim{font-size:13.5px;color:#a5bdca}
 #controls .pile{display:grid;gap:10px}
 #controls .pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 #controls .pair label,#controls .pair input:not([type=range]),#controls .pair select{display:block;width:100%}
@@ -76,7 +76,7 @@ header button{padding:6px 12px;background:transparent;border:1px solid #859997;b
 #controls .fill{flex:1}
 #controls .value{float:right;color:#dbe9e9}
 #controls .wide{width:100%}
-#controls #state-line{color:#87e7cf;font-size:13px}
+#controls #state-line{color:#87e7cf;font-size:14.5px}
 #controls #state-line[data-failed=true]{color:#ffb49e}
 #progress{height:5px;background:#2c3a4c;overflow:hidden;border-radius:6px}
 #progress span{display:block;background:#65dabe;height:100%}
@@ -491,6 +491,37 @@ header button{padding:6px 12px;background:transparent;border:1px solid #859997;b
 #net-code #policy-info p{margin:6px 0}
 #net-code #net-status{display:block;white-space:pre-line;overflow-wrap:anywhere}
 @media(max-width:780px){#net-code[data-strategy=true] #program-grid{grid-template-columns:minmax(0,1fr)}#net-code[data-strategy=true] #program-grid :is(.cm-editor,#net-text){height:210px}#net-code,#trial-box{padding:12px}#node-map{height:235px}}
+@media screen{
+ html[data-theme="light"] #work{background:#f8f5ec;color:#152c37;color-scheme:light}
+ html[data-theme="light"] #map-tools,html[data-theme="light"] #paint-tools{background:#eee9db;border-color:#c6c9be}
+ html[data-theme="light"] #controls{background:#fffdf7;border-left-color:#c6c9be}
+ html[data-theme="light"] #controls section,html[data-theme="light"] #controls details{border-bottom-color:#d6d8ce}
+ html[data-theme="light"] #controls strong,html[data-theme="light"] #controls summary,
+ html[data-theme="light"] #controls .value,html[data-theme="light"] #event{color:#152c37}
+ html[data-theme="light"] #controls label,html[data-theme="light"] .dim,html[data-theme="light"] #inspect,
+ html[data-theme="light"] #map-tools #counts{color:#465963}
+ html[data-theme="light"] #controls #state-line{color:#0c6260;font-weight:650}
+ html[data-theme="light"] #controls #state-line[data-failed=true]{color:#b43b24}
+ html[data-theme="light"] #work button,html[data-theme="light"] #work select,
+ html[data-theme="light"] #work input:not([type=range]){background:#fffdf7;color:#152c37;border-color:#98a8a3}
+ html[data-theme="light"] #work button:hover:not(:disabled){background:#e4eae1;border-color:#3a6a69}
+ html[data-theme="light"] #work button[aria-pressed=true],
+ html[data-theme="light"] #layers button[aria-pressed=true],
+ html[data-theme="light"] #analysis button[aria-pressed=true]{background:#0c6260;color:#ffffff;border-color:#0c6260}
+ html[data-theme="light"] #layers button,html[data-theme="light"] #analysis button{color:#324a54}
+ html[data-theme="light"] #work .go{background:#0c6260;color:#ffffff;border-color:#0c6260}
+ html[data-theme="light"] #swatches,html[data-theme="light"] #legend,html[data-theme="light"] #cursor-info{
+  background:rgba(255,253,247,0.92);color:#152c37;border-color:#b7bfb9}
+ html[data-theme="light"] #camera button{background:rgba(255,253,247,0.92);color:#152c37}
+ html[data-theme="light"] #candidate span{background:#e7ece5;color:#152c37}
+ html.occ-projector #work{font-size:18px}
+ html.occ-projector #work button,html.occ-projector #work select,
+ html.occ-projector #work input:not([type=range]){font-size:17px;min-height:42px;padding:7px 12px}
+ html.occ-projector #map-tools #counts,html.occ-projector #controls strong,html.occ-projector #controls summary,
+ html.occ-projector #controls #state-line,html.occ-projector #event,html.occ-projector #inspect,
+ html.occ-projector #legend,html.occ-projector #cursor-info{font-size:17px;line-height:1.48}
+ html.occ-projector #controls label,html.occ-projector .dim{font-size:16px}
+}
 </style>
 </head>
 <body>

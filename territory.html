@@ -101,6 +101,35 @@ body.paper #paper{display:block}body.paper header,body.paper main{display:none}
  #race button{padding:7px}#race .actions{gap:5px}
  .micro{gap:2px;max-width:278px}.micro span{font-size:10px}
 }
+@media screen{
+ html[data-theme="light"]{color-scheme:light;--sea:#dce9eb;--a:#0a6e69;--b:#b8422b;--gold:#8f5600;--ink:#152c37;--soft:#475c66;--line:#bcc9c9}
+ html[data-theme="light"] body{background:linear-gradient(180deg,#f5f2e9,#ebf1f0);color:var(--ink)}
+ html[data-theme="light"] .chart,html[data-theme="light"] aside,html[data-theme="light"] dialog{background:#fffdf7;border-color:var(--line);color:var(--ink)}
+ html[data-theme="light"] .ocean{background:linear-gradient(135deg,#d8eaee,#c8e0e6)}
+ html[data-theme="light"] button,html[data-theme="light"] input,html[data-theme="light"] select{background:#f4f0e4;border-color:#98aaa8;color:var(--ink)}
+ html[data-theme="light"] button:enabled:hover,html[data-theme="light"] select:hover{background:#e4ece8;border-color:#0a6e69}
+ html[data-theme="light"] .primary,html[data-theme="light"] button.primary:hover:enabled{background:#0a6e69;border-color:#0a6e69;color:#ffffff}
+ html[data-theme="light"] button[aria-pressed=true]{background:#0a6e69;border-color:#0a6e69;color:#ffffff}
+ html[data-theme="light"] .axis{color:#234452;font-weight:650}
+ html[data-theme="light"] .isle,html[data-theme="light"] .isle:disabled{color:#152c37;background:linear-gradient(157deg,#eef4f2,#d4e4e2);border-color:#8aa8a6;border-bottom-color:#5a7d80}
+ html[data-theme="light"] .isle.a{background:#0d7a73;color:#ffffff;border-color:#55c8bd #0d7a73 #074f4a}
+ html[data-theme="light"] .isle.b{background:#c54b32;color:#ffffff;border-color:#f4a28f #c54b32 #872e1c}
+ html[data-theme="light"] .isle.goal{background:#ffd77a;color:#4f2b00;border-color:#ffe7a8 #e0ab3c #9e6b0c}
+ html[data-theme="light"] .isle:enabled,html[data-theme="light"] .isle:enabled:hover{background:#0f585e;color:#ffffff;border-color:#07363b;box-shadow:0 0 0 2px #8ce3d4}
+ html[data-theme="light"] #board.coral .isle:enabled{background:#9b3725;border-color:#5c1d12;box-shadow:0 0 0 2px #ffb8a4}
+ html[data-theme="light"] nav a{color:#0a6e69;font-weight:650}
+ html[data-theme="light"] .micro span{background:#dce7ea;color:#152c37}
+ html[data-theme="light"] .micro .rock{background:#90a7b2;color:#1f3844}
+ html[data-theme="light"] .micro .occupied{background:#0d7a73;color:#ffffff}
+ html[data-theme="light"] .micro .latest{background:#c54b32;color:#ffffff}
+ html.occ-projector body{font-size:20px}
+ html.occ-projector h1{font-size:clamp(28px,2.8vw,38px)}
+ html.occ-projector .bar b,html.occ-projector .bar strong,html.occ-projector #cue,
+ html.occ-projector #missionTitle,html.occ-projector .legend,html.occ-projector .axis{font-size:clamp(18px,1.5vw,23px)}
+ html.occ-projector .reading strong{font-size:32px}
+ html.occ-projector button,html.occ-projector select,html.occ-projector input{font-size:18px;min-height:46px}
+ html.occ-projector small,html.occ-projector .hint,html.occ-projector #front{font-size:17px}
+}
 @media print{
   @page{size:A4 portrait;margin:12mm}
   :root{color-scheme:light}body{background:white;color:black;font:11pt/1.48 "Segoe UI","Microsoft YaHei",sans-serif;min-height:auto}
@@ -114,7 +143,7 @@ body.paper #paper{display:block}body.paper header,body.paper main{display:none}
 <header>
   <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="18" stroke="#9ddad9" stroke-width="2" fill="none"/><path d="M39 7 29 29 9 41 19 19Z" fill="#ff9c7e"/><path d="M39 7 29 29 19 19Z" fill="#63e5c6"/><circle cx="24" cy="24" r="3" fill="#0d3946"/></svg>
   <h1 id="title"></h1>
-  <nav><a id="channels" target="_blank" rel="noopener"></a><button id="compare"></button><button id="printView"></button><button id="lang"></button></nav>
+  <nav><a id="channels" target="_blank" rel="noopener"></a><button id="compare"></button><button id="printView"></button><button id="stageBtn" type="button" aria-pressed="false"></button><button id="themeBtn" type="button" aria-pressed="false"></button><button id="lang"></button></nav>
 </header>
 <main>
   <div class="modes" id="modes"></div>

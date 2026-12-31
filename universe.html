@@ -203,6 +203,22 @@ p{margin:8px 0;font-size:13px;color:var(--sub);overflow-wrap:anywhere}
  .scene{container-type:size}
  #app .scene .canvas-wrap{width:min(100cqw,100cqh)}
 }
+@media screen{
+ html.occ-projector body{font-size:18px}
+ html.occ-projector header strong,html.occ-projector #backend-badge{font-size:17px}
+ html.occ-projector #app :is(button,select,input:not([type=range])){font-size:16.5px;min-height:42px;padding:7px 12px}
+ html.occ-projector #topbar :is(button,select),html.occ-projector #lens-pills button,
+ html.occ-projector #tabs button{font-size:15.5px;min-height:38px}
+ html.occ-projector #clock{font-size:22px;padding:6px 13px}
+ html.occ-projector .caption,html.occ-projector #status{font-size:17px;padding:7px 15px}
+ html.occ-projector #app .muted,html.occ-projector #app small,html.occ-projector p,
+ html.occ-projector .knob,html.occ-projector .knob output,html.occ-projector table,
+ html.occ-projector #timeline-range,html.occ-projector #parity-box{font-size:15.5px}
+ html.occ-projector h2{font-size:17px}
+}
+@media print{
+ body,#app{background:white!important;color:#152c37!important;height:auto!important;overflow:visible!important}
+}
 </style>
 </head>
 <body>
@@ -213,6 +229,8 @@ p{margin:8px 0;font-size:13px;color:var(--sub);overflow-wrap:anywhere}
   <select id="model"></select>
   <span id="backend-badge"></span>
   <span class="grow"></span>
+  <button id="stage-btn" type="button" aria-pressed="false"></button>
+  <button id="theme-btn" type="button" aria-pressed="false"></button>
   <button id="focus-btn" type="button" aria-pressed="false"></button>
   <button id="lang" type="button"></button>
 </header>

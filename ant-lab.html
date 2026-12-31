@@ -8,7 +8,7 @@
 body{--ink:#152c37;--red:#ad3723;--soft:#546363;--edge:#c8c7ba;margin:0;background:#f8f5ec;color:var(--ink);font:16px/1.65 system-ui,"Microsoft YaHei",sans-serif}
 main{max-width:1080px;margin:auto;padding:20px clamp(14px,4vw,42px) 40px}
 header,.split,.actions,.ticks{display:flex;align-items:center;justify-content:space-between;gap:12px}
-header{font:600 12px/1.4 system-ui;letter-spacing:.13em;border-bottom:1px solid var(--ink);padding-bottom:12px}
+header{font:600 13.5px/1.4 system-ui;letter-spacing:.1em;border-bottom:1px solid var(--ink);padding-bottom:12px}
 header a{color:var(--red);text-decoration:none;letter-spacing:.04em}
 header a:hover{text-decoration:underline}
 header div,footer nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
@@ -37,7 +37,7 @@ button:disabled{opacity:.45;cursor:default}
 input{accent-color:var(--red);cursor:pointer}
 #tick{width:100%;display:block;margin:5px 0 0;height:24px}
 #same{height:16px;width:16px;margin:0 5px 0 0;vertical-align:middle}
-.ticks{font-size:12px;font-variant-numeric:tabular-nums;color:var(--soft)}
+.ticks{font-size:14px;font-variant-numeric:tabular-nums;color:var(--soft)}
 .prompt{padding:12px 16px;border-left:4px solid var(--red);background:#f1e9d7;margin:12px 0}
 details{border-top:1px solid var(--edge);padding:14px 0}
 summary{cursor:pointer;font-weight:650}
@@ -206,6 +206,12 @@ footer{padding-top:15px;border-top:1px solid var(--edge);overflow-wrap:anywhere}
 @media print{#ant-view,#ant-params,#ant-timeline{display:none}}
 @media(max-width:700px){.split{align-items:flex-start;flex-direction:column;gap:6px}figcaption,.readout{font-size:13px;padding:5px 7px}figcaption span,.readout span{width:100%}canvas{aspect-ratio:1}.tag{font-size:12px}header{font-size:10px}button{padding:7px 10px}main{padding-top:14px}.actions{gap:5px}}
 @media(max-width:430px){header div span{display:none}}
+@media screen{
+ html.occ-projector .step{font-size:clamp(34px,3.2vw,48px)}
+ html.occ-projector figcaption,html.occ-projector .readout,html.occ-projector .ticks,
+ html.occ-projector #pair-metrics,html.occ-projector #period-result,html.occ-projector #study-read{font-size:18px}
+ html.occ-projector .occ-demo #ant-params h2,html.occ-projector .occ-demo #ant-params button{font-size:17px}
+}
 @media print{header,footer nav,input,.hint label,.ticks,.actions{display:none}details,.boards{break-inside:avoid}details button{min-height:0;border:0;padding:0}body{background:white}}
 </style>
 <main id="ant-lab">

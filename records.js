@@ -344,6 +344,94 @@ const experimentLog = (() => {
       #occ-drop[hidden]{display:none}
       html.occ-demo.occ-focus{--desk-top:0px}
       html.occ-demo.occ-focus header{display:none}
+      /* Unified bright-projector light theme for Demo mode */
+      html.occ-demo[data-theme="light"]{
+        --desk-bg:#f8f5ec;--desk-panel:#fffdf7;--desk-line:#c2c6bc;--desk-text:#152c37;
+        --desk-dim:#4a5d66;--desk-accent:#0c6260;--desk-warm:#b43b24;color-scheme:light}
+      html.occ-demo[data-theme="light"] body header,html.occ-demo[data-theme="light"] #occ-dock,
+      html.occ-demo[data-theme="light"] #occ-dock #occ-history:not([hidden]){
+        background:#f0ece0;color:var(--desk-text);border-color:var(--desk-line)}
+      html.occ-demo[data-theme="light"] #occ-stage :is(button,a),
+      html.occ-demo[data-theme="light"] #occ-dock :is(button,select),
+      html.occ-demo[data-theme="light"] #occ-help button{color:var(--desk-text)}
+      html.occ-demo[data-theme="light"] #occ-stage #occ-name{color:var(--desk-text);border-left-color:var(--desk-line)}
+      html.occ-demo[data-theme="light"] #occ-stage #occ-mode,
+      html.occ-demo[data-theme="light"] #occ-dock :is(select,button[data-step]),
+      html.occ-demo[data-theme="light"] :where(main) :is(button,input:not([type=checkbox],[type=radio],[type=range]),select,textarea){
+        background:#fffdf7;color:var(--desk-text);border-color:#98a8a3}
+      html.occ-demo[data-theme="light"] #occ-stage button:hover,
+      html.occ-demo[data-theme="light"] #occ-dock button:hover:not(:disabled),
+      html.occ-demo[data-theme="light"] :where(main) button:hover:not(:disabled){
+        background:#e5e9df;color:var(--desk-text);border-color:#45686b}
+      html.occ-demo[data-theme="light"] :where(main) button[aria-pressed=true],
+      html.occ-demo[data-theme="light"] #occ-stage #occ-fold[aria-pressed=true],
+      html.occ-demo[data-theme="light"] #occ-dock #occ-zen[aria-pressed=true],
+      html.occ-demo[data-theme="light"] #occ-stage #occ-projector[aria-pressed=true]{
+        color:#ffffff;background:#0c6260;border-color:#0c6260}
+      html.occ-demo[data-theme="light"] #occ-dock [data-action="run"]{
+        background:#0c6260;border-color:#0c6260;color:#ffffff}
+      html.occ-demo[data-theme="light"] #occ-dock [data-action="run"][aria-pressed=true]{
+        background:#b43b24;border-color:#b43b24;color:#ffffff}
+      html.occ-demo[data-theme="light"] #occ-stage #occ-related:not([hidden]),
+      html.occ-demo[data-theme="light"] #occ-help,
+      html.occ-demo[data-theme="light"] #occ-session-box,
+      html.occ-demo[data-theme="light"] #occ-art{
+        background:#fffdf7;color:var(--desk-text);border-color:#a5b2ad}
+      html.occ-demo[data-theme="light"] #occ-help kbd{
+        background:#ece8dc;color:var(--desk-text);border-color:#a5b2ad}
+      html.occ-demo[data-theme="light"] #occ-history #occ-position{
+        background:#ffffff;color:var(--desk-text);border-color:#98a8a3}
+      html.occ-demo[data-theme="light"] #occ-status{
+        background:#fdf0e4;border-color:#c26a3b;color:#7a2b14}
+      html.occ-demo[data-theme="light"] #occ-dock .occ-stat{border-left-color:var(--desk-line)}
+      /* Unified dark-lab theme for Explain mode */
+      html:not(.occ-demo)[data-theme="dark"]{
+        --ink:#eaf1f8;--soft:#a8bacb;--edge:#2f4356;--line:#2f4356;--paper:#151f2c;--red:#ffb673;--teal:#62dfc1;--green:#62dfc1;
+        color-scheme:dark;background:#0d141d}
+      html:not(.occ-demo)[data-theme="dark"] body{
+        --ink:#eaf1f8;--soft:#a8bacb;--edge:#2f4356;--line:#2f4356;--paper:#151f2c;--red:#ffb673;--teal:#62dfc1;--green:#62dfc1;
+        background:#0d141d;color:#eaf1f8}
+      html:not(.occ-demo)[data-theme="dark"] figure,
+      html:not(.occ-demo)[data-theme="dark"] .work,
+      html:not(.occ-demo)[data-theme="dark"] .example,
+      html:not(.occ-demo)[data-theme="dark"] #record,
+      html:not(.occ-demo)[data-theme="dark"] #identify{
+        background:#151f2c;color:#eaf1f8;border-color:#2f4356}
+      html:not(.occ-demo)[data-theme="dark"] .prompt,
+      html:not(.occ-demo)[data-theme="dark"] .measure,
+      html:not(.occ-demo)[data-theme="dark"] .value{
+        background:#162836;color:#eaf1f8;border-color:#3a6a73}
+      html:not(.occ-demo)[data-theme="dark"] .value.b{
+        background:#2b211e;border-color:#ffb673}
+      html:not(.occ-demo)[data-theme="dark"] :is(button,select,input:not([type=checkbox],[type=radio],[type=range]),textarea){
+        background:#1a2838;color:#eaf1f8;border-color:#3a5066}
+      html:not(.occ-demo)[data-theme="dark"] button:hover:not(:disabled){
+        background:#253a50;border-color:#62dfc1}
+      html:not(.occ-demo)[data-theme="dark"] button[aria-pressed=true],
+      html:not(.occ-demo)[data-theme="dark"] button.primary,
+      html:not(.occ-demo)[data-theme="dark"] #occ-stage #occ-mode,
+      html:not(.occ-demo)[data-theme="dark"] #record #occ-add{
+        background:#62dfc1;color:#082226;border-color:#62dfc1}
+      html:not(.occ-demo)[data-theme="dark"] a{color:#7fe9d0}
+      html:not(.occ-demo)[data-theme="dark"] :focus-visible{outline-color:#ffd187}
+      /* Back-row classroom projector typography & readout hierarchy */
+      html.occ-projector{--desk-top:64px;--desk-bottom:76px}
+      html.occ-projector body{font-size:20px;line-height:1.58}
+      html.occ-projector #occ-stage :is(button,a),
+      html.occ-projector #occ-dock :is(button,select){font-size:17px;min-height:44px;padding:8px 14px}
+      html.occ-projector #occ-stage #occ-name{font-size:21px}
+      html.occ-projector #occ-dock output,
+      html.occ-projector #occ-dock .occ-stat{font-size:17px}
+      html.occ-projector #occ-dock .occ-stat output{font-size:28px;font-weight:750}
+      html.occ-projector :where(main) :is(button,select,input:not([type=checkbox],[type=radio],[type=range])){
+        font-size:18px;min-height:44px}
+      html.occ-projector :where(main) :is(figcaption,.legend,.trace,.readout,.prompt,.measure,.hint,label,summary,th,td){
+        font-size:18px;line-height:1.5}
+      html.occ-projector :where(main) :is(.value strong,.step,.meters output,.measure strong,.pairTitle b,#verdict,#wallStream,#count,#pair-metrics){
+        font-size:clamp(26px,2.8vw,42px);line-height:1.25}
+      html.occ-projector #occ-projector[aria-pressed=true]{
+        background:var(--desk-accent,#0c6260);color:#ffffff;border-color:var(--desk-accent,#0c6260)}
+      html.occ-demo:not([data-theme="light"]).occ-projector #occ-projector[aria-pressed=true]{color:#082226}
       @media(max-width:1000px){
         #occ-stage .file-text,#occ-dock #occ-zen span,#occ-nav #occ-screen span{display:none}
         #occ-dock .occ-stat span{display:none}
@@ -409,6 +497,8 @@ const experimentLog = (() => {
     ${window.occSession?'<button type="button" id="occ-session" data-demo-only aria-haspopup="dialog"></button>':""}
   </div>
   <button type="button" id="occ-fold" data-demo-only></button>
+  <button type="button" id="occ-projector" aria-pressed="false"></button>
+  <button type="button" id="occ-theme"></button>
   <a id="occ-read" target="_blank" rel="noopener" data-explain></a>
   <button type="button" id="occ-mode"></button>
   <button type="button" id="occ-more" data-demo-only aria-controls="occ-files" aria-expanded="false"></button>`;
@@ -420,6 +510,8 @@ const experimentLog = (() => {
     session:"M4 4h12l4 4v12H4zM8 4v6h8V4M8 20v-6h8v6",
     save:"M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5",
     fold:"M3 4h18v16H3zM14 4v16M7 9l3 3-3 3",
+    stage:"M3 5h18v11H3zM8 20h8M12 16v4",
+    theme:"M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z",
     screen:"M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5",
     zen:"M8 3v5H3m13-5v5h5M3 16h5v5m13-5h-5v5",
     keys:"M2 5h20v14H2zM6 9h.3m3.7 0h.3m3.7 0h.3m3.7 0h.3M6 12h.3m3.7 0h.3m3.7 0h.3m3.7 0h.3M8 15h8",
@@ -449,6 +541,24 @@ const experimentLog = (() => {
   const get = id => document.getElementById("occ-"+id);
   const demo = () => root.classList.contains("occ-demo");
   const focused=()=>root.classList.contains("occ-focus");
+  const readPref=key=>{try{return window.localStorage?.getItem(key)??null;}catch{return null;}};
+  const writePref=(key,val)=>{try{if(val===null)window.localStorage?.removeItem(key);else window.localStorage?.setItem(key,val);}catch{}};
+  const urlPrefs=new URLSearchParams(location.search);
+  const validTheme=v=>v==="auto"||v==="light"||v==="dark";
+  let themePref=validTheme(urlPrefs.get("theme"))?urlPrefs.get("theme"):(validTheme(readPref("occ-theme"))?readPref("occ-theme"):"auto");
+  let projectorOn=urlPrefs.get("stage")==="large"?true:urlPrefs.get("stage")==="normal"?false:readPref("occ-projector")==="on";
+  const colorQuery=typeof window.matchMedia==="function"?window.matchMedia("(prefers-color-scheme: dark)"):null;
+  function resolvedTheme(){
+    if(themePref==="light"||themePref==="dark")return themePref;
+    return colorQuery?.matches?"dark":"light";
+  }
+  function applyDisplayPrefs(){
+    const theme=resolvedTheme();
+    if(root.dataset)root.dataset.theme=theme;
+    root.setAttribute?.("data-theme",theme);
+    root.classList.toggle("occ-projector",projectorOn);
+  }
+  colorQuery?.addEventListener?.("change",()=>{if(themePref==="auto"){applyDisplayPrefs();labels();}});
   function focusView(active){
     root.classList.toggle("occ-focus",active);
     labels();
@@ -898,6 +1008,14 @@ const experimentLog = (() => {
     label("more","more",t("文件与语言","Files & language"),"");
     label("fold","fold",t("参数","Parameters"));
     get("fold").setAttribute("aria-pressed",String(!root.classList.contains("occ-fold")));
+    label("projector","stage",projectorOn?t("退出大屏字号","Exit large text"):t("投影大屏字号","Large screen text"),t("大屏","Large"));
+    get("projector").setAttribute("aria-pressed",String(projectorOn));
+    const themeText=themePref==="light"?t("亮屏","Light"):themePref==="dark"?t("暗光","Dark"):t("自动","Auto");
+    const themeHint=themePref==="light"?t("外观：亮屏投影（点击切暗光）","Theme: Bright projector (switch to dark)"):
+      themePref==="dark"?t("外观：暗光机房（点击切自动）","Theme: Dark room (switch to auto)"):
+      t("外观：跟随系统（点击切亮屏）","Theme: System auto (switch to bright)");
+    label("theme","theme",themeHint,themeText);
+    get("theme").setAttribute("aria-pressed",String(themePref!=="auto"));
     label("help-open","keys",t("快捷键","Keyboard shortcuts"),"");
     label("zen","zen",focused()?t("退出专注","Exit focus"):t("专注","Focus"));
     get("zen").setAttribute("aria-pressed",String(focused()));
@@ -930,6 +1048,7 @@ const experimentLog = (() => {
       ...(lab==="proof"?[["A / B / C",t("选择答案","Choose an answer")]]:[]),
       ...(art?[["G",t("显示或隐藏网格线","Toggle grid")]]:[]),
       ...(hasPanel?[["P",t("参数区","Parameters")]]:[]),
+      ["PageDown / PageUp",t("翻页笔：下一步 / 上一步","Presenter: next / previous")],
       ["F",t("专注视图","Focus view")],["Esc",t("退出专注","Exit focus")],["?",t("快捷键","Shortcuts")]];
     help.innerHTML=`<div><strong id="occ-key-title">${t("快捷键","Keyboard shortcuts")}</strong><button type="button" aria-label="${t("关闭","Close")}">${icon("close")}</button></div>`+
       keys.map(([key,text])=>`<div>${text}<kbd>${key}</kbd></div>`).join("");
@@ -944,10 +1063,70 @@ const experimentLog = (() => {
     }
     arrange(value);
     root.classList.toggle("occ-demo",value);
+    applyDisplayPrefs();
     if(art){openArt(false);applyScheme(scheme);}
     menu(false);
     labels();
     window.dispatchEvent(new Event("resize"));
+  }
+  get("projector").onclick=()=>{
+    projectorOn=!projectorOn;
+    writePref("occ-projector",projectorOn?"on":"off");
+    applyDisplayPrefs();
+    labels();
+    window.dispatchEvent(new Event("resize"));
+  };
+  get("theme").onclick=()=>{
+    themePref=themePref==="auto"?"light":themePref==="light"?"dark":"auto";
+    writePref("occ-theme",themePref);
+    applyDisplayPrefs();
+    labels();
+  };
+  function stepGroup(containerId,attr,val,dir){
+    const host=byId(containerId);
+    const items=host?.querySelectorAll?Array.from(host.querySelectorAll("button")):[];
+    if(!items.length)return false;
+    const idx=items.findIndex(el=>el.getAttribute?.(attr)===val||el[attr]===val);
+    const next=idx<0?(dir>0?0:items.length-1):idx+dir;
+    if(next<0||next>=items.length)return true;
+    items[next].click();
+    return true;
+  }
+  function presenterStep(dir){
+    if(lab==="maze"){
+      const cmp=byId("comparison");
+      if(cmp&&!cmp.hidden){
+        const btn=byId(dir>0?"next":"prev");
+        if(btn&&!btn.disabled)btn.click();
+        return;
+      }
+      if(steps>0n){if(dir>0)byId("occ-once")?.click();return;}
+      if(stepGroup("maps","aria-pressed","true",dir))return;
+    }
+    if(lab==="proof"){
+      const inst=byId("instances");
+      if(!inst||inst.hidden){
+        if(stepGroup("levels","aria-current","step",dir))return;
+      }
+    }
+    if(lab==="ant"){
+      const btn=byId(dir>0?"next":"prev");
+      if(btn&&!btn.disabled)btn.click();
+      return;
+    }
+    if(lab==="rules"){
+      if(byId("live")?.hidden)return;
+      if(dir>0)byId("live-step")?.click();
+      else if(canReview&&!get("history").hidden)byId("occ-back")?.click();
+      return;
+    }
+    if(dir>0){
+      const once=byId("occ-once");
+      if(once&&!once.disabled)once.click();
+    }else if(canReview&&!get("history").hidden){
+      const back=byId("occ-back");
+      if(back&&!back.disabled)back.click();
+    }
   }
   get("mode").onclick=()=>{
     present(!demo());
@@ -968,7 +1147,7 @@ const experimentLog = (() => {
     }
   };
   document.addEventListener("keydown",event=>{
-    if(!demo()||event.isComposing||event.defaultPrevented||event.ctrlKey||event.metaKey||event.altKey||help.open||event.target.closest("#grid-editor,#occ-session-box,#formula-box,#rules-panel,#comparisons,#net-code"))return;
+    if(!demo()||event.isComposing||event.defaultPrevented||event.ctrlKey||event.metaKey||event.altKey||help.open||document.querySelector?.("dialog[open]")||event.target.closest("#grid-editor,#occ-session-box,#formula-box,#rules-panel,#comparisons,#net-code"))return;
     if(event.key==="Escape"){
       status.textContent="";
       if(art&&!get("art").hidden)get("art-close").click();
@@ -977,8 +1156,14 @@ const experimentLog = (() => {
       else if(focused())focusView(false);
       return;
     }
-    if(event.target.closest("input,select,textarea,summary,[contenteditable=true],[role=slider]"))return;
+    if(event.target.closest("input,select,textarea,summary,[contenteditable=true],[role=slider],.cm-editor"))return;
     const key=event.key.toLowerCase();
+    if(key==="pagedown"||key==="pageup"){
+      event.preventDefault();
+      if(event.repeat)return;
+      presenterStep(key==="pagedown"?1:-1);
+      return;
+    }
     if(key===" "&&event.target.closest("button,a")&&event.target.matches(":focus-visible"))return;
     if(key.startsWith("arrow")&&event.target!==document.body&&!dock.contains(event.target))return;
     const actions={f:"occ-zen","?":"occ-help-open"};

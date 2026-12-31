@@ -219,6 +219,8 @@ function restoreSetup(data){window.occSession.restore(data);}
       "agent-title":["个体追踪","Track an animal"],"agent-show":["找个体","Locate"],release:["在观察格放置 A、B 两只个体","Place in both at probe"],
       "locate-id":["定位","Find"],peak:["本案最高","Peak"],"peak-diff":["最大差异","Max gap"],
       "title-name":["生态演化","Living worlds"],"toolbar-save":["保存现场","Save"],"toolbar-load":["打开","Open"],lang:["English","简体中文"],help:["指南","Guide"],focus:["专注","Focus"],publish:["作品 ↗","Share ↗"],
+      "stage-btn":[projectorOn?"退出大屏":"大屏字号",projectorOn?"Normal text":"Large text"],
+      "theme-btn":[themePref==="light"?"亮屏投影":themePref==="dark"?"暗光机房":"外观:自动",themePref==="light"?"Bright":themePref==="dark"?"Dark":"Theme: Auto"],
       orbit:["旋转","Orbit"],pan:["平移","Pan"],paint:["画笔","Paint"],"panel-btn":["面板","Panel"],"exit-focus":["退出","Exit"],branch:["新分支","Fork"],swap:["交换分支","Swap"],reset:["最早一轮","First"],
       "tab-lab":["实验","Lab"],"tab-code":["规则","Rules"],"tab-art":["画面","View"],"tab-work":["作品","Share"],
       fork:["以 B 为起点","Fork from B"],back:["交换分支","Swap tracks"],climate:["环境与物种","Environment"],scope:["编辑 B","Edit B"],standard:["标准参数","Defaults"],sync:["复制 B 到 A","Copy B to A"],
@@ -625,6 +627,7 @@ function restoreSetup(data){window.occSession.restore(data);}
     try{
       const before=now().beta;
       for(let i=0;i<n;i++)T.step(book);
+      $("prev").disabled=!book.track.cursor;
       if(before!==now().beta){refresh();readRule();}
       schedule();
       return true;
@@ -931,8 +934,26 @@ function restoreSetup(data){window.occSession.restore(data);}
     }catch(e){failure(e);}
     finally{$("app").inert=false;}
   });
+  const readPref=k=>{try{return window.localStorage?.getItem(k)??null;}catch{return null;}};
+  const writePref=(k,v)=>{try{window.localStorage?.setItem(k,v);}catch{}};
+  const validTheme=v=>v==="auto"||v==="light"||v==="dark";
+  let themePref=validTheme(query.get("theme"))?query.get("theme"):(validTheme(readPref("occ-theme"))?readPref("occ-theme"):"auto");
+  let projectorOn=query.get("stage")==="large"?true:query.get("stage")==="normal"?false:readPref("occ-projector")==="on";
+  const colorQuery=typeof window.matchMedia==="function"?window.matchMedia("(prefers-color-scheme: dark)"):null;
+  function applyDisplayPrefs(){
+    const resolved=themePref==="light"||themePref==="dark"?themePref:(colorQuery?.matches?"dark":"light");
+    const root=document.documentElement;
+    if(root.dataset)root.dataset.theme=resolved;
+    root.setAttribute?.("data-theme",resolved);
+    root.classList?.toggle("occ-projector",projectorOn);
+    $("stage-btn").setAttribute("aria-pressed",String(projectorOn));
+    $("theme-btn").setAttribute("aria-pressed",String(themePref!=="auto"));
+  }
+  colorQuery?.addEventListener?.("change",()=>{if(themePref==="auto"){applyDisplayPrefs();labels();}});
   function focus(){ $("app").toggleAttribute("data-focus");schedule(); }
   on("focus",focus);on("exit-focus",focus);
+  on("stage-btn",()=>{projectorOn=!projectorOn;writePref("occ-projector",projectorOn?"on":"off");applyDisplayPrefs();labels();schedule();});
+  on("theme-btn",()=>{themePref=themePref==="auto"?"light":themePref==="light"?"dark":"auto";writePref("occ-theme",themePref);applyDisplayPrefs();labels();});
   on("publish",()=>{pause();section("work");});
   on("lang",()=>{
     const wasDefault=$("name").value===label(lesson);
@@ -958,7 +979,13 @@ function restoreSetup(data){window.occSession.restore(data);}
       return;
     }
     if(e.key==="Escape"&&$("app").hasAttribute("data-focus")){focus();return;}
-    if(e.target.closest("input,textarea,select,a")||e.key===" "&&e.target.closest("button"))return;
+    if(e.target.closest("input,textarea,select,a,[contenteditable=true],[role=slider]")||e.key===" "&&e.target.closest("button"))return;
+    if(e.key==="PageDown"||e.key==="PageUp"){
+      e.preventDefault();
+      if(e.repeat)return;
+      $(e.key==="PageDown"?"next":"prev").click();
+      return;
+    }
     if(e.key===" ")run();
     else if(e.key==="ArrowRight")$("next").click();
     else if(e.key==="ArrowLeft")$("prev").click();
@@ -967,6 +994,7 @@ function restoreSetup(data){window.occSession.restore(data);}
     e.preventDefault();
   });
   document.addEventListener("visibilitychange",()=>{if(document.hidden){pause();stopSpin();}});
+  applyDisplayPrefs();
   labels();$("name").value=label(lesson);
   if(lesson==="spill")view.display="heatmap";
   if(location.hash==="#bridge"){

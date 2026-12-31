@@ -24,7 +24,7 @@ button:disabled{opacity:.45;cursor:default}
 [hidden]{display:none!important}
 .intro{padding:18px 0 14px}
 .intro p{margin-top:6px;color:var(--soft)}
-.eyebrow{font:650 12px/1.5 system-ui;color:var(--red);letter-spacing:.11em;text-transform:uppercase;margin-bottom:5px}
+.eyebrow{font:650 13.5px/1.5 system-ui;color:var(--red);letter-spacing:.09em;text-transform:uppercase;margin-bottom:5px}
 #work{background:#163541;border-radius:5px;color:#fff9ea;padding:16px 20px 13px}
 #work button,#work input{color:inherit;border-color:#67828a}
 #work input{width:82px;background:#fffaf0;color:var(--ink);font:600 19px Georgia;cursor:text;padding:7px}
@@ -262,6 +262,16 @@ nav{gap:18px;padding:12px 0 24px;border-top:1px solid var(--line)}
  html.occ-demo .pairTitle b{font-size:15px}
  html.occ-demo .pairTitle span{font-size:12px}
  html.occ-demo #live-views canvas{touch-action:pan-y}
+}
+@media screen{
+ html[data-theme="dark"] .windows figure{background:#182734;border-color:#62dfc1}
+ html[data-theme="dark"] .windows figure:last-child{background:#2c211d;border-color:#ffb673}
+ html[data-theme="dark"] .windows .strip i{background:#13202c;color:#eaf1f8;border-color:#445a6e}
+ html[data-theme="dark"] .windows .strip .black{background:#62dfc1;color:#082226;border-color:#62dfc1}
+ html.occ-projector .measure strong,html.occ-projector .pairTitle b{font-size:clamp(22px,2.2vw,30px)}
+ html.occ-projector .reading,html.occ-projector .pairTitle,html.occ-projector #bits strong,
+ html.occ-projector #bits small,html.occ-projector #work .key,html.occ-projector .pattern{font-size:18px}
+ html.occ-projector #work button,html.occ-projector .setup button{font-size:17px;min-height:44px}
 }
 @media print{
  body{width:100%;background:white;font-size:13px;print-color-adjust:exact}

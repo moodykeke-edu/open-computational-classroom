@@ -9,6 +9,20 @@
     rival:option("rival",G.algorithms,"greedy"), seed:/^[0-9]{1,4}$/.test(seed)?Number(seed):13
   };
   let en=params.get("lang")==="en", history=[G.create(setup)], pending=[], timer=null;
+  const readPref=k=>{try{return window.localStorage?.getItem(k)??null;}catch{return null;}};
+  const writePref=(k,v)=>{try{window.localStorage?.setItem(k,v);}catch{}};
+  const validTheme=v=>v==="auto"||v==="light"||v==="dark";
+  let themePref=validTheme(params.get("theme"))?params.get("theme"):(validTheme(readPref("occ-theme"))?readPref("occ-theme"):"auto");
+  let projectorOn=params.get("stage")==="large"?true:params.get("stage")==="normal"?false:readPref("occ-projector")==="on";
+  const colorQuery=typeof window.matchMedia==="function"?window.matchMedia("(prefers-color-scheme: dark)"):null;
+  function applyDisplay(){
+    const resolved=themePref==="light"||themePref==="dark"?themePref:(colorQuery?.matches?"dark":"light");
+    const root=document.documentElement;
+    if(root.dataset)root.dataset.theme=resolved;
+    root.setAttribute?.("data-theme",resolved);
+    root.classList?.toggle("occ-projector",projectorOn);
+  }
+  colorQuery?.addEventListener?.("change",()=>{if(themePref==="auto"){applyDisplay();labels();}});
   const tr=(zh,english)=>en?english:zh;
   const state=()=>history[history.length-1];
   const put=(id,text)=>$(id).textContent=text;
@@ -51,6 +65,10 @@
     document.title=tr("算法占岛","Island Race");
     put("title",document.title);
     put("lang",tr("English","中文"));
+    put("stageBtn",projectorOn?tr("退出大屏","Normal text"):tr("大屏字号","Large text"));
+    $("stageBtn").setAttribute("aria-pressed",String(projectorOn));
+    put("themeBtn",themePref==="light"?tr("亮屏投影","Bright"):themePref==="dark"?tr("暗光机房","Dark"):tr("外观:自动","Theme: Auto"));
+    $("themeBtn").setAttribute("aria-pressed",String(themePref!=="auto"));
     put("printView",tr("不插电 · 纸图","Paper game"));
     put("compare",tr("三算法同图赛","Compare searches"));
     put("channels",tr("航道争夺战 ↗","Channel Race ↗"));
@@ -191,7 +209,28 @@
   $("right").onchange=e=>restart({rival:e.target.value});
   $("setup").onsubmit=e=>{e.preventDefault();if($("seed").checkValidity())restart({seed:$("seed").valueAsNumber});};
   $("another").onclick=()=>restart({seed:(setup.seed+1)%10000});
+  $("stageBtn").onclick=()=>{projectorOn=!projectorOn;writePref("occ-projector",projectorOn?"on":"off");applyDisplay();labels();};
+  $("themeBtn").onclick=()=>{themePref=themePref==="auto"?"light":themePref==="light"?"dark":"auto";writePref("occ-theme",themePref);applyDisplay();labels();};
   $("lang").onclick=()=>{en=!en;labels();render();};
+  document.addEventListener("keydown",e=>{
+    if(e.defaultPrevented||e.isComposing||e.ctrlKey||e.metaKey||e.altKey)return;
+    if(document.body.classList?.contains("paper")||$("pass").open)return;
+    if(e.target?.closest?.("input,select,textarea,summary,[contenteditable=true],[role=slider]"))return;
+    if(e.key!=="PageDown"&&e.key!=="PageUp")return;
+    e.preventDefault();
+    if(e.repeat)return;
+    const dir=e.key==="PageDown"?1:-1;
+    if($("race").open){
+      if(!race)return;
+      haltRace();
+      const cur=Number($("raceTime").value);
+      const next=Math.max(0,Math.min(race.end,cur+dir));
+      if(next!==cur)paintRace(next);
+      return;
+    }
+    const target=$(dir>0?"step":"back");
+    if(target&&!target.disabled)target.click();
+  });
   document.addEventListener("visibilitychange",()=>{if(document.hidden&&timer!==null){stop();render();}});
   function sheet(){
     const s=history[0];
@@ -289,6 +328,7 @@
     }
     paintRace(tick);
   };
+  applyDisplay();
   restart();
   if(location.hash==="#compare")compare();
 })();

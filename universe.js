@@ -46,6 +46,27 @@
     yaw:.45,pitch:.28,slice:stateB.topology==="voxel"?stateB.size-1:0
   };
   let focusMode=false;
+  const readPref=k=>{try{return window.localStorage?.getItem(k)??null;}catch{return null;}};
+  const writePref=(k,v)=>{try{window.localStorage?.setItem(k,v);}catch{}};
+  const validTheme=v=>v==="auto"||v==="light"||v==="dark";
+  let themePref=validTheme(query.get("theme"))?query.get("theme"):(validTheme(readPref("occ-theme"))?readPref("occ-theme"):"auto");
+  let projectorOn=query.get("stage")==="large"?true:query.get("stage")==="normal"?false:readPref("occ-projector")==="on";
+  const colorQuery=typeof window.matchMedia==="function"?window.matchMedia("(prefers-color-scheme: dark)"):null;
+  function isPaperTheme(){
+    if(themePref==="light")return true;
+    if(themePref==="dark")return false;
+    if(view.lens==="ink"||view.lens==="engraving")return true;
+    return colorQuery?!colorQuery.matches:false;
+  }
+  function applyDisplayPrefs(){
+    const paper=isPaperTheme();
+    $("app").dataset.theme=paper?"paper":"cosmos";
+    const root=document.documentElement;
+    if(root.dataset)root.dataset.theme=paper?"light":"dark";
+    root.setAttribute?.("data-theme",paper?"light":"dark");
+    root.classList?.toggle("occ-projector",projectorOn);
+  }
+  colorQuery?.addEventListener?.("change",()=>{if(themePref==="auto"){applyDisplayPrefs();applyLabels();render();}});
   let shA=S.create($("gl-a")),shB=S.create($("gl-b"));
   const pairedGPU=shA.gpuAvailable&&shB.gpuAvailable;
   // Keep the two sides visually comparable even when only one supports a floating point target.
@@ -228,7 +249,7 @@
       probe:view.probe,yaw:view.yaw,pitch:view.pitch,
       skipUpload};
     if(stateA.topology==="icosphere"){
-      const isPaper=view.lens==="ink"||view.lens==="engraving";
+      const isPaper=$("app").dataset.theme==="paper";
       if(view.side!=="b"){
         shA.clearBg(isPaper);
         const {ctx,w,h}=prepOverlay("a");
@@ -454,10 +475,11 @@
     }
     const hasAgents=model==="swarm"||model==="atmosphere"||model==="gravity";
     $("agent-count").hidden=!hasAgents;
-    const isPaper=view.lens==="ink"||view.lens==="engraving";
-    $("app").dataset.theme=isPaper?"paper":"cosmos";
+    applyDisplayPrefs();
     $("app").dataset.focus=String(focusMode);
     press("focus-btn",focusMode);
+    press("stage-btn",projectorOn);
+    press("theme-btn",themePref!=="auto");
     for(const b of $("lens-pills").querySelectorAll("button"))b.setAttribute("aria-pressed",String(b.dataset.lens===view.lens));
     atlasUI&&atlasUI.recolorTiles();
   }
@@ -513,6 +535,8 @@
     $("link-world").href="world-lab.html?mode=demo"+(en?"&lang=en":"");
     $("link-life").href="life-lab.html?mode=demo"+(en?"&lang=en":"");
     text("title-name",t("多维场与着色器","Universe & Shaders"));
+    text("stage-btn",projectorOn?t("退出大屏","Normal text"):t("大屏字号","Large text"));
+    text("theme-btn",themePref==="light"?t("亮屏投影","Bright"):themePref==="dark"?t("暗光机房","Dark"):t("外观:自动","Theme: Auto"));
     text("focus-btn",focusMode?t("退出专注","Exit focus"):t("专注画布","Focus"));
     text("lang",t("English","中文"));
     text("diff-btn",t("差异 |B−A|","Diff |B−A|"));
@@ -740,6 +764,22 @@
     focusMode=!focusMode;
     text("focus-btn",focusMode?t("退出专注","Exit focus"):t("专注画布","Focus"));
     updateVisibility();render();
+  };
+  $("stage-btn").onclick=()=>{
+    projectorOn=!projectorOn;
+    writePref("occ-projector",projectorOn?"on":"off");
+    applyDisplayPrefs();
+    text("stage-btn",projectorOn?t("退出大屏","Normal text"):t("大屏字号","Large text"));
+    press("stage-btn",projectorOn);
+    render();
+  };
+  $("theme-btn").onclick=()=>{
+    themePref=themePref==="auto"?"light":themePref==="light"?"dark":"auto";
+    writePref("occ-theme",themePref);
+    applyDisplayPrefs();
+    text("theme-btn",themePref==="light"?t("亮屏投影","Bright"):themePref==="dark"?t("暗光机房","Dark"):t("外观:自动","Theme: Auto"));
+    press("theme-btn",themePref!=="auto");
+    render();
   };
   $("channel").onchange=()=>{fieldUI.clear();view.channel=Number($("channel").value);render();};
   $("palette").onchange=()=>{view.palette=$("palette").value;render();};
@@ -1175,7 +1215,14 @@
       if(k==="z"||k==="y"){e.preventDefault();$(k==="y"||e.shiftKey?"redo":"undo").click();}
       return;
     }
-    if(e.target.closest("input,textarea,select,a")||e.key===" "&&e.target.closest("button"))return;
+    if(e.target.closest("input,textarea,select,a,[contenteditable=true],[role=slider],.cm-editor")||e.key===" "&&e.target.closest("button"))return;
+    if(e.key==="PageDown"||e.key==="PageUp"){
+      e.preventDefault();
+      if(e.repeat)return;
+      if(e.key==="PageDown")$("step1").click();
+      else if(timeline.cursor>0)scrubTo(timeline.cursor-1);
+      return;
+    }
     if(e.key===" "){e.preventDefault();toggleRun();}
     else if(e.key==="ArrowRight"){e.preventDefault();$("step1").click();}
     else if(e.key.toLowerCase()==="f"){e.preventDefault();$("focus-btn").click();}
