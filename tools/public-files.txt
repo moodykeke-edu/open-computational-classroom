@@ -1,10 +1,13 @@
 .github/ISSUE_TEMPLATE/experiment.md
 .github/ISSUE_TEMPLATE/pilot.md
+.github/ISSUE_TEMPLATE/teaching.md
+.github/PULL_REQUEST_TEMPLATE.md
 .github/workflows/check.yml
 .gitignore
 ANT.md
 Ant.lean
 BIOSPHERE.md
+CODE_OF_CONDUCT.md
 CONTENT-LICENSE.txt
 CONTRIBUTING.md
 CURRICULUM.md
@@ -158,6 +161,7 @@ tests/sierpinski.test.mjs
 tests/territory.test.mjs
 tests/test_public_source.py
 tests/test_site.py
+tests/test_team_sync.py
 tests/test_tools.py
 tests/texture.test.mjs
 tests/tidal-app.test.mjs
@@ -229,6 +233,7 @@ tools/harbor_room.mjs
 tools/package.py
 tools/public-files.txt
 tools/public_source.py
+tools/team_sync.py
 tour.js
 transfer-view.js
 transfer.js

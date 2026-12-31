@@ -2,6 +2,10 @@
 
 [**打开在线课堂**](https://moodykeke-edu.github.io/open-computational-classroom/)　·　[English](README.en.md)　·　[教师包][classroom]　·　[学生包][student]　·　[分语言打印包][print]　·　[可编辑讲义][knowledge]
 
+**第一次备课，下载[教师包][classroom]即可。** 完整解压后打开 `index.html`。发给学生请用[学生包][student]。两包的课堂版本都是 **0.30.0**，发布标签 **web-v1.1.0** 对应网站与游戏更新。普通上课无需下载 Web、Source、Games 或 Windows 实战室包，也无需安装开发工具。
+
+12 节课是教学安排。14 个实验页包括 12 个 `*-lab.html`、生态演化台和多维实验台。根目录另外还有课堂首页、编辑器和 8 个游戏或活动页面，共 24 个 HTML。网站首页位于 `site/index.html`。
+
 **连走两次上路，赤港已经在等你了。第三波，你走哪儿？**
 
 [![雾港实战，第 16 号海图第六波，四座塔同时开火。](gallery/fog.gif)](https://moodykeke-edu.github.io/open-computational-classroom/classroom/harbor.html?mode=fog)

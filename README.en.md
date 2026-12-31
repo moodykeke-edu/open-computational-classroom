@@ -2,6 +2,10 @@
 
 [**Try OCC online**](https://moodykeke-edu.github.io/open-computational-classroom/?lang=en)　·　[中文](README.md)　·　[Teacher kit][classroom]　·　[Student kit][student]　·　[Print by language][print]　·　[Editable materials][knowledge]
 
+**For your first class, download the [teacher kit][classroom].** Extract it and open `index.html`. Give learners the [student kit][student]. Both kits use classroom version **0.30.0**. The **web-v1.1.0** release covers site and game updates. You can teach offline without the Web, Source, Games or Windows room archives or developer tools.
+
+The 12 lessons use 14 experiment pages (12 `*-lab.html` files plus Biosphere and Universe). The classroom home, editor and eight game or activity pages bring the root total to 24 HTML files. The website starts at `site/index.html`.
+
 **Two runs down the top lane. Coral has noticed. Where do you send the third fleet?**
 
 [![Fog Harbor, map 16. Four towers fire as the two fleets cross.](gallery/fog.gif)](https://moodykeke-edu.github.io/open-computational-classroom/classroom/harbor.html?mode=fog&lang=en)
