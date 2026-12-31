@@ -409,12 +409,15 @@ const experimentLog = (() => {
         background:#162836;color:#eaf1f8;border-color:#3a6a73}
       html:not(.occ-demo)[data-theme="dark"] .value.b{
         background:#2b211e;border-color:#ffb673}
-      html:not(.occ-demo)[data-theme="dark"] :is(button,select,input:not([type=checkbox],[type=radio],[type=range]),textarea){
+      html:not(.occ-demo)[data-theme="dark"] :is(button,select,input:not([type=checkbox],[type=radio],[type=range]),textarea),
+      html:not(.occ-demo)[data-theme="dark"] #occ-stage button{
         background:#1a2838;color:#eaf1f8;border-color:#3a5066}
-      html:not(.occ-demo)[data-theme="dark"] button:hover:not(:disabled){
+      html:not(.occ-demo)[data-theme="dark"] button:hover:not(:disabled):not([aria-pressed=true]),
+      html:not(.occ-demo)[data-theme="dark"] #occ-stage button:hover:not(:disabled):not([aria-pressed=true]){
         background:#253a50;border-color:#62dfc1}
       html:not(.occ-demo)[data-theme="dark"] button[aria-pressed=true],
       html:not(.occ-demo)[data-theme="dark"] button.primary,
+      html:not(.occ-demo)[data-theme="dark"] #occ-stage button[aria-pressed=true],
       html:not(.occ-demo)[data-theme="dark"] #occ-stage #occ-mode,
       html:not(.occ-demo)[data-theme="dark"] #record #occ-add{
         background:#62dfc1;color:#082226;border-color:#62dfc1}

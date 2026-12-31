@@ -4,12 +4,12 @@ const labs = {
   maze: {
     file: "maze-lab.html", time: 40,
     title: ["哪一站更近？", "Which station is closer?"],
-    field: ["距离与迷宫", "Distance & mazes"],
-    lead: ["换一把尺子，再把缺口从左端移到右端。", "Change the metric, then move a gap."],
-    task: ["从 P(1,4) 去 A(0,0) 或 B(4,2)，哪站近？先比直线距离，再比沿格线走的最少步数，每步只走一格。", "Which station is closer to P(1,4), A(0,0) or B(4,2)? Compare straight distances, then the fewest unit steps along grid lines."],
-    paper: ["在两张 5×5 格点图上标出三点，坐标从 0 到 4。封住 y=3 一行，左图只留 x=0，右图只留 x=4。", "Mark P, A and B on two 5 × 5 grids numbered 0 to 4. Block row y=3 except at x=0 on the left and x=4 on the right."],
-    check: ["每张图都画出到两站的路线，写下步数。所有路线都经过哪一点？怎样证明少走一步也到不了？", "On each grid, trace and count the steps to both stations. Which point must every route cross? Why can no shorter route work?"],
-    transfer: ["自己画一堵墙让两站都无法到达。程序应该怎样报告结果？", "Make both stations unreachable. What should the program report?"],
+    field: ["距离与搜索", "Distance & search"],
+    lead: ["从 L₂/L₁/L∞ 三尺度量出发，逐级穿透割点下界、棋盘奇偶、加权 Dijkstra 与 A* 可采纳性。", "Progress from L₂/L₁/L∞ metrics to cut-vertex lower bounds, parity, weighted Dijkstra and A* admissibility."],
+    task: ["L1–L4 四级探究：先在同一组站点上切换 L₂（欧氏）、L₁（街区）、L∞（切比雪夫）比较等距球与胜者翻盘；再在障碍网格用必经割点与奇偶性证明最短路；进阶至加权地形（1/3/5）击溃 BFS 并检验 Dijkstra 与 A* 的最优剪枝边界。", "Four-tier lab (L1–L4): compare L₂, L₁ and L∞ metric balls on fixed stations; prove lower bounds with cut vertices and parity; break BFS on weighted terrain (1/3/5) with Dijkstra; test A* pruning and admissibility failures."],
+    paper: ["L1 在格纸上验证勾股三尺 ΔA=(5,0)、ΔB=(4,3) 在 L₂/L₁/L∞ 下的三个结果；L2 在 5×5 左缺口图上标出必经割点 (0,3) 与黑白棋盘染色；L3 画出一条 6 步高价路与 10 步平地绕路对比总代价。", "L1: verify the 3-4-5 triple ΔA=(5,0), ΔB=(4,3) across L₂, L₁ and L∞. L2: mark cut vertex (0,3) and checkerboard parity on Left Gap. L3: sketch a 6-step costly path beaten by a 10-step flat detour."],
+    check: ["分别核对四级证据：L1 达成三尺翻盘；L2 写出分段下界 d(P,G)+d(G,B) 并验证 8 邻域斜走如何打破奇偶不变量；L3 构造 BFS 代价至少比 Dijkstra 贵 6 点的反例；L4 对比 Dijkstra 与 A* 展开节点数。", "Verify across tiers: trigger a ruler flip (L1), prove d(P,G)+d(G,B) and break parity with diagonal moves (L2), build a weighted grid where BFS costs at least 6 more than Dijkstra (L3), and measure A* node pruning (L4)."],
+    transfer: ["在 L4 13×13 竞速场中保持 w=1，为何在 8 邻域地图上把启发函数从 L∞ 改为 L₁ 会使 A* 展开更少却失去最优性？", "In the L4 13×13 arena at w=1, why does switching h from L∞ to L₁ on an 8-neighbor grid expand fewer nodes yet lose optimality?"],
     concepts: ["point","metric","grid","lower","graph","frontier","dfs","bfs","example","parity"]
   },
   ant: {
@@ -193,11 +193,14 @@ const notes = {
     links:[["Math 3.0 · 二项式","Math 3.0 · Binomial coefficients","https://math3.tamnd.com/read/d1/binomial/"],["Math 3.0 · 归纳","Math 3.0 · Induction","https://math3.tamnd.com/read/f1/induction/"]]
   },
   maze: {
-    title:["谁能排除那条六步的路？","Can you rule out a six-step route?"],
-    opening:["一条七步的路线，只能说明七步够了。最短的两个字，还需要另一半理由。","A seven-step route proves that seven is enough. The word shortest needs another argument."],
-    investigate:["在 5×5 格点图中，从 P(1,4) 走到 B(4,2)。每步只能水平或竖直走一格。y=3 这一行只在 (0,3) 留一个缺口。一个同伴画出了一条七步路线，另一个人坚持有六步捷径。先把笔放下，找出每条可行路线都绕不过的格子。","On a 5 × 5 grid walk from P(1,4) to B(4,2) in unit horizontal or vertical moves. Row y=3 is closed except at (0,3). A friend draws a seven-step route. Another claims a shortcut in six. Put down the pencil and find a point that every route must visit."],
-    reveal:["从第 4 行到第 2 行，必经y=3 这一行的缺口。到缺口至少要横走一次、竖走一次。穿过缺口再到 B 至少要横走四次、竖走一次。两段相加至少七步，恰好有一条路能做到。先给下界，再给能达到它的构造，这个策略在许多优化问题里都适用。","The gap is unavoidable. Reaching it costs at least one horizontal and one vertical move. From there to B costs at least four horizontal and one vertical move. That gives a lower bound of seven. A path of seven attains it. This pair of arguments works across many optimization problems."],
-    challenge:["再开一个缺口，哪一行推理先失效？进入迷宫对照，寻找深搜先绕远、广搜较早找到短路的地图。分别记录第一次到达的路线长度和搜索结束时已发现的不同格点数（含起点）。","Open a second gap. Which line of the argument fails first? In the maze comparison, find a map where depth-first search takes a detour. Record both the length of the first route and the number of distinct points discovered by the end, including the start."],
+    title:["从三把尺子到可采纳启发：最短路如何被证明与打破？","From three metrics to admissible heuristics: proving and breaking shortest paths"],
+    opening:["画一条 7 步路线只证明 7 步够用；换一把尺子、加权地形或高估启发，又会如何改写「最短」的含义？","A seven-step route proves seven suffices. How do metrics, terrain weights and heuristics reshape what shortest means?"],
+    investigate:["先在无墙平面用 ΔA=(5,0) 与 ΔB=(4,3) 对照 L₂（圆）、L₁（菱形）与 L∞（正方形）三把尺子。再在左缺口图找出必经割点 (0,3) 并按 (x+y) mod 2 染黑白格。接着给格点标上平地 1、泥地 3、坡地 5，检验 BFS 是否仍能找到最低代价路线。",
+      "First compare ΔA=(5,0) and ΔB=(4,3) under L₂ (circle), L₁ (diamond) and L∞ (square). Next locate cut vertex (0,3) and color cells by (x+y) mod 2 on Left Gap. Then assign tile weights 1, 3 and 5 to test whether BFS still minimizes total cost."],
+    reveal:["L₂、L₁、L∞ 在勾股三尺上依次给出平手(5=5)、A 近(5<7)与 B 近(5>4)。在四邻域左缺口图中，割点分段给出 d(P,B) ≥ 2+5=7，棋盘奇偶一步排除所有偶数步；一旦开启八邻域斜走，奇偶守恒当场失效。在带权地形中，BFS 只按边数分层，可能选出 6 步代价 22 的高价捷径，而 Dijkstra 按累计代价出队松弛，找到 10 步代价 10 的全局最优。进一步加入启发 f=g+w·h 后，只要 w=1 且 h(n)≤h*(n)（可采纳性），A* 在保持最优的同时可剪去 60%–80% 无效扩展。",
+      "On the 3-4-5 triple, L₂ ties (5=5), L₁ picks A (5<7) and L∞ picks B (5>4). With obstacles, cut vertex (0,3) gives d(P,B) ≥ 2+5=7 while checkerboard parity rules out even lengths on 4-neighbor moves—until diagonal moves break parity. On weighted terrain BFS counts edges and can pay 22 in 6 hops where Dijkstra pays 10 in 10 hops. Adding f=g+w·h lets A* prune 60–80% of expansions while staying optimal whenever w=1 and h(n) ≤ h*(n)."],
+    challenge:["在 L2「双门分流」中打开第二个缺口，为什么单割点下界立即失效？在 L4「8 邻域错配」中固定 w=1，把启发从 L∞ 切到 L₁，解释为何展开数降到 18 格却给出了代价 12 的次优解。",
+      "In L2 Two Gates, why does opening a second gap break the single-cut lower bound? In L4 8-dir Mismatch at w=1, explain why switching h from L∞ to L₁ cuts expansions to 18 yet returns suboptimal cost 12 instead of 10."],
     links:[["Math 3.0 · 连通性","Math 3.0 · Connectivity","https://math3.tamnd.com/read/d1/connectivity/"],["Math 3.0 · 格点","Math 3.0 · Grid points","https://math3.tamnd.com/read/s8/points-on-a-grid/"]]
   },
   texture: {

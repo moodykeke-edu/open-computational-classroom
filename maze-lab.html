@@ -4,26 +4,33 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>哪一站更近？ · OCC</title>
 <style>
+/* === 1. 主题令牌与基础排版 === */
 *{box-sizing:border-box}
-body{--ink:#152c37;--red:#b23b24;--teal:#0c6260;--edge:#c4c8be;--soft:#4c5f68;--paper:#f8f5ec;--surface:#fffdf7;--surface-alt:#efeae0;margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 system-ui,"Microsoft YaHei",sans-serif}
-main{max-width:1160px;margin:auto;padding:16px clamp(14px,3vw,36px) 32px}
+body{--ink:#152c37;--red:#b23b24;--teal:#0c6260;--amber:#a66c10;--edge:#c4c8be;--soft:#4c5f68;--paper:#f8f5ec;--surface:#fffdf7;--surface-alt:#efeae0;margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 system-ui,"Microsoft YaHei",sans-serif}
+main{max-width:1180px;margin:auto;padding:16px clamp(14px,3vw,36px) 32px}
 h1,h2,h3,p,figure{margin:0}
-header,nav,.row,.spread,figcaption,footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-header,figcaption,.spread,footer{justify-content:space-between}
+header,nav,.row,.spread,figcaption,footer,.bar-wrap{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header,figcaption,.spread,footer,.bar-wrap{justify-content:space-between}
 header{border-bottom:1px solid var(--edge);padding-bottom:12px;font-size:14px;letter-spacing:.02em;gap:10px}
 header a{font-weight:700;color:var(--teal);text-decoration:none}
 header a:hover{text-decoration:underline}
 header .row span{color:var(--soft);font-size:13.5px}
 header button{min-height:36px;padding:5px 11px;border-radius:6px;background:var(--surface)}
 @media(max-width:980px){header .row span{display:none}}
-nav{margin-top:16px;display:inline-flex;background:var(--surface-alt);padding:4px;border-radius:8px;border:1px solid var(--edge);gap:4px}
-nav button{font-weight:650;border:0;border-radius:6px;min-height:36px;padding:6px 14px;background:transparent;color:var(--soft)}
-nav button:hover{background:var(--surface);color:var(--ink)}
-nav button[aria-pressed=true]{background:var(--surface);color:var(--teal);box-shadow:0 1px 4px rgba(21,44,55,.1)}
-h1{font:700 clamp(26px,3vw,36px)/1.22 Georgia,"Songti SC",SimSun,serif;letter-spacing:-.01em;margin:16px 0 4px}
+
+/* === 2. 课次与四级阶梯切换栏 === */
+.bar-wrap{margin-top:14px;gap:10px}
+nav,.tier-bar{display:inline-flex;align-items:center;background:var(--surface-alt);padding:4px;border-radius:8px;border:1px solid var(--edge);gap:4px;flex-wrap:wrap}
+nav button,.tier-bar button{font-weight:650;border:0;border-radius:6px;min-height:35px;padding:5px 12px;background:transparent;color:var(--soft);font-size:13.5px}
+nav button:hover,.tier-bar button:hover{background:var(--surface);color:var(--ink)}
+nav button[aria-pressed=true],.tier-bar button[aria-pressed=true]{background:var(--surface);color:var(--teal);box-shadow:0 1px 4px rgba(21,44,55,.11)}
+.tier-bar button[aria-pressed=true]{background:var(--teal);color:#ffffff}
+.tier-bar button[aria-pressed=true]:hover{background:var(--teal);color:#ffffff}
+
+h1{font:700 clamp(24px,2.8vw,34px)/1.22 Georgia,"Songti SC",SimSun,serif;letter-spacing:-.01em;margin:14px 0 4px}
 em{color:var(--red);font-style:normal}
-h2,h3{font-size:15px;font-weight:700;color:var(--ink)}
-button{font:inherit;font-size:14px;font-weight:600;background:var(--surface);color:var(--ink);border:1px solid var(--edge);border-radius:7px;padding:7px 12px;min-height:40px;cursor:pointer;transition:border-color .14s ease,background .14s ease}
+h2,h3{font-size:14.5px;font-weight:700;color:var(--ink)}
+button{font:inherit;font-size:13.5px;font-weight:600;background:var(--surface);color:var(--ink);border:1px solid var(--edge);border-radius:7px;padding:6px 11px;min-height:36px;cursor:pointer}
 button:hover:not(:disabled):not([aria-pressed=true]):not(.primary){border-color:var(--teal);background:var(--surface-alt)}
 button[aria-pressed=true],button[aria-pressed=true]:hover{background:var(--teal);border-color:var(--teal);color:#ffffff}
 button.primary{background:var(--teal);color:#ffffff;border-color:var(--teal);font-weight:650}
@@ -31,37 +38,87 @@ button.primary:hover:not(:disabled){background:#094e4c}
 button:disabled{opacity:.48;cursor:default}
 button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #0b7d94;outline-offset:2px}
 button,input{touch-action:manipulation}
-label{cursor:pointer;font-size:14px}
+label{cursor:pointer;font-size:13.5px;display:inline-flex;align-items:center;gap:5px}
 input{accent-color:var(--teal);cursor:pointer}
-input[type=checkbox]{width:17px;height:17px;margin:0 5px 0 0;vertical-align:-3px}
-.hint,.legend,footer,.trace{color:var(--soft);font-size:14px}
-.arena{display:grid;grid-template-columns:minmax(0,48fr) minmax(0,52fr);gap:clamp(16px,2.4vw,28px);margin:16px 0;align-items:start}
+input[type=checkbox]{width:16px;height:16px;margin:0}
+.hint,.legend,footer,.trace{color:var(--soft);font-size:13.5px}
+
+/* === 3. 双栏实验画布与控制面板 === */
+.arena{display:grid;grid-template-columns:minmax(0,51fr) minmax(0,49fr);gap:clamp(16px,2.4vw,26px);margin:14px 0;align-items:start}
 figure{background:var(--surface);border:1px solid var(--edge);border-radius:12px;overflow:hidden;min-width:0;box-shadow:0 2px 10px rgba(21,44,55,.06)}
-figcaption,.trace{padding:10px 16px;line-height:1.45;border-bottom:1px solid var(--edge);background:var(--surface-alt);font-size:14.5px}
+figcaption,.trace{padding:10px 15px;line-height:1.45;border-bottom:1px solid var(--edge);background:var(--surface-alt);font-size:14px}
 figcaption span{color:var(--red);font-weight:650;font-variant-numeric:tabular-nums}
-.board{position:relative;max-width:420px;margin:10px auto}
+.board{position:relative;max-width:470px;margin:10px auto;user-select:none}
 svg{width:100%;display:block}
-.cells{position:absolute;display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(5,1fr);inset:2.94% 4.41% 8.82% 7.35%}
+.cells{position:absolute;display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(5,1fr);inset:2.94% 4.41% 8.82% 7.35%;touch-action:none}
 .cells button{min-height:0;min-width:0;border:none;padding:0;border-radius:50%;background:none}
-.cells button:hover:enabled,.cells button:focus-visible{box-shadow:inset 0 0 0 2px var(--red);background:#b23b2418;outline-offset:-3px}
+.cells button:hover:enabled,.cells button:focus-visible{box-shadow:inset 0 0 0 2px var(--red);background:#b23b2418;outline-offset:-2px}
+.cells.grid-dense button{border-radius:4px}
 .legend,.trace{padding:9px 14px;border-top:1px solid var(--edge);border-bottom:none;background:var(--surface)}
-.legend{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
-.mark{font-size:15px;font-weight:800}
+.legend{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;font-size:13px}
+.mark{font-size:14px;font-weight:800}
 .a{color:var(--teal)}
 .b{color:var(--red)}
-.panel{min-width:0;background:var(--surface);border:1px solid var(--edge);border-radius:12px;padding:18px 20px;box-shadow:0 2px 10px rgba(21,44,55,.06)}
-.panel h2{margin-bottom:8px}
-.panel .hint{margin:8px 0 12px;font-size:13.5px}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:4px;border:1px solid rgba(21,44,55,.22)}
+.sw-flat{background:#fffdf7}
+.sw-mud{background:#e7cf96}
+.sw-hill{background:#df9f86}
+.sw-wall{background:#33474e}
+.sw-open{background:#f2c96b}
+.sw-closed{background:#bfd8d4}
+
+.panel{min-width:0;background:var(--surface);border:1px solid var(--edge);border-radius:12px;padding:14px 16px;box-shadow:0 2px 10px rgba(21,44,55,.06);display:flex;flex-direction:column;gap:9px}
+.grp{display:flex;flex-direction:column;gap:5px}
+.grp-label{font-size:12.5px;font-weight:700;color:var(--soft);letter-spacing:.02em}
+.seg{display:grid;grid-template-columns:repeat(auto-fit,minmax(76px,1fr));gap:6px}
+.seg button{padding:6px 6px;min-height:36px;font-size:13px}
 #maps,.panel .row:has([data-guess]){display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
-#maps button,.panel .row:has([data-guess]) button{padding:7px 4px;font-size:13.5px}
-.rule{border-top:1px solid var(--edge);padding-top:14px;margin-top:12px}
-.answer{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 12px}
-.value{padding:10px 14px;background:#eef5f2;border:1px solid #c3dbd4;border-top:3px solid var(--teal);border-radius:8px;font-size:13.5px}
+#maps button,.panel .row:has([data-guess]) button{padding:6px 4px;font-size:13px;min-height:36px}
+.chips{display:flex;flex-wrap:wrap;gap:10px;padding:7px 10px;border-radius:8px;background:var(--surface-alt);border:1px solid var(--edge)}
+.rule{border-top:1px solid var(--edge);padding-top:11px}
+
+/* === 4. KPI 读数、数学依据与过关挑战 === */
+.answer{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.value{padding:9px 13px;background:#eef5f2;border:1px solid #c3dbd4;border-top:3px solid var(--teal);border-radius:8px;font-size:13px}
 .value.b{border-color:#e2c6b8;border-top-color:var(--red);background:#faf0ea}
-.value strong{display:block;font:700 28px/1.35 system-ui,Georgia,serif;font-variant-numeric:tabular-nums;margin-top:2px}
-.prompt{padding:10px 14px;border-left:3px solid var(--teal);border-radius:6px;background:var(--surface-alt);margin:12px 0;font-size:14.5px;color:var(--ink)}
-#sameMap{width:100%;justify-content:center;margin-top:4px;background:var(--surface-alt);color:var(--teal);border-color:var(--edge)}
+.value strong{display:block;font:700 26px/1.3 system-ui,Georgia,serif;font-variant-numeric:tabular-nums;margin-top:2px}
+.value small{display:block;color:var(--soft);font-size:12.5px;font-variant-numeric:tabular-nums;margin-top:2px}
+.proof-box{padding:9px 12px;border-left:3px solid var(--teal);border-radius:6px;background:var(--surface-alt);font-size:13.5px;line-height:1.5;color:var(--ink);font-variant-numeric:tabular-nums}
+.proof-box b{color:var(--teal)}
+.proof-box .warn{color:var(--red);font-weight:700}
+.prompt{padding:9px 12px;border-left:3px solid var(--teal);border-radius:6px;background:var(--surface-alt);font-size:13.5px;color:var(--ink)}
+
+/* === 5. L3/L4 回放控件与四算法竞速表 === */
+.playbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:7px 9px;border-radius:8px;background:var(--surface-alt);border:1px solid var(--edge)}
+.playbar button{min-height:32px;padding:4px 9px;font-size:12.5px}
+.playbar input[type=range]{flex:1;min-width:96px;height:22px;margin:0}
+.playbar output{font-size:12.5px;font-weight:650;font-variant-numeric:tabular-nums;color:var(--ink)}
+.pq-line{font-size:12.5px;color:var(--soft);font-variant-numeric:tabular-nums;line-height:1.45;padding:6px 10px;border-radius:6px;background:var(--paper);border:1px solid var(--edge)}
+
+.race-table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums;border:1px solid var(--edge);border-radius:8px;overflow:hidden}
+.race-table th,.race-table td{padding:7px 8px;text-align:right;border-bottom:1px solid var(--edge)}
+.race-table th:first-child,.race-table td:first-child{text-align:left;font-weight:700}
+.race-table thead th{background:var(--surface-alt);color:var(--soft);font-size:12px;font-weight:700}
+.race-table tbody tr{cursor:pointer;background:var(--surface)}
+.race-table tbody tr:hover{background:var(--surface-alt)}
+.race-table tbody tr[data-active=true]{background:#e3f1ed}
+.race-table tbody tr:last-child td{border-bottom:none}
+.ok{color:var(--teal);font-weight:800}
+.bad{color:var(--red);font-weight:800}
+
+.challenge{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:9px 12px;border-radius:8px;border:1px solid var(--edge);background:var(--paper);font-size:13px}
+.challenge[data-pass=true]{border-color:var(--teal);background:#e8f5f1}
+.challenge-meta{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.challenge-title{font-weight:700;color:var(--ink);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:700;background:var(--surface-alt);color:var(--soft);border:1px solid var(--edge)}
+.challenge[data-pass=true] .badge{background:var(--teal);color:#ffffff;border-color:var(--teal)}
+.challenge-detail{font-size:12.5px;color:var(--soft);font-variant-numeric:tabular-nums}
+.challenge button{min-height:32px;padding:4px 10px;font-size:12.5px}
+
+#sameMap{width:100%;justify-content:center;background:var(--surface-alt);color:var(--teal);border-color:var(--edge)}
 #sameMap:hover{background:#dff0ea;border-color:var(--teal)}
+
+/* === 6. 课 02（BFS vs DFS）与折叠参考 === */
 #comparison .arena{grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
 #comparison .board{max-width:308px}
 #comparison .trace{min-height:75px}
@@ -71,49 +128,58 @@ svg{width:100%;display:block}
 .controls{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
 .controls input{flex:1;min-width:130px;height:26px;margin:0}
 output{font-variant-numeric:tabular-nums}
-details,footer{border-top:1px solid var(--edge);padding:13px 0}
-details p{margin:9px 0 0}
-summary{cursor:pointer;font-weight:650}
+details,footer{border-top:1px solid var(--edge);padding:12px 0}
+details p{margin:8px 0 0;font-size:14px}
+summary{cursor:pointer;font-weight:700;font-size:14.5px}
+.ref-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+.ref-card{padding:11px 13px;border-radius:8px;border:1px solid var(--edge);background:var(--surface);font-size:13.5px}
+.ref-card h3{color:var(--teal);margin-bottom:5px;font-size:14px}
+.ref-card code{font-family:ui-monospace,Consolas,monospace;font-size:12.5px;background:var(--surface-alt);padding:1px 5px;border-radius:4px}
 footer{font-size:13px}
 [hidden],.paper{display:none!important}
-@media(max-width:760px){
+
+/* === 7. 响应式布局 === */
+@media(max-width:860px){
  main{padding-top:12px}
  .arena{grid-template-columns:1fr;gap:14px;margin:12px 0}
+ .ref-grid{grid-template-columns:1fr}
  #comparison .arena{gap:7px}
- .board{max-width:330px}
- .row,nav{gap:6px}
- button{padding:7px 10px}
- h1{margin-top:12px}
+ .board{max-width:360px}
+ .row,nav,.tier-bar{gap:6px}
+ button{padding:6px 9px}
+ h1{margin-top:10px}
  figcaption,.legend,.trace{font-size:13px;padding:6px 9px}
  #comparison figcaption{display:grid;gap:0}
  #comparison .trace{font-size:13px;min-height:95px}
  #comparison .trace span{font-size:12px}
  .legend{gap:8px}
  header{font-size:12px}
- nav button{flex:1;padding:7px 4px;font-size:13px}
+ nav button,.tier-bar button{flex:1;padding:6px 6px;font-size:12.5px}
  .controls input{flex-basis:100%;order:3}
  #maps{display:grid;grid-template-columns:repeat(2,1fr)}
- #maps button{padding:5px 2px}
 }
 @media(max-width:360px){#comparison .arena{grid-template-columns:1fr}#comparison figcaption{display:flex}#comparison .trace{min-height:0}}
+
+/* === 8. 演示态、暗色主题与大屏投屏 === */
 @media screen{
- html.occ-demo main{--ink:var(--desk-text);--soft:var(--desk-dim);--teal:var(--desk-accent);--red:var(--desk-warm);--edge:var(--desk-line)}
- html.occ-demo nav{margin:0;padding:8px 14px;border-bottom:1px solid var(--edge)}
+ html.occ-demo main{--ink:var(--desk-text);--soft:var(--desk-dim);--teal:var(--desk-accent);--red:var(--desk-warm);--edge:var(--desk-line);--paper:var(--desk-bg);--surface:var(--desk-panel);--surface-alt:var(--desk-bg)}
+ html.occ-demo .bar-wrap{margin:0;padding:8px 14px;border-bottom:1px solid var(--edge)}
+ html.occ-demo nav,html.occ-demo .tier-bar{margin:0;padding:3px}
  html.occ-demo #wallStream:not(:empty){margin-left:auto;color:var(--teal);font-weight:600;overflow-wrap:anywhere}
  html.occ-demo #wallStream:empty{display:none}
  html.occ-demo #distance>p[data-demo-only]{text-align:center;color:var(--soft);padding-top:6px}
  html.occ-demo figure,html.occ-demo .panel{background:var(--desk-panel);border:1px solid var(--edge);border-radius:8px}
- html.occ-demo .panel{padding:clamp(12px,1.5vw,24px)}
+ html.occ-demo .panel{padding:clamp(12px,1.4vw,20px)}
  html.occ-demo .board{background:#f8fafb;border-radius:6px}
- html.occ-demo #cells button{background:transparent;border:0;border-radius:50%;min-width:0;min-height:0;padding:0}
+ html.occ-demo #cells button{background:transparent;border:0;min-width:0;min-height:0;padding:0}
  html.occ-demo #cells button:is(:hover,:focus-visible):enabled{box-shadow:inset 0 0 0 3px #ad3723;background:#ad372315;outline:none}
  html.occ-demo #play{background:#163c40;border-color:#3c8c80;color:var(--desk-accent)}
  html.occ-demo .legend,html.occ-demo figcaption{padding:7px 14px;font-size:clamp(14px,1.1vw,17px)}
- html.occ-demo .value{background:var(--desk-bg);padding:10px 14px;border-radius:4px}
- html.occ-demo .value strong{font:700 clamp(25px,2.6vw,42px)/1.4 system-ui;font-variant-numeric:tabular-nums}
- html.occ-demo #verdict:not(:empty){display:block;color:var(--ink);font-size:clamp(18px,1.5vw,24px);font-weight:700}
- html.occ-demo #difference{color:var(--soft);font-size:clamp(15px,1.15vw,19px)}
- html.occ-demo .measure{justify-content:space-between;border-top:1px solid var(--edge);padding-top:12px}
+ html.occ-demo .value{background:var(--desk-bg);padding:9px 13px;border-radius:6px}
+ html.occ-demo .value strong{font:700 clamp(24px,2.4vw,38px)/1.35 system-ui;font-variant-numeric:tabular-nums}
+ html.occ-demo #verdict:not(:empty){display:block;color:var(--ink);font-size:clamp(17px,1.4vw,22px);font-weight:700}
+ html.occ-demo #difference{color:var(--soft);font-size:clamp(14px,1.1vw,18px)}
+ html.occ-demo .measure{justify-content:space-between;border-top:1px solid var(--edge);padding-top:10px}
  html.occ-demo #comparison>.row,html.occ-demo #comparison>.controls{margin:0!important;padding:6px 12px}
  html.occ-demo #comparison>p[data-demo-only]{text-align:center;padding-bottom:7px}
  html.occ-demo #order{color:var(--teal);white-space:nowrap}
@@ -122,8 +188,8 @@ footer{font-size:13px}
  html.occ-demo #comparison .trace{min-height:0;max-height:5.5em;overflow:auto;padding:7px 14px}
  html.occ-demo .trace b{display:inline;margin-right:10px;color:var(--teal)}
  html.occ-demo .trace span{font-size:14px}
- html.occ-demo.occ-focus nav button,html.occ-demo.occ-focus nav:has(#wallStream:empty),
- html.occ-demo.occ-focus #distance>p,html.occ-demo.occ-focus .panel>:not(.answer,#verdict,#difference),
+ html.occ-demo.occ-focus .bar-wrap nav button,html.occ-demo.occ-focus .tier-bar,
+ html.occ-demo.occ-focus #distance>p,html.occ-demo.occ-focus .panel>:not(.answer,#verdict,#difference,#l4Table,#mathProof),
  html.occ-demo.occ-focus #comparison>.row,html.occ-demo.occ-focus #comparison>p{display:none!important}
  html.occ-demo.occ-focus #wallStream{margin:auto}
  html.occ-demo.occ-focus .answer{grid-template-columns:1fr}
@@ -132,18 +198,14 @@ footer{font-size:13px}
  html.occ-demo main{display:flex;flex-direction:column}
  html.occ-demo main>section:not([hidden],.paper){flex:1;min-height:0;display:flex;flex-direction:column}
  html.occ-demo #distance .arena,html.occ-demo #comparison .arena{flex:1;min-height:0;margin:0;padding:8px 14px 10px;gap:12px}
- html.occ-demo #distance .arena{grid-template-columns:minmax(0,1fr) clamp(390px,36vw,590px)}
+ html.occ-demo #distance .arena{grid-template-columns:minmax(0,1fr) clamp(400px,38vw,590px)}
  html.occ-demo .arena figure{display:grid;grid-template-rows:auto minmax(0,1fr) auto;align-self:stretch;min-height:0}
  html.occ-demo .surface{container-type:size;display:grid;place-items:center;margin:8px}
  html.occ-demo .surface .board,html.occ-demo #comparison .board{width:min(100cqw,100cqh);max-width:none;margin:0}
- html.occ-demo .panel{display:flex;flex-direction:column;gap:clamp(9px,1.5vh,22px);min-height:0;overflow:auto}
+ html.occ-demo .panel{display:flex;flex-direction:column;gap:clamp(8px,1.2vh,16px);min-height:0;overflow:auto}
  html.occ-demo .panel .hint,html.occ-demo .panel .answer{margin:0}
  html.occ-demo #maps{display:grid;grid-template-columns:1fr 1fr}
- html.occ-demo .panel .answer{margin-top:auto}
- html.occ-demo.occ-focus .panel .answer{margin-top:0}
- html.occ-demo .panel .measure{margin-top:auto;order:1}
- html.occ-demo #sameMap{order:2}
- html.occ-demo.occ-focus #distance .arena{grid-template-columns:minmax(0,1fr) clamp(210px,20vw,370px)}
+ html.occ-demo.occ-focus #distance .arena{grid-template-columns:minmax(0,1fr) clamp(230px,22vw,390px)}
  html.occ-demo.occ-focus .panel{justify-content:center}
  html.occ-demo.occ-focus #comparison>.controls{grid-column:1/-1}
 }
@@ -151,12 +213,6 @@ footer{font-size:13px}
  html.occ-demo main>#comparison:not([hidden]){display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto}
  html.occ-demo #comparison .arena,html.occ-demo #comparison>p{grid-column:1/-1}
  html.occ-demo.occ-focus main>#comparison:not([hidden]){grid-template-rows:auto minmax(0,1fr)}
-}
-@media screen and (min-width:900px) and (max-height:785px){
- html.occ-demo .panel{padding:12px;gap:8px}
- html.occ-demo .panel .row{gap:6px}
- html.occ-demo .panel .value{padding:6px 12px}
- html.occ-demo .panel button{min-height:38px;padding:6px 9px}
 }
 @media screen and (max-width:899px){
  html.occ-demo .arena{margin-inline:10px}
@@ -166,37 +222,60 @@ footer{font-size:13px}
  html.occ-demo[data-theme="light"] #play{background:#0c6260;border-color:#0c6260;color:#ffffff}
  html.occ-demo[data-theme="light"] .board{background:#ffffff;border:1px solid var(--edge)}
  html.occ-demo[data-theme="light"] .value{background:#f2eee3}
+ html:not(.occ-demo)[data-theme="dark"],
+ html:not(.occ-demo)[data-theme="dark"] body{--paper:#0e1520;--surface:#151f2c;--surface-alt:#1b2938;--ink:#eaf1f8;--soft:#9fb2c2;--edge:#2d3f52;--teal:#57d6b8;--red:#ff9468}
  html:not(.occ-demo)[data-theme="dark"] .panel,
  html:not(.occ-demo)[data-theme="dark"] .legend,
- html:not(.occ-demo)[data-theme="dark"] .trace{background:#151f2c;border-color:#2d3f52;color:#eaf1f8}
+ html:not(.occ-demo)[data-theme="dark"] .trace,
+ html:not(.occ-demo)[data-theme="dark"] .ref-card,
+ html:not(.occ-demo)[data-theme="dark"] .race-table tbody tr{background:#151f2c;border-color:#2d3f52;color:#eaf1f8}
+ html:not(.occ-demo)[data-theme="dark"] .race-table thead th{background:#1b2938;color:#9fb2c2;border-color:#2d3f52}
+ html:not(.occ-demo)[data-theme="dark"] .race-table tbody tr:hover{background:#1f3042}
+ html:not(.occ-demo)[data-theme="dark"] .race-table tbody tr[data-active=true]{background:#14383f}
+ html:not(.occ-demo)[data-theme="dark"] .pq-line,
+ html:not(.occ-demo)[data-theme="dark"] .challenge{background:#121b26;border-color:#2d3f52;color:#eaf1f8}
+ html:not(.occ-demo)[data-theme="dark"] .challenge[data-pass=true]{background:#11312e;border-color:#57d6b8}
+ html:not(.occ-demo)[data-theme="dark"] button{background:#1a2838;color:#eaf1f8;border-color:#354a60}
+ html:not(.occ-demo)[data-theme="dark"] #cells button{background:transparent;border:0}
+ html:not(.occ-demo)[data-theme="dark"] #cells button:hover:enabled{background:#b23b2422;box-shadow:inset 0 0 0 2px #b23b24}
+ html:not(.occ-demo)[data-theme="dark"] nav button,
+ html:not(.occ-demo)[data-theme="dark"] .tier-bar button{background:transparent;color:#9fb2c2;border-color:transparent}
+ html:not(.occ-demo)[data-theme="dark"] .challenge[data-pass=true] .badge,
+ html:not(.occ-demo)[data-theme="dark"] .tier-bar button[aria-pressed=true],
+ html:not(.occ-demo)[data-theme="dark"] button[aria-pressed=true],
+ html:not(.occ-demo)[data-theme="dark"] button.primary{background:#57d6b8;border-color:#57d6b8;color:#082226}
  html:not(.occ-demo)[data-theme="dark"] figcaption,
  html:not(.occ-demo)[data-theme="dark"] nav,
+ html:not(.occ-demo)[data-theme="dark"] .tier-bar,
+ html:not(.occ-demo)[data-theme="dark"] .chips,
+ html:not(.occ-demo)[data-theme="dark"] .playbar,
+ html:not(.occ-demo)[data-theme="dark"] .proof-box,
  html:not(.occ-demo)[data-theme="dark"] #sameMap{background:#1b2938;border-color:#2d3f52;color:#eaf1f8}
- html:not(.occ-demo)[data-theme="dark"] nav button[aria-pressed=true]{background:#62dfc1;color:#082226}
- html:not(.occ-demo)[data-theme="dark"] .board{background:#f8fafb;border-radius:6px}
- html:not(.occ-demo)[data-theme="dark"] .value.a{background:#122b33;border-color:#62dfc1}
- html:not(.occ-demo)[data-theme="dark"] .value.b{background:#2d211d;border-color:#ffb673}
- html.occ-projector h1{font-size:clamp(38px,4.8vw,58px)}
- html.occ-projector .value strong{font-size:clamp(34px,3.6vw,52px)!important}
- html.occ-projector #verdict:not(:empty){font-size:clamp(22px,2vw,30px)!important}
+ html:not(.occ-demo)[data-theme="dark"] nav button[aria-pressed=true]{background:#57d6b8;color:#082226}
+ html:not(.occ-demo)[data-theme="dark"] .board{background:#f8fafb;border-radius:8px;padding:4px}
+ html:not(.occ-demo)[data-theme="dark"] .value.a{background:#122b33;border-color:#57d6b8}
+ html:not(.occ-demo)[data-theme="dark"] .value.b{background:#2d211d;border-color:#ff9468}
+ html.occ-projector h1{font-size:clamp(34px,4.4vw,52px)}
+ html.occ-projector .value strong{font-size:clamp(30px,3.3vw,46px)!important}
+ html.occ-projector #verdict:not(:empty){font-size:clamp(21px,1.9vw,28px)!important}
  html.occ-projector #difference,html.occ-projector figcaption,html.occ-projector .legend,
  html.occ-projector .trace,html.occ-projector .trace span,html.occ-projector #order,html.occ-projector #count,
- html.occ-projector #wallStream{font-size:clamp(17px,1.4vw,22px)!important}
- html.occ-projector nav button,html.occ-projector #maps button,html.occ-projector .controls button,
- html.occ-projector .measure button,html.occ-projector #sameMap{font-size:18px;min-height:46px;padding:9px 15px}
+ html.occ-projector #wallStream,html.occ-projector .proof-box,html.occ-projector .race-table{font-size:clamp(16px,1.35vw,20px)!important}
+ html.occ-projector nav button,html.occ-projector .tier-bar button,html.occ-projector #maps button,
+ html.occ-projector .seg button,html.occ-projector .controls button,
+ html.occ-projector .measure button,html.occ-projector #sameMap{font-size:17px;min-height:44px;padding:8px 13px}
 }
 @media print{
  @page{margin:12mm}
  body{background:white;font-size:11pt;print-color-adjust:exact}
  main{max-width:none;padding:0}
- nav,button,.cells,details,footer,input,label,.controls,.no-print{display:none!important}
+ nav,.tier-bar,button,.cells,details,footer,input,label,.controls,.playbar,.no-print{display:none!important}
  .paper{display:block!important}
- h1{font-size:24pt}
+ h1{font-size:22pt}
  .arena{display:grid;grid-template-columns:1fr 1fr;gap:12px;break-inside:avoid}
  .board{max-width:280px}
- .panel h2{margin-top:6px}
- .paper p{border-bottom:1px solid #999;padding:6px 0 32px}
- .paper h3{margin-top:15px}
+ .paper p{border-bottom:1px solid #999;padding:6px 0 28px}
+ .paper h3{margin-top:14px}
  #comparison figcaption{display:flex}
 }
 </style>
@@ -204,44 +283,217 @@ footer{font-size:13px}
 <header><a href="index.html" id="home" data-en="← OCC / Classroom">← OCC　/　开放计算思维课堂</a>
   <div class="row"><span data-en="DISTANCE &amp; SEARCH">距离与搜索</span><button id="lang" lang="en">English</button></div>
 </header>
-<nav><button id="distanceTab" data-en="01　Which station?">01　哪一站更近</button><button id="searchTab" data-en="02　Which path?">02　走通就是最短吗</button>
-  <output id="wallStream" data-demo-only></output></nav>
+<div class="bar-wrap">
+  <nav><button id="distanceTab" data-en="01　Which station?">01　哪一站更近</button><button id="searchTab" data-en="02　Which path?">02　走通就是最短吗</button>
+    <output id="wallStream" data-demo-only></output></nav>
+  <div class="tier-bar" id="tierBar" role="group" aria-label="等级阶梯">
+    <button id="tier1" data-en="L1 Metrics">L1 度量与分区</button>
+    <button id="tier2" data-en="L2 Cuts &amp; Parity">L2 障碍与证明</button>
+    <button id="tier3" data-en="L3 Dijkstra">L3 加权与代价</button>
+    <button id="tier4" data-en="L4 A* Race">L4 启发与竞速</button>
+  </div>
+</div>
+
 <section id="distance">
-  <h1 data-explain><span data-en="Same stations. ">地点没动，</span><em data-en="Same winner?">谁更近？</em></h1>
-  <p class="hint" data-explain data-en="Start at P (1, 4). The stations are A (0, 0) and B (4, 2). Each grid interval is one unit.">从 P (1, 4) 出发，去 A (0, 0) 或 B (4, 2)。相邻格点间距为 1。</p>
-  <p data-demo-only data-en="Start P (1, 4)　·　A (0, 0)　·　B (4, 2)　·　Unit grid">起点 P (1, 4)　·　A (0, 0)　·　B (4, 2)　·　格距 1</p>
+  <h1 id="tierHeading" data-explain><span data-en="Same stations. ">地点没动，</span><em data-en="Same winner?">谁更近？</em></h1>
+  <p class="hint" id="tierSub" data-explain data-en="Start at P (1, 4). The stations are A (0, 0) and B (4, 2). Each grid interval is one unit.">从 P (1, 4) 出发，去 A (0, 0) 或 B (4, 2)。相邻格点间距为 1。</p>
+  <p data-demo-only id="demoMeta" data-en="Start P (1, 4)　·　A (0, 0)　·　B (4, 2)　·　Unit grid">起点 P (1, 4)　·　A (0, 0)　·　B (4, 2)　·　格距 1</p>
   <div class="arena">
     <figure>
       <figcaption><b id="ruleName"></b><span id="wallCount"></span></figcaption>
-      <div class="surface"><div class="board"><div id="map"></div><div id="cells" class="cells" role="group"></div></div></div>
-      <div class="legend"><span class="mark a">● A</span><span class="mark b">◆ B</span><span data-en="× Blocked">× 禁行</span><span id="shadeLegend"></span></div>
+      <div class="surface"><div class="board" id="boardBox"><div id="map"></div><div id="cells" class="cells" role="group"></div></div></div>
+      <div class="legend" id="legendBar"><span class="mark a" id="legendA">● A</span><span class="mark b">◆ B</span><span data-en="× Blocked">× 禁行</span><span id="shadeLegend"></span></div>
     </figure>
+
     <div class="panel">
-      <h2 data-explain data-en="Choose a rule">选一种走法</h2>
-      <div class="row" id="maps">
-        <button data-map="line" data-en="① Straight">① 直线</button><button data-map="grid" data-en="② Grid">② 无墙格路</button>
-        <button data-map="left" data-en="③ Left gap">③ 左缺口</button><button data-map="right" data-en="④ Right gap">④ 右缺口</button>
+      <!-- === L1 工具区：度量与分区 === -->
+      <div id="l1Box" class="grp">
+        <div class="grp">
+          <span class="grp-label" data-en="Metric &amp; baseline maps">度量与经典图</span>
+          <div class="row" id="maps">
+            <button data-map="line" data-en="L₂ Straight">① 直线 L₂</button>
+            <button data-map="grid" data-en="L₁ Grid">② 格路 L₁</button>
+            <button data-map="left" data-en="③ Left gap">③ 左缺口</button>
+            <button data-map="right" data-en="④ Right gap">④ 右缺口</button>
+          </div>
+          <div class="seg">
+            <button id="mLinf" data-en="L∞ Chebyshev (8-dir)">L∞ 切比雪夫（斜走）</button>
+            <button id="pFlip" data-en="Flip 5×5">对角反转 5×5</button>
+            <button id="pTriple" data-en="3-4-5 Triple 9×9">勾股三尺 9×9</button>
+          </div>
+        </div>
+        <div class="grp">
+          <span class="grp-label" data-en="Board tool &amp; layers">点位编辑与几何图层</span>
+          <div class="seg">
+            <button id="toolWall" data-en="Wall ×">改墙 ×</button>
+            <button id="toolP" data-en="Move P">移 P</button>
+            <button id="toolA" data-en="Move A">移 A</button>
+            <button id="toolB" data-en="Move B">移 B</button>
+          </div>
+          <div class="chips">
+            <label><input type="checkbox" id="ballToggle"><span data-en="Metric ball">等距轮廓</span></label>
+            <label><input type="checkbox" id="shade"><span data-en="Voronoi">最近分区</span></label>
+          </div>
+        </div>
+        <p class="hint no-print" id="instruction" hidden></p>
+        <div class="grp rule" data-explain>
+          <span class="grp-label" data-en="Prediction">预测</span>
+          <div class="row">
+            <button data-guess="A" data-en="A closer">A 近</button>
+            <button data-guess="tie" data-en="Tie">一样近</button>
+            <button data-guess="B" data-en="B closer">B 近</button>
+            <button data-guess="none" data-en="None">都走不到</button>
+          </div>
+        </div>
       </div>
-      <p class="hint no-print" id="instruction"></p>
-      <h2 class="rule" data-explain data-en="Predict before measuring">先猜，再量</h2>
-      <div class="row" data-explain>
-        <button data-guess="A" data-en="A closer">A 近</button><button data-guess="tie" data-en="Tie">一样近</button>
-        <button data-guess="B" data-en="B closer">B 近</button><button data-guess="none" data-en="Neither reachable">都走不到</button>
+
+      <!-- === L2 工具区：障碍、割点与奇偶不变量 === -->
+      <div id="l2Box" class="grp" hidden>
+        <div class="grp">
+          <span class="grp-label" data-en="Grid size &amp; moves">尺度与邻域</span>
+          <div class="seg">
+            <button id="s5">5×5</button>
+            <button id="s9">9×9</button>
+            <button id="s13">13×13</button>
+            <button id="d4" data-en="4-neighbor">4 邻域</button>
+            <button id="d8" data-en="8-neighbor">8 邻域</button>
+          </div>
+        </div>
+        <div class="grp">
+          <span class="grp-label" data-en="Presets">结构预设</span>
+          <div class="seg">
+            <button id="l2Left" data-en="Left gap">左缺口</button>
+            <button id="l2Double" data-en="Two gates">双门分流</button>
+            <button id="l2Snake" data-en="Serpentine">蛇形回廊</button>
+            <button id="l2Fort" data-en="13×13 Maze">十三阶迷城</button>
+          </div>
+        </div>
+        <div class="grp">
+          <span class="grp-label" data-en="Mathematical overlays">数学透视图层</span>
+          <div class="chips">
+            <label><input type="checkbox" id="ovWave" checked><span data-en="BFS wave">BFS 波面</span></label>
+            <label><input type="checkbox" id="ovCut" checked><span data-en="Cut vertices">必经割点</span></label>
+            <label><input type="checkbox" id="ovParity"><span data-en="Parity grid">棋盘奇偶</span></label>
+            <label><input type="checkbox" id="ovVor2"><span data-en="Voronoi">最近分区</span></label>
+          </div>
+        </div>
       </div>
-      <div class="answer">
-        <div class="value a"><span data-en="P to A">P 到 A</span><strong id="va">?</strong></div>
-        <div class="value b"><span data-en="P to B">P 到 B</span><strong id="vb">?</strong></div>
+
+      <!-- === L3 工具区：加权地形与 Dijkstra === -->
+      <div id="l3Box" class="grp" hidden>
+        <div class="grp">
+          <span class="grp-label" data-en="Terrain brush (click or drag)">地形画笔（点击或拖动绘制）</span>
+          <div class="seg">
+            <button id="bFlat" data-en="Flat 1"><span class="sw sw-flat"></span>平地 1</button>
+            <button id="bMud" data-en="Mud 3"><span class="sw sw-mud"></span>泥地 3</button>
+            <button id="bHill" data-en="Hill 5"><span class="sw sw-hill"></span>坡地 5</button>
+            <button id="bWall" data-en="Wall ∞"><span class="sw sw-wall"></span>墙 ∞</button>
+          </div>
+        </div>
+        <div class="grp">
+          <span class="grp-label" data-en="Weighted scenarios">加权反例</span>
+          <div class="seg">
+            <button id="l3Toll" data-en="Toll trap">收费陷阱</button>
+            <button id="l3Mud" data-en="Mud valley">泥沼河谷</button>
+            <button id="l3Dual" data-en="Dual stations">双站博弈</button>
+            <button id="l3Blank" data-en="Blank 9×9">清空画布</button>
+          </div>
+        </div>
+        <div class="chips">
+          <label><input type="checkbox" id="ovBfs3" checked><span data-en="Overlay BFS route">叠加 BFS 路线</span></label>
+          <label><input type="checkbox" id="ovVor3"><span data-en="Weighted Voronoi">加权分区</span></label>
+        </div>
+        <div class="playbar">
+          <button id="l3Start">⏮</button>
+          <button id="l3Prev">◀</button>
+          <button id="l3Play" class="primary" data-en="Play">回放</button>
+          <button id="l3Next">▶</button>
+          <button id="l3End">⏭</button>
+          <input type="range" id="l3Tick" min="0" value="0">
+          <output id="l3Count">0 / 0</output>
+        </div>
+        <div class="pq-line" id="l3Pq"></div>
       </div>
-      <div class="row measure"><button class="primary" id="reveal" data-explain></button><button id="reset" data-en="Reset map">重置地图</button>
-        <label><input type="checkbox" id="shade"><span data-en="Colour by nearest">最近站着色</span></label>
+
+      <!-- === L4 工具区：A* 启发与竞速 === -->
+      <div id="l4Box" class="grp" hidden>
+        <div class="grp">
+          <span class="grp-label" data-en="13×13 Arenas">13×13 竞速场</span>
+          <div class="seg">
+            <button id="l4U" data-en="U-trap">U 型陷阱</button>
+            <button id="l4Maze" data-en="Corridor">回廊迷宫</button>
+            <button id="l4Canyon" data-en="Weighted">加权峡谷</button>
+            <button id="l4Diag" data-en="8-dir mismatch">8 邻域错配</button>
+          </div>
+        </div>
+        <div class="grp">
+          <span class="grp-label" data-en="Heuristic h(n) &amp; weight w">启发函数 h(n) 与权重 w</span>
+          <div class="seg">
+            <button id="hZero">h = 0</button>
+            <button id="hL1">h = L₁</button>
+            <button id="hL2">h = L₂</button>
+            <button id="hLinf">h = L∞</button>
+          </div>
+          <div class="seg">
+            <button id="w10">w = 1.0</button>
+            <button id="w15">w = 1.5</button>
+            <button id="w25">w = 2.5</button>
+            <button id="l4Diag4" data-en="4-dir">4 邻域</button>
+            <button id="l4Diag8" data-en="8-dir">8 邻域</button>
+          </div>
+        </div>
+        <div class="playbar">
+          <button id="l4Start">⏮</button>
+          <button id="l4Prev">◀</button>
+          <button id="l4Play" class="primary" data-en="Play">回放</button>
+          <button id="l4Next">▶</button>
+          <button id="l4End">⏭</button>
+          <input type="range" id="l4Tick" min="0" value="0">
+          <output id="l4Count">0 / 0</output>
+        </div>
       </div>
+
+      <!-- === 公共实测读数区 === -->
+      <div class="answer" id="kpiPair">
+        <div class="value a"><span id="labelA" data-en="P to A">P 到 A</span><strong id="va">?</strong><small id="subA"></small></div>
+        <div class="value b"><span id="labelB" data-en="P to B">P 到 B</span><strong id="vb">?</strong><small id="subB"></small></div>
+      </div>
+
+      <table class="race-table" id="l4Table" hidden>
+        <thead><tr>
+          <th data-en="Algorithm">算法</th>
+          <th data-en="Steps">步数</th>
+          <th data-en="Cost">总代价</th>
+          <th data-en="Expanded">展开节点</th>
+          <th data-en="Optimal">最优</th>
+        </tr></thead>
+        <tbody id="l4Body"></tbody>
+      </table>
+
+      <div class="row measure" id="l1Actions">
+        <button class="primary" id="reveal" data-explain></button>
+        <button id="reset" data-en="Reset">重置地图</button>
+      </div>
+
+      <div class="proof-box" id="mathProof" aria-live="polite"></div>
       <p class="prompt" id="why" data-explain aria-live="polite"></p>
       <output id="verdict" data-demo-only></output>
       <output id="difference" data-demo-only></output>
+
+      <!-- === 分级过关挑战条 === -->
+      <div class="challenge" id="challengeBox" data-pass="false">
+        <div class="challenge-meta">
+          <div class="challenge-title"><span class="badge" id="chBadge"></span><span id="chTitle"></span></div>
+          <div class="challenge-detail" id="chDetail"></div>
+        </div>
+        <button id="chAction"></button>
+      </div>
+
       <button id="sameMap" data-en="Follow the search to B →">沿这张图寻找 B →</button>
     </div>
   </div>
 </section>
+
 <section id="comparison" hidden>
   <h1 data-explain><span data-en="First to arrive. ">走通了，</span><em data-en="Shortest path?">就是最短吗？</em></h1>
   <p class="hint" data-explain data-en="Start at P. BFS stops when B leaves the queue. DFS stops when B enters the stack. Each move costs one. You may pass through A.">从 P 出发，广搜在 B 出队时停，深搜在 B 入栈时停。每步代价为 1，允许经过 A。</p>
@@ -273,23 +525,40 @@ footer{font-size:13px}
   <p class="hint" data-explain data-en="Each tick, BFS dequeues a point and DFS pushes or pops one. Numbers show depth from P. Gold rings mark points in the queue or stack. The red line traces the current path.">每拍广搜出队一个点，深搜入栈或回退一次。数字是沿搜索树从 P 出发的步数，金圈表示队列或栈中的点，红线是当前路径。</p>
   <p class="prompt" id="conclusion" data-explain aria-live="polite"></p>
 </section>
+
 <details data-explain>
-  <summary data-en="Try it on a new map">换一张图，检验你的解释</summary>
-  <p data-en="Move the only gap from (0, 3) to (4, 3). Predict both distances before checking. Then build a map where only B can be reached. What is the fewest points you need to block?">把唯一缺口从 (0, 3) 移到 (4, 3)，先写出两段距离，再验证。接着设计一张只能到 B 的地图。最少封几个点就够了？</p>
-  <p data-en="On the ring, mark both routes to B. Predict what changes when the first direction changes. Exchange maps and explain why a search must stop even if B is cut off.">在环上标出两条到 B 的路。先猜改变优先方向有什么影响，再交换地图，解释 B 被隔开时搜索为何一定会停。</p>
+  <summary data-en="L1–L4 Formulas &amp; Theorems">L1–L4 核心公式与定理速查</summary>
+  <div class="ref-grid">
+    <div class="ref-card">
+      <h3 data-en="L1 · Metric Spaces &amp; Balls">L1 · 度量空间与等距球</h3>
+      <p data-en="Euclidean L₂ = √(Δx²+Δy²) (circle), Manhattan L₁ = |Δx|+|Δy| (diamond), Chebyshev L∞ = max(|Δx|,|Δy|) (square). On a 3-4-5 triple ΔA=(5,0) vs ΔB=(4,3): L₂ ties (5=5), L₁ picks A (5&lt;7), L∞ picks B (5&gt;4).">欧氏 <code>L₂ = √(Δx²+Δy²)</code>（圆）、街区 <code>L₁ = |Δx|+|Δy|</code>（菱形）、切比雪夫 <code>L∞ = max(|Δx|,|Δy|)</code>（正方形）。勾股三尺 <code>ΔA=(5,0)</code> 与 <code>ΔB=(4,3)</code> 在三把尺下依次给出平手、A 近、B 近。</p>
+    </div>
+    <div class="ref-card">
+      <h3 data-en="L2 · Cut Vertices &amp; Parity">L2 · 割点下界与奇偶不变量</h3>
+      <p data-en="If every P→X route must cross cut vertex G, then d(P,X) = d(P,G)+d(G,X) ≥ L₁(P,G)+L₁(G,X). On a 4-neighbor grid each step flips (x+y) mod 2; enabling 8-neighbor diagonal moves breaks this bipartite invariant.">若所有 <code>P→X</code> 路径必经割点 <code>G</code>，则 <code>d(P,X) = d(P,G)+d(G,X)</code>。四邻域每步翻转 <code>(x+y) mod 2</code>，一步排除奇偶不合的步数；开启八邻域斜走后该不变量失效。</p>
+    </div>
+    <div class="ref-card">
+      <h3 data-en="L3 · Weighted Graphs &amp; Dijkstra">L3 · 加权图与 Dijkstra 松弛</h3>
+      <p data-en="BFS minimizes hop count and ignores terrain weights. Dijkstra pops the minimum settled cost g(u) from a priority queue and relaxes g(v) = min(g(v), g(u)+w(v)); non-negative weights guarantee optimality on first pop.">BFS 仅最小化边数，在带权地形中可能选中高代价捷径。Dijkstra 按累计代价 <code>g(u)</code> 最小出队并执行松弛 <code>g(v) ← min(g(v), g(u)+w(v))</code>，非负权保证首次出队即全局最优。</p>
+    </div>
+    <div class="ref-card">
+      <h3 data-en="L4 · A* Admissibility">L4 · A* 启发与可采纳性</h3>
+      <p data-en="Priority f(n) = g(n) + w·h(n). Setting h=0 reduces A* to Dijkstra. When w=1 and h(n) ≤ h*(n) everywhere, A* stays optimal while pruning dead regions. Setting w&gt;1 or using L₁ on an 8-neighbor grid violates admissibility.">估价函数 <code>f(n) = g(n) + w·h(n)</code>；<code>h=0</code> 退化为 Dijkstra。当 <code>w=1</code> 且 <code>h(n) ≤ h*(n)</code> 时 A* 保持最优并大幅剪枝；过估计 <code>w&gt;1</code> 或 8 邻域误用 <code>L₁</code> 会击穿可采纳性。</p>
+    </div>
+  </div>
 </details>
 <details data-explain>
-  <summary data-en="Teacher prompts and a paper version">教师追问与纸笔活动</summary>
-  <p data-en="Does a seven-step route rule out six steps? For the left gap, every path to B must first reach (0, 3). Prove a lower bound for each leg. Do the same with the gap on the right.">画出 7 步路线，能排除 6 步吗？左缺口图中，前往 B 必须经过 (0, 3)。先给每一段找下界，再画一条恰好达到下界的路线。换到右缺口再试。</p>
-  <p data-en="Make a queue of paper slips for BFS. Mark a point when it joins the queue. Remove the oldest slip and add its unseen neighbours. Why do all points at distance d leave before those at d + 1? This argument needs equal step costs.">广搜用纸条排队，入队时做记号。每次取队首，把未发现的邻点放到队尾。为什么距离为 d 的点会先于距离为 d + 1 的点出队？如果每步代价不同呢？</p>
-  <p data-en="For DFS, stack the slips. Add the first unseen neighbour of the top point. When there is none, remove the top slip. Keep the visited marks. Which route survives on the stack? Compare the number of operations with the length of that route.">深搜把纸条叠起来。只看最上面的点，把它第一个未访问邻点压上去。无路可走就移走顶层，仍保留访问记号。找到 B 时栈中留下哪条路？操作次数和路线长度有何不同？</p>
-  <p data-en="Drawing walls creates a maze. Searching solves the maze you drew. A tree has one simple path between two connected points. Why do we need a cycle to get two different simple paths?">画墙决定迷宫，搜索求解已有迷宫。在树上，两点间只有一条简单路径。要让两条不重复经过格点的路线长度不同，为什么图中必须有环？</p>
+  <summary data-en="Tiered Tasks &amp; Paper Worksheet">分层探究任务与纸笔记录</summary>
+  <p data-en="L1: Find three coordinates where L₂, L₁ and L∞ give different winners. Draw the metric ball of radius min(dA, dB) around P.">L1：在格纸上标出让 L₂、L₁、L∞ 给出不同胜者的三点，画出以 P 为中心、半径为较小距离的圆、菱形与正方形。</p>
+  <p data-en="L2: Prove why a 7-step route in Left Gap rules out 6 steps using both the cut vertex (0,3) and checkerboard parity, then check what fails when diagonal moves are allowed.">L2：分别用必经割点 (0,3) 分段下界与棋盘奇偶性排除左缺口图中的 6 步路线；说明允许斜走后哪条推理失效。</p>
+  <p data-en="L3: On a weighted grid with costs 1, 3 and 5, build a counterexample where the minimum-hop path costs at least 6 more than Dijkstra’s optimal route.">L3：在含代价 1/3/5 的地形上构造反例，使最少步数路径的总代价至少比 Dijkstra 最优解高 6 点。</p>
+  <p data-en="L4: Compare BFS, DFS, Dijkstra and A* on 13×13. Record optimal pruning ratio with admissible h, then trigger one faster-yet-suboptimal failure by breaking admissibility.">L4：在 13×13 竞速场记录四算法的步数、总代价与展开数，先达成最优剪枝，再通过修改 w 或错配 h 复现一次「更快但非最优」反例。</p>
 </details>
 <section class="paper">
   <h3 data-en="My evidence">我的证据</h3>
   <p id="paperState"></p>
-  <p data-en="Draw or list a path. Why can no shorter path work?">画出或写出一条路线。如何排除更短的走法？</p>
-  <p data-en="Change just one condition. My prediction and what happened">只改一个条件。我的预测与实际结果</p>
+  <p data-en="L1 / L2 · Metric, cut vertex or parity lower bound">L1 / L2 · 度量结论、必经割点分段下界或奇偶证明</p>
+  <p data-en="L3 / L4 · Weighted counterexample (BFS vs Dijkstra) or A* admissibility record">L3 / L4 · 加权反例（BFS 与 Dijkstra 代价差）或 A* 可采纳性记录</p>
 </section>
 <footer><div class="row"><button id="print" data-en="Print">打印记录</button><button id="save" data-en="Save record">保存记录</button><button id="load" data-en="Open record">打开记录</button>
   <input hidden type="file" id="file" accept=".json,application/json"></div>
@@ -299,6 +568,7 @@ footer{font-size:13px}
 <script id="maze-model">
 "use strict";
 const Maze = (() => {
+  /* === A. 兼容层：经典 5×5 核心 API（occ-maze-1，供 tests/maze.test.mjs 守门） === */
   const P=21, A=0, B=14;
   const ids=Array.from({length:25},(_,i)=>i);
   const labels={[P]:'P',[A]:'A',[B]:'B'};
@@ -457,7 +727,262 @@ const Maze = (() => {
     const walls=mutable.filter((cell,bit)=>initial.includes(cell)!==Boolean(mask&(1n<<BigInt(bit))));
     return {walls,flip};
   }
-  return {P,A,B,ids,labels,maps,entry,x,y,coord,squared,winner,neighbors,measure,compare,restore,wallTrial};
+
+  /* === B. 统一多级网格图内核 Engine（服务 L1 / L2 / L3 / L4） === */
+  const Engine = (() => {
+    const idx=(n,cx,cy)=>cy*n+cx;
+    const gx=(n,i)=>i%n;
+    const gy=(n,i)=>Math.floor(i/n);
+    const gcoord=(n,i)=>'('+gx(n,i)+', '+gy(n,i)+')';
+    const d2sq=(n,u,v)=>(gx(n,u)-gx(n,v))**2+(gy(n,u)-gy(n,v))**2;
+    function heuristic(n,u,v,kind) {
+      if(kind==='0') return 0;
+      const dx=Math.abs(gx(n,u)-gx(n,v)),dy=Math.abs(gy(n,u)-gy(n,v));
+      if(kind==='L1') return dx+dy;
+      if(kind==='Linf') return Math.max(dx,dy);
+      return Math.hypot(dx,dy);
+    }
+    const DIRS4=[[1,0],[0,-1],[-1,0],[0,1]];
+    const DIRS8=[[1,0],[1,-1],[0,-1],[-1,-1],[-1,0],[-1,1],[0,1],[1,1]];
+    function nbrs(grid,i,blocked=-1) {
+      const n=grid.size,cx=gx(n,i),cy=gy(n,i),dirs=grid.diag?DIRS8:DIRS4,out=[];
+      for(const [dx,dy] of dirs) {
+        const nx=cx+dx,ny=cy+dy;
+        if(nx<0||nx>=n||ny<0||ny>=n) continue;
+        const j=ny*n+nx;
+        if(j===blocked||grid.costs[j]===0) continue;
+        out.push(j);
+      }
+      return out;
+    }
+    function rebuild(parent,end) {
+      const p=[];
+      for(let u=end;u!==undefined;u=parent.get(u)) p.push(u);
+      return p.reverse();
+    }
+    function pathCost(grid,path) {
+      let c=0;
+      for(let k=1;k<path.length;k++) c+=grid.costs[path[k]];
+      return c;
+    }
+    /** 统一搜索：支持 bfs / dfs / dijkstra / astar，并可选逐拍回放帧 */
+    function search(grid,opts) {
+      const {algo='dijkstra',h='0',w=1,start=grid.P,target=grid.B,record=false}=opts;
+      const n=grid.size,total=n*n;
+      const parent=new Map(),frames=[];
+      if(algo==='bfs') {
+        const dist=new Map([[start,0]]),q=[start],closed=new Set();
+        if(record) frames.push({current:start,open:q.slice(),closed:new Set(),g:new Map(dist),relaxed:[],path:[start]});
+        let found=false;
+        while(q.length) {
+          const u=q.shift();
+          closed.add(u);
+          const relaxed=[];
+          if(u===target) {
+            found=true;
+            if(record) frames.push({current:u,open:q.slice(),closed:new Set(closed),g:new Map(dist),relaxed,path:rebuild(parent,u)});
+            break;
+          }
+          for(const v of nbrs(grid,u)) {
+            if(dist.has(v)) continue;
+            dist.set(v,dist.get(u)+1);
+            parent.set(v,u);
+            q.push(v);
+            relaxed.push({node:v,to:dist.get(v)});
+          }
+          if(record) frames.push({current:u,open:q.slice(),closed:new Set(closed),g:new Map(dist),relaxed,path:rebuild(parent,u)});
+        }
+        const path=found?rebuild(parent,target):[];
+        return {algo,found,path,steps:found?path.length-1:Infinity,cost:found?pathCost(grid,path):Infinity,expanded:closed.size,closed,open:new Set(q),g:dist,frames};
+      }
+      if(algo==='dfs') {
+        const seen=new Set([start]),stack=[start],closed=new Set();
+        let found=false;
+        if(record) frames.push({current:start,open:stack.slice(),closed:new Set(),g:new Map([[start,0]]),relaxed:[],path:[start]});
+        while(stack.length) {
+          const u=stack[stack.length-1];
+          closed.add(u);
+          if(u===target) {
+            found=true;
+            if(record) frames.push({current:u,open:stack.slice(),closed:new Set(closed),g:new Map(),relaxed:[],path:stack.slice()});
+            break;
+          }
+          const next=nbrs(grid,u).find(v=>!seen.has(v));
+          if(next!==undefined) {
+            seen.add(next);
+            parent.set(next,u);
+            stack.push(next);
+            if(record) frames.push({current:next,open:stack.slice(),closed:new Set(closed),g:new Map(),relaxed:[{node:next,to:stack.length-1}],path:stack.slice()});
+          } else {
+            stack.pop();
+            if(record) frames.push({current:u,open:stack.slice(),closed:new Set(closed),g:new Map(),relaxed:[],path:stack.slice()});
+          }
+        }
+        const path=found?stack.slice():[];
+        return {algo,found,path,steps:found?path.length-1:Infinity,cost:found?pathCost(grid,path):Infinity,expanded:closed.size,closed,open:new Set(stack),g:new Map(),frames};
+      }
+      // 统一最佳优先内核：Dijkstra 即 h='0', w=0；A* 即 f = g + w*h
+      const g=new Float64Array(total).fill(Infinity);
+      const closed=new Set();
+      const hKind=algo==='dijkstra'?'0':h,weight=algo==='dijkstra'?0:w;
+      g[start]=0;
+      const open=new Set([start]);
+      const gMap=()=>{const m=new Map();for(let i=0;i<total;i++)if(g[i]<Infinity)m.set(i,g[i]);return m;};
+      const rank=u=>{const hv=heuristic(n,u,target,hKind);return [g[u]+weight*hv,hv,u];};
+      if(record) frames.push({current:start,open:[start],closed:new Set(),g:gMap(),relaxed:[],path:[start]});
+      let found=false;
+      while(open.size) {
+        let best=-1,bf=Infinity,bh=Infinity;
+        for(const u of open) {
+          const [f,hv]=rank(u);
+          if(f<bf-1e-9||(Math.abs(f-bf)<=1e-9&&(hv<bh-1e-9||(Math.abs(hv-bh)<=1e-9&&u<best)))) {
+            bf=f;bh=hv;best=u;
+          }
+        }
+        open.delete(best);
+        closed.add(best);
+        const relaxed=[];
+        if(best===target) {
+          found=true;
+          if(record) frames.push({current:best,open:[...open].sort((a,b)=>rank(a)[0]-rank(b)[0]),closed:new Set(closed),g:gMap(),relaxed,path:rebuild(parent,best)});
+          break;
+        }
+        for(const v of nbrs(grid,best)) {
+          if(closed.has(v)) continue;
+          const cand=g[best]+grid.costs[v];
+          if(cand<g[v]-1e-9) {
+            const old=g[v];
+            g[v]=cand;
+            parent.set(v,best);
+            open.add(v);
+            relaxed.push({node:v,from:old,to:cand});
+          }
+        }
+        if(record) frames.push({current:best,open:[...open].sort((a,b)=>rank(a)[0]-rank(b)[0]),closed:new Set(closed),g:gMap(),relaxed,path:rebuild(parent,best)});
+      }
+      const path=found?rebuild(parent,target):[];
+      return {algo,found,path,steps:found?path.length-1:Infinity,cost:found?g[target]:Infinity,expanded:closed.size,closed,open,g:gMap(),frames};
+    }
+    /** 单源到全图的最短代价表（兼容无权/加权图） */
+    function costMap(grid,source,reverseEntry=false) {
+      const n=grid.size,total=n*n,dist=new Float64Array(total).fill(Infinity);
+      if(grid.costs[source]===0) return dist;
+      dist[source]=0;
+      const open=new Set([source]);
+      while(open.size) {
+        let u=-1,best=Infinity;
+        for(const k of open) if(dist[k]<best){best=dist[k];u=k;}
+        open.delete(u);
+        for(const v of nbrs(grid,u)) {
+          // 若计算「各点出发到站点 source 的代价」，一步 v->u 进入 u，故代价为 grid.costs[u]
+          const step=reverseEntry?grid.costs[u]:grid.costs[v];
+          const cand=dist[u]+step;
+          if(cand<dist[v]) {dist[v]=cand;open.add(v);}
+        }
+      }
+      return dist;
+    }
+    /** 精确检测 start->target 的必经割点（仅排查一条最短路上的内部点，100% 精确） */
+    function cutVertices(grid,start,target) {
+      const base=search(grid,{algo:'bfs',start,target});
+      if(!base.found||base.path.length<=2) return [];
+      const cuts=[];
+      for(let k=1;k<base.path.length-1;k++) {
+        const cand=base.path[k];
+        const seen=new Set([start]),q=[start];
+        let reaches=false;
+        while(q.length) {
+          const u=q.shift();
+          if(u===target){reaches=true;break;}
+          for(const v of nbrs(grid,u,cand)) {
+            if(!seen.has(v)){seen.add(v);q.push(v);}
+          }
+        }
+        if(!reaches) cuts.push(cand);
+      }
+      return cuts;
+    }
+    /** 判断 3 种度量在无墙平面上的胜者组合 */
+    function threeRulers(size,p,a,b) {
+      const out={};
+      for(const k of ['L2','L1','Linf']) {
+        const da=k==='L2'?d2sq(size,p,a):heuristic(size,p,a,k);
+        const db=k==='L2'?d2sq(size,p,b):heuristic(size,p,b,k);
+        out[k]={a:k==='L2'?Math.sqrt(da):da,b:k==='L2'?Math.sqrt(db):db,winner:winner(da,db)};
+      }
+      return out;
+    }
+    /** 统一创建网格快照 */
+    function makeGrid(size,pXY,aXY,bXY,opts={}) {
+      const costs=new Array(size*size).fill(1);
+      for(const [cx,cy] of opts.walls||[]) costs[idx(size,cx,cy)]=0;
+      for(const [cx,cy] of opts.mud||[]) costs[idx(size,cx,cy)]=3;
+      for(const [cx,cy] of opts.hill||[]) costs[idx(size,cx,cy)]=5;
+      const g={size,P:idx(size,...pXY),A:idx(size,...aXY),B:idx(size,...bXY),diag:Boolean(opts.diag),costs};
+      g.costs[g.P]=1;g.costs[g.A]=1;g.costs[g.B]=1;
+      return g;
+    }
+    /** 全部 L1-L4 预设地图 */
+    const presets={
+      l1Flip:()=>makeGrid(5,[0,4],[3,4],[2,2]),
+      l1Triple:()=>makeGrid(9,[2,6],[7,6],[6,3]),
+      l2Left:()=>makeGrid(5,[1,4],[0,0],[4,2],{walls:[[1,3],[2,3],[3,3],[4,3]]}),
+      l2Double:()=>makeGrid(9,[4,8],[1,1],[7,1],{walls:[[0,4],[2,4],[3,4],[4,4],[5,4],[6,4],[8,4]]}),
+      l2Snake:()=>makeGrid(9,[0,8],[0,0],[8,0],{walls:[[0,6],[1,6],[2,6],[3,6],[4,6],[5,6],[6,6],[8,6],[0,3],[2,3],[3,3],[4,3],[5,3],[6,3],[7,3],[8,3]]}),
+      l2Fort:()=>{
+        const w=[];
+        for(let cx=0;cx<13;cx++) if(cx!==10) w.push([cx,9]);
+        for(let cx=0;cx<13;cx++) if(cx!==2&&cx!==11) w.push([cx,5]);
+        for(let cy=1;cy<=4;cy++) if(cy!==2) w.push([6,cy]);
+        return makeGrid(13,[1,11],[1,1],[11,1],{walls:w});
+      },
+      l3Toll:()=>makeGrid(9,[1,4],[1,0],[7,4],{
+        hill:[[3,3],[4,3],[5,3],[3,4],[4,4],[5,4],[3,5],[4,5],[5,5]],
+        mud:[[2,4],[6,4],[4,2]]
+      }),
+      l3Mud:()=>makeGrid(9,[4,7],[1,1],[7,1],{
+        hill:[[5,5],[6,5],[7,5],[5,4],[6,4],[7,4],[5,3],[6,3],[7,3]],
+        mud:[[4,4],[4,3],[2,4]]
+      }),
+      l3Dual:()=>makeGrid(9,[1,7],[1,1],[7,7],{
+        hill:[[4,8],[4,7],[4,6],[4,5]],
+        mud:[[1,5],[1,4],[2,4],[4,4],[4,3]]
+      }),
+      l3Blank:()=>makeGrid(9,[1,4],[1,0],[7,4]),
+      l4U:()=>{
+        const w=[];
+        for(let cy=3;cy<=9;cy++) w.push([8,cy]);
+        for(let cx=4;cx<=8;cx++) {w.push([cx,9]);w.push([cx,3]);}
+        return makeGrid(13,[2,6],[1,1],[11,6],{walls:w});
+      },
+      l4Maze:()=>{
+        const w=[];
+        for(let cy=2;cy<=12;cy++) w.push([3,cy]);
+        for(let cy=0;cy<=10;cy++) w.push([6,cy]);
+        for(let cy=2;cy<=12;cy++) w.push([9,cy]);
+        return makeGrid(13,[1,11],[1,1],[11,1],{walls:w});
+      },
+      l4Canyon:()=>{
+        const h=[],m=[],w=[];
+        for(let cx=3;cx<=9;cx++) {
+          h.push([cx,6],[cx,5],[cx,7]);
+          m.push([cx,4],[cx,8]);
+        }
+        for(let cx=4;cx<=8;cx++) w.push([cx,10]);
+        return makeGrid(13,[1,6],[1,1],[11,6],{hill:h,mud:m,walls:w});
+      },
+      l4Diag:()=>{
+        // 8 邻域可采纳性错配：x=6 墙仅留中央泥道(6,6)与顶角斜走门(6,11)
+        // 顶角斜走纯平路仅花 10；L1 在 (6,11) 严重高估剩余为 10 (f=15>14)，导致 w=1 也会误走代价 14 的泥道！
+        const w=[],m=[[5,6],[6,6]];
+        for(let cy=0;cy<=12;cy++) if(cy!==6&&cy!==11) w.push([6,cy]);
+        return makeGrid(13,[1,6],[1,1],[11,6],{diag:true,walls:w,mud:m});
+      }
+    };
+    return {idx,gx,gy,gcoord,d2sq,heuristic,nbrs,search,costMap,cutVertices,threeRulers,makeGrid,presets};
+  })();
+
+  return {P,A,B,ids,labels,maps,entry,x,y,coord,squared,winner,neighbors,measure,compare,restore,wallTrial,Engine};
 })();
 </script>
 <script>
@@ -466,12 +991,33 @@ const $=id=>document.getElementById(id);
 const query=new URLSearchParams(location.search);
 let english=query.get('lang')==='en';
 const t=(zh,en)=>english?en:zh;
-const {P,A,B,ids,labels,maps,x,y,coord}=Maze;
+const {P,A,B,ids,labels,maps,x,y,coord,Engine}=Maze;
+
+/* === 1. 状态：保留 occ-maze-1 经典状态 + 扩展 L1-L4 实验态 === */
 let state=Maze.entry(location.hash,query.get('lesson'));
 let walls,results,race;
 let presenting=Boolean(document.documentElement.classList?.contains('occ-demo')),demoShade=false;
-let timer=null;
+let timer=null,stepTimer=null;
 let origin=null,round=0n,openCount=0n,flip=null;
+
+const lab={
+  tier:Math.min(4,Math.max(1,Number(query.get('tier'))||1)),
+  l1Metric:'L2', l1Ball:false, l1Tool:'wall', l1Grid:null, l1Custom:false,
+  l2Grid:Engine.presets.l2Left(), l2Preset:'left', l2Sub:'2A',
+  l2Wave:true, l2Cut:true, l2Parity:false, l2Vor:false,
+  l3Grid:Engine.presets.l3Toll(), l3Preset:'toll', l3Brush:3, l3ShowBfs:true, l3Vor:false, l3Tick:0, l3Frames:[], l3UserEdited:false,
+  l4Grid:Engine.presets.l4U(), l4Preset:'u', l4H:'L1', l4W:1, l4Focus:'astar', l4Tick:0, l4Race:null, l4Bench:null,
+  painting:false
+};
+
+function syncClassicGrid() {
+  const costs=new Array(25).fill(1);
+  for(const w of state.walls) costs[w]=0;
+  lab.l1Grid={size:5,P,A,B,diag:lab.l1Metric==='Linf',costs};
+}
+syncClassicGrid();
+
+/* === 2. 经典 occStream / readSetup / restoreSetup（tests/maze.test.mjs 契约） === */
 function showTrial() {
   if(!round){$('wallStream').textContent='';return;}
   const action=walls.has(flip)?t('加墙','Block'):t('拆墙','Open');
@@ -489,6 +1035,7 @@ window.occStream={
     if(!origin) origin=Maze.restore(state);
     const trial=Maze.wallTrial(origin.walls,++round);
     flip=trial.flip;
+    lab.tier=1;lab.l1Custom=false;lab.l1Metric='L1';
     state={...origin,map:origin.map==='line'?'grid':origin.map,walls:trial.walls,
       tick:0,guess:null,revealed:!presenting,shade:false};
     compute();
@@ -507,16 +1054,22 @@ function readSetup() {
 }
 function restoreSetup(value) {
   state=Maze.restore(value);
+  lab.tier=1;lab.l1Custom=false;
+  lab.l1Metric=state.map==='line'?'L2':'L1';
   changed();
 }
 function compute() {
   pause();
+  stopLabTimer();
   walls=new Set(state.walls);
   results=Maze.measure(walls,state.map==='line');
   race=Maze.compare(walls,state.east);
+  if(!lab.l1Custom) syncClassicGrid();
 }
+
+/* === 3. 文案表与辅助工具 === */
 const names={
-  line:['直线距离','Straight line'],grid:['无墙格路','Open grid'],left:['左侧缺口','Left gap'],
+  line:['直线距离 L₂','Straight line L₂'],grid:['无墙格路 L₁','Open grid L₁'],left:['左侧缺口','Left gap'],
   right:['右侧缺口','Right gap'],ring:['有环反例','Ring'],sealed:['封死缺口','Sealed'],
   custom:['自制地图','My map']
 };
@@ -531,6 +1084,12 @@ function svgNode(name,attrs,content) {
   if(content!==undefined) el.textContent=content;
   return el;
 }
+function fmtNum(v) {
+  if(!Number.isFinite(v)) return t('不可达','∞');
+  return Number.isInteger(v)?String(v):v.toFixed(2);
+}
+
+/* === 4. 经典 5×5 SVG 渲染（用于课 02 与经典 L1） === */
 function diagram(id,frame=null,show=false,shade=false) {
   const svg=svgNode('svg',{viewBox:'0 0 340 340','aria-hidden':'true'});
   function line(i,j,color,width=1.3,dash='') {
@@ -565,6 +1124,20 @@ function diagram(id,frame=null,show=false,shade=false) {
       if(j>=25) continue;
       const blocked=walls.has(i)||walls.has(j);
       line(i,j,blocked?'#c8c7ba':'#a2b5ad',blocked?1:1.4,blocked?'3 5':'');
+    }
+  }
+  // L1 等距度量球（仅在主图且勾选等距轮廓时渲染）
+  if(!frame&&lab.l1Ball&&show) {
+    const [px,py]=at(P);
+    const r=Math.min(results.a,results.b);
+    if(Number.isFinite(r)&&r>0) {
+      const R=r*60;
+      if(state.map==='line') {
+        svg.append(svgNode('circle',{cx:px,cy:py,r:R,fill:'#0c626012',stroke:'#0c6260','stroke-width':2,'stroke-dasharray':'6 4'}));
+      } else {
+        const pts=[[px,py-R],[px+R,py],[px,py+R],[px-R,py]].map(p=>p.join(',')).join(' ');
+        svg.append(svgNode('polygon',{points:pts,fill:'#0c626012',stroke:'#0c6260','stroke-width':2,'stroke-dasharray':'6 4'}));
+      }
     }
   }
   if(frame) {
@@ -610,19 +1183,223 @@ function diagram(id,frame=null,show=false,shade=false) {
   $(id).setAttribute('aria-label',description.join('. '));
   $(id).replaceChildren(svg);
 }
-for(const id of [...ids].sort((i,j)=>y(j)-y(i)||x(i)-x(j))) {
-  const btn=document.createElement('button');
-  btn.dataset.cell=id;
-  btn.disabled=Boolean(labels[id]);
-  btn.addEventListener('click',()=>{
-    state.walls=walls.has(id)?state.walls.filter(i=>i!==id):[...state.walls,id];
-    if(state.map==='line') state.map='grid';
-    changed();
-  });
-  $('cells').append(btn);
+
+/* === 5. 统一多尺寸 SVG 渲染器（L1 扩展 / L2 / L3 / L4） === */
+function renderEngineBoard(grid,opts) {
+  const n=grid.size;
+  const padL=34,padT=16,padR=16,padB=32;
+  const inner=340-padL-padR; // 290
+  const cell=inner/n;
+  const pos=i=>[padL+(Engine.gx(n,i)+0.5)*cell, padT+(n-1-Engine.gy(n,i)+0.5)*cell];
+  const svg=svgNode('svg',{viewBox:'0 0 340 340','aria-hidden':'true'});
+  const defs=svgNode('defs',{});
+  const clip=svgNode('clipPath',{id:'occGridClip'});
+  clip.append(svgNode('rect',{x:padL,y:padT,width:inner,height:inner,rx:4}));
+  defs.append(clip);
+  svg.append(defs);
+  const addText=(cx,cy,str,fill='#4c5f68',size=11,weight=600,halo=false)=>svg.append(svgNode('text',{
+    x:cx,y:cy,'text-anchor':'middle','dominant-baseline':'central','font-size':size,'font-weight':weight,
+    'font-family':'system-ui, sans-serif',fill,...(halo?{stroke:'#fffdf7','stroke-width':3,'paint-order':'stroke'}:{})},str));
+  // 坐标轴刻度
+  const axisStep=n>9?2:1;
+  for(let k=0;k<n;k+=axisStep) {
+    addText(padL+(k+0.5)*cell,340-14,k,'#506061',n>9?10:11.5,500);
+    addText(16,padT+(n-1-k+0.5)*cell,k,'#506061',n>9?10:11.5,500);
+  }
+  addText(328,340-14,'x','#506061',11,600);
+  addText(16,8,'y','#506061',11,600);
+
+  const tint={A:'#cdeae2',B:'#f7d7c7',tie:'#f5e7b2',none:'#dcdfdd'};
+  const showStations=opts.showA!==false;
+  const maxWave=opts.wave?Math.max(1,...[...opts.wave.values()].filter(Number.isFinite)):1;
+
+  // 1) 格子底色：地形 / 奇偶 / Voronoi / 波面 / 搜索热图
+  for(let i=0;i<n*n;i++) {
+    const [cx,cy]=pos(i);
+    const x0=cx-cell/2,y0=cy-cell/2,c=grid.costs[i];
+    let fill='#fffdf7';
+    if(c===0) fill='#2f424a';
+    else if(c===3) fill='#ebd5a1';
+    else if(c===5) fill='#e3a68e';
+    if(c>0&&opts.voronoi) fill=tint[opts.voronoi[i]]||fill;
+    if(c>0&&opts.wave&&opts.wave.has(i)) {
+      const ratio=Math.min(1,opts.wave.get(i)/maxWave);
+      const l=94-Math.round(ratio*24);
+      fill='hsl(176 40% '+l+'%)';
+    }
+    if(c>0&&opts.closed?.has(i)) fill=c===5?'#d0937e':c===3?'#d8c28e':'#cde5e0';
+    if(c>0&&opts.open?.has(i)) fill='#f5d888';
+    if(c>0&&opts.relaxedSet?.has(i)) fill='#8ce0cc';
+    svg.append(svgNode('rect',{x:x0+0.6,y:y0+0.6,width:cell-1.2,height:cell-1.2,rx:n>9?2.5:4,fill,stroke:'#c7d0ca','stroke-width':0.85}));
+    // 棋盘奇偶叠加在波面/底色之上，确保同时勾选波面与奇偶时清晰可见
+    if(c>0&&opts.parity&&(Engine.gx(n,i)+Engine.gy(n,i))%2===1) {
+      svg.append(svgNode('rect',{x:x0+1,y:y0+1,width:cell-2,height:cell-2,rx:n>9?2:3.5,fill:'rgba(21,44,55,0.14)'}));
+      svg.append(svgNode('circle',{cx:x0+cell-Math.max(4,cell*0.14),cy:y0+Math.max(4,cell*0.14),r:Math.max(1.8,cell*0.055),fill:'#152c37'}));
+    }
+    if(c===0) {
+      const r=cell*0.24;
+      svg.append(svgNode('path',{d:'M'+(cx-r)+' '+(cy-r)+'l'+(2*r)+' '+(2*r)+'m'+(-2*r)+' 0l'+(2*r)+' '+(-2*r),stroke:'#eef4f6','stroke-width':n>9?1.6:2.2,fill:'none'}));
+    } else if(c>1&&i!==grid.P&&i!==grid.B&&(!showStations||i!==grid.A)) {
+      addText(cx,cy,c,c===5?'#6a2112':'#6a4b0b',n>9?9.5:12,700);
+    }
+  }
+
+  // 2) L1 等距度量球（裁切在网格框内，不遮挡坐标轴数字）
+  if(opts.metricBall&&Number.isFinite(opts.metricBall.r)&&opts.metricBall.r>0) {
+    const [px,py]=pos(grid.P);
+    const R=opts.metricBall.r*cell;
+    const grp=svgNode('g',{'clip-path':'url(#occGridClip)'});
+    if(opts.metricBall.kind==='L2') {
+      grp.append(svgNode('circle',{cx:px,cy:py,r:R,fill:'#0c626014',stroke:'#0c6260','stroke-width':2.2,'stroke-dasharray':'6 4'}));
+    } else if(opts.metricBall.kind==='L1') {
+      const pts=[[px,py-R],[px+R,py],[px,py+R],[px-R,py]].map(p=>p.join(',')).join(' ');
+      grp.append(svgNode('polygon',{points:pts,fill:'#0c626014',stroke:'#0c6260','stroke-width':2.2,'stroke-dasharray':'6 4'}));
+    } else {
+      grp.append(svgNode('rect',{x:px-R,y:py-R,width:2*R,height:2*R,fill:'#0c626014',stroke:'#0c6260','stroke-width':2.2,'stroke-dasharray':'6 4'}));
+    }
+    svg.append(grp);
+  }
+
+  // 3) 路线折线
+  const drawPath=(pts,color,width,dash='')=>{
+    if(!pts||pts.length<2) return;
+    svg.append(svgNode('polyline',{points:pts.map(i=>pos(i).join(',')).join(' '),fill:'none',
+      stroke:color,'stroke-width':width,'stroke-linejoin':'round','stroke-linecap':'round','stroke-dasharray':dash||'none'}));
+  };
+  if(opts.paths) for(const p of opts.paths) drawPath(p.pts,p.color,p.w,p.dash);
+
+  // 4) 波面数字 / 割点高亮 / 当前焦点圈
+  const cutSet=new Set(opts.cuts||[]);
+  for(let i=0;i<n*n;i++) {
+    if(grid.costs[i]===0) continue;
+    const [cx,cy]=pos(i);
+    if(cutSet.has(i)) {
+      const s=Math.min(13,cell*0.27);
+      svg.append(svgNode('rect',{x:cx-s,y:cy-s,width:2*s,height:2*s,rx:3,fill:'#f6c84c',stroke:'#8c5200','stroke-width':2,transform:'rotate(45 '+cx+' '+cy+')'}));
+      addText(cx,cy,'G','#152c37',n>9?9.5:11.5,800);
+      continue;
+    }
+    if(opts.wave&&opts.wave.has(i)&&i!==grid.P&&i!==grid.B&&(!showStations||i!==grid.A)) {
+      const val=opts.wave.get(i);
+      if(Number.isFinite(val)) addText(cx,cy,val,'#152c37',n>9?8.5:11.5,700,true);
+    }
+    if(opts.current===i) {
+      svg.append(svgNode('circle',{cx,cy,r:cell*0.44,fill:'none',stroke:'#b23b24','stroke-width':2.4}));
+    }
+  }
+
+  // 5) 站点 P / A / B
+  const rSt=Math.max(8.5,Math.min(16,cell*0.38));
+  const fSt=Math.max(10,Math.min(15,cell*0.44));
+  const drawStation=(node,char,bg,diamond=false)=>{
+    const [cx,cy]=pos(node);
+    if(diamond) {
+      const s=rSt*0.86;
+      svg.append(svgNode('rect',{x:cx-s,y:cy-s,width:2*s,height:2*s,rx:3,fill:bg,transform:'rotate(45 '+cx+' '+cy+')'}));
+    } else svg.append(svgNode('circle',{cx,cy,r:rSt,fill:bg}));
+    addText(cx,cy,char,'#ffffff',fSt,800);
+  };
+  if(showStations) drawStation(grid.A,'A','#056869',false);
+  drawStation(grid.B,'B','#b23b24',true);
+  drawStation(grid.P,'P','#152c37',false);
+
+  $('map').setAttribute('role','img');
+  $('map').setAttribute('aria-label',opts.aria||t('网格实验地图','Grid lab map'));
+  $('map').replaceChildren(svg);
 }
+
+/* === 6. 动态构建 #cells 交互层（兼容 classic 5×5 与 9×9 / 13×13 拖画） === */
+let cellGridSize=0;
+function buildCells(size) {
+  if(cellGridSize===size&&$('cells').children.length===size*size) return;
+  cellGridSize=size;
+  const host=$('cells');
+  if(host.style) {
+    host.style.gridTemplateColumns='repeat('+size+',1fr)';
+    host.style.gridTemplateRows='repeat('+size+',1fr)';
+    if(size===5&&lab.tier===1&&!lab.l1Custom) {
+      host.style.inset='2.94% 4.41% 8.82% 7.35%';
+    } else {
+      host.style.inset='4.71% 4.71% 9.41% 10%';
+    }
+  }
+  host.classList?.toggle('grid-dense',size>5||lab.tier>1);
+  const btns=[];
+  const all=Array.from({length:size*size},(_,i)=>i).sort((i,j)=>Engine.gy(size,j)-Engine.gy(size,i)||Engine.gx(size,i)-Engine.gx(size,j));
+  for(const id of all) {
+    const btn=document.createElement('button');
+    btn.dataset.cell=id;
+    btn.addEventListener('click',()=>onCellAction(id,false));
+    btn.addEventListener('pointerdown',()=>{if(lab.tier>=2){lab.painting=true;onCellAction(id,true);}});
+    btn.addEventListener('pointerenter',()=>{if(lab.painting&&lab.tier>=2) onCellAction(id,true);});
+    btns.push(btn);
+  }
+  host.replaceChildren(...btns);
+}
+window.addEventListener('pointerup',()=>{lab.painting=false;});
+
+function isStation(grid,id,includeA=true) {
+  return id===grid.P||id===grid.B||(includeA&&id===grid.A);
+}
+
+function onCellAction(id,isDrag) {
+  if(lab.tier===1) {
+    // 经典 5×5 墙编辑路径（保持与 tests/maze.test.mjs 完全一致）
+    if(!lab.l1Custom&&lab.l1Tool==='wall'&&lab.l1Metric!=='Linf') {
+      if(labels[id]) return;
+      state.walls=walls.has(id)?state.walls.filter(i=>i!==id):[...state.walls,id];
+      if(state.map==='line') state.map='grid';
+      lab.l1Metric='L1';
+      changed();
+      return;
+    }
+    const g=lab.l1Grid;
+    if(lab.l1Tool==='P'||lab.l1Tool==='A'||lab.l1Tool==='B') {
+      if(isStation(g,id,true)) return;
+      g[lab.l1Tool]=id;
+      g.costs[id]=1;
+      lab.l1Custom=true;
+      render();
+      return;
+    }
+    if(isStation(g,id,true)) return;
+    g.costs[id]=g.costs[id]===0?1:0;
+    if(!lab.l1Custom) {
+      state.walls=g.costs.map((c,k)=>c===0?k:-1).filter(k=>k>=0);
+      if(state.map==='line') state.map='grid';
+      compute();
+    }
+    render();
+    return;
+  }
+  if(lab.tier===2) {
+    const g=lab.l2Grid;
+    if(isStation(g,id,true)) return;
+    g.costs[id]=isDrag?0:(g.costs[id]===0?1:0);
+    render();
+    return;
+  }
+  if(lab.tier===3) {
+    const g=lab.l3Grid;
+    if(isStation(g,id,true)) return;
+    g.costs[id]=lab.l3Brush;
+    lab.l3UserEdited=true;
+    recomputeL3(true);
+    render();
+    return;
+  }
+  if(lab.tier===4) {
+    const g=lab.l4Grid;
+    if(isStation(g,id,false)) return;
+    g.costs[id]=isDrag?0:(g.costs[id]===0?1:0);
+    recomputeL4(true);
+    render();
+  }
+}
+
 $('cells').addEventListener('keydown',event=>{
   if(!document.documentElement.classList?.contains('occ-demo')||event.altKey||event.ctrlKey||event.metaKey)return;
+  if(lab.tier!==1||lab.l1Custom) return;
   const delta={ArrowUp:5,ArrowDown:-5,ArrowLeft:-1,ArrowRight:1}[event.key];
   const cell=Number(event.target.dataset.cell);
   if(!delta||!ids.includes(cell))return;
@@ -635,62 +1412,494 @@ $('cells').addEventListener('keydown',event=>{
     break;
   }
 });
+
+/* === 7. L1 / L2 / L3 / L4 渲染控制器 === */
+function setChallenge(pass,badge,title,detail,actionLabel,actionFn) {
+  const box=$('challengeBox');
+  box.setAttribute('data-pass',String(pass));
+  $('chBadge').textContent=badge;
+  $('chTitle').textContent=title;
+  $('chDetail').textContent=detail;
+  const btn=$('chAction');
+  btn.hidden=!actionLabel;
+  if(actionLabel){btn.textContent=actionLabel;btn.onclick=actionFn;}
+}
+
 function explain(kind) {
   if(!state.revealed) {
-    if(kind==='right') return t('先在纸上画过缺口的两条路线，写出步数再揭晓。','Draw both routes through the gap and write down their lengths before checking.');
-    if(kind==='line') return t('先看横向、纵向各差多少。只比远近，需要开平方吗？','Compare the horizontal and vertical changes. Do you need a square root to decide?');
-    return t('先画一条能走通的路线。你能排除更短的路吗？','Sketch a route that works. How can you rule out every shorter one?');
+    if(kind==='right') return t('先核对经 (4, 3) 到达两站的最少步数。','Count both routes through (4, 3) before checking.');
+    if(kind==='line') return t('比较横向、纵向差值的平方和：1²+4² 与 3²+2²。','Compare squared deltas: 1²+4² vs 3²+2².');
+    return t('画一条可行路，再用下界排除更短路。','Trace one route and test a lower bound.');
   }
   const reasons={
-    line:t('直线距离的平方分别为 1² + 4² = 17 和 3² + 2² = 13。','The squared distances are 1² + 4² = 17 and 3² + 2² = 13.'),
-    grid:t('到 A 至少横走 1、竖走 4；到 B 至少横走 3、竖走 2。两条路线都刚好达到下界。','A needs 1 horizontal and 4 vertical moves. B needs 3 and 2. Both lower bounds can be reached.'),
-    left:t('必经 (0, 3)。先走 2 步，再到 A 至少 3 步，到 B 至少 5 步。图上的路线恰好做到了。','Both paths need 2 moves to (0, 3). From there A needs at least 3 more and B at least 5. The routes meet these bounds.'),
-    right:t('必经 (4, 3)。先走 4 步，再到 A 至少 7 步，到 B 至少 1 步。','Both paths need 4 moves to (4, 3). From there A needs at least 7 more and B at least 1.'),
-    sealed:t('y = 3 这一行完全封闭，两个站点都在墙的另一侧。','The row at y = 3 blocks all crossings to the stations.'),
-    ring:t('沿外圈分别向两边走。去哪一站时，两条路线的长度之差更大？','Count both ways round the ring. For which station do the two routes differ more?'),
-    custom:t('广搜按步数从小到大检查相邻点。搜索完连通区域仍未到达的站点，记作不可达。','BFS checks points by increasing distance. A station outside the explored component is unreachable.')
+    line:t('直线距离平方为 1² + 4² = 17 与 3² + 2² = 13。','Squared distances: 1² + 4² = 17 and 3² + 2² = 13.'),
+    grid:t('到 A 至少横 1 竖 4，到 B 至少横 3 竖 2，均为 5 步。','A needs 1+4=5 and B needs 3+2=5 steps.'),
+    left:t('必经割点 (0, 3)：d(P,A) = 2+3 = 5，d(P,B) = 2+5 = 7。','Cut vertex (0, 3): d(P,A) = 2+3 = 5, d(P,B) = 2+5 = 7.'),
+    right:t('必经割点 (4, 3)：d(P,A) = 4+7 = 11，d(P,B) = 4+1 = 5。','Cut vertex (4, 3): d(P,A) = 4+7 = 11, d(P,B) = 4+1 = 5.'),
+    sealed:t('y = 3 全行封死，两站均不可达。','Row y = 3 is sealed; neither station is reachable.'),
+    ring:t('沿外圈分别向两侧走，比较两条简单路径长度。','Compare both ways around the outer ring.'),
+    custom:t('BFS 按步数分层扩展；连通分量之外的站点不可达。','BFS expands by layer; vertices outside the component are unreachable.')
   };
   const prediction=state.guess?t('预测为「'+t(...guesses[state.guess])+'」。','Predicted '+t(...guesses[state.guess])+'. '):'';
   return prediction+t('结果为「'+t(...guesses[results.winner])+'」。','Result: '+t(...guesses[results.winner])+'. ')+reasons[kind];
 }
-function renderMap() {
-  const kind=mapKind(),line=kind==='line';
-  const show=presenting||state.revealed,shade=presenting?demoShade:state.shade;
-  $('ruleName').textContent=t(...names[kind]);
-  $('wallCount').textContent=t(walls.size+' 个禁行点',walls.size+' blocked');
-  $('instruction').textContent=(line?t('直线通行，加墙后改走格路。','Straight lines. Adding a wall switches to grid moves. '):t('沿横线或竖线一步一格。','Move one unit horizontally or vertically. '))+
-    t('点空位加墙，点 × 拆墙。','Select a point to block it or × to reopen it.');
-  $('cells').setAttribute('aria-label',t('编辑横纵坐标为 0 到 4 的地图','Edit points on the map, with coordinates from 0 to 4'));
+
+function renderTier1() {
+  const classic=!lab.l1Custom&&lab.l1Metric!=='Linf';
+  $('tierHeading').innerHTML=t('<span>地点没动，</span><em>谁更近？</em>','<span>Same stations. </span><em>Same winner?</em>');
+  const g=lab.l1Grid;
+  $('tierSub').textContent=t('起点 P '+Engine.gcoord(g.size,g.P)+' · A '+Engine.gcoord(g.size,g.A)+' · B '+Engine.gcoord(g.size,g.B)+' · 切换 L₂ / L₁ / L∞ 观察度量球与 Voronoi 分区',
+    'P '+Engine.gcoord(g.size,g.P)+' · A '+Engine.gcoord(g.size,g.A)+' · B '+Engine.gcoord(g.size,g.B)+' · Switch L₂ / L₁ / L∞ to compare metric balls & Voronoi.');
+  $('demoMeta').textContent=$('tierSub').textContent;
+  $('kpiPair').hidden=false;$('l4Table').hidden=true;
+  $('l1Actions').hidden=false;$('why').hidden=!classic;
+  $('sameMap').hidden=lab.l1Custom||g.size!==5;
+  $('labelA').textContent=t('P 到 A','P to A');
+  $('labelB').textContent=t('P 到 B','P to B');
+
+  // 更新按钮激活态
+  $('mLinf').setAttribute('aria-pressed',lab.l1Metric==='Linf');
+  $('pFlip').setAttribute('aria-pressed',lab.l1Custom&&g.size===5&&g.P===20&&g.A===23&&g.B===12);
+  $('pTriple').setAttribute('aria-pressed',lab.l1Custom&&g.size===9&&g.P===56&&g.A===61&&g.B===33);
+  for(const [id,tool] of [['toolWall','wall'],['toolP','P'],['toolA','A'],['toolB','B']]) {
+    $(id).setAttribute('aria-pressed',lab.l1Tool===tool);
+  }
+  $('ballToggle').checked=lab.l1Ball;
+
+  if(classic) {
+    buildCells(5);
+    if($('cells').style) $('cells').style.inset='2.94% 4.41% 8.82% 7.35%';
+    const kind=mapKind(),line=kind==='line';
+    const show=presenting||state.revealed,shade=presenting?demoShade:state.shade;
+    $('ruleName').textContent=t(...names[kind]);
+    $('wallCount').textContent=t(walls.size+' 个禁行点',walls.size+' blocked');
+    $('instruction').textContent=t('当前工具：改墙 ×。点空位加墙，点 × 拆墙；切「移 P/A/B」可自由改坐标。','Tool: Wall ×. Click empty cell to block or switch to Move P/A/B.');
+    $('cells').setAttribute('aria-label',t('编辑横纵坐标为 0 到 4 的地图','Edit points on the map, with coordinates from 0 to 4'));
+    for(const btn of $('cells').children) {
+      const i=Number(btn.dataset.cell);
+      btn.disabled=Boolean(labels[i]);
+      const action=labels[i]||(walls.has(i)?t('拆墙','Unblock'):t('加墙','Block'));
+      const tint=show&&shade&&!walls.has(i)?' '+t(...guesses[results.colors[i]]):'';
+      btn.setAttribute('aria-label',action+' '+coord(i)+tint);
+      btn.title=action+' '+coord(i);
+    }
+    for(const el of document.querySelectorAll('[data-guess]')) {
+      el.setAttribute('aria-pressed',el.dataset.guess===state.guess);
+      el.disabled=state.revealed;
+    }
+    for(const [id,n,station] of [['va',results.a,A],['vb',results.b,B]]) {
+      $(id).textContent=!show?'?':!Number.isFinite(n)?t('不可达','No path'):
+        line?'√'+Maze.squared(P,station):n+t(' 步',' steps');
+    }
+    const r3=Engine.threeRulers(5,P,A,B);
+    $('subA').textContent=show?('L₂ √'+Engine.d2sq(5,P,A)+' · L₁ '+r3.L1.a+' · L∞ '+r3.Linf.a):'';
+    $('subB').textContent=show?('L₂ √'+Engine.d2sq(5,P,B)+' · L₁ '+r3.L1.b+' · L∞ '+r3.Linf.b):'';
+    $('shade').checked=shade;$('shade').disabled=!show;
+    $('shadeLegend').textContent=shade&&show?t('青 A 近 · 橙 B 近 · 黄平手 · 灰不可达','Teal A · Orange B · Gold tie · Grey none'):
+      line||show?t('实线到 A · 虚线到 B','Solid A · Dashed B'):t('P 出发点','P Start');
+    $('reveal').textContent=state.revealed?t('收起答案','Hide answer'):t('核对距离','Check distances');
+    $('why').textContent=explain(kind);
+    $('verdict').textContent=show?t('实测　','Result · ')+t(...guesses[results.winner]):'';
+    const gap=Math.abs(results.a-results.b);
+    $('difference').textContent=!show?'':!Number.isFinite(gap)?
+      t('可达站点 ','Reachable stations ')+[results.a,results.b].filter(Number.isFinite).length+' / 2':
+      line?t('距离差约 ','Distance difference ≈ ')+gap.toFixed(3):
+      t('相差 '+gap+' 步','Difference · '+gap+' steps');
+    $('sameMap').textContent=line?t('改沿格路寻找 B →','Search the grid for B →'):t('沿这张图寻找 B →','Follow the search to B →');
+    $('mathProof').innerHTML=t('三尺同测（无墙参考）：<b>L₂</b> '+t(...guesses[r3.L2.winner])+' · <b>L₁</b> '+t(...guesses[r3.L1.winner])+' · <b>L∞</b> '+t(...guesses[r3.Linf.winner]),
+      'Three rulers (open): <b>L₂</b> '+t(...guesses[r3.L2.winner])+' · <b>L₁</b> '+t(...guesses[r3.L1.winner])+' · <b>L∞</b> '+t(...guesses[r3.Linf.winner]));
+    diagram('map',null,show,shade);
+  } else {
+    // L1 扩展模式：支持 L∞ 八邻域、自定义移点、9×9 勾股三尺
+    buildCells(g.size);
+    const openOnly=g.costs.every(c=>c===1);
+    g.diag=lab.l1Metric==='Linf';
+    let da,db,aPath=[],bPath=[],vor=null;
+    const shade=presenting?demoShade:state.shade;
+    const show=true;
+    if(lab.l1Metric==='L2'&&openOnly) {
+      da=Math.sqrt(Engine.d2sq(g.size,g.P,g.A));
+      db=Math.sqrt(Engine.d2sq(g.size,g.P,g.B));
+      aPath=[g.P,g.A];bPath=[g.P,g.B];
+      if(shade) vor=Array.from({length:g.size*g.size},(_,i)=>Maze.winner(Engine.d2sq(g.size,i,g.A),Engine.d2sq(g.size,i,g.B)));
+    } else {
+      const sa=Engine.search(g,{algo:'bfs',start:g.P,target:g.A});
+      const sb=Engine.search(g,{algo:'bfs',start:g.P,target:g.B});
+      da=sa.steps;db=sb.steps;aPath=sa.path;bPath=sb.path;
+      if(shade) {
+        const dA=Engine.costMap(g,g.A,true),dB=Engine.costMap(g,g.B,true);
+        vor=Array.from({length:g.size*g.size},(_,i)=>Maze.winner(dA[i],dB[i]));
+      }
+    }
+    const w=Maze.winner(da,db);
+    const mName={L2:'L₂ 欧氏',L1:'L₁ 街区',Linf:'L∞ 切比雪夫（8 邻域）'}[lab.l1Metric];
+    $('ruleName').textContent=t(mName+' · '+g.size+'×'+g.size,lab.l1Metric+' · '+g.size+'×'+g.size);
+    const wc=g.costs.filter(c=>c===0).length;
+    $('wallCount').textContent=t(wc+' 个禁行点',wc+' blocked');
+    $('instruction').textContent=t('点击格子执行「'+{wall:'加/拆墙',P:'移动 P',A:'移动 A',B:'移动 B'}[lab.l1Tool]+'」。','Click any cell to apply active tool.');
+    for(const btn of $('cells').children) {
+      const i=Number(btn.dataset.cell);
+      btn.disabled=lab.l1Tool==='wall'&&isStation(g,i,true);
+      btn.setAttribute('aria-label',Engine.gcoord(g.size,i));
+    }
+    $('va').textContent=!Number.isFinite(da)?t('不可达','∞'):lab.l1Metric==='L2'&&openOnly?'√'+Engine.d2sq(g.size,g.P,g.A):da+t(' 步',' steps');
+    $('vb').textContent=!Number.isFinite(db)?t('不可达','∞'):lab.l1Metric==='L2'&&openOnly?'√'+Engine.d2sq(g.size,g.P,g.B):db+t(' 步',' steps');
+    const r3=Engine.threeRulers(g.size,g.P,g.A,g.B);
+    $('subA').textContent='L₂ √'+Engine.d2sq(g.size,g.P,g.A)+' · L₁ '+r3.L1.a+' · L∞ '+r3.Linf.a;
+    $('subB').textContent='L₂ √'+Engine.d2sq(g.size,g.P,g.B)+' · L₁ '+r3.L1.b+' · L∞ '+r3.Linf.b;
+    $('shade').disabled=false;$('shade').checked=shade;
+    $('reveal').textContent=t('已实时测算','Live measured');
+    $('verdict').textContent=t('实测　','Result · ')+t(...guesses[w]);
+    $('difference').textContent=t('L₂ '+t(...guesses[r3.L2.winner])+' · L₁ '+t(...guesses[r3.L1.winner])+' · L∞ '+t(...guesses[r3.Linf.winner]),
+      'L₂ '+t(...guesses[r3.L2.winner])+' · L₁ '+t(...guesses[r3.L1.winner])+' · L∞ '+t(...guesses[r3.Linf.winner]));
+    $('mathProof').innerHTML=t('三尺对照：<b>L₂</b> '+t(...guesses[r3.L2.winner])+'（√'+Engine.d2sq(g.size,g.P,g.A)+' vs √'+Engine.d2sq(g.size,g.P,g.B)+'）· <b>L₁</b> '+t(...guesses[r3.L1.winner])+'（'+r3.L1.a+' vs '+r3.L1.b+'）· <b>L∞</b> '+t(...guesses[r3.Linf.winner])+'（'+r3.Linf.a+' vs '+r3.Linf.b+'）',
+      'Three rulers: <b>L₂</b> '+t(...guesses[r3.L2.winner])+' · <b>L₁</b> '+t(...guesses[r3.L1.winner])+' · <b>L∞</b> '+t(...guesses[r3.Linf.winner]));
+    $('shadeLegend').textContent=shade?t('青 A 近 · 橙 B 近 · 黄平手','Teal A · Orange B · Gold tie'):t('实线到 A · 虚线到 B','Solid A · Dashed B');
+    const paths=[];
+    if(aPath.length>1) paths.push({pts:aPath,color:'#056869',w:4.5});
+    if(bPath.length>1) paths.push({pts:bPath,color:'#b23b24',w:3.5,dash:'6 6'});
+    renderEngineBoard(g,{
+      paths,voronoi:vor,
+      metricBall:lab.l1Ball&&openOnly?{kind:lab.l1Metric,r:Math.min(da,db)}:null,
+      aria:t('L1 多度量实验板','L1 metric space board')
+    });
+  }
+
+  // L1 挑战判定：同一组无墙坐标在 L₂/L₁/L∞ 下实现胜者反转（A 与 B 同时出现，或三尺三果！）
+  const r3=Engine.threeRulers(g.size,g.P,g.A,g.B);
+  const wSet=new Set([r3.L2.winner,r3.L1.winner,r3.Linf.winner]);
+  const fullTriple=wSet.has('A')&&wSet.has('B')&&wSet.has('tie');
+  const flipped=wSet.has('A')&&wSet.has('B');
+  setChallenge(
+    flipped,
+    fullTriple?t('★ 三尺三果','★ Triple'):flipped?t('✓ 已达成','✓ Passed'):t('L1 挑战','L1 Goal'),
+    t('构造「尺子翻盘」：让同一组 P, A, B 在三尺中同时出现 A 近与 B 近','Build a ruler flip: same P, A, B give both A and B winners across metrics'),
+    t('当前：L₂='+t(...guesses[r3.L2.winner])+' / L₁='+t(...guesses[r3.L1.winner])+' / L∞='+t(...guesses[r3.Linf.winner]),
+      'Now: L₂='+t(...guesses[r3.L2.winner])+' / L₁='+t(...guesses[r3.L1.winner])+' / L∞='+t(...guesses[r3.Linf.winner])),
+    t('看勾股三尺','3-4-5 Demo'),
+    ()=>{lab.l1Grid=Engine.presets.l1Triple();lab.l1Custom=true;lab.l1Ball=true;render();}
+  );
+}
+
+function renderTier2() {
+  const g=lab.l2Grid;
+  buildCells(g.size);
+  $('tierHeading').innerHTML=t('<span>障碍之下，</span><em>如何证明最短？</em>','<span>With obstacles, </span><em>prove optimality</em>');
+  $('tierSub').textContent=t('点击或拖动加/拆墙 · 观察 BFS 等距波面、必经割点分段下界与二部图棋盘奇偶性',
+    'Click/drag walls · Inspect BFS waves, cut-vertex lower bounds, and checkerboard parity.');
+  $('demoMeta').textContent=$('tierSub').textContent;
+  $('kpiPair').hidden=false;$('l4Table').hidden=true;
+  $('l1Actions').hidden=true;$('why').hidden=true;$('sameMap').hidden=true;
+  $('labelA').textContent=t('P 到 A（最短）','P to A (min)');
+  $('labelB').textContent=t('P 到 B（最短）','P to B (min)');
+
+  for(const [id,sz] of [['s5',5],['s9',9],['s13',13]]) $(id).setAttribute('aria-pressed',g.size===sz);
+  $('d4').setAttribute('aria-pressed',!g.diag);
+  $('d8').setAttribute('aria-pressed',g.diag);
+  for(const [id,k] of [['l2Left','left'],['l2Double','double'],['l2Snake','snake'],['l2Fort','fort']]) {
+    $(id).setAttribute('aria-pressed',lab.l2Preset===k);
+  }
+  $('ovWave').checked=lab.l2Wave;$('ovCut').checked=lab.l2Cut;$('ovParity').checked=lab.l2Parity;$('ovVor2').checked=lab.l2Vor;
+
+  const sa=Engine.search(g,{algo:'bfs',start:g.P,target:g.A});
+  const sb=Engine.search(g,{algo:'bfs',start:g.P,target:g.B});
+  const cutsA=lab.l2Cut?Engine.cutVertices(g,g.P,g.A):[];
+  const cutsB=lab.l2Cut?Engine.cutVertices(g,g.P,g.B):[];
+  const allCuts=[...new Set([...cutsA,...cutsB])];
+  const waveDist=lab.l2Wave?Engine.costMap(g,g.P,false):null;
+  let waveMap=null;
+  if(waveDist) {
+    waveMap=new Map();
+    for(let i=0;i<waveDist.length;i++) if(Number.isFinite(waveDist[i])) waveMap.set(i,waveDist[i]);
+  }
+  let vor=null;
+  if(lab.l2Vor) {
+    const dA=Engine.costMap(g,g.A,true),dB=Engine.costMap(g,g.B,true);
+    vor=Array.from({length:g.size*g.size},(_,i)=>Maze.winner(dA[i],dB[i]));
+  }
+  const wc=g.costs.filter(c=>c===0).length;
+  $('ruleName').textContent=t(g.size+'×'+g.size+' · '+(g.diag?'8 邻域':'4 邻域'),g.size+'×'+g.size+' · '+(g.diag?'8-dir':'4-dir'));
+  $('wallCount').textContent=t(wc+' 墙 · '+allCuts.length+' 割点',wc+' walls · '+allCuts.length+' cuts');
+  $('va').textContent=sa.found?sa.steps+t(' 步',' steps'):t('不可达','No path');
+  $('vb').textContent=sb.found?sb.steps+t(' 步',' steps'):t('不可达','No path');
+  $('subA').textContent=t('必经割点 ','Cut vertices ')+cutsA.length+(cutsA.length?' ('+Engine.gcoord(g.size,cutsA[Math.floor(cutsA.length/2)])+')':'');
+  $('subB').textContent=t('必经割点 ','Cut vertices ')+cutsB.length+(cutsB.length?' ('+Engine.gcoord(g.size,cutsB[Math.floor(cutsB.length/2)])+')':'');
+
+  // 数学推导行：割点分解式 + 奇偶性检验
+  const lines=[];
+  if(cutsB.length) {
+    const c=cutsB[Math.floor(cutsB.length/2)];
+    const d1=Engine.search(g,{algo:'bfs',start:g.P,target:c}).steps;
+    const d2=Engine.search(g,{algo:'bfs',start:c,target:g.B}).steps;
+    const lb1=Engine.heuristic(g.size,g.P,c,g.diag?'Linf':'L1');
+    const lb2=Engine.heuristic(g.size,c,g.B,g.diag?'Linf':'L1');
+    lines.push(t('<b>割点证明 (P→B)</b>：必经 G'+Engine.gcoord(g.size,c)+'，d(P,B) = d(P,G)+d(G,B) = '+d1+'+'+d2+' = '+sb.steps+'（无墙下界 ≥ '+lb1+'+'+lb2+'）',
+      '<b>Cut Proof (P→B)</b>: forced G'+Engine.gcoord(g.size,c)+', d = '+d1+'+'+d2+' = '+sb.steps+' (bound ≥ '+lb1+'+'+lb2+')'));
+  } else if(sb.found) {
+    lines.push(t('<b>无单点割点</b>：P→B 存在多路绕行，单一缺口分段下界不再直接适用。','<b>No cut vertex</b>: multiple bypasses exist to B; single-gate split fails.'));
+  } else {
+    lines.push(t('<b>连通性断裂</b>：B 与 P 处于不同连通分量，所有路径被完全隔断。','<b>Disconnected</b>: B lies outside P’s connected component.'));
+  }
+  const pPar=(Engine.gx(g.size,g.P)+Engine.gy(g.size,g.P))%2;
+  const bPar=(Engine.gx(g.size,g.B)+Engine.gy(g.size,g.B))%2;
+  if(!g.diag) {
+    lines.push(t('<b>奇偶不变量</b>：P('+(pPar?'奇':'偶')+')→B('+(bPar?'奇':'偶')+')，4 邻域只允许<b>'+(pPar===bPar?'偶数':'奇数')+'步</b>。',
+      '<b>Parity</b>: P→B requires strictly <b>'+(pPar===bPar?'even':'odd')+'</b> steps on 4-neighbor grid.'));
+  } else {
+    lines.push(t('<span class="warn">奇偶失效</span>：8 邻域斜走一步不改变 (x+y) mod 2，奇偶步数限制被破坏。',
+      '<span class="warn">Parity broken</span>: diagonal moves preserve (x+y) mod 2, breaking bipartite parity.'));
+  }
+  $('mathProof').innerHTML=lines.join('<br>');
+  $('verdict').textContent=t('A '+$('va').textContent+' · B '+$('vb').textContent,'A '+$('va').textContent+' · B '+$('vb').textContent);
+  $('difference').textContent=t('割点数 '+allCuts.length,'Cut vertices: '+allCuts.length);
+  $('shadeLegend').textContent=t('金菱 G 必经割点 · 实线 A · 虚线 B','Gold G cut vertex · Solid A · Dashed B');
+
   for(const btn of $('cells').children) {
     const i=Number(btn.dataset.cell);
-    const action=labels[i]|| (walls.has(i)?t('拆墙','Unblock'):t('加墙','Block'));
-    const tint=show&&shade&&!walls.has(i)?' '+t(...guesses[results.colors[i]]):'';
-    btn.setAttribute('aria-label',action+' '+coord(i)+tint);
-    btn.title=action+' '+coord(i);
+    btn.disabled=isStation(g,i,true);
+    btn.setAttribute('aria-label',Engine.gcoord(g.size,i));
   }
-  for(const el of document.querySelectorAll('[data-guess]')) {
-    el.setAttribute('aria-pressed',el.dataset.guess===state.guess);
-    el.disabled=state.revealed;
-  }
-  for(const [id,n,station] of [['va',results.a,A],['vb',results.b,B]]) {
-    $(id).textContent=!show?'?':!Number.isFinite(n)?t('不可达','No path'):
-      line?'√'+Maze.squared(P,station):n+t(' 步',' steps');
-  }
-  $('shade').checked=shade;
-  $('shade').disabled=!show;
-  $('shadeLegend').textContent=shade&&show?t('青 A 近 · 橙 B 近 · 黄平手 · 灰不可达','Teal A · Orange B · Gold tie · Grey unreachable'):
-    line||show?t('实线到 A · 虚线到 B','Solid to A · Dashed to B'):t('P 出发点','P Start');
-  $('reveal').textContent=state.revealed?t('收起答案','Hide answer'):t('核对距离','Check distances');
-  $('why').textContent=explain(kind);
-  $('verdict').textContent=show?t('实测　','Result · ')+t(...guesses[results.winner]):'';
-  const gap=Math.abs(results.a-results.b);
-  $('difference').textContent=!show?'':!Number.isFinite(gap)?
-    t('可达站点 ','Reachable stations ')+[results.a,results.b].filter(Number.isFinite).length+' / 2':
-    line?t('距离差约 ','Distance difference ≈ ')+gap.toFixed(3):
-    t('相差 '+gap+' 步','Difference · '+gap+' steps');
-  $('sameMap').textContent=line?t('改沿格路寻找 B →','Search the grid for B →'):t('沿这张图寻找 B →','Follow the search to B →');
-  diagram('map',null,show,shade);
+  renderEngineBoard(g,{
+    paths:[{pts:sa.path,color:'#056869',w:4.2},{pts:sb.path,color:'#b23b24',w:3.4,dash:'6 5'}],
+    wave:waveMap,cuts:allCuts,parity:lab.l2Parity,voronoi:vor,
+    aria:t('L2 障碍割点与奇偶实验板','L2 obstacles, cut vertices & parity board')
+  });
+
+  // L2 挑战判定：2A 最小封锁（5×5 ≤2墙只封A留B） / 2B 瓶颈拉远（9×9 有割点且 d(P,B)≥16）
+  const is2A=lab.l2Sub==='2A';
+  const pass=is2A?(g.size===5&&!g.diag&&!sa.found&&sb.found&&wc<=2):(g.size>=9&&!g.diag&&sb.found&&cutsB.length>=1&&sb.steps>=16);
+  setChallenge(
+    pass,
+    pass?t('✓ 已达成','✓ Passed'):(is2A?'L2-A':'L2-B'),
+    is2A?t('最小封锁：5×5 四邻域用 ≤2 个墙仅隔绝 A、保留 B','Min-Cut: block only A (keep B) on 5×5 with ≤2 walls')
+      :t('瓶颈构造：9×9+ 四邻域造出 P→B 割点且最短路 ≥16 步','Bottleneck: 9×9+ with cut vertex and d(P,B) ≥ 16'),
+    is2A?t('当前墙数 '+wc+' · A '+(sa.found?'可达':'已封')+' · B '+(sb.found?'可达':'已封'),'Walls '+wc+' · A '+(sa.found?'open':'cut')+' · B '+(sb.found?'open':'cut'))
+      :t('当前割点 '+cutsB.length+' 个 · d(P,B) = '+fmtNum(sb.steps),'Cuts '+cutsB.length+' · d(P,B) = '+fmtNum(sb.steps)),
+    is2A?t('切 2B 挑战','Switch 2B'):t('切 2A 挑战','Switch 2A'),
+    ()=>{
+      lab.l2Sub=is2A?'2B':'2A';
+      if(lab.l2Sub==='2A'){lab.l2Grid=Engine.makeGrid(5,[1,4],[0,0],[4,2]);lab.l2Preset='';}
+      else{lab.l2Grid=Engine.makeGrid(9,[0,8],[0,0],[8,0]);lab.l2Preset='';}
+      render();
+    }
+  );
 }
+
+function recomputeL3(jumpEnd=true) {
+  stopLabTimer();
+  const res=Engine.search(lab.l3Grid,{algo:'dijkstra',start:lab.l3Grid.P,target:lab.l3Grid.B,record:true});
+  lab.l3Frames=res.frames;
+  lab.l3Tick=jumpEnd?Math.max(0,res.frames.length-1):0;
+}
+
+function renderTier3() {
+  const g=lab.l3Grid;
+  buildCells(g.size);
+  if(!lab.l3Frames.length) recomputeL3(true);
+  $('tierHeading').innerHTML=t('<span>步数最少，</span><em>代价最低吗？</em>','<span>Fewest steps, </span><em>lowest cost?</em>');
+  $('tierSub').textContent=t('选画笔在 9×9 网格绘制平地(1) / 泥地(3) / 坡地(5) / 墙(∞) · 对比 BFS 最少步与 Dijkstra 最低代价',
+    'Paint Flat(1) / Mud(3) / Hill(5) / Wall(∞) on 9×9 · Compare BFS hops vs Dijkstra cost.');
+  $('demoMeta').textContent=$('tierSub').textContent;
+  $('kpiPair').hidden=false;$('l4Table').hidden=true;
+  $('l1Actions').hidden=true;$('why').hidden=true;$('sameMap').hidden=true;
+
+  for(const [id,val] of [['bFlat',1],['bMud',3],['bHill',5],['bWall',0]]) $(id).setAttribute('aria-pressed',lab.l3Brush===val);
+  for(const [id,k] of [['l3Toll','toll'],['l3Mud','mud'],['l3Dual','dual'],['l3Blank','blank']]) $(id).setAttribute('aria-pressed',lab.l3Preset===k);
+  $('ovBfs3').checked=lab.l3ShowBfs;$('ovVor3').checked=lab.l3Vor;
+
+  const bfsB=Engine.search(g,{algo:'bfs',start:g.P,target:g.B});
+  const dijB=Engine.search(g,{algo:'dijkstra',start:g.P,target:g.B});
+  const dijA=Engine.search(g,{algo:'dijkstra',start:g.P,target:g.A});
+  const last=Math.max(0,lab.l3Frames.length-1);
+  lab.l3Tick=Math.max(0,Math.min(lab.l3Tick,last));
+  const fr=lab.l3Frames[lab.l3Tick]||lab.l3Frames[0];
+
+  $('l3Tick').max=last;$('l3Tick').value=lab.l3Tick;
+  $('l3Count').textContent=lab.l3Tick+' / '+last;
+  $('l3Start').disabled=$('l3Prev').disabled=lab.l3Tick===0;
+  $('l3Next').disabled=$('l3End').disabled=lab.l3Tick===last;
+  $('l3Play').textContent=stepTimer?t('暂停','Pause'):lab.l3Tick===last?t('重播','Replay'):t('回放','Play');
+
+  $('labelA').textContent=t('Dijkstra 最低代价（P→B）','Dijkstra Min Cost (P→B)');
+  $('labelB').textContent=t('BFS 最少步数（P→B）','BFS Min Hops (P→B)');
+  $('va').textContent=dijB.found?t('代价 '+dijB.cost,'Cost '+dijB.cost):t('不可达','No path');
+  $('vb').textContent=bfsB.found?t('代价 '+bfsB.cost,'Cost '+bfsB.cost):t('不可达','No path');
+  $('subA').textContent=dijB.found?t(dijB.steps+' 步 · 展开 '+dijB.expanded+' 格 · P→A 代价 '+fmtNum(dijA.cost),dijB.steps+' steps · '+dijB.expanded+' expanded'):'';
+  const diff=bfsB.found&&dijB.found?bfsB.cost-dijB.cost:0;
+  $('subB').textContent=bfsB.found?t(bfsB.steps+' 步 · '+(diff>0?'比最优贵 +'+diff:'与最优持平'),bfsB.steps+' steps · '+(diff>0?'+'+diff+' over optimal':'matches optimal')):'';
+
+  // 松弛队列实时轨迹
+  const pqTop=(fr?.open||[]).slice(0,4).map(u=>Engine.gcoord(g.size,u)+':'+fmtNum(fr.g.get(u))).join(' → ')||'—';
+  const relText=(fr?.relaxed||[]).map(r=>Engine.gcoord(g.size,r.node)+'→'+r.to).join(', ')||t('无松弛更新','none');
+  $('l3Pq').textContent=t('出队 '+Engine.gcoord(g.size,fr.current)+'（g='+fmtNum(fr.g.get(fr.current))+'） · 松弛：'+relText+' · 优先队列：'+pqTop,
+    'Pop '+Engine.gcoord(g.size,fr.current)+' (g='+fmtNum(fr.g.get(fr.current))+') · Relax: '+relText+' · PQ: '+pqTop);
+
+  if(diff>0) {
+    $('mathProof').innerHTML=t('<b>BFS 失效反例成立</b>：BFS 仅用 '+bfsB.steps+' 步却花 <b>'+bfsB.cost+'</b>；Dijkstra 绕行 '+dijB.steps+' 步仅花 <b>'+dijB.cost+'</b>，节省 <b>'+diff+'</b> 点代价。',
+      '<b>BFS fails</b>: '+bfsB.steps+' hops cost <b>'+bfsB.cost+'</b>; Dijkstra takes '+dijB.steps+' hops for <b>'+dijB.cost+'</b> (saves <b>'+diff+'</b>).');
+  } else {
+    $('mathProof').innerHTML=t('当前地形下 BFS 与 Dijkstra 同代价（'+fmtNum(dijB.cost)+'）。在直路上涂坡地(5)或泥地(3)可触发反例。',
+      'BFS and Dijkstra tie at cost '+fmtNum(dijB.cost)+'. Paint Hill(5) or Mud(3) across the direct lane to break BFS.');
+  }
+
+  let vor=null;
+  if(lab.l3Vor) {
+    const dA=Engine.costMap(g,g.A,true),dB=Engine.costMap(g,g.B,true);
+    vor=Array.from({length:g.size*g.size},(_,i)=>Maze.winner(dA[i],dB[i]));
+  }
+  const paths=[];
+  if(lab.l3ShowBfs&&bfsB.found) paths.push({pts:bfsB.path,color:'#b23b24',w:3.4,dash:'6 5'});
+  if(fr&&fr.path.length>1) paths.push({pts:fr.path,color:'#056869',w:4.8});
+  const relaxedSet=new Set((fr?.relaxed||[]).map(r=>r.node));
+  const atEnd=lab.l3Tick===last;
+
+  $('ruleName').textContent=t('9×9 加权地形 · Dijkstra 松弛','9×9 Weighted · Dijkstra');
+  $('wallCount').textContent=diff>0?t('BFS 多花 +'+diff,'BFS +'+diff+' cost'):t('代价一致','Equal cost');
+  $('verdict').textContent=t('Dijkstra '+fmtNum(dijB.cost)+' vs BFS '+fmtNum(bfsB.cost),'Dijkstra '+fmtNum(dijB.cost)+' vs BFS '+fmtNum(bfsB.cost));
+  $('difference').textContent=diff>0?t('省 '+diff+' 点代价','Saves '+diff):'';
+  $('shadeLegend').innerHTML='<span class="sw sw-flat"></span>1 <span class="sw sw-mud"></span>3 <span class="sw sw-hill"></span>5 · '+t('青实线 Dijkstra · 红虚线 BFS','Teal Dijkstra · Red dashed BFS');
+
+  for(const btn of $('cells').children) {
+    const i=Number(btn.dataset.cell);
+    btn.disabled=isStation(g,i,true);
+    btn.setAttribute('aria-label',Engine.gcoord(g.size,i));
+  }
+  renderEngineBoard(g,{
+    paths,voronoi:vor,
+    closed:atEnd?null:fr?.closed,
+    open:atEnd?null:new Set(fr?.open||[]),
+    relaxedSet:atEnd?null:relaxedSet,
+    current:atEnd?null:fr?.current,
+    aria:t('L3 加权地形与 Dijkstra 实验板','L3 weighted Dijkstra board')
+  });
+
+  const pass=lab.l3UserEdited&&bfsB.found&&dijB.found&&diff>=6;
+  setChallenge(
+    pass,
+    pass?t('✓ 已达成','✓ Passed'):diff>=6?t('预设达标','Preset Demo'):t('L3 挑战','L3 Goal'),
+    t('击溃 BFS：自绘地形让 BFS 总代价比 Dijkstra 至少贵 6 点','Break BFS: paint terrain where BFS costs ≥ 6 more than Dijkstra'),
+    t('当前差值：+'+diff+' 点'+(diff>=6&&!lab.l3UserEdited?'（点右侧空图自绘完成挑战）':''),
+      'Gap: +'+diff+(diff>=6&&!lab.l3UserEdited?' (click Blank to build your own)':'')),
+    t('空图自绘','Blank Canvas'),
+    ()=>{lab.l3Grid=Engine.presets.l3Blank();lab.l3Preset='blank';lab.l3UserEdited=true;recomputeL3(true);render();}
+  );
+}
+
+function recomputeL4(jumpEnd=true) {
+  stopLabTimer();
+  const g=lab.l4Grid;
+  const bfs=Engine.search(g,{algo:'bfs',start:g.P,target:g.B,record:true});
+  const dfs=Engine.search(g,{algo:'dfs',start:g.P,target:g.B,record:true});
+  const dijkstra=Engine.search(g,{algo:'dijkstra',start:g.P,target:g.B,record:true});
+  const astar=Engine.search(g,{algo:'astar',h:lab.l4H,w:lab.l4W,start:g.P,target:g.B,record:true});
+  lab.l4Bench={bfs,dfs,dijkstra,astar};
+  const focus=lab.l4Bench[lab.l4Focus]||astar;
+  lab.l4Tick=jumpEnd?Math.max(0,focus.frames.length-1):0;
+}
+
+function renderTier4() {
+  const g=lab.l4Grid;
+  buildCells(g.size);
+  if(!lab.l4Bench) recomputeL4(true);
+  $('tierHeading').innerHTML=t('<span>定向启发，</span><em>快而不偏？</em>','<span>Guided search: </span><em>faster &amp; optimal?</em>');
+  $('tierSub').textContent=t('f(n) = g(n) + w·h(n) · 点击下方指标表任意算法行切换画布展开热图 · 点击格子可改墙',
+    'f(n) = g(n) + w·h(n) · Click any row below to inspect its expansion heatmap · Click cells to toggle walls.');
+  $('demoMeta').textContent=$('tierSub').textContent;
+  $('kpiPair').hidden=true;$('l4Table').hidden=false;
+  $('l1Actions').hidden=true;$('why').hidden=true;$('sameMap').hidden=true;
+
+  for(const [id,k] of [['l4U','u'],['l4Maze','maze'],['l4Canyon','canyon'],['l4Diag','diag']]) $(id).setAttribute('aria-pressed',lab.l4Preset===k);
+  for(const [id,hk] of [['hZero','0'],['hL1','L1'],['hL2','L2'],['hLinf','Linf']]) $(id).setAttribute('aria-pressed',lab.l4H===hk);
+  for(const [id,wv] of [['w10',1],['w15',1.5],['w25',2.5]]) $(id).setAttribute('aria-pressed',lab.l4W===wv);
+  $('l4Diag4').setAttribute('aria-pressed',!g.diag);
+  $('l4Diag8').setAttribute('aria-pressed',g.diag);
+
+  const B=lab.l4Bench;
+  const optCost=B.dijkstra.cost;
+  const focus=B[lab.l4Focus]||B.astar;
+  const last=Math.max(0,focus.frames.length-1);
+  lab.l4Tick=Math.max(0,Math.min(lab.l4Tick,last));
+  const fr=focus.frames[lab.l4Tick]||focus.frames[0];
+
+  $('l4Tick').max=last;$('l4Tick').value=lab.l4Tick;
+  $('l4Count').textContent=lab.l4Tick+' / '+last;
+  $('l4Start').disabled=$('l4Prev').disabled=lab.l4Tick===0;
+  $('l4Next').disabled=$('l4End').disabled=lab.l4Tick===last;
+  $('l4Play').textContent=stepTimer?t('暂停','Pause'):lab.l4Tick===last?t('重播','Replay'):t('回放','Play');
+
+  // 四算法实时指标表
+  const rows=[
+    ['bfs','BFS'],
+    ['dfs','DFS'],
+    ['dijkstra','Dijkstra'],
+    ['astar','A* ('+lab.l4H+', w='+lab.l4W+')']
+  ];
+  const trs=rows.map(([key,label])=>{
+    const r=B[key];
+    const isOpt=r.found&&Math.abs(r.cost-optCost)<1e-9;
+    const tr=document.createElement('tr');
+    tr.setAttribute('data-active',String(lab.l4Focus===key));
+    tr.onclick=()=>{lab.l4Focus=key;lab.l4Tick=Math.max(0,B[key].frames.length-1);render();};
+    const cells=[label,fmtNum(r.steps),fmtNum(r.cost),String(r.expanded),!r.found?'—':isOpt?'✓':'✗'];
+    cells.forEach((txt,idx)=>{
+      const td=document.createElement('td');
+      td.textContent=txt;
+      if(idx===4) td.className=isOpt?'ok':'bad';
+      tr.append(td);
+    });
+    return tr;
+  });
+  $('l4Body').replaceChildren(...trs);
+
+  const astarOpt=B.astar.found&&Math.abs(B.astar.cost-optCost)<1e-9;
+  const savedPct=B.dijkstra.expanded>0?Math.round((1-B.astar.expanded/B.dijkstra.expanded)*100):0;
+  const admissible=(lab.l4W<=1)&&(lab.l4H==='0'||(!g.diag)||(lab.l4H==='Linf'));
+
+  if(!B.astar.found) {
+    $('mathProof').innerHTML=t('<b>无解</b>：目标 B 被完全封死，算法已展开全部 '+B.astar.expanded+' 个可达节点后安全终止。','<b>Unreachable</b>: search exhausted all '+B.astar.expanded+' reachable nodes.');
+  } else if(!astarOpt) {
+    $('mathProof').innerHTML=t('<span class="warn">可采纳性被击穿（✗ 非最优）</span>：A* 仅展开 '+B.astar.expanded+' 格（比 Dijkstra 少 '+savedPct+'%），但总代价涨至 <b>'+B.astar.cost+'</b>（最优为 '+optCost+'）——'+(!admissible&&g.diag&&lab.l4H!=='Linf'?'8 邻域斜走代价为 1，误用 '+lab.l4H+' 高估了真实剩余代价。':'权重 w='+lab.l4W+' 过估计导致贪心偏航。'),
+      '<span class="warn">Admissibility broken (✗ Suboptimal)</span>: A* expanded '+B.astar.expanded+' ('+savedPct+'% less) yet cost rose to <b>'+B.astar.cost+'</b> vs optimal '+optCost+'.');
+  } else {
+    $('mathProof').innerHTML=t('<b>最优保持（✓）</b>：总代价 = '+optCost+' · A* 展开 '+B.astar.expanded+' 格，较 Dijkstra（'+B.dijkstra.expanded+' 格）<b>'+(savedPct>=0?'少展开 '+savedPct+'%':'多展开 '+(-savedPct)+'%')+'</b>。',
+      '<b>Optimal (✓)</b>: cost = '+optCost+' · A* expanded '+B.astar.expanded+' vs Dijkstra '+B.dijkstra.expanded+' ('+(savedPct>=0?'-'+savedPct:'+'+(-savedPct))+'%).');
+  }
+
+  $('ruleName').textContent=t('13×13 竞速 · 当前查看 '+rows.find(r=>r[0]===lab.l4Focus)[1],'13×13 · Viewing '+rows.find(r=>r[0]===lab.l4Focus)[1]);
+  $('wallCount').textContent=t('展开 '+focus.expanded+' 格 · 代价 '+fmtNum(focus.cost),focus.expanded+' expanded · Cost '+fmtNum(focus.cost));
+  $('verdict').textContent=t('A* 代价 '+fmtNum(B.astar.cost)+' · 展开 '+B.astar.expanded,'A* cost '+fmtNum(B.astar.cost)+' · '+B.astar.expanded+' nodes');
+  $('difference').textContent=astarOpt?t('较 Dijkstra 剪枝 '+savedPct+'%','Pruned '+savedPct+'%'):t('非最优 (+'+(B.astar.cost-optCost)+')','Suboptimal (+'+(B.astar.cost-optCost)+')');
+  $('shadeLegend').innerHTML='<span class="sw sw-closed"></span>'+t('已展开 Closed','Closed')+' <span class="sw sw-open"></span>'+t('待展开 Open','Open')+' · '+t('青线当前算法 · 红虚线最优参照','Teal active · Red dashed optimal');
+
+  for(const btn of $('cells').children) {
+    const i=Number(btn.dataset.cell);
+    btn.disabled=isStation(g,i,false);
+    btn.setAttribute('aria-label',Engine.gcoord(g.size,i));
+  }
+  const paths=[];
+  if(B.dijkstra.found&&lab.l4Focus!=='dijkstra'&&!astarOpt) paths.push({pts:B.dijkstra.path,color:'#b23b24',w:2.8,dash:'5 5'});
+  if(fr?.path.length>1) paths.push({pts:fr.path,color:astarOpt||lab.l4Focus==='dijkstra'?'#056869':'#b23b24',w:4.2});
+  renderEngineBoard(g,{
+    showA:false,paths,
+    closed:fr?.closed,open:new Set(fr?.open||[]),current:fr?.current,
+    aria:t('L4 四算法竞速与可采纳性实验板','L4 A* admissibility race board')
+  });
+
+  // L4 双里程碑判定：4A 最优剪枝(≥45% 剪枝) 或 4B 击穿可采纳性(更少展开但更贵)
+  const hitPrune=astarOpt&&savedPct>=45;
+  const hitBreak=B.astar.found&&!astarOpt&&B.astar.expanded<B.dijkstra.expanded;
+  setChallenge(
+    hitPrune||hitBreak,
+    hitBreak?t('✓ 击穿可采纳性','✓ Broken'):hitPrune?t('✓ 最优剪枝达成','✓ Pruned'):t('L4 双挑战','L4 Dual Goal'),
+    t('4A 最优且剪枝 ≥45%  |  4B 制造「展开更少但非最优」反例','4A Optimal + ≥45% pruned  |  4B Trigger faster-yet-suboptimal failure'),
+    t('当前：'+(astarOpt?'最优 ✓':'非最优 ✗')+' · 剪枝 '+savedPct+'%（提示：切「加权峡谷 + w=2.5」或「8 邻域错配 + h=L₁」）',
+      'Now: '+(astarOpt?'Optimal ✓':'Suboptimal ✗')+' · Pruned '+savedPct+'%'),
+    t('一键试 8 邻域错配','Try 8-dir Mismatch'),
+    ()=>{lab.l4Grid=Engine.presets.l4Diag();lab.l4Preset='diag';lab.l4H='L1';lab.l4W=1;lab.l4Focus='astar';recomputeL4(true);render();}
+  );
+}
+
+/* === 8. 课 02（BFS vs DFS）与全局渲染分发 === */
 function metric(frame,ticks) {
   const count=t('已发现 '+frame.depth.size+' 点',frame.depth.size+' seen');
   if(frame.action==='blocked') return t('不可达','No path')+' · '+count;
@@ -734,27 +1943,38 @@ function renderRace() {
   trace('bTrace',b,true); trace('dTrace',d,false);
   diagram('breadth',b); diagram('depth',d);
   let msg;
-  if(state.tick===0) msg=t('先猜哪条路线短。广搜看队首，深搜看栈顶。试着按箭头顺序手推三拍。','Predict the shorter route. Follow the queue front for BFS and the stack top for DFS. Trace the first three ticks on paper.');
-  else if(state.tick<race.last) msg=t('看金圈的变化。广搜把新点放到队尾，深搜沿一条路向前，到死路再回退。先结束的一侧停在原处。','Watch the amber rings. BFS adds to the queue tail. DFS follows a branch and backtracks at a dead end. A finished side stays still.');
-  else if(b.action==='blocked') msg=t('两边都没有路。可达的 '+b.depth.size+' 个点都做过记号，不会反复进入。队列和栈最终都会空。','Neither finds a route. All '+b.depth.size+' reachable points are marked once. The queue and stack both empty.');
-  else if(d.path.length>b.path.length) msg=t('广搜 '+(b.path.length-1)+' 步，深搜 '+(d.path.length-1)+' 步。深搜先走通的分支更长。换个优先方向，哪种算法的最短保证仍在？','BFS takes '+(b.path.length-1)+' steps, DFS '+(d.path.length-1)+'. DFS found a longer branch first. Switch direction. Which algorithm still guarantees a shortest path?');
-  else msg=t('这次长度相等。广搜按距离逐层扩展，深搜取决于邻点顺序。选「有环反例」并优先向左，再试一次。','Equal this time. BFS expands by distance. DFS depends on neighbour order. Try the ring with left first.');
+  if(state.tick===0) msg=t('广搜看队首，深搜看栈顶。点「走一步」观察前三拍。','BFS serves queue front, DFS stack top. Step through the first three ticks.');
+  else if(state.tick<race.last) msg=t('金圈为待展开边界：广搜入队尾，深搜入栈顶，死路回退。','Gold rings show frontier: queue tail for BFS, stack top for DFS.');
+  else if(b.action==='blocked') msg=t('两算法均不可达。可达的 '+b.depth.size+' 点只标记一次，队列与栈均清空终止。','Unreachable. All '+b.depth.size+' reachable vertices are visited once and both stop.');
+  else if(d.path.length>b.path.length) msg=t('广搜 '+(b.path.length-1)+' 步，深搜 '+(d.path.length-1)+' 步。深搜先走通的分支更长；切换「优先向右」复验。','BFS takes '+(b.path.length-1)+' steps, DFS '+(d.path.length-1)+'. Switch direction to compare.');
+  else msg=t('本次步数相等。切回「有环反例」并取消「优先向右」可复现深搜绕远。','Equal this time. Select Ring with left-first to see DFS detour.');
   $('conclusion').textContent=msg;
 }
+
 function render() {
   showTrial();
   const search=state.lesson==='search';
   $('comparison').hidden=!search;
   $('distance').hidden=search;
+  $('tierBar').hidden=search;
   $('distanceTab').setAttribute('aria-pressed',!search);
   $('searchTab').setAttribute('aria-pressed',search);
+  for(let k=1;k<=4;k++) $('tier'+k).setAttribute('aria-pressed',lab.tier===k);
+  $('l1Box').hidden=lab.tier!==1;
+  $('l2Box').hidden=lab.tier!==2;
+  $('l3Box').hidden=lab.tier!==3;
+  $('l4Box').hidden=lab.tier!==4;
+  $('legendA').hidden=lab.tier===4;
   document.title=(search?t('走通就是最短吗？','Which path?'):t('哪一站更近？','Which station?'))+' · OCC';
-  for(const el of document.querySelectorAll('[data-map]')) el.setAttribute('aria-pressed',el.dataset.map===mapKind());
-  if(search) renderRace(); else renderMap();
+  for(const el of document.querySelectorAll('[data-map]')) el.setAttribute('aria-pressed',!lab.l1Custom&&lab.l1Metric!=='Linf'&&el.dataset.map===mapKind());
+  if(search) renderRace();
+  else if(lab.tier===1) renderTier1();
+  else if(lab.tier===2) renderTier2();
+  else if(lab.tier===3) renderTier3();
+  else renderTier4();
   const paperMap=search&&state.map==='line'?'grid':mapKind();
-  $('paperState').textContent=t('地图','Map')+' · '+t(...names[paperMap])+'　'+
-    (search?$('order').textContent+'　'+t('我预测更短的路线是 ','I predict the shorter route is '):
-      t('预测','Prediction')+' · '+(state.guess?t(...guesses[state.guess]):'________'));
+  $('paperState').textContent=(search?t('课 02 · ','Lesson 02 · ')+t(...names[paperMap])+'　'+$('order').textContent
+    :t('课 01 · L'+lab.tier+' · ','Lesson 01 · L'+lab.tier+' · ')+$('ruleName').textContent+'　'+$('verdict').textContent);
 }
 function language() {
   document.documentElement.lang=english?'en':'zh-CN';
@@ -770,6 +1990,8 @@ function changed() {
   compute();render();
 }
 function choose(key) {
+  lab.l1Custom=false;
+  lab.l1Metric=key==='line'?'L2':'L1';
   state.map=key;state.walls=maps[key].slice();
   if(key==='ring') state.east=Maze.entry(location.hash).east;
   changed();
@@ -777,27 +1999,126 @@ function choose(key) {
 function openLesson(lesson) {
   endTrials();
   pause();
+  stopLabTimer();
   state.lesson=lesson;
   render();
   window.scrollTo(0,0);
 }
+function switchTier(n) {
+  stopLabTimer();
+  lab.tier=n;
+  if(n===3&&!lab.l3Frames.length) recomputeL3(true);
+  if(n===4&&!lab.l4Bench) recomputeL4(true);
+  render();
+}
+
+/* === 9. 事件绑定 === */
 for(const el of document.querySelectorAll('[data-map]')) el.onclick=()=>choose(el.dataset.map);
-for(const el of document.querySelectorAll('[data-guess]')) el.onclick=()=>{state.guess=el.dataset.guess;render()};
-$('lang').onclick=()=>{english=!english;language()};
+for(const el of document.querySelectorAll('[data-guess]')) el.onclick=()=>{state.guess=el.dataset.guess;render();};
+$('lang').onclick=()=>{english=!english;language();};
 $('distanceTab').onclick=$('edit').onclick=()=>openLesson('distance');
 $('searchTab').onclick=()=>openLesson('search');
-$('sameMap').onclick=()=>{state.tick=0;openLesson('search')};
-$('reset').onclick=()=>choose(state.map);
-$('reveal').onclick=()=>{state.revealed=!state.revealed;render()};
+$('sameMap').onclick=()=>{state.tick=0;openLesson('search');};
+$('reset').onclick=()=>{
+  if(lab.l1Custom){lab.l1Custom=false;lab.l1Metric=state.map==='line'?'L2':'L1';syncClassicGrid();render();}
+  else choose(state.map);
+};
+$('reveal').onclick=()=>{state.revealed=!state.revealed;render();};
 $('shade').onchange=()=>{
   if(presenting) demoShade=$('shade').checked;
   else state.shade=$('shade').checked;
   render();
 };
-$('east').onchange=()=>{endTrials();state.east=$('east').checked;state.tick=0;compute();render()};
+$('east').onchange=()=>{endTrials();state.east=$('east').checked;state.tick=0;compute();render();};
+
+// 四级阶梯切换
+for(let k=1;k<=4;k++) $('tier'+k).onclick=()=>switchTier(k);
+
+// L1 扩展控件
+$('mLinf').onclick=()=>{lab.l1Metric=lab.l1Metric==='Linf'?(state.map==='line'?'L2':'L1'):'Linf';if(!lab.l1Custom)syncClassicGrid();render();};
+$('pFlip').onclick=()=>{lab.l1Grid=Engine.presets.l1Flip();lab.l1Custom=true;lab.l1Metric='L2';lab.l1Ball=true;render();};
+$('pTriple').onclick=()=>{lab.l1Grid=Engine.presets.l1Triple();lab.l1Custom=true;lab.l1Metric='L2';lab.l1Ball=true;render();};
+for(const [id,tool] of [['toolWall','wall'],['toolP','P'],['toolA','A'],['toolB','B']]) {
+  $(id).onclick=()=>{lab.l1Tool=tool;if(tool!=='wall'&&!lab.l1Custom){syncClassicGrid();lab.l1Custom=true;}render();};
+}
+$('ballToggle').onchange=()=>{lab.l1Ball=$('ballToggle').checked;render();};
+
+// L2 控件
+$('s5').onclick=()=>{lab.l2Grid=Engine.makeGrid(5,[1,4],[0,0],[4,2],{diag:lab.l2Grid.diag});lab.l2Preset='';render();};
+$('s9').onclick=()=>{lab.l2Grid=Engine.makeGrid(9,[4,8],[1,1],[7,1],{diag:lab.l2Grid.diag});lab.l2Preset='';render();};
+$('s13').onclick=()=>{lab.l2Grid=Engine.makeGrid(13,[1,11],[1,1],[11,1],{diag:lab.l2Grid.diag});lab.l2Preset='';render();};
+$('d4').onclick=()=>{lab.l2Grid.diag=false;render();};
+$('d8').onclick=()=>{lab.l2Grid.diag=true;render();};
+$('l2Left').onclick=()=>{lab.l2Grid=Engine.presets.l2Left();lab.l2Preset='left';render();};
+$('l2Double').onclick=()=>{lab.l2Grid=Engine.presets.l2Double();lab.l2Preset='double';render();};
+$('l2Snake').onclick=()=>{lab.l2Grid=Engine.presets.l2Snake();lab.l2Preset='snake';render();};
+$('l2Fort').onclick=()=>{lab.l2Grid=Engine.presets.l2Fort();lab.l2Preset='fort';render();};
+$('ovWave').onchange=()=>{lab.l2Wave=$('ovWave').checked;render();};
+$('ovCut').onchange=()=>{lab.l2Cut=$('ovCut').checked;render();};
+$('ovParity').onchange=()=>{lab.l2Parity=$('ovParity').checked;render();};
+$('ovVor2').onchange=()=>{lab.l2Vor=$('ovVor2').checked;render();};
+
+// L3 控件与松弛回放
+for(const [id,val] of [['bFlat',1],['bMud',3],['bHill',5],['bWall',0]]) $(id).onclick=()=>{lab.l3Brush=val;render();};
+$('l3Toll').onclick=()=>{lab.l3Grid=Engine.presets.l3Toll();lab.l3Preset='toll';lab.l3UserEdited=false;recomputeL3(true);render();};
+$('l3Mud').onclick=()=>{lab.l3Grid=Engine.presets.l3Mud();lab.l3Preset='mud';lab.l3UserEdited=false;recomputeL3(true);render();};
+$('l3Dual').onclick=()=>{lab.l3Grid=Engine.presets.l3Dual();lab.l3Preset='dual';lab.l3UserEdited=false;recomputeL3(true);render();};
+$('l3Blank').onclick=()=>{lab.l3Grid=Engine.presets.l3Blank();lab.l3Preset='blank';lab.l3UserEdited=true;recomputeL3(true);render();};
+$('ovBfs3').onchange=()=>{lab.l3ShowBfs=$('ovBfs3').checked;render();};
+$('ovVor3').onchange=()=>{lab.l3Vor=$('ovVor3').checked;render();};
+const seekL3=i=>{stopLabTimer();lab.l3Tick=Math.max(0,Math.min(i,Math.max(0,lab.l3Frames.length-1)));render();};
+$('l3Start').onclick=()=>seekL3(0);
+$('l3Prev').onclick=()=>seekL3(lab.l3Tick-1);
+$('l3Next').onclick=()=>seekL3(lab.l3Tick+1);
+$('l3End').onclick=()=>seekL3(lab.l3Frames.length-1);
+$('l3Tick').oninput=()=>seekL3(Number($('l3Tick').value));
+$('l3Play').onclick=()=>{
+  if(stepTimer) return stopLabTimer();
+  const last=Math.max(0,lab.l3Frames.length-1);
+  if(lab.l3Tick>=last) lab.l3Tick=0;
+  stepTimer=setInterval(()=>{
+    lab.l3Tick++;
+    if(lab.l3Tick>=last) stopLabTimer();
+    render();
+  },140);
+  render();
+};
+
+// L4 控件与四算法回放
+$('l4U').onclick=()=>{lab.l4Grid=Engine.presets.l4U();lab.l4Preset='u';lab.l4H='L1';lab.l4W=1;recomputeL4(true);render();};
+$('l4Maze').onclick=()=>{lab.l4Grid=Engine.presets.l4Maze();lab.l4Preset='maze';lab.l4H='L1';lab.l4W=1;recomputeL4(true);render();};
+$('l4Canyon').onclick=()=>{lab.l4Grid=Engine.presets.l4Canyon();lab.l4Preset='canyon';lab.l4H='L1';lab.l4W=1;recomputeL4(true);render();};
+$('l4Diag').onclick=()=>{lab.l4Grid=Engine.presets.l4Diag();lab.l4Preset='diag';lab.l4H='Linf';lab.l4W=1;recomputeL4(true);render();};
+for(const [id,hk] of [['hZero','0'],['hL1','L1'],['hL2','L2'],['hLinf','Linf']]) $(id).onclick=()=>{lab.l4H=hk;lab.l4Focus='astar';recomputeL4(true);render();};
+for(const [id,wv] of [['w10',1],['w15',1.5],['w25',2.5]]) $(id).onclick=()=>{lab.l4W=wv;lab.l4Focus='astar';recomputeL4(true);render();};
+$('l4Diag4').onclick=()=>{lab.l4Grid.diag=false;recomputeL4(true);render();};
+$('l4Diag8').onclick=()=>{lab.l4Grid.diag=true;recomputeL4(true);render();};
+const seekL4=i=>{stopLabTimer();const f=lab.l4Bench?.[lab.l4Focus];lab.l4Tick=Math.max(0,Math.min(i,Math.max(0,(f?.frames.length||1)-1)));render();};
+$('l4Start').onclick=()=>seekL4(0);
+$('l4Prev').onclick=()=>seekL4(lab.l4Tick-1);
+$('l4Next').onclick=()=>seekL4(lab.l4Tick+1);
+$('l4End').onclick=()=>seekL4((lab.l4Bench?.[lab.l4Focus]?.frames.length||1)-1);
+$('l4Tick').oninput=()=>seekL4(Number($('l4Tick').value));
+$('l4Play').onclick=()=>{
+  if(stepTimer) return stopLabTimer();
+  const last=Math.max(0,(lab.l4Bench?.[lab.l4Focus]?.frames.length||1)-1);
+  if(lab.l4Tick>=last) lab.l4Tick=0;
+  stepTimer=setInterval(()=>{
+    lab.l4Tick++;
+    if(lab.l4Tick>=last) stopLabTimer();
+    render();
+  },75);
+  render();
+};
+
 function playLabel() {
   $('play').textContent=timer!==null?t('暂停','Pause'):
     state.tick===race.last?t('重播','Replay'):t('本图演算','Play map');
+}
+function stopLabTimer() {
+  if(stepTimer===null) return;
+  clearInterval(stepTimer);
+  stepTimer=null;
 }
 function pause() {
   if(timer===null) return;
@@ -822,9 +2143,9 @@ $('play').onclick=()=>{
   },700);
   playLabel();
 };
-document.addEventListener('visibilitychange',()=>{if(document.hidden) pause()});
-window.occPause=pause;
-window.addEventListener('pagehide',pause);
+document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();stopLabTimer();}});
+window.occPause=()=>{pause();stopLabTimer();};
+window.addEventListener('pagehide',()=>{pause();stopLabTimer();});
 function syncDisplay(){
   const demo=Boolean(document.documentElement.classList?.contains('occ-demo'))&&!printing;
   if(demo===presenting)return;
@@ -833,8 +2154,8 @@ function syncDisplay(){
 }
 let printing=false;
 window.addEventListener('resize',syncDisplay);
-window.addEventListener('beforeprint',()=>{pause();printing=true;syncDisplay()});
-window.addEventListener('afterprint',()=>{printing=false;syncDisplay()});
+window.addEventListener('beforeprint',()=>{pause();stopLabTimer();printing=true;syncDisplay();});
+window.addEventListener('afterprint',()=>{printing=false;syncDisplay();});
 $('tick').oninput=()=>seek(Number($('tick').value));
 $('start').onclick=()=>seek(0);
 $('prev').onclick=()=>seek(state.tick-1);
@@ -844,7 +2165,7 @@ $('print').onclick=()=>window.print();
 $('save').onclick=()=>{
   experimentLog.download(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),'occ-maze.json');
 };
-$('load').onclick=()=>{pause();$('file').click()};
+$('load').onclick=()=>{pause();stopLabTimer();$('file').click();};
 $('file').onchange=async()=>{
   const file=$('file').files[0];
   if(!file) return;
@@ -852,6 +2173,7 @@ $('file').onchange=async()=>{
   try {
     if(file.size>4096) throw Error('Oversized');
     state=Maze.restore(JSON.parse(await file.text()));
+    lab.tier=1;lab.l1Custom=false;lab.l1Metric=state.map==='line'?'L2':'L1';
     endTrials();
     compute();render();
     $('notice').textContent=t('记录已打开。','Record loaded.');
@@ -862,6 +2184,7 @@ $('file').onchange=async()=>{
 window.addEventListener('hashchange',()=>{
   endTrials();
   state=Maze.entry(location.hash,query.get('lesson'));
+  lab.tier=1;lab.l1Custom=false;lab.l1Metric=state.map==='line'?'L2':'L1';
   compute();render();
 });
 compute();language();

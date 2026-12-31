@@ -606,3 +606,99 @@ test("Phase 2 heavy workbenches surface classroom questions, collapse topbar/res
   fireKey("PageDown");
   assert.equal(Number(el("time").value), endTick);
 });
+
+test("maze-lab L1-L4 engine verifies metric flips, cut vertices, weighted Dijkstra, and A* admissibility", () => {
+  const html = read("maze-lab.html");
+  const modelSrc = html.match(/<script id="maze-model">([\s\S]*?)<\/script>/)[1];
+  const Maze = vm.runInNewContext(modelSrc + "\nMaze");
+  const E = Maze.Engine;
+
+  // L1: 5x5 diagonal flip & 9x9 3-4-5 triple producing 3 distinct winners across L2/L1/Linf
+  const flip = E.threeRulers(5, E.idx(5, 0, 4), E.idx(5, 3, 4), E.idx(5, 2, 2));
+  assert.deepEqual([flip.L2.winner, flip.L1.winner, flip.Linf.winner], ["B", "A", "B"]);
+  const triple = E.threeRulers(9, E.idx(9, 2, 6), E.idx(9, 7, 6), E.idx(9, 6, 3));
+  assert.deepEqual([triple.L2.winner, triple.L1.winner, triple.Linf.winner], ["tie", "A", "B"]);
+
+  // L2: cut vertices appear on single-gate Left Gap, vanish on Two Gates, and 8-neighbor breaks 4-neighbor parity
+  const left = E.presets.l2Left();
+  const leftCuts = E.cutVertices(left, left.P, left.B).map(i => E.gcoord(5, i));
+  assert.ok(leftCuts.includes("(0, 3)"));
+  const dbl = E.presets.l2Double();
+  assert.deepEqual([...E.cutVertices(dbl, dbl.P, dbl.B)], []);
+  const snake = E.presets.l2Snake();
+  assert.ok(E.cutVertices(snake, snake.P, snake.B).length >= 1);
+  assert.ok(E.search(snake, { algo: "bfs" }).steps >= 16);
+  const leftDiag = E.makeGrid(5, [1, 4], [0, 0], [4, 2], { diag: true, walls: [[1, 3], [2, 3], [3, 3], [4, 3]] });
+  assert.equal(E.search(left, { algo: "bfs", target: left.A }).steps % 2, 1);
+  assert.equal(E.search(leftDiag, { algo: "bfs", target: leftDiag.A }).steps % 2, 0);
+
+  // L3: BFS fails on weighted terrain while Dijkstra finds optimal lower-cost detour with frame trace
+  const toll = E.presets.l3Toll();
+  const bfs3 = E.search(toll, { algo: "bfs" });
+  const dij3 = E.search(toll, { algo: "dijkstra", record: true });
+  assert.equal(bfs3.steps, 6);
+  assert.equal(bfs3.cost, 22);
+  assert.equal(dij3.steps, 10);
+  assert.equal(dij3.cost, 10);
+  assert.ok(bfs3.cost - dij3.cost >= 6);
+  assert.ok(dij3.frames.length > 5 && dij3.frames.at(-1).path.at(-1) === toll.B);
+
+  // L4: Admissible A* prunes massively while staying optimal; w=2.5 and 8-dir L1/L2 break optimality
+  const uTrap = E.presets.l4U();
+  const uDij = E.search(uTrap, { algo: "dijkstra" });
+  const uAst = E.search(uTrap, { algo: "astar", h: "L1", w: 1 });
+  assert.equal(uAst.cost, uDij.cost);
+  assert.ok(uAst.expanded <= uDij.expanded * 0.5);
+
+  const canyon = E.presets.l4Canyon();
+  const cDij = E.search(canyon, { algo: "dijkstra" });
+  const cOpt = E.search(canyon, { algo: "astar", h: "L1", w: 1 });
+  const cBad = E.search(canyon, { algo: "astar", h: "L1", w: 2.5 });
+  assert.equal(cOpt.cost, cDij.cost);
+  assert.ok(cOpt.expanded <= cDij.expanded * 0.4);
+  assert.ok(cBad.cost > cDij.cost && cBad.expanded < cDij.expanded);
+
+  const diag = E.presets.l4Diag();
+  const dDij = E.search(diag, { algo: "dijkstra" });
+  const dInf = E.search(diag, { algo: "astar", h: "Linf", w: 1 });
+  const dL1 = E.search(diag, { algo: "astar", h: "L1", w: 1 });
+  const dL2 = E.search(diag, { algo: "astar", h: "L2", w: 1 });
+  assert.equal(dInf.cost, dDij.cost);
+  assert.ok(dInf.expanded <= dDij.expanded * 0.4);
+  assert.ok(dL1.cost > dDij.cost && dL1.expanded < dDij.expanded);
+  assert.ok(dL2.cost > dDij.cost && dL2.expanded < dDij.expanded);
+
+  // UI smoke check across all 4 tiers + language switch
+  const scripts = [...html.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/g)];
+  const labCode = scripts.slice(0, 2).map(m => m[2]).join("\n");
+  const node = () => ({
+    dataset: {}, children: [], style: {},
+    append(...ns) { this.children.push(...ns); },
+    replaceChildren(...ns) { this.children = ns; },
+    setAttribute(k, v) { this[k] = String(v); },
+    addEventListener(k, fn) { this[k] = fn; }
+  });
+  const idMap = Object.fromEntries([...html.matchAll(/\bid="([^"]+)"/g)].map(([, id]) => [id, node()]));
+  const app = {
+    document: { ...node(), documentElement: {}, getElementById: id => idMap[id], querySelectorAll: () => [], createElement: node, createElementNS: node },
+    window: { ...node(), scrollTo() {} }, location: { hash: "", search: "" }, URLSearchParams,
+    setInterval: () => 1, clearInterval() {}
+  };
+  vm.runInNewContext(labCode, app);
+  for (const k of [2, 3, 4, 1]) {
+    idMap["tier" + k].onclick();
+    assert.equal(idMap["l" + k + "Box"].hidden, false);
+    assert.doesNotMatch(idMap.mathProof.innerHTML || "", /\bundefined\b/);
+  }
+  idMap.tier4.onclick();
+  idMap.l4Diag.onclick();
+  idMap.hL1.onclick();
+  assert.equal(idMap.challengeBox["data-pass"], "true");
+  assert.match(idMap.mathProof.innerHTML, /可采纳性被击穿/);
+  idMap.lang.onclick();
+  assert.match(idMap.mathProof.innerHTML, /Admissibility broken/);
+  const recSrc = read("records.js");
+  assert.match(recSrc, /html:not\(\.occ-demo\)\[data-theme="dark"\] #occ-stage button\{/);
+  assert.match(recSrc, /button:hover:not\(:disabled\):not\(\[aria-pressed=true\]\)/);
+  assert.match(html, /html:not\(\.occ-demo\)\[data-theme="dark"\] #cells button\{background:transparent/);
+});
