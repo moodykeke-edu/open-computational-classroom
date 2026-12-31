@@ -23,6 +23,66 @@ function requirePane(id,water,route,network){
   if(id==="route"&&(!water||!route))throw new Error("Missing route data");
   if(id==="network"&&(!water||!network))throw new Error("Missing network data");
 }
+const briefQuestions={
+  primer:["5 号格选定树林后，12 号格最多还能建几层？","When plot 5 is a grove, how tall can a house on plot 12 be?"],
+  river:["山巅落下一滴雨，24 号格的水会沿哪几条边流走？","Rain falls on the ridge: which edges carry water out of cell 24?"],
+  basin:["雨停之后，还有多少水留在六角梯田里？","After rain stops, how much water remains in the hex terraces?"],
+  estuary:["对照冲淤和画作，河湾暮色中哪些河道仍有水流？","Comparing relief change and artwork, which river channels still flow?"],
+  seedling:["一粒种子落下，哪块地会最先长出幼苗？","Starting from one seed, which plot sprouts the first seedling?"],
+  meadow:["停雨以后，山地草甸哪一片最先退化？","When rain stops, which upland meadow recedes first?"],
+  woodland:["改变树冠配色会影响生态演替结果吗？","Does changing the canopy color alter ecological succession?"],
+  hops:["翻山还是绕行：步数最少的路线，代价也最低吗？","Over or around: does the fewest steps always mean the lowest cost?"],
+  ford:["雨后积水出现，会让你改选另一条路吗？","Can pooled water after rain change the lowest-cost route?"],
+  trail:["观察山海地形，现有道路能连通两座地点吗？","On the island terrain, can the roads connect both sites?"],
+  knots:["五站连一网，加入哪条边会形成环？","Connecting five stations: which edge creates a cycle?"],
+  strait:["架桥跨越海峡，最多能连通几座岛？","Bridging the strait: how many islands can the network connect?"],
+  beacons:["规划灯塔群岛，共用一段路能节省多少代价？","In Beacon islands, how much cost can shared road segments save?"],
+  slate:["用坐标、画笔和代价，亲手设计一张岛屿路网。","Design your own island road network with coordinates, brushes and costs."],
+  courtyard:["给每座住宅留一条通往主路的巷子，哪些地块能建房？","Give every house a lane to a main road — which plots become buildable?"],
+  hilltown:["山坡上的两座房子，为什么允许的层高不同？","Why do two houses on the hillside allow different heights?"],
+  tideway:["雨后水位上升，潮湾新镇哪些地块还能建房？","When water rises after rain, which plots can still hold homes?"],
+  doorstep:["建材明明还有剩余，为什么仍有住户在路口等候？","Why are households still waiting when building materials remain?"],
+  switchback:["同样的建材，先给旧房加层还是先建新房更划算？","With fixed materials, add floors or start new houses first?"],
+  inlet:["比较 A/B 两种安置规则，哪一案服务了更多住户？","Compare priority rules A and B: which houses more residents?"],
+  artery:["四条备选巷道中，哪一条会最先被拓为新出口？","Among four candidate lanes, which becomes a new exit first?"],
+  recede:["出口水深从 7 降到 5，撤离的住户能回家吗？","When exit water drops from 7 to 5, can residents return home?"],
+  cascade:["雨水改写了回家的路，追踪是哪条积水巷道引发撤离？","Trace a household evacuation back to the exact flooded lane."],
+  causeway:["比较通行量与水深：多修出口一定能安置更多人吗？","Compare traffic and water depth: do more exits always house more people?"],
+  levee:["把出口垫高 6 格后，原本流出的水会转向哪里？","Raise the exit by 6: where does the diverted water flow?"],
+  ditch:["开挖支渠让出口变浅后，支巷恢复通行了吗？","After digging a channel drains the exit, can the lane carry traffic again?"],
+  embank:["新路建成后，如何反过来改变下一轮水流与建路需求？","How does a newly built exit change next round's water flow and demand?"],
+  ridge:["沿着 54 号新出口，追踪山道积水被转移到了何处？","Trace where runoff from new exit 54 shifts across the hillside."],
+  refuge:["从畅通出口反向搜索，哪条替代通道能绕开积水？","Search back from open exits to find an alternative dry route."],
+  crossing:["排除积水与满载巷道，逐格找出能通往出口的路径。","Exclude flooded and full lanes to trace a feasible path to an exit."],
+  junction:["三户共用一条通道，哪条巷道还有足够余量？","Three households share one route: which lane still has spare capacity?"],
+  terrace:["道路不变，改换出口策略能多安置多少户居民？","Without new roads, how many extra households can a new exit policy serve?"],
+  lagoon:["比较两步近路与三步远路，核对每格剩余容量。","Compare a 2-step route and a 3-step detour by checking lane capacity."],
+  queue:["先为某户找到通道，全镇总入住数一定会增加吗？","Can finding a route for one household leave fewer residents housed overall?"],
+  portfolio:["拖动巷道节点，比较最少步数与最低代价两条路线。","Drag a lane node and compare fewest-step vs lowest-cost routes."],
+  lights:["让通行量决定海湾灯影，比较 A/B 两案的等候总量。","Map traffic to bay lights and compare waiting across plans A and B."],
+  drift:["修改入住次序，用双色观察迁入与迁出地块的变化。","Edit priority order and distinguish newly arrived vs departed homes."],
+  harbor:["观察多边形潮湾，哪些地块与海岸直接相接？","Inspect the polygonal coast: which plots touch the sea?"],
+  terraces:["观察六角梯田，相邻两格的高差有多大？","On the hex terraces, how much do neighboring elevations differ?"],
+  crossroads:["方格街区中，哪几种地块允许彼此共边相邻？","In the square district, which tile types are allowed to share an edge?"],
+  triangle:["三块地两两相邻，只用两种颜色够涂满吗？","Three plots are pairwise adjacent: are two colors enough?"]
+};
+const paneBriefs={
+  map:["改变拼接网格、水位或种子，观察共边约束如何重塑地貌。","Change tiling, sea level or seed to see how edge rules reshape the map."],
+  algorithm:["调整选格顺序与抽选方式，观察每一步怎样缩小候选集合。","Change cell selection and draw order to see how candidates narrow step by step."],
+  flow:["观察雨水如何沿高程流向低洼，核对水量与冲淤收支。","Watch rain flow downslope and verify the water and relief balance."],
+  eco:["改变降雨与种源条件，追踪草地与乔木的演替节奏。","Vary rainfall and seed sources to track grass and forest succession."],
+  route:["在同一张地形图上对比 BFS、Dijkstra 与 A* 的搜索路径。","Compare BFS, Dijkstra and A* routes on the exact same terrain."],
+  network:["对比 A/B 两种路网或安置策略，观察谁服务的住户更多。","Compare road and housing plans A vs B to see which serves more residents."],
+  material:["切换建筑与地形视觉素材，验证外观改变不影响底层约束。","Switch visual materials to confirm appearance never changes underlying rules."]
+};
+function updateBrief(){
+  const qEl=$("brief-q"),tipEl=$("brief-tip");
+  if(!qEl)return;
+  const preset=$("examples")?.value;
+  const pair=briefQuestions[preset]??paneBriefs[probe.pane]??paneBriefs.algorithm;
+  qEl.textContent=t(pair[0],pair[1]);
+  if(tipEl)tipEl.textContent=t("先让学生猜，再点底部推演或用翻页笔 PageDown / PageUp 步进。","Predict first, then press Run below or step with PageDown / PageUp.");
+}
 function showPane(id){
   requirePane(id,river,journey,design);
   probe.pane=id;$("controls").dataset.pane=id;
@@ -31,6 +91,7 @@ function showPane(id){
     el.disabled=el.dataset.pane==="material"&&!!run.setup.study||["flow","route","network"].includes(el.dataset.pane)&&!River.ready(run)||
       el.dataset.pane==="eco"&&(!River.ready(run)||plantable()<0);
   }
+  updateBrief();
   $("controls").scrollTop=0;
 }
 for(const el of document.querySelectorAll("#sections [data-pane]"))el.onclick=()=>{
@@ -402,6 +463,7 @@ function sync(){
     syncRain();
   }
   streamMode();syncDesign();
+  updateBrief();
   viewLabels();render();
 }
 function language(){
@@ -448,6 +510,7 @@ function language(){
     button.onclick=()=>{tool=id;viewLabels();clearNote();};
     $("stamp-tools").append(button);
   }
+  updateBrief();
   viewLabels();render();
 }
 $("biome-link").onclick=()=>{

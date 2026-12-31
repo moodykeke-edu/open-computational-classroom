@@ -219,7 +219,8 @@ function restoreSetup(data){window.occSession.restore(data);}
       "agent-title":["个体追踪","Track an animal"],"agent-show":["找个体","Locate"],release:["在观察格放置 A、B 两只个体","Place in both at probe"],
       "locate-id":["定位","Find"],peak:["本案最高","Peak"],"peak-diff":["最大差异","Max gap"],
       "title-name":["生态演化","Living worlds"],"toolbar-save":["保存现场","Save"],"toolbar-load":["打开","Open"],lang:["English","简体中文"],help:["指南","Guide"],focus:["专注","Focus"],publish:["作品 ↗","Share ↗"],
-      "simple-btn":[simpleOn?"课堂精简":"完整研究",simpleOn?"Simple":"Full lab"],
+      "brief-tag":["课堂探究问题","CLASSROOM QUESTION"],
+      "simple-btn":[simpleOn?"完整研究":"回精简课堂",simpleOn?"Full lab":"Simple view"],
       "stage-btn":[projectorOn?"退出大屏":"大屏字号",projectorOn?"Normal text":"Large text"],
       "theme-btn":[themePref==="light"?"亮屏投影":themePref==="dark"?"暗光机房":"外观:自动",themePref==="light"?"Bright":themePref==="dark"?"Dark":"Theme: Auto"],
       orbit:["旋转","Orbit"],pan:["平移","Pan"],paint:["画笔","Paint"],"panel-btn":["面板","Panel"],"exit-focus":["退出","Exit"],branch:["新分支","Fork"],swap:["交换分支","Swap"],reset:["最早一轮","First"],
@@ -488,6 +489,7 @@ function restoreSetup(data){window.occSession.restore(data);}
     $("undo-new").disabled=!previous;
     const task=cases[lesson];
     text("question",t(task[2],task[3]));text("inquiry",t(task[4],task[5]));
+    text("brief-q",t(task[2],task[3]));text("brief-hint",t(task[4],task[5]));
     if(ready&&tab==="code")formulaInfo();
   }
   function formulaInfo(){

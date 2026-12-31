@@ -4,16 +4,16 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>双港塔防 · Twin Harbors</title>
 <style>
-:root{--ink:#123546;--deep:#093446;--teal:#087568;--mint:#51e7c9;--amber:#ffd36d;--coral:#ff8967;--line:#c6d7d4;--soft:#4c666f}
+:root{--paper:#f8f5ec;--surface:#fffdf7;--surface-alt:#efeae0;--ink:#152c37;--deep:#102938;--teal:#0c6260;--mint:#62dfc1;--amber:#ffd187;--coral:#e07855;--warm:#b23b24;--line:#c4c8be;--soft:#4c5f68;--focus:#0b7d94}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-body{margin:0;color:var(--ink);background:#eaf1ed;font:16px/1.45 "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
-button,input,select{font:inherit;line-height:1.28;color:inherit;background:white;border:1px solid var(--line);border-radius:7px;min-width:0;padding:8px}
+body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.48 "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+button,input,select{font:inherit;line-height:1.28;color:inherit;background:var(--surface);border:1px solid var(--line);border-radius:7px;min-width:0;padding:8px}
 button{font-weight:650;cursor:pointer;touch-action:manipulation}
 button:hover:enabled,select:hover{border-color:var(--teal);box-shadow:inset 0 0 0 1px var(--teal)}
 button:disabled,select:disabled{opacity:.47;cursor:default}
-button[aria-pressed=true]{background:#d4f6e9;border-color:var(--teal);color:#07574e;box-shadow:inset 0 0 0 1px var(--teal)}
-:focus-visible{outline:3px solid #dc7813;outline-offset:2px}
+button[aria-pressed=true]{background:#dff0ea;border-color:var(--teal);color:#084b49;box-shadow:inset 0 0 0 1px var(--teal)}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 a{color:var(--teal)}
 small,.hint{color:var(--soft);font-size:14px;font-weight:400}
 p,h1,h2,h3{margin:0}h1{font-size:24px;white-space:nowrap;letter-spacing:-.03em}
@@ -176,13 +176,52 @@ tr.mine{background:#d9f5e8}
  #paper .coinlane .zone{background:#d0ebdd;font-weight:800;border:2px solid #246052}
 }
 @page{size:A4;margin:12mm}
-.back-home{display:inline-flex;align-items:center;padding:6px 11px;border:1px solid #3c6573;border-radius:8px;font-size:14px;font-weight:650;color:#51e7c9;text-decoration:none;white-space:nowrap}
-.back-home:hover{background:#163d4a;border-color:#51e7c9}
+.back-home{display:inline-flex;align-items:center;padding:6px 12px;border:1px solid var(--teal);border-radius:8px;font-size:14px;font-weight:700;color:var(--teal);background:var(--surface);text-decoration:none;white-space:nowrap}
+.back-home:hover{background:#dff0ea;color:#084b49;border-color:#084b49}
 .studio-nav{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
-.studio-nav>summary{list-style:none;cursor:pointer;padding:6px 11px;border:1px dashed #4a7885;border-radius:8px;font-size:14px;font-weight:600;color:#b8d7df;white-space:nowrap}
+.studio-nav>summary{list-style:none;cursor:pointer;padding:6px 12px;border:1px dashed var(--teal);border-radius:8px;font-size:14px;font-weight:650;color:var(--ink);background:var(--surface);white-space:nowrap}
 .studio-nav>summary::-webkit-details-marker{display:none}
-.studio-nav[open]>summary{border-style:solid;color:#ffd36d;border-color:#ffd36d}
+.studio-nav[open]>summary{border-style:solid;background:#dff0ea;color:var(--teal);border-color:var(--teal)}
 .studio-items{display:inline-flex;gap:6px;flex-wrap:wrap}
+.step-guide{padding:8px 11px;border-radius:8px;background:var(--surface-alt);border-left:3px solid var(--teal);font-size:14px;font-weight:600;color:var(--ink)}
+@media screen{
+ html[data-theme="dark"]{--paper:#0d141d;--surface:#151f2c;--surface-alt:#1b2938;--ink:#edf4fc;--deep:#091c2a;--teal:#62dfc1;--line:#2d3f52;--soft:#a4b7c9;--focus:#ffd187;color-scheme:dark}
+ html[data-theme="dark"] body{background:var(--paper);color:var(--ink)}
+ html[data-theme="dark"] #controls,html[data-theme="dark"] .sheet,html[data-theme="dark"] #rail,
+ html[data-theme="dark"] #curtain{background:var(--surface);border-color:var(--line);color:var(--ink)}
+ html[data-theme="dark"] button,html[data-theme="dark"] input,html[data-theme="dark"] select,
+ html[data-theme="dark"] .textField textarea{background:#182635;border-color:#354a5e;color:var(--ink)}
+ html[data-theme="dark"] button[aria-pressed=true],html[data-theme="dark"] .choices .art[aria-pressed=true]{background:#163d42;border-color:#62dfc1;color:#8ff5dc}
+ html[data-theme="dark"] .nav button[aria-pressed=true]{background:#62dfc1;color:#082226}
+ html[data-theme="dark"] .choices .art,html[data-theme="dark"] .code,html[data-theme="dark"] .piece,
+ html[data-theme="dark"] .plot{background:#1a2a3a;color:var(--ink)}
+ html[data-theme="dark"] .summary,html[data-theme="dark"] .code.hit,html[data-theme="dark"] tr.mine,
+ html[data-theme="dark"] .grade>div{background:#16343a;color:var(--ink)}
+ html[data-theme="dark"] .grade>div+div{background:#2d221f}
+ html[data-theme="dark"] .summary strong,html[data-theme="dark"] summary{color:#62dfc1}
+ html[data-theme="dark"] .bad{background:#34231c;color:#ffd09e}
+ html[data-theme="dark"] .pip{background:#16383d;color:#62dfc1}
+ html[data-theme="dark"] th{background:#1b2938;color:var(--ink)}
+ html[data-theme="dark"] td,html[data-theme="dark"] th{border-bottom-color:var(--line)}
+ html[data-theme="dark"] details,html[data-theme="dark"] .commands label,html[data-theme="dark"] .editgrid label,
+ html[data-theme="dark"] .textField{color:var(--soft)}
+ html[data-theme="dark"] button.dark{background:#62dfc1;border-color:#62dfc1;color:#082226}
+ html[data-theme="dark"] .back-home{background:#142836;color:#62dfc1;border-color:#448883}
+ html[data-theme="dark"] .back-home:hover{background:#1b3c46;color:#9cf7e0}
+ html[data-theme="dark"] .studio-nav>summary{background:#152534;color:#d6e7f0;border-color:#4d7082}
+ html[data-theme="dark"] .studio-nav[open]>summary{background:#163a40;color:#ffd187;border-color:#ffd187}
+ html[data-theme="dark"] #footer{border-top-color:var(--line)}
+ html.occ-projector body{font-size:19px}
+ html.occ-projector main{max-width:1480px}
+ html.occ-projector h1{font-size:28px}
+ html.occ-projector h2{font-size:24px}
+ html.occ-projector button,html.occ-projector select,html.occ-projector input,
+ html.occ-projector .back-home,html.occ-projector .studio-nav>summary{font-size:17px;min-height:44px}
+ html.occ-projector .team b,html.occ-projector .grade b{font-size:30px}
+ html.occ-projector #round{font-size:21px}
+ html.occ-projector .summary,html.occ-projector .step-guide,html.occ-projector .hint,
+ html.occ-projector small,html.occ-projector #caption{font-size:16.5px}
+}
 </style></head>
 <body><main>
 <header id="mast"></header>

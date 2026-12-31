@@ -347,11 +347,11 @@ const experimentLog = (() => {
       html.occ-demo.occ-focus header{display:none}
       /* Unified bright-projector light theme for Demo mode */
       html.occ-demo[data-theme="light"]{
-        --desk-bg:#f8f5ec;--desk-panel:#fffdf7;--desk-line:#c2c6bc;--desk-text:#152c37;
-        --desk-dim:#4a5d66;--desk-accent:#0c6260;--desk-warm:#b43b24;color-scheme:light}
+        --desk-bg:#f8f5ec;--desk-panel:#fffdf7;--desk-line:#c4c8be;--desk-text:#152c37;
+        --desk-dim:#4c5f68;--desk-accent:#0c6260;--desk-warm:#b23b24;color-scheme:light}
       html.occ-demo[data-theme="light"] body header,html.occ-demo[data-theme="light"] #occ-dock,
       html.occ-demo[data-theme="light"] #occ-dock #occ-history:not([hidden]){
-        background:#f0ece0;color:var(--desk-text);border-color:var(--desk-line)}
+        background:#efeae0;color:var(--desk-text);border-color:var(--desk-line)}
       html.occ-demo[data-theme="light"] #occ-stage :is(button,a),
       html.occ-demo[data-theme="light"] #occ-dock :is(button,select),
       html.occ-demo[data-theme="light"] #occ-help button{color:var(--desk-text)}
@@ -433,6 +433,9 @@ const experimentLog = (() => {
       html.occ-projector #occ-projector[aria-pressed=true]{
         background:var(--desk-accent,#0c6260);color:#ffffff;border-color:var(--desk-accent,#0c6260)}
       html.occ-demo:not([data-theme="light"]).occ-projector #occ-projector[aria-pressed=true]{color:#082226}
+      /* Classroom Simple Mode: collapse research/file tools from top bar while keeping #lang */
+      html.occ-simple #occ-edit,html.occ-simple #occ-style,html.occ-simple #occ-load,
+      html.occ-simple #occ-export,html.occ-simple #occ-session{display:none!important}
       @media(max-width:1000px){
         #occ-stage .file-text,#occ-dock #occ-zen span,#occ-nav #occ-screen span{display:none}
         #occ-dock .occ-stat span{display:none}
@@ -1014,7 +1017,7 @@ const experimentLog = (() => {
     get("fold").setAttribute("aria-pressed",String(!root.classList.contains("occ-fold")));
     if(canSimplify){
       const sb=get("simple");
-      sb.textContent=simpleOn?t("课堂精简","Simple"):t("完整研究","Full lab");
+      sb.textContent=simpleOn?t("完整研究","Full lab"):t("回精简课堂","Simple view");
       sb.title=simpleOn?t("当前为课堂精简视图，点击展开全部研究控件","Classroom simple view — click for full lab controls"):t("当前为完整研究视图，点击切回课堂精简","Full lab view — click for classroom simple view");
       sb.setAttribute("aria-pressed",String(!simpleOn));
     }

@@ -527,6 +527,82 @@ test("all 8 game and challenge pages provide a direct return link to index.html 
   }
   const worldEnv = openRecordsEnv({ lab: "world", search: "?mode=demo" });
   assert.equal(worldEnv.rootClasses.has("occ-simple"), true);
+  assert.match(worldEnv.get("occ-simple").textContent, /完整研究/);
   worldEnv.get("occ-simple").click();
   assert.equal(worldEnv.rootClasses.has("occ-simple"), false);
+  assert.match(worldEnv.get("occ-simple").textContent, /回精简课堂/);
+});
+
+test("Phase 2 heavy workbenches surface classroom questions, collapse topbar/research clutter, and unify harbor display controls", () => {
+  // records.js collapses 5 research/file buttons in occ-simple while keeping #lang
+  const recordsJs = read("records.js");
+  assert.match(recordsJs, /html\.occ-simple #occ-edit[\s\S]*#occ-session\{display:none!important\}/);
+
+  // world-lab.html has #classroom-brief, data-research debugger folding, and light-mode panel styling
+  const worldHtml = read("world-lab.html");
+  assert.match(worldHtml, /id="classroom-brief"/);
+  assert.match(worldHtml, /id="program-lines"\s+data-research/);
+  assert.match(worldHtml, /html\.occ-simple \[data-research\]/);
+  assert.match(worldHtml, /html\[data-theme="light"\] #classroom-brief/);
+  assert.match(read("world-ui.js"), /function updateBrief\(/);
+
+  // biosphere.html & biosphere.js surface #lab-brief immediately inside #lab and fix light contrast
+  const bioHtml = read("biosphere.html");
+  assert.match(bioHtml, /<div id="lab">\s*<section id="lab-brief">/);
+  assert.match(bioHtml, /html\[data-theme="light"\] #app #value-a\{color:#b23b24/);
+  assert.match(bioHtml, /html\.occ-simple \[data-research\]/);
+  assert.match(read("biosphere.js"), /text\("brief-q",t\(task\[2\],task\[3\]\)\)/);
+
+  // universe.html aligns paper theme tokens and uses declarative data-research folding
+  const uniHtml = read("universe.html");
+  assert.match(uniHtml, /#app\[data-theme=paper\][\s\S]*--bg:#f8f5ec[\s\S]*--mint:#0c6260/);
+  assert.match(uniHtml, /html\.occ-simple \[data-research\]/);
+
+  // harbor.html & harbor-ui.js unify light/dark tokens, stage/theme buttons, step guide, and presenter remote
+  const harborHtml = read("harbor.html");
+  assert.match(harborHtml, /--paper:#f8f5ec/);
+  assert.match(harborHtml, /html\[data-theme="dark"\]/);
+  assert.match(harborHtml, /html\.occ-projector/);
+  assert.doesNotMatch(harborHtml, /\.back-home\{[^}]*color:#51e7c9/, "harbor back-home must not use faint mint on light background");
+
+  const scripts = Array.from(harborHtml.matchAll(/<script src="([^"]+)"/g), m => read(m[1]));
+  const elements = {}, events = {}, rootClasses = new Set();
+  const root = { dataset: {}, attrs: {}, setAttribute(k, v) { this.attrs[k] = String(v); }, classList: { toggle(n, on) { if (on) rootClasses.add(n); else rootClasses.delete(n); } } };
+  const el = id => (elements[id] ??= { id, innerHTML: "", dataset: {}, value: "", hidden: false, addEventListener: (k, fn) => { events[id + "-" + k] = fn; }, contains: () => false });
+  const storage = makeStorage(false);
+  vm.runInNewContext(scripts.join("\n"), {
+    document: { documentElement: root, getElementById: el, addEventListener: (k, fn) => { events[k] = fn; }, querySelector: () => el("what") },
+    location: { search: "" }, URLSearchParams,
+    window: { localStorage: storage, addEventListener: (k, fn) => { events[k] = fn; }, matchMedia: m => ({ matches: m.includes("reduced-motion"), addEventListener() {} }) },
+    performance: { now: () => 0 }, setTimeout() {}, setInterval: () => 1, clearInterval() {}
+  });
+  const act = a => events.click({ target: { closest: () => ({ dataset: { act: a } }) } });
+  assert.match(el("controls").innerHTML, /class="step-guide"/);
+  assert.match(el("mast").innerHTML, /data-act="stage"/);
+  assert.match(el("mast").innerHTML, /data-act="theme"/);
+  act("stage");
+  assert.equal(rootClasses.has("occ-projector"), true);
+  assert.equal(storage.getItem("occ-projector"), "on");
+  act("theme"); // auto -> light
+  assert.equal(root.dataset.theme, "light");
+  act("theme"); // light -> dark
+  assert.equal(root.dataset.theme, "dark");
+  assert.equal(storage.getItem("occ-theme"), "dark");
+
+  // Presenter PageDown/PageUp steps replay ticks safely without repeat bursts
+  act("commit"); // plays wave 1 into watch replay
+  const endTick = Number(el("time").value);
+  assert.ok(endTick > 0);
+  const fireKey = (key, extra = {}) => {
+    const ev = { key, repeat: false, defaultPrevented: false, target: { closest: () => null }, preventDefault() { this.defaultPrevented = true; }, ...extra };
+    events.keydown(ev);
+    return ev;
+  };
+  const backEv = fireKey("PageUp");
+  assert.equal(backEv.defaultPrevented, true);
+  assert.equal(Number(el("time").value), endTick - 1);
+  fireKey("PageUp", { repeat: true });
+  assert.equal(Number(el("time").value), endTick - 1);
+  fireKey("PageDown");
+  assert.equal(Number(el("time").value), endTick);
 });

@@ -135,7 +135,11 @@ header button{padding:6px 12px;background:transparent;border:1px solid #859997;b
  #work #matrix button{min-height:27px;font-size:11px}
 }
 
-#work #sections{display:flex;align-items:center;justify-content:space-between;gap:5px;padding:10px 12px;background:#121d29;border-bottom:1px solid #314151;position:sticky;top:0;z-index:2}
+#work #sections{display:flex;align-items:center;justify-content:space-between;gap:5px;padding:10px 12px;background:#121d29;border-bottom:1px solid #314151;position:sticky;top:0;z-index:2;order:-2}
+#classroom-brief{order:-1;background:#122433;border-left:3px solid #62dfc1;padding:11px 14px;border-bottom:1px solid #2d3e50}
+#classroom-brief .brief-tag{font:700 12px/1.3 system-ui;letter-spacing:.06em;text-transform:uppercase;color:#62dfc1;margin-bottom:4px}
+#classroom-brief #brief-q{font-size:15px;font-weight:650;color:#eef6fa;line-height:1.45;margin:0}
+#classroom-brief #brief-tip{font-size:13px;color:#a8c1cf;line-height:1.45;margin:5px 0 0}
 #sections #examples{max-width:43%;padding-inline:4px}
 #sections .tray{gap:0;flex-wrap:nowrap}
 #sections button{padding:5px 7px;background:transparent;border-color:transparent;white-space:nowrap}
@@ -493,39 +497,69 @@ header button{padding:6px 12px;background:transparent;border:1px solid #859997;b
 @media(max-width:780px){#net-code[data-strategy=true] #program-grid{grid-template-columns:minmax(0,1fr)}#net-code[data-strategy=true] #program-grid :is(.cm-editor,#net-text){height:210px}#net-code,#trial-box{padding:12px}#node-map{height:235px}}
 @media screen{
  html[data-theme="light"] #work{background:#f8f5ec;color:#152c37;color-scheme:light}
- html[data-theme="light"] #map-tools,html[data-theme="light"] #paint-tools{background:#eee9db;border-color:#c6c9be}
- html[data-theme="light"] #controls{background:#fffdf7;border-left-color:#c6c9be}
- html[data-theme="light"] #controls section,html[data-theme="light"] #controls details{border-bottom-color:#d6d8ce}
+ html[data-theme="light"] #map-tools,html[data-theme="light"] #paint-tools,html[data-theme="light"] #work #sections{background:#efeae0;border-color:#c4c8be}
+ html[data-theme="light"] #controls{background:#fffdf7;border-left-color:#c4c8be}
+ html[data-theme="light"] #classroom-brief{background:#eef5f2;border-left-color:#0c6260;border-bottom-color:#c4c8be}
+ html[data-theme="light"] #classroom-brief .brief-tag{color:#0c6260}
+ html[data-theme="light"] #classroom-brief #brief-q{color:#152c37}
+ html[data-theme="light"] #classroom-brief #brief-tip{color:#4c5f68}
+ html[data-theme="light"] #controls section,html[data-theme="light"] #controls details,
+ html[data-theme="light"] #controls #sequence,html[data-theme="light"] #debug-values{border-color:#d4d8ce}
  html[data-theme="light"] #controls strong,html[data-theme="light"] #controls summary,
- html[data-theme="light"] #controls .value,html[data-theme="light"] #event{color:#152c37}
+ html[data-theme="light"] #controls .value,html[data-theme="light"] #event,
+ html[data-theme="light"] #river-inspect,html[data-theme="light"] #eco-local,html[data-theme="light"] #eco-compute{color:#152c37}
  html[data-theme="light"] #controls label,html[data-theme="light"] .dim,html[data-theme="light"] #inspect,
- html[data-theme="light"] #map-tools #counts{color:#465963}
- html[data-theme="light"] #controls #state-line{color:#0c6260;font-weight:650}
- html[data-theme="light"] #controls #state-line[data-failed=true]{color:#b43b24}
+ html[data-theme="light"] #map-tools #counts,html[data-theme="light"] #cut-label,html[data-theme="light"] #water-key{color:#4c5f68}
+ html[data-theme="light"] #controls #state-line,html[data-theme="light"] #wave-step,
+ html[data-theme="light"] #eco-tick,html[data-theme="light"] #cover,html[data-theme="light"] #depth,
+ html[data-theme="light"] #bits,html[data-theme="light"] #open-step,html[data-theme="light"] #open-flow,
+ html[data-theme="light"] #eco-editor{color:#0c6260;font-weight:650}
+ html[data-theme="light"] #controls #state-line[data-failed=true],html[data-theme="light"] #formula,
+ html[data-theme="light"] #prediction,html[data-theme="light"] #run-policy,html[data-theme="light"] #eco-note{color:#b23b24}
+ html[data-theme="light"] #water-budget{color:#16546b}
+ html[data-theme="light"] #earth-budget{color:#7c4a15}
  html[data-theme="light"] #work button,html[data-theme="light"] #work select,
  html[data-theme="light"] #work input:not([type=range]){background:#fffdf7;color:#152c37;border-color:#98a8a3}
- html[data-theme="light"] #work button:hover:not(:disabled){background:#e4eae1;border-color:#3a6a69}
+ html[data-theme="light"] #work button:hover:not(:disabled){background:#e4eae1;border-color:#0c6260}
  html[data-theme="light"] #work button[aria-pressed=true],
  html[data-theme="light"] #layers button[aria-pressed=true],
- html[data-theme="light"] #analysis button[aria-pressed=true]{background:#0c6260;color:#ffffff;border-color:#0c6260}
- html[data-theme="light"] #layers button,html[data-theme="light"] #analysis button{color:#324a54}
- html[data-theme="light"] #work .go{background:#0c6260;color:#ffffff;border-color:#0c6260}
+ html[data-theme="light"] #analysis button[aria-pressed=true],
+ html[data-theme="light"] #sections button[aria-pressed=true],
+ html[data-theme="light"] #water-views button[aria-pressed=true],
+ html[data-theme="light"] #eco-views button[aria-pressed=true],
+ html[data-theme="light"] #eco-seasons button[aria-pressed=true]{background:#0c6260;color:#ffffff;border-color:#0c6260}
+ html[data-theme="light"] #layers button,html[data-theme="light"] #analysis button,
+ html[data-theme="light"] #sections button,html[data-theme="light"] #water-views button,
+ html[data-theme="light"] #eco-views button,html[data-theme="light"] #eco-seasons button{color:#324a54}
+ html[data-theme="light"] #work .go,html[data-theme="light"] #program #apply-strategy:not(:disabled){background:#0c6260;color:#ffffff;border-color:#0c6260}
+ html[data-theme="light"] #program-lines{background:#d4d8ce}
+ html[data-theme="light"] #program-lines button{background:#fffdf7;color:#152c37}
+ html[data-theme="light"] #program-lines button:hover{background:#efeae0}
+ html[data-theme="light"] #program-lines button[aria-current=step]{background:#dff0ea;color:#0c6260;box-shadow:inset 3px 0 #0c6260}
+ html[data-theme="light"] #eco-pop span{background:#efeae0;color:#152c37}
+ html[data-theme="light"] #cut,html[data-theme="light"] #eco-trend{background:#f3efe3}
+ html[data-theme="light"] #rules-panel,html[data-theme="light"] #comparisons,
+ html[data-theme="light"] #net-code,html[data-theme="light"] #eco-pair{background:#fffdf7;color:#152c37;border-color:#98a8a3}
  html[data-theme="light"] #swatches,html[data-theme="light"] #legend,html[data-theme="light"] #cursor-info{
   background:rgba(255,253,247,0.92);color:#152c37;border-color:#b7bfb9}
  html[data-theme="light"] #camera button{background:rgba(255,253,247,0.92);color:#152c37}
  html[data-theme="light"] #candidate span{background:#e7ece5;color:#152c37}
  html.occ-projector #work{font-size:18px}
+ html.occ-projector #classroom-brief #brief-q{font-size:19px}
+ html.occ-projector #classroom-brief #brief-tip{font-size:16px}
  html.occ-projector #work button,html.occ-projector #work select,
  html.occ-projector #work input:not([type=range]){font-size:17px;min-height:42px;padding:7px 12px}
  html.occ-projector #map-tools #counts,html.occ-projector #controls strong,html.occ-projector #controls summary,
  html.occ-projector #controls #state-line,html.occ-projector #event,html.occ-projector #inspect,
  html.occ-projector #legend,html.occ-projector #cursor-info{font-size:17px;line-height:1.48}
  html.occ-projector #controls label,html.occ-projector .dim{font-size:16px}
+ html.occ-simple [data-research],
  html.occ-simple #analysis,html.occ-simple #swatches,html.occ-simple #camera,
  html.occ-simple #cursor-info,html.occ-simple #paint-tools,
  html.occ-simple #controls details,html.occ-simple #materials,html.occ-simple #trace-box,
  html.occ-simple #view-box,html.occ-simple #spare-panel,html.occ-simple #eco-settings,
  html.occ-simple #eco-observe{display:none!important}
+ html.occ-simple #sections #examples{max-width:100%;width:100%;font-size:14.5px}
 }
 </style>
 </head>
@@ -551,7 +585,7 @@ header button{padding:6px 12px;background:transparent;border:1px solid #859997;b
       <button data-network="plan" data-en="2 · Plan">2 规划图</button>
       <button data-network="atlas" data-en="3 · Atlas">3 实景图</button>
       <button id="town-toggle" aria-pressed="false">沿路建镇</button>
-      <button id="net-png">PNG ↓</button>
+      <button id="net-png" data-research>PNG ↓</button>
     </div>
     <div class="tray" id="route-tools" data-live-view hidden>
       <div class="tray" id="route-views">
@@ -560,7 +594,7 @@ header button{padding:6px 12px;background:transparent;border:1px solid #859997;b
       <div class="tray" id="route-algos">
         <button data-via="bfs">BFS</button><button data-via="dijkstra">Dijkstra</button><button data-via="astar">A*</button>
       </div>
-      <button id="route-png">PNG ↓</button>
+      <button id="route-png" data-research>PNG ↓</button>
     </div>
     <div id="eco-views" class="tray" data-live-view hidden>
       <button data-eco="growth" data-en="1 · Stages">1 演替</button>
@@ -572,14 +606,14 @@ header button{padding:6px 12px;background:transparent;border:1px solid #859997;b
       <button data-season="autumn" data-en="Autumn">秋</button><button data-season="winter" data-en="Winter">冬</button>
     </div>
     <button id="eco-tour" hidden data-en="Play stages">分阶段播放</button>
-    <button id="eco-compare" hidden data-en="Compare">同图对照</button>
-    <button id="eco-png" hidden data-en="PNG ↓">PNG ↓</button>
+    <button id="eco-compare" hidden data-research data-en="Compare">同图对照</button>
+    <button id="eco-png" hidden data-research data-en="PNG ↓">PNG ↓</button>
     <div id="water-views" class="tray" data-live-view hidden>
       <button data-water="head" data-en="1 · Head">1 水头</button><button data-water="stream" data-en="2 · Streams">2 汇流</button>
       <button data-water="change" data-en="3 · Relief Δ">3 冲淤</button><button data-water="delta" data-en="4 · Artwork">4 画作</button>
     </div>
     <button id="water-tour" hidden data-en="Play stages">分阶段播放</button>
-    <button id="water-trials" hidden data-en="Four trials">四组对照</button>
+    <button id="water-trials" hidden data-research data-en="Four trials">四组对照</button>
     <output id="counts"></output>
   </div>
   <div id="paper" data-live-view>
@@ -604,7 +638,7 @@ header button{padding:6px 12px;background:transparent;border:1px solid #859997;b
 </div>
 <aside id="controls" data-pane="algorithm">
   <div id="sections">
-    <div class="tray">
+    <div class="tray" data-research>
       <button data-pane="map" data-en="Map">地图</button>
       <button data-pane="algorithm" data-en="Algorithm">算法</button>
       <button data-pane="flow" data-en="Water">水文</button>
@@ -648,9 +682,14 @@ header button{padding:6px 12px;background:transparent;border:1px solid #859997;b
       <option value="crossroads" data-en="Square district">方格街区</option><option value="triangle" data-en="Odd cycle">奇环挑战</option>
       <option value="custom" data-en="Custom" disabled>自定义</option>
     </select>
-    <a id="biome-link" href="biosphere.html" target="_blank" rel="noopener" data-en="Open terrain in Living worlds ↗">带入生态演化 ↗</a>
-    <button id="universe-link" type="button" data-en="Send terrain to Universe ↗">送入宇宙台 ↗</button>
+    <a id="biome-link" data-research href="biosphere.html" target="_blank" rel="noopener" data-en="Open terrain in Living worlds ↗">带入生态演化 ↗</a>
+    <button id="universe-link" data-research type="button" data-en="Send terrain to Universe ↗">送入宇宙台 ↗</button>
   </div>
+  <section id="classroom-brief">
+    <div class="brief-tag" data-en="CLASSROOM QUESTION">课堂核心问题</div>
+    <p id="brief-q"></p>
+    <p id="brief-tip" data-en="Predict first, then click Play or step with PageDown / PageUp."></p>
+  </section>
     <div class="tray" id="sequence">
       <button id="tour" data-en="Play stages" class="fill">分阶段播放</button>
       <button id="decision" data-en="Next choice" class="fill">下次选择</button>
@@ -668,8 +707,8 @@ header button{padding:6px 12px;background:transparent;border:1px solid #859997;b
     <div class="tray"><button id="generate" class="go fill" data-en="Generate">生成全图</button><button id="shuffle" data-en="New seed">换种子</button></div>
   </section>
   <section class="pile algorithm-only" id="program">
-    <div class="tray between"><strong data-en="Pseudocode">伪代码</strong>
-      <button id="compare" data-en="Compare 9">九组对照</button>
+    <div class="tray between"><strong data-en="Strategy">选格策略</strong>
+      <button id="compare" data-research data-en="Compare 9">九组对照</button>
       <button id="apply-strategy" data-en="Apply & restart">应用并复位</button></div>
     <div class="pair">
       <label><span data-en="v ← select cell">v ← 选格</span><select id="order">
@@ -679,26 +718,26 @@ header button{padding:6px 12px;background:transparent;border:1px solid #859997;b
         <option value="weighted" data-en="Weighted">按权重抽取</option><option value="uniform" data-en="Uniform">等概率抽取</option><option value="first" data-en="Lowest type">最小编号</option>
       </select></label>
     </div>
-    <div class="tray between"><strong data-en="Events">求解事件</strong><span class="dim" data-en="Click a row to pause there">点行设断点</span></div>
-    <div id="program-lines"></div>
-    <div class="tray between">
+    <div class="tray between" data-research><strong data-en="Events">求解事件</strong><span class="dim" data-en="Click a row to pause there">点行设断点</span></div>
+    <div id="program-lines" data-research></div>
+    <div class="tray between" data-research>
       <button id="next-stop" class="fill" data-en="Next break">下一断点</button>
       <button id="reset-stops" data-en="Clear stops">清除断点</button>
     </div>
-    <div id="debug-values">
+    <div id="debug-values" data-research>
       <div class="tray between"><strong data-en="Variables">变量</strong><output id="depth"></output></div>
       <output id="formula"></output><output id="bits"></output>
       <a id="open-step" target="_blank" rel="noopener" hidden data-en="Edit & run this step ↗">编辑并运行本步代码 ↗</a>
     </div>
-    <div class="tray between">
+    <div class="tray between" data-research>
       <label for="watched" data-en="Watch cell">监视地块</label><input id="watched" type="number" min="0" step="1" placeholder="#">
       <button id="follow-cell" data-en="Use selection">选中格</button>
     </div>
-    <div class="tray between">
+    <div class="tray between" data-research>
       <label><input id="on-change" type="checkbox"> <span data-en="Pause on change">变化时暂停</span></label>
       <div class="tray"><button id="watch-prev" data-en="Previous">上次</button><button id="watch-next" data-en="Next">下次</button></div>
     </div>
-    <output id="observed"></output>
+    <output id="observed" data-research></output>
   </section>
   <section class="pile net-only" id="town-panel" hidden>
     <div class="tray between"><strong id="town-clock"></strong><div class="tray"><button id="res-toggle"></button><button id="town-end" data-en="Finish">建成</button></div></div>
@@ -758,10 +797,10 @@ header button{padding:6px 12px;background:transparent;border:1px solid #859997;b
         </svg>
       </div>
       <div id="earth-panel" hidden>
-        <div class="tray between"><b id="earth-title"></b><a id="earth-program" target="_blank" rel="noopener" data-en="Next flow ↗">复算下一步 ↗</a></div>
+        <div class="tray between"><b id="earth-title"></b><a id="earth-program" data-research target="_blank" rel="noopener" data-en="Next flow ↗">复算下一步 ↗</a></div>
         <output id="earth-values"></output>
         <div class="tray"><select id="earth-diff" aria-label="选择水深不同的格子" data-label="Depth differences"></select><select id="earth-paths" aria-label="选择绕行住宅" data-label="Rerouted homes"></select></div>
-        <div class="tray between"><button id="earth-graph" aria-pressed="false"></button><button id="earth-log" data-en="Cell CSV ↓">单格 CSV ↓</button></div>
+        <div class="tray between"><button id="earth-graph" aria-pressed="false"></button><button id="earth-log" data-research data-en="Cell CSV ↓">单格 CSV ↓</button></div>
         <details id="earth-edit">
           <summary data-en="Edit ground &amp; routes">编辑地形与通道</summary>
           <div id="earth-choices">
@@ -796,7 +835,7 @@ header button{padding:6px 12px;background:transparent;border:1px solid #859997;b
       <div class="tray" id="res-diff">
         <button id="res-first"></button><select id="res-lot" data-label="Houses with different occupancy or height" aria-label="入住或层数不同的地块"></select>
       </div>
-      <div class="tray between"><a id="res-program" target="_blank" rel="noopener" data-en="Run this balance ↗">复算本轮收支 ↗</a><button id="res-table" data-en="A/B CSV ↓">两案 CSV ↓</button></div>
+      <div class="tray between" data-research><a id="res-program" target="_blank" rel="noopener" data-en="Run this balance ↗">复算本轮收支 ↗</a><button id="res-table" data-en="A/B CSV ↓">两案 CSV ↓</button></div>
       <details id="res-panel-rules">
         <summary data-en="Edit rules &amp; demand">修改规则与需求</summary>
         <label><span data-en="Demand by round · repeat up to 24 values">逐轮需求 · 最多 24 项，循环使用</span><input id="res-demand" maxlength="215" autocomplete="off"></label>

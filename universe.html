@@ -15,12 +15,12 @@
   --shadow:0 18px 44px rgba(0,0,0,0.48);
 }
 #app[data-theme=paper]{
-  --bg:#ede6d5;--surface:#f4efe1;--panel:#efe8d6;--ctrl:#e5dcc6;--ctrl-hi:#dcd0b6;
-  --line:#cfc4ab;--line-hi:#a6967a;--ink:#1b2c34;--sub:#56666d;
-  --mint:#b8422b;--mint-hi:#ce533a;--amber:#8d5a1c;--accent-ink:#fdf9f0;
-  --stage-bg:radial-gradient(circle at 50% 44%,#faf6ea 0%,#eee6d3 72%,#e4dac3 100%);
-  --cap-bg:rgba(246,241,228,0.86);--cap-ink:#1c2e36;--reticle:rgba(184,66,43,0.34);
-  --shadow:0 16px 38px rgba(45,35,20,0.14);
+  --bg:#f8f5ec;--surface:#fffdf7;--panel:#f4f0e4;--ctrl:#ebe5d6;--ctrl-hi:#e1d9c6;
+  --line:#c4c8be;--line-hi:#9ea69c;--ink:#152c37;--sub:#4c5f68;
+  --mint:#0c6260;--mint-hi:#147b78;--amber:#b23b24;--accent-ink:#ffffff;
+  --stage-bg:radial-gradient(circle at 50% 44%,#fdfaf1 0%,#f3ede0 72%,#eae2cf 100%);
+  --cap-bg:rgba(255,253,247,0.92);--cap-ink:#152c37;--reticle:rgba(12,98,96,0.34);
+  --shadow:0 16px 38px rgba(21,44,55,0.12);
 }
 body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,"Microsoft YaHei",sans-serif;color-scheme:dark;font-variant-numeric:tabular-nums;transition:background .28s ease,color .28s ease}
 #app{display:flex;flex-direction:column;height:100dvh;min-height:460px;overflow:hidden;background:var(--bg);color:var(--ink);transition:background .28s ease,color .28s ease}
@@ -215,11 +215,10 @@ p{margin:8px 0;font-size:13px;color:var(--sub);overflow-wrap:anywhere}
  html.occ-projector .knob,html.occ-projector .knob output,html.occ-projector table,
  html.occ-projector #timeline-range,html.occ-projector #parity-box{font-size:15.5px}
  html.occ-projector h2{font-size:17px}
+ html.occ-simple [data-research],
  html.occ-simple #backend-badge,html.occ-simple #backend,html.occ-simple #lens-pills,
  html.occ-simple #lens,html.occ-simple #tool-probe,html.occ-simple #tool-paint,
- html.occ-simple #undo,html.occ-simple #redo,html.occ-simple #step24,html.occ-simple #tabs,
- html.occ-simple #boundary,html.occ-simple #agent-count,html.occ-simple #apply-space,
- html.occ-simple #pane-lab section:nth-of-type(n+4){display:none!important}
+ html.occ-simple #undo,html.occ-simple #redo,html.occ-simple #step24,html.occ-simple #tabs{display:none!important}
 }
 @media print{
  body,#app{background:white!important;color:#152c37!important;height:auto!important;overflow:visible!important}
@@ -299,16 +298,16 @@ p{margin:8px 0;font-size:13px;color:var(--sub);overflow-wrap:anywhere}
           <h2 id="q-title"></h2>
           <p id="q-prompt"></p>
           <div id="presets" class="row"></div>
-          <div class="row">
+          <div class="row" data-research>
             <select id="topology" class="grow"></select>
             <select id="size" class="grow"></select>
           </div>
-          <div class="row">
+          <div class="row" data-research>
             <select id="boundary" class="grow"></select>
             <select id="agent-count" class="grow" hidden></select>
           </div>
           <label id="slice-row" class="knob" hidden><span id="slice-label"></span><input id="slice-z" type="range" min="0" max="15" step="1" value="15"><output id="slice-out">15</output></label>
-          <div class="row">
+          <div class="row" data-research>
             <label class="grow"><small id="seed-label"></small><input id="seed" type="number" min="0" max="999999" step="1"></label>
             <button id="apply-space" type="button" class="primary"></button>
           </div>
@@ -323,7 +322,7 @@ p{margin:8px 0;font-size:13px;color:var(--sub);overflow-wrap:anywhere}
           <svg id="trend" viewBox="0 0 280 70" role="img" aria-label="Trend"></svg>
           <small id="trend-legend"></small>
         </section>
-        <section>
+        <section data-research>
           <div id="kymo-head">
             <h2 id="kymo-title"></h2>
             <span class="grow"></span>
@@ -336,7 +335,7 @@ p{margin:8px 0;font-size:13px;color:var(--sub);overflow-wrap:anywhere}
           <canvas id="kymo" width="280" height="96"></canvas>
           <small id="kymo-legend"></small>
         </section>
-        <section>
+        <section data-research>
           <h2 id="probe-title"></h2>
           <div id="probe-values"></div>
           <table><thead><tr><th id="th-term"></th><th id="th-val"></th></tr></thead><tbody id="explain-body"></tbody></table>

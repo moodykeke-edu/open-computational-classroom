@@ -538,7 +538,7 @@
     $("link-world").href="world-lab.html?mode=demo"+(en?"&lang=en":"");
     $("link-life").href="life-lab.html?mode=demo"+(en?"&lang=en":"");
     text("title-name",t("多维场与着色器","Universe & Shaders"));
-    text("simple-btn",simpleOn?t("课堂精简","Simple"):t("完整研究","Full lab"));
+    text("simple-btn",simpleOn?t("完整研究","Full lab"):t("回精简课堂","Simple view"));
     text("stage-btn",projectorOn?t("退出大屏","Normal text"):t("大屏字号","Large text"));
     text("theme-btn",themePref==="light"?t("亮屏投影","Bright"):themePref==="dark"?t("暗光机房","Dark"):t("外观:自动","Theme: Auto"));
     text("focus-btn",focusMode?t("退出专注","Exit focus"):t("专注画布","Focus"));
@@ -773,7 +773,7 @@
     simpleOn=!simpleOn;
     writePref("occ-simple-universe",simpleOn?"on":"off");
     applyDisplayPrefs();
-    text("simple-btn",simpleOn?t("课堂精简","Simple"):t("完整研究","Full lab"));
+    text("simple-btn",simpleOn?t("完整研究","Full lab"):t("回精简课堂","Simple view"));
     press("simple-btn",!simpleOn);
     render();
   };
