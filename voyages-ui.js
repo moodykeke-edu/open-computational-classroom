@@ -340,12 +340,19 @@
       el.append(node);
     };
     line("h3",info.title);
+    if (!s.compared) line("p",info.brief);
     line("p",info.param+" "+s.value+unit()+"　·　"+t("我的选择 ","My pick ")+(s.choice===null?"____":name(s.choice)));
     if (s.compared) el.insertAdjacentHTML("beforeend",table(compare(id,s.value)));
     else plans[id].forEach(p=>line("p",t(...p.name)+"　"+description(p)));
     line("p",info.rule);
     line("h3",info.prompt);
-    line("p",s.memo||"\n\n");
+    if (s.memo) line("p",s.memo);
+    else {
+      line("p",t("小组 __________　姓名 __________　写出两次试算的证据。","Group __________   Name __________   Show evidence from two trials."));
+      const ruled=document.createElement("div");
+      ruled.className="ruled";
+      el.append(ruled);
+    }
     line("p",t("示意图与模拟数据　·　仅用于课堂比较","Schematic map and simulated data for classroom comparison"));
   });
   document.addEventListener("keydown",e=>{
