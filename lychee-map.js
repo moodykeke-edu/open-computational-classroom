@@ -241,5 +241,5 @@ const LycheeMap = (() => {
     }
     svg.querySelector("#messenger").innerHTML=dot(x,y,17,"#fff9de","#b62a1e",2.5)+use("lyFruit",x,y,.79)+use("leaf",x-4,y-9,.3,-34);
   }
-  return {mount,draw,move};
+  return {mount,draw,move,line};
 })();
