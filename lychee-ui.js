@@ -299,9 +299,18 @@
     if(forecast!==null)lines.push(t("最初预判　","Prediction · ")+t(...titles[forecast]));
     if(stage===3)lines.push(t("梁山延误 ","Delay ")+h(conditions.mud)
       +(conditions.pass?t("　子午道封闭"," · Ziwu closed"):"")+(conditions.gorge?t("　三峡停航"," · Gorges closed"):""));
-    if(stage>=2)lines.push(actions.querySelector("table").innerText);
-    lines.push($("decision").innerText,$("note").textContent,$("memo").value);
-    $("evidence").textContent=lines.filter(Boolean).join("\n");
+    const sheet=$("evidence");
+    sheet.textContent=lines.join("\n");
+    if(stage>=2) {
+      const table=actions.querySelector("table").cloneNode(true);
+      for(const b of table.querySelectorAll("button")) b.replaceWith(b.textContent);
+      sheet.append(table);
+    }
+    if (!$("decision").hidden) block(sheet,"p").textContent=$("decision").innerText;
+    block(sheet,"p").textContent=$("note").textContent;
+    block(sheet,"h3").textContent=t("我的调度理由与证据","My dispatch decision and evidence");
+    block(sheet,"p").textContent=$("memo").value || $("reflection").querySelector("label").textContent;
+    block(sheet,"p","hint").textContent=t("涪州假说 · 路况与时间均为教学模拟","Fuzhou scenario · Simulated time and conditions");
   }
   $("steps").onclick=e=>{if(e.target.tagName==="BUTTON")go([...$("steps").children].indexOf(e.target));};
   $("layers").onclick=e=>{if(e.target.dataset.layer){layer=e.target.dataset.layer;selected=null;paint();}};

@@ -108,9 +108,11 @@ dialog::backdrop{background:#061915ba}dialog p{line-height:1.7}body:has(dialog[o
 }
 @media print{
   body,body.dark{--ink:#142b27;--paper:white;--edge:#888;--pale:#f1f3eb;--dim:#454545;--accent:#802c1a;background:white;color:#182521;print-color-adjust:exact}
-  nav,header .row,.chart>.spread,aside,footer,dialog,#insight{display:none!important}
+  nav,header .row,.chart>.spread,aside,footer,dialog,#insight,#reflection{display:none!important}
   main{padding:0}#evidence{display:block;margin:12px 0;white-space:pre-wrap;overflow-wrap:anywhere}
-  .scene{display:block}.chart{margin:auto;max-width:155mm}#map{box-shadow:none}
+  .scene{display:block}.chart{margin:auto;max-width:148mm}#map{box-shadow:none}
+  #evidence{font-size:11pt}#evidence table{margin:7px 0;white-space:normal}
+  #evidence tr{break-inside:avoid}#evidence h3{font-size:13pt}
 }
 </style>
 <main>
