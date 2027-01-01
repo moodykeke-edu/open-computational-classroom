@@ -58,6 +58,8 @@ button:focus-visible,textarea:focus-visible,summary:focus-visible,a:focus-visibl
 #missionCells button{background:transparent!important;border:0;border-radius:0;min-height:0;min-width:0;padding:0}
 #missionCells button:is(:hover,:focus-visible){box-shadow:inset 0 0 0 3px #056869,inset 0 0 0 5px #fff}
 figcaption{font-size:12.5px;line-height:1.45;padding:8px 12px;border-top:1px solid var(--edge);background:var(--surface-alt);color:var(--soft)}
+#missionLegend{flex:1 1 150px}
+#readMap{font-size:13px;padding:4px 8px;min-height:30px}
 
 .mission-sheet{display:grid;gap:8px;align-content:start;min-width:0}
 .mission-sheet h2{font-size:clamp(19px,1.7vw,24px);line-height:1.32;word-break:keep-all;text-wrap:pretty}
@@ -96,6 +98,42 @@ figcaption{font-size:12.5px;line-height:1.45;padding:8px 12px;border-top:1px sol
 footer{margin-top:8px;border-top:1px solid var(--edge);padding-top:8px}
 [hidden],.paper{display:none!important}
 #paperState{white-space:pre-line;overflow-wrap:anywhere}
+.route-levels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.route-levels button{font-size:14px;min-height:46px;color:var(--teal);padding:6px}
+dialog.map-reader{color:var(--ink);background:var(--paper);border:1px solid var(--edge);border-radius:16px;max-width:96vw;max-height:96dvh;width:1140px;padding:clamp(10px,1.6vw,22px)}
+dialog.map-reader::backdrop{background:#0b2534b8}
+body:has(.map-reader[open]){overflow:hidden}
+.map-reader>.spread{margin-bottom:12px;flex-wrap:nowrap}
+.map-reader>.spread button{flex:none}
+.map-reader h2{font:700 clamp(18px,2vw,26px)/1.3 Georgia,"Songti SC",SimSun,serif}
+#sceneZoom{width:min(94vw,86dvh)}
+#scenePlate svg,#regionMap{display:block;width:100%;aspect-ratio:1;border-radius:8px}
+.region-body{display:grid;grid-template-columns:minmax(0,1.06fr) minmax(0,1fr);gap:clamp(12px,2vw,26px);align-items:start}
+.region-body figure{width:min(100%,72dvh);justify-self:center}
+#regionMap{border:1px solid var(--edge)}
+#regionLegend{border:0;background:none;padding:6px 0;line-height:1.45}
+.region-panel{display:grid;gap:10px;min-width:0}
+.region-panel .row{gap:5px}
+.region-panel .row button{flex:1;padding:6px 3px}
+.region-panel .row button[aria-pressed=true],.route-levels button[aria-pressed=true]{background:var(--teal);color:var(--surface)}
+#regionFacts{display:grid;grid-template-columns:repeat(3,1fr);padding:10px 0;border-block:1px solid var(--edge);font-size:13px;color:var(--soft)}
+#regionFacts b{display:block;color:var(--ink);font-size:clamp(16px,1.5vw,21px);font-variant-numeric:tabular-nums}
+#regionQuestion{font-size:17px;line-height:1.4}
+#regionPrompt{font-size:14px;color:var(--soft)}
+#regionGuide{border-left:4px solid var(--teal);padding:8px 12px;background:var(--surface-alt);font-size:14px}
+#regionCompare [aria-current=true]{font-weight:750;color:var(--teal)}
+#regionCompare i{display:block;height:4px;background:var(--teal);opacity:.75;border-radius:2px;margin-left:auto}
+#regionCompare td:last-child{width:29%}
+#regionProgress{font-weight:650;font-variant-numeric:tabular-nums}
+#regionControls button{min-height:36px}
+@media(max-width:780px){
+  .region-body{grid-template-columns:1fr;gap:6px}
+  .region-body figure{width:min(100%,48dvh)}
+  .region-panel{gap:7px}
+  .map-reader>.spread{margin-bottom:6px}
+  .route-levels button{font-size:13px;padding:4px}
+  #regionCompare :is(td,th){padding:4px}
+}
 
 @media(max-width:860px){
   .mission-layout{grid-template-columns:minmax(0,1fr);gap:10px}
@@ -112,9 +150,20 @@ footer{margin-top:8px;border-top:1px solid var(--edge);padding-top:8px}
   html:not(.occ-demo)[data-theme="dark"] button{background:#1a2838;color:#eaf1f8;border-color:#354a60}
   html:not(.occ-demo)[data-theme="dark"] nav :is(a,button),html:not(.occ-demo)[data-theme="dark"] .tier-bar button,html:not(.occ-demo)[data-theme="dark"] .stage-bar button{background:transparent;color:#b4c6d6;border:0}
   html:not(.occ-demo)[data-theme="dark"] button[aria-pressed=true],html:not(.occ-demo)[data-theme="dark"] button.primary{background:#57d6b8;border-color:#57d6b8;color:#082226}
-  html:not(.occ-demo)[data-theme="dark"] .sc-card.active{background:#11312e;border-color:#57d6b8}
+  html:not(.occ-demo)[data-theme="dark"] .sc-card.active,html.occ-demo:not([data-theme="light"]) .sc-card.active{background:#11312e;border-color:#57d6b8}
   html:not(.occ-demo)[data-theme="dark"] #missionBoard,html.occ-demo:not([data-theme="light"]) #missionBoard{background:#121c28}
   html.occ-projector :is(button,p,table,figcaption,#missionResult,.live-strip,.sc-card){font-size:clamp(15px,1.25vw,21px)}
+}
+@media screen and (min-width:861px) and (max-height:920px){
+  html.occ-projector .mission-sheet,html.occ-projector #missionTools{gap:5px}
+  html.occ-projector #missionTools button{min-height:36px}
+  html.occ-projector #missionTools .map-table :is(td,th){font-size:16px;padding:2px 7px}
+  html.occ-projector #missionTools .map-table button{min-height:32px}
+  html.occ-projector .sc-card{padding:4px 7px;line-height:1.25}
+  html.occ-projector #missionNote{line-height:1.25;padding:4px 7px}
+  html.occ-demo.occ-projector .mission-layout figure{max-width:clamp(320px,51vh,480px)}
+  html.occ-projector #missionReflection{gap:1px}
+  html.occ-projector .region-panel{gap:6px}
 }
 @media print{
   @page{margin:12mm}
@@ -150,7 +199,7 @@ footer{margin-top:8px;border-top:1px solid var(--edge);padding-top:8px}
         <div id="missionDrawing"></div>
         <div id="missionCells" hidden></div>
       </div>
-      <figcaption id="missionLegend"></figcaption>
+      <figcaption><span id="missionLegend"></span><button id="readMap" class="no-print" aria-haspopup="dialog" hidden></button></figcaption>
     </figure>
     <div class="mission-sheet">
       <h2 id="missionQuestion"></h2>
@@ -169,6 +218,32 @@ footer{margin-top:8px;border-top:1px solid var(--edge);padding-top:8px}
   <input id="missionImage" type="file" hidden accept="image/png,image/jpeg,image/webp">
 </section>
 
+<dialog class="map-reader no-print" id="sceneZoom" aria-labelledby="sceneName">
+  <div class="spread"><h2 id="sceneName"></h2><button id="sceneClose" data-en="Back to class">返回课堂</button></div>
+  <div id="scenePlate"></div>
+</dialog>
+<dialog class="map-reader no-print" id="regionLab" aria-labelledby="regionTitle">
+  <div class="spread"><h2 id="regionTitle"></h2><button id="regionClose" data-en="Back to class">返回课堂</button></div>
+  <div class="region-body">
+    <figure>
+      <svg id="regionMap" viewBox="0 0 450 450" role="img" aria-describedby="regionLegend"></svg>
+      <figcaption id="regionLegend"></figcaption>
+    </figure>
+    <div class="region-panel">
+      <div class="row" id="regionAxis"></div>
+      <div class="route-levels" id="regionLevels"></div>
+      <div id="regionFacts"></div>
+      <div><h3 id="regionQuestion"></h3><p id="regionPrompt"></p></div>
+      <button id="regionAlley" hidden></button>
+      <div class="row" id="regionControls"></div>
+      <div class="row" id="regionAlgorithms"></div>
+      <div id="regionProgress" role="status"></div>
+      <table id="regionCompare" class="map-table"></table>
+      <p id="regionGuide"></p>
+    </div>
+  </div>
+</dialog>
+
 <section class="paper">
   <h3 data-en="My evidence">我的证据</h3>
   <p id="paperState"></p>
@@ -182,4 +257,5 @@ footer{margin-top:8px;border-top:1px solid var(--edge);padding-top:8px}
 <script src="mission-scenes.js"></script>
 <script src="mission-art.js"></script>
 <script src="mission-ui.js"></script>
+<script src="mission-scale.js"></script>
 <script src="records.js" data-lab="mission"></script>

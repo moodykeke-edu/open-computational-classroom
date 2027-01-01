@@ -539,14 +539,15 @@ test('challenge pages load offline scripts in dependency order',()=>{
 });
 
 test('labs have classic scripts, one shared toolbar and valid links', () => {
-  for (const path of experiments) {
+  for (const path of [...experiments,'mission.html']) {
     const html = read(path);
     const scripts = scriptTags(html);
     assert.ok(scripts.length, path);
-    const id = path.replace('-lab.html','');
+    const id = path.replace(/(?:-lab)?\.html$/,'');
     const records = scripts.filter(([,attrs])=>/\bsrc\b/i.test(attrs));
     const sources=['src="records.js" data-lab="'+id+'"'];
     if(id==='maze')sources.unshift('src="maze-engine.js"','src="maze-view.js"','src="maze-ui.js"');
+    if(id==='mission')sources.unshift('src="maze-engine.js"','src="mission-scenes.js"','src="mission-art.js"','src="mission-ui.js"','src="mission-scale.js"');
     if(id==='world'){
       sources.unshift(...worldScripts.map(file=>'src="'+file+'"'));
       assert.match(html,/\bid="guide"/);
@@ -557,7 +558,7 @@ test('labs have classic scripts, one shared toolbar and valid links', () => {
     assert.match(html,/data-explain/,path);
     const combined = scripts.map(([, attrs, code]) => attrs.includes('src=')?read(attrs.match(/src="([^"]+)"/)[1]):code).join('\n');
     for(const api of ['readSetup','restoreSetup'])assert.ok(combined.includes('function '+api+'('),path);
-    assert.equal(combined.includes('window.occNotebook='),!['maze','proof','world'].includes(id),path);
+    assert.equal(combined.includes('window.occNotebook='),!['maze','mission','proof','world'].includes(id),path);
     for (const [, attrs] of scripts) assert.doesNotMatch(attrs,/\bmodule\b/i,path);
     new Script(combined, { filename: path });
     assert.match(html, /<button\b[^>]*\bid="lang"/, path);

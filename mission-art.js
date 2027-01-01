@@ -182,7 +182,7 @@ function drawGridIso(svg, ctx, add, n) {
  * ========================================================================= */
 function drawGridGraph(svg, ctx, add, n) {
   const { m, plan, activeFrame, step, onPoint } = ctx;
-  const grid = Maze.Engine.missionGrid(plan, n);
+  const grid = Maze.Engine.missionGrid(plan, n, step >= 4 && m.advDiag);
   const pos = id => [(id % n + 0.5) * 450 / n, 450 - (Math.floor(id / n) + 0.5) * 450 / n];
   const closed = activeFrame?.closed || new Set(), open = new Set(activeFrame?.open || []);
   const edgeCol = { 1: "var(--grid-line)", 3: "#d48d1e", 5: "#cf4b34" };
@@ -214,8 +214,8 @@ function drawGridGraph(svg, ctx, add, n) {
   }
   for (const [id, char, col] of [[grid.P, "P", "#153948"], [grid.B, "B", "#ab3b25"]]) {
     const [cx, cy] = pos(id);
-    add("circle", { cx, cy, r: 15, fill: col, stroke: "#fffef6", "stroke-width": 2.8 });
-    add("text", { x: cx, y: cy + 5.5, "text-anchor": "middle", fill: "#fff", "font-size": 15, "font-weight": 800 }, char);
+    add("circle", { cx, cy, r: 15, fill: col, stroke: "#fffef6", "stroke-width": 2.8, "pointer-events": "none" });
+    add("text", { x: cx, y: cy + 5.5, "text-anchor": "middle", fill: "#fff", "font-size": 15, "font-weight": 800, "pointer-events": "none" }, char);
   }
 }
 
@@ -346,7 +346,7 @@ function drawMetroBoard(svg, ctx, add) {
   const proj = nd => isIso ? [225 + (nd.x - 225) * 0.92 + (nd.y - 225) * 0.16, 232 + (nd.y - 225) * 0.68] : [nd.x, nd.y];
 
   if (step === 2) {
-    drawMissionScene(svg, "metro", { svgNode, t }, { ...m.layers, traffic: false });
+    drawMissionScene(svg, "metro", { svgNode, t }, m.layers);
     add("rect", { width: 450, height: 450, fill: "#faf7ef", opacity: 0.36 });
   } else {
     add("rect", { class: isIso ? "m-iso-bg" : "m-c1", width: 450, height: 450 });
@@ -430,7 +430,7 @@ function renderReality({ group, button, table, prompt }) {
   const classic = m.track === "classic" || !isGrid, config = { ...mouseSettings, turn: m.turn };
   const plan = classic ? Engine.mousePlan() : effectivePlan(m);
   const race = Engine.mouseRace(plan, config);
-  const original = isGrid ? getCompare(m, 9).rows.find(r => r.algo === m.algo) : null;
+  const original = classic ? null : Engine.search(Engine.missionGrid(plan, 9), {algo: m.algo, h: m.advH, w: m.advW});
   const red = classic ? race.shortest : race.fastest && original?.found && Engine.mouseTiming(original.path, config);
   const teal = classic ? race.outer : race.fastest;
   const a = classic ? t("近路", "Shortcut") : missionAlgos[m.algo], b = classic ? t("外圈", "Outer") : t("按用时重算", "Fastest");
@@ -448,7 +448,7 @@ function renderReality({ group, button, table, prompt }) {
     classic ? t("10 格转 4 次，20 格转 2 次，谁先到？", "10 steps and 4 turns, or 20 and 2?")
       : t("拓展：去掉路况只看转弯，刚才选的路线还最快吗？", "Extension: ignoring traffic, is your route still fastest?"),
     classic ? t("两条固定路线。小车要加速，拐弯前要刹停。只改每弯耗时，再比一次。", "Two fixed routes. The robot accelerates and brakes to turn. Change only turn time.")
-      : t("保留障碍、铺成同种地板。红线沿用 " + a + "，青线按加减速与转向耗时重算。", "Keep walls on uniform floor. Red follows " + a + "; teal optimizes drive + turn time.")
+      : t("回到 9×9 四方向。红线按原路况用 " + a + " 重新选路，青线按用时选路。两车在同种地板上计时。", "Use four directions on the 9×9 board. Red replans with " + a + " on the original terrain, teal minimizes time. Both race on the same floor.")
   );
   $("missionLegend").textContent = t("红 · ", "Red · ") + a + t("　青 · ", "　Teal · ") + b +
     t("　每格 18 厘米，转角刹停，每弯 " + m.turn.toFixed(2) + " 秒", "　18 cm cells, stop at corners, " + m.turn.toFixed(2) + " s/turn");

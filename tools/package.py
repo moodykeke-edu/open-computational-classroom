@@ -351,7 +351,8 @@ def build(with_pdf: bool, *, student: bool = False) -> bytes:
                     scripts = [("records.js", f' data-lab="{lab}"', audience)]
                     if name == "mission.html":
                         scripts = [("maze-engine.js", "", ""), ("mission-scenes.js", "", ""),
-                                   ("mission-art.js", "", ""), ("mission-ui.js", "", ""), ("records.js", ' data-lab="mission"', audience)]
+                                   ("mission-art.js", "", ""), ("mission-ui.js", "", ""),
+                                   ("mission-scale.js", "", ""), ("records.js", ' data-lab="mission"', audience)]
                     if name in CHALLENGE_SCRIPTS:
                         scripts = [(file, "", "") for file in CHALLENGE_SCRIPTS[name]]
                     if name == "biosphere.html":

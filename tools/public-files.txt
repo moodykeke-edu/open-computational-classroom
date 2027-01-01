@@ -88,6 +88,7 @@ methods-lab.js
 methods-teaching.js
 methods.js
 mission-art.js
+mission-scale.js
 mission-scenes.js
 mission-ui.js
 mission.html

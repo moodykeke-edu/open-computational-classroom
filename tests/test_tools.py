@@ -183,7 +183,7 @@ class LocalAssets(unittest.TestCase):
             self.assertNotIn("<script src=", mission)
             self.assertIn('<script data-lab="mission" data-student>', mission)
             m_offset = 0
-            for name in ("maze-engine", "mission-scenes", "mission-art", "mission-ui", "records"):
+            for name in ("maze-engine", "mission-scenes", "mission-art", "mission-ui", "mission-scale", "records"):
                 source = (package.ROOT / f"{name}.js").read_bytes().decode("utf-8-sig")
                 m_offset = mission.index(source, m_offset) + len(source)
             offset = 0
