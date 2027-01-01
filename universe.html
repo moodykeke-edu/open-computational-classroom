@@ -97,6 +97,15 @@ main{display:flex;min-height:0;flex:1}
 #tabs button[aria-pressed=true]{box-shadow:inset 0 -2.5px var(--mint);color:var(--mint);background:color-mix(in srgb,var(--mint) 10%,transparent)}
 #scroll{flex:1;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--line-hi) transparent;padding:0 15px 18px}
 section{border-bottom:1px solid var(--line);padding:13px 0}
+#inquiry-panel{padding:11px 0 0}
+#inquiry-panel[open]+section :is(#q-title,#q-prompt){display:none}
+#inquiry-title{cursor:pointer;color:var(--mint);font-weight:650;overflow-wrap:anywhere}
+#inquiry-panel label{display:block;margin:6px 0;font-size:13px}
+#inquiry-rule{width:100%}
+#app #inquiry-panel button{white-space:normal;overflow-wrap:anywhere}
+#app #inquiry-panel button:disabled{opacity:1;color:var(--sub);background:var(--ctrl-hi);border:1px dashed var(--line-hi);box-shadow:none;cursor:default}
+#inquiry-result:not(:empty){display:block;margin-top:9px;padding-left:9px;border-left:2px solid var(--mint);font-size:13px;white-space:pre-line;overflow-wrap:anywhere}
+#inquiry-result[data-error]{border-color:var(--amber);color:var(--amber)}
 section:last-child{border-bottom:0}
 #practice-results{display:grid;gap:7px;margin-top:10px}
 #practice-results p{margin:0;padding:7px 9px;border-left:2px solid var(--mint);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
@@ -297,6 +306,31 @@ html.occ-simple [data-research],
           <table><thead><tr><th id="bth-ch"></th><th id="bth-src"></th><th id="bth-dst"></th><th id="bth-drift"></th></tr></thead><tbody id="bridge-audit-body"></tbody></table>
           <div class="row equal" style="margin-top:6px"><button id="bridge-dismiss" type="button"></button></div>
         </section>
+        <details id="inquiry-panel">
+          <summary id="inquiry-title"></summary>
+          <p id="inquiry-setup"></p>
+          <label id="inquiry-label" for="inquiry-rule"></label>
+          <select id="inquiry-rule"></select>
+          <div id="inquiry-editor" hidden>
+            <label id="inquiry-help" for="inquiry-formula"></label>
+            <textarea id="inquiry-formula" rows="3" spellcheck="false" maxlength="512"></textarea>
+          </div>
+          <p id="inquiry-question"></p>
+          <div class="row equal" role="group" aria-labelledby="inquiry-question">
+            <button id="inquiry-more" type="button"></button>
+            <button id="inquiry-equal" type="button"></button>
+            <button id="inquiry-less" type="button"></button>
+          </div>
+          <div class="row">
+            <button id="inquiry-run" class="primary grow" type="button" disabled></button>
+            <button id="inquiry-undo" type="button" disabled></button>
+          </div>
+          <output id="inquiry-result" role="status"></output>
+          <label id="inquiry-measure" class="row" hidden><span id="inquiry-measure-label"></span>
+            <select id="inquiry-cutoff"><option>0.1</option><option selected>0.2</option><option>0.3</option><option>0.4</option><option>0.5</option></select>
+          </label>
+          <p id="inquiry-frame" hidden></p>
+        </details>
         <section>
           <h2 id="q-title"></h2>
           <p id="q-prompt"></p>
