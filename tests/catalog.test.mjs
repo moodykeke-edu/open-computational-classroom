@@ -528,6 +528,7 @@ test('challenge pages load offline scripts in dependency order',()=>{
     ['shipyard.html',['territory','world-grid','world-route','channel-map','channels','tidal-league','shipyard','shipyard-ui']],
     ['oracle.html',['world-grid','coordinates','oracle','oracle-ui']],
     ['cargo.html',['world-grid','cargo','cargo-ui']],
+    ['scout.html',['maze-engine','mission-scenes','mission-art','scout','scout-book','scout-map','scout-ui']],
     ['lychee.html',['maze-engine','lychee','voyages-pen','lychee-map','lychee-ui']],
     ['atlas.html',['maze-engine','voyages-pen','lychee','lychee-map','voyages','voyages-capacity','voyages-coast','voyages-canal','voyages-stone','voyages-sea','atlas-scenes','atlas-model','atlas-ui']],
     ['voyages.html',['voyages','voyages-capacity','voyages-pen','voyages-coast','voyages-sea','voyages-canal','voyages-stone','voyages-ui']],

@@ -36,6 +36,10 @@ CHALLENGE_SCRIPTS = {
         "tidal-league.js", "shipyard.js", "shipyard-ui.js",
     ),
     "cargo.html": ("world-grid.js", "cargo.js", "cargo-ui.js"),
+    "scout.html": (
+        "maze-engine.js", "mission-scenes.js", "mission-art.js", "scout.js",
+        "scout-book.js", "scout-map.js", "scout-ui.js",
+    ),
     "lychee.html": ("maze-engine.js", "lychee.js", "voyages-pen.js", "lychee-map.js", "lychee-ui.js"),
     "atlas.html": (
         "maze-engine.js", "voyages-pen.js", "lychee.js", "lychee-map.js",

@@ -13,13 +13,6 @@ const t = (zh, en) => english ? en : zh;
 const { Engine } = Maze;
 const staticLabels = [...document.querySelectorAll("[data-en]")].map(el => [el, el.textContent]);
 
-function svgNode(name, attrs, content) {
-  const el = document.createElementNS("http://www.w3.org/2000/svg", name);
-  for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
-  if (content !== undefined) el.textContent = content;
-  return el;
-}
-
 /* =========================================================================
  * 1. 六大艺术流派 + 异构图型定义（方格 / 六边形蜂巢 / 不规则轨道图）
  * ========================================================================= */
@@ -803,6 +796,7 @@ function language() {
   $("lycheeLink").href = "lychee.html" + langSuffix;
   $("voyagesLink").href = "voyages.html" + langSuffix;
   $("atlasLink").href = "atlas.html" + langSuffix;
+  $("scoutLink").href = "scout.html" + langSuffix;
   renderMission();
 }
 $("lang").onclick = () => { english = !english; language(); };

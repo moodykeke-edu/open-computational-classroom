@@ -35,10 +35,10 @@ class LocalAssets(unittest.TestCase):
 
     def assert_challenge_pages(self, archive):
         pages = {"expedition.html", "territory.html", "channels.html", "harbor.html", "tidal-duel.html",
-                 "shipyard.html", "cargo.html", "lychee.html", "voyages.html", "oracle.html", "atlas.html"}
+                 "shipyard.html", "cargo.html", "lychee.html", "voyages.html", "oracle.html", "atlas.html", "scout.html"}
         self.assertEqual({name for name in archive.namelist()
                           if name.startswith(("expedition", "territory", "channel", "harbor", "tidal-",
-                                              "shipyard", "oracle", "cargo", "lychee", "voyages", "atlas"))}, pages)
+                                              "shipyard", "oracle", "cargo", "lychee", "voyages", "atlas", "scout"))}, pages)
         self.assertFalse(any(name.startswith("tools/") for name in archive.namelist()))
         for path in pages:
             page = archive.read(path).decode()

@@ -6,6 +6,13 @@
  */
 "use strict";
 
+function svgNode(name, attrs, content) {
+  const el = document.createElementNS("http://www.w3.org/2000/svg", name);
+  for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+  if (content !== undefined) el.textContent = content;
+  return el;
+}
+
 function drawMissionBoard(svg, ctx) {
   const { m, plan, graph, activeFrame, step, key, view, svgNode, t, onPoint, onEdge } = ctx;
   const add = (tag, attrs, text) => { const el = svgNode(tag, attrs, text); svg.append(el); return el; };
@@ -635,6 +642,10 @@ function renderReality({ group, button, table, prompt }) {
   function track(key) { m.track = key; m.timed = false; renderMission(); }
   button(row, t("真实赛图", "Competition mazes"), () => track(contest ? m.track : MouseContests.ids[0]), contest);
   button(row, t("经典赛道（默认）", "Test track (default)"), () => track("classic"), classic);
+  const scout = make(row, "a", t("未知迷宫 ↗", "Blind maze ↗"));
+  scout.href = "scout.html?track=" + (contest ? m.track : MouseContests.ids[0]) + t("", "&lang=en");
+  scout.target = "_blank";
+  scout.rel = "noopener";
   if (isGrid) button(row, t("拓展 · 原图复赛", "Ext · My route"), () => track("own"), !classic && !contest);
   const svg = svgNode("svg", { viewBox: "0 0 450 450", role: "img", "aria-label": t("电子鼠赛道", "Robot track") });
   let layer = -1, paths;

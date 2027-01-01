@@ -114,6 +114,11 @@ records.js
 reference.js
 rule-graph.js
 rules-lab.html
+scout-book.js
+scout-map.js
+scout-ui.js
+scout.html
+scout.js
 shipyard-ui.js
 shipyard.html
 shipyard.js
@@ -176,6 +181,9 @@ tests/rule-graph.test.mjs
 tests/rules.test.mjs
 tests/runner.test.mjs
 tests/scale-bench.test.mjs
+tests/scout-book.test.mjs
+tests/scout-ui.test.mjs
+tests/scout.test.mjs
 tests/shipyard.test.mjs
 tests/sierpinski.test.mjs
 tests/territory.test.mjs
