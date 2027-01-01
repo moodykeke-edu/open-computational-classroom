@@ -23,6 +23,10 @@ ZOME.md
 ant-lab.html
 art/moon-rule.json
 art/moon-style.json
+atlas-model.js
+atlas-scenes.js
+atlas-ui.js
+atlas.html
 biosphere-research.js
 biosphere.html
 biosphere.js
@@ -123,6 +127,8 @@ territory-ui.js
 territory.html
 territory.js
 tests/ant.test.mjs
+tests/atlas-scenes.test.mjs
+tests/atlas.test.mjs
 tests/biosphere-ui.test.mjs
 tests/cargo.test.mjs
 tests/catalog.test.mjs
@@ -156,6 +162,7 @@ tests/life.test.mjs
 tests/lychee.test.mjs
 tests/material.test.mjs
 tests/maze.test.mjs
+tests/mouse-studio.test.mjs
 tests/noise.test.mjs
 tests/oracle.test.mjs
 tests/polyhedra.test.mjs
@@ -167,6 +174,7 @@ tests/room-client.mjs
 tests/rule-graph.test.mjs
 tests/rules.test.mjs
 tests/runner.test.mjs
+tests/scale-bench.test.mjs
 tests/shipyard.test.mjs
 tests/sierpinski.test.mjs
 tests/territory.test.mjs

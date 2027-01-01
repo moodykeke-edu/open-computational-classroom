@@ -37,6 +37,11 @@ CHALLENGE_SCRIPTS = {
     ),
     "cargo.html": ("world-grid.js", "cargo.js", "cargo-ui.js"),
     "lychee.html": ("maze-engine.js", "lychee.js", "voyages-pen.js", "lychee-map.js", "lychee-ui.js"),
+    "atlas.html": (
+        "maze-engine.js", "voyages-pen.js", "lychee.js", "lychee-map.js",
+        "voyages.js", "voyages-capacity.js", "voyages-coast.js", "voyages-canal.js",
+        "voyages-stone.js", "voyages-sea.js", "atlas-scenes.js", "atlas-model.js", "atlas-ui.js",
+    ),
     "voyages.html": (
         "voyages.js", "voyages-capacity.js", "voyages-pen.js", "voyages-coast.js",
         "voyages-sea.js", "voyages-canal.js", "voyages-stone.js", "voyages-ui.js",

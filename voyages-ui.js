@@ -425,6 +425,7 @@
     const s=state(), info=story();
     const suffix=t("","?lang=en");
     $("tang").href="lychee.html"+suffix;
+    $("atlas").href="atlas.html?case="+id+t("","&lang=en");
     $("back").href="mission.html"+suffix;
     document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.id===id));
     for(const key of ["route","task","brief","prompt"]) $(key).textContent=info[key];
