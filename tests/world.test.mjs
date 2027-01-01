@@ -61,6 +61,56 @@ test('legacy worlds acquire the default strategy while version two requires an e
   assert.deepEqual(World.generate(plain(changed.setup)).solution,changed.solution);
 });
 
+test('allowing two floors beside groves can either decrease or increase the actual count',()=>{
+  const base=World.generate(World.preset('primer')),original=plain(base.setup);
+  const allowed=base.setup.allowed.slice();
+  allowed[2]|=32;allowed[5]|=4;
+  for(const [seed,first,different,oldCount,newCount] of [[135,15,23,6,3],[136,16,17,1,4]]){
+    const trial=World.compareRules(base,allowed,seed);
+    const {a,b}=trial;
+    assert.equal(trial.first,first);
+    assert.equal(trial.different,different);
+    checkSolution(a);checkSolution(b);
+    assert.deepEqual(a.domains,b.domains);
+    assert.deepEqual(a.levels,b.levels);
+    assert.deepEqual(a.setup.strategy,b.setup.strategy);
+    assert.equal(b.setup.seed,seed);
+    assert.deepEqual(World.replay(a,first-1),World.replay(b,first-1));
+    assert.notDeepEqual(World.replay(a,first),World.replay(b,first));
+    if(seed===135)assert.deepEqual([a,b].map(r=>World.replay(r,first)[12]),[30,62]);
+    for(const [r,count] of [[a,oldCount],[b,newCount]]){
+      assert.equal(r.solution.domains.filter(mask=>mask===32).length,count);
+      assert.deepEqual(World.generate(plain(r.setup)).solution,r.solution);
+    }
+  }
+  assert.deepEqual(plain(base.setup),original);
+  const counts=Array.from({length:12},(_,i)=>{
+    const {a,b}=World.compareRules(base,allowed,135+i);
+    return [a,b].map(world=>world.solution.domains.filter(m=>m===32).length);
+  });
+  assert.deepEqual(counts,[[6,3],[1,4],[0,3],[2,4],[6,3],[4,6],[1,3],[1,6],[1,2],[4,9],[2,5],[3,3]]);
+});
+
+test('adjacency trials keep pins, release both boundaries and never score a partial solution',()=>{
+  const setup=World.preset('primer');
+  const pinned=World.generate({...setup,pins:[{id:5,tile:2,level:1}]});
+  const local=World.generate({...pinned.setup,boundary:{center:12,radius:2,prior:pinned.solution.domains.map(World.tile)}});
+  const pair=World.compareRules(local,local.setup.allowed,135);
+  assert.equal(pair.first,0);assert.equal(pair.different,0);
+  for(const r of [pair.a,pair.b]){
+    assert.equal(r.setup.boundary,null);
+    assert.deepEqual(r.setup.pins,pinned.setup.pins);
+  }
+  const impossible=World.compareRules(local,Array(7).fill(0),135);
+  assert.equal(impossible.b.solution.status,'impossible');
+  assert.equal(impossible.different,null);
+  const bad=setup.allowed.slice();bad[2]^=32;
+  assert.throws(()=>World.compareRules(local,bad,135));
+  assert.throws(()=>World.compareRules(local,setup.allowed,-1));
+  assert.throws(()=>World.compareRules(World.generate(World.preset('triangle')),setup.allowed,135));
+  assert.equal(local.setup.boundary.center,12);
+});
+
 test('all nine strategies compare against separate seeded runs and only completed maps have a difference count',()=>{
   for(const name of ['primer','triangle']){
     const run=World.generate(World.preset(name));

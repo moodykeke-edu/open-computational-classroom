@@ -425,7 +425,7 @@ function viewLabels(){
   $("pitch-value").textContent=$("pitch").disabled?"0°":camera.tilt+"°";
   $("undo").disabled=!past.length;
   $("redo").disabled=!future.length;
-  $("rule-open").disabled=!!run.setup.study;
+  $("adj-open").hidden=$("rule-open").disabled=!!run.setup.study;
   $("release").disabled=!run.setup.boundary;
   $("scope").disabled=!!run.setup.study;
   $("study-switch").hidden=!run.setup.study;
@@ -877,9 +877,21 @@ $("trace").onclick=()=>{
   const text=World.csv(run);
   experimentLog.download(new Blob([text],{type:"text/csv;charset=utf-8"}),"occ-world-trace.csv");
 };
-let pending=[];
+let pending=[],ruleTrial=null,scanTicket=0;
+function clearRuleScan(){
+  scanTicket++;
+  $("adj-cases").replaceChildren();
+  $("adj-total").textContent="";
+}
+function clearRuleTrial(){
+  ruleTrial=null;
+  clearRuleScan();
+  $("adj-results").hidden=$("adj-tools").hidden=true;
+  $("adj-status").textContent=t("先想一想，再同场推演。可换种子检验你的判断。","Predict before running. Try another seed to test your claim.");
+}
 function drawMatrix(){
-  const host=$("matrix");host.replaceChildren(document.createElement("span"));
+  clearRuleTrial();
+  const edits=[],host=$("matrix");host.replaceChildren(document.createElement("span"));
   for(let i=0;i<labels.length;i++){
     const title=document.createElement("span");title.textContent=i+1;title.title=tileName(i);host.append(title);
   }
@@ -892,6 +904,10 @@ function drawMatrix(){
       cell.setAttribute("aria-label",cell.title);
       const yes=Boolean(pending[i]&(1<<j));
       cell.textContent=yes?"✓":"–";cell.setAttribute("aria-pressed",String(yes));
+      if((pending[i]^run.setup.allowed[i])&(1<<j)){
+        cell.dataset.changed="yes";
+        if(j>=i)edits.push((yes?t("允许 ","Allow "):t("禁止 ","Block "))+cell.title);
+      }
       cell.onclick=()=>{
         pending[i]^=1<<j;if(i!==j)pending[j]^=1<<i;
         drawMatrix();$(cell.id).focus();
@@ -899,13 +915,116 @@ function drawMatrix(){
       host.append(cell);
     }
   }
+  $("adj-edits").textContent=edits.join("　")||t("甲乙规则相同","Identical rules");
+  ruleQuestion();
 }
-$("rule-open").onclick=()=>{stop();pending=run.setup.allowed.slice();drawMatrix();$("rules-panel").showModal();};
+function ruleQuestion(){
+  const original=run.setup.allowed;
+  const groveOnly=pending.every((m,i)=>m===(original[i]^(i===2?32:i===5?4:0)));
+  $("adj-question").textContent=$("adj-target").value==="5" && groveOnly && (pending[2]&32)
+    ?t("允许树林旁建二层楼，二层楼一定会增多吗？","Will allowing two floors beside groves guarantee more two-storey houses?")
+    :t("改动邻接规则，整座村庄会变多少？","How much will the village change under these rules?");
+}
+const pairViews={};
+const tally=(world,field)=>world.solution.status==="solved"?
+  world.solution.domains.filter(mask=>mask===(1<<field)).length:null;
+const countLabel=field=>field>=4?tileName(field)+t("楼",""):tileName(field);
+function showRuleTrial(){
+  if(!ruleTrial || !$("rules-panel").open)return;
+  const {first,different}=ruleTrial;
+  const step=Number($("adj-step").value),end=step===Number($("adj-step").max);
+  const final=end && different!==null;
+  const view=final?baseCamera():primerCamera();
+  $("adj-count").textContent=t("第 "+step+" 步","Step "+step);
+  for(const side of ["a","b"]){
+    const world=ruleTrial[side],s=world.solution;
+    const n=Math.min(step,s.events.length),m=World.replay(world,n),e=s.events[n-1];
+    const pic=pairViews[side]??=WorldView.create($("adj-map-"+side));
+    pic.paint(world,m,view,window.occGrid??fallback,final?-1:e?.cell??-1,-1,n);
+    const target=Number($("adj-target").value);
+    const verdict=s.status==="solved"?t("已解","Solved"):s.status==="limit"?t("达到上限，尚未判定","Search limit reached"):t("无解","No solution");
+    const trace=e?(e.from>=0?"#"+e.from+" → ":"")+"#"+e.cell+"　"+maskName(e.after):t("初始候选","Starting options");
+    $("adj-"+side).textContent=end?verdict+" · "+n+t(" 步"," steps")+
+      (s.status==="solved"?" · "+countLabel(target)+" "+tally(world,target)+t(target>=4?" 座":" 格",""):""):trace;
+  }
+  const where=first?t("第 "+first+" 步首次分歧。","First difference at step "+first+". "):t("两条求解记录相同。","Identical traces. ");
+  $("adj-status").textContent=where+(end?(different===null?
+    t("至少一组没有完整解，不比较终图。","A complete solution is missing."):
+    t("终图有 "+different+" 格不同。换个种子还成立吗？",different+" different tiles. Try another seed.")):
+    t("对照两边的候选。共用步数按求解事件计。","Compare candidates. The slider counts solver events."));
+}
+function openRules(challenge){
+  stop();pending=run.setup.allowed.slice();
+  $("adj-seed").value=run.setup.seed;
+  $("adj-target").replaceChildren(...labels.map((_,i)=>new Option(countLabel(i),i)));
+  $("adj-target").value="5";
+  if(challenge){pending[2]^=32;pending[5]^=4;}
+  drawMatrix();$("rules-panel").showModal();
+}
+$("rule-open").onclick=()=>openRules(false);
+$("adj-open").onclick=()=>openRules(true);
+$("adj-grove").onclick=()=>$("pair-2-5").click();
+$("adj-original").onclick=()=>{pending=run.setup.allowed.slice();drawMatrix();};
+$("adj-seed").oninput=clearRuleTrial;
+$("adj-next").onclick=()=>{
+  if(!$("adj-seed").reportValidity())return;
+  $("adj-seed").value=(Number($("adj-seed").value)+1)%1000000;
+  clearRuleTrial();
+};
+$("adj-run").onclick=()=>{
+  if(!$("adj-seed").reportValidity())return;
+  ruleTrial=World.compareRules(run,pending,Number($("adj-seed").value));
+  const {a,b,first}=ruleTrial;
+  $("adj-results").hidden=$("adj-tools").hidden=false;
+  $("adj-first").disabled=!first;
+  $("adj-step").max=Math.max(a.solution.events.length,b.solution.events.length);
+  $("adj-step").value=first||$("adj-step").max;
+  for(const el of $("adj-cases").children)el.setAttribute("aria-current",String(el.value===$("adj-seed").value));
+  showRuleTrial();
+};
+$("adj-target").onchange=()=>{clearRuleScan();ruleQuestion();showRuleTrial();};
+$("adj-scan").onclick=async()=>{
+  if(!$("adj-seed").reportValidity())return;
+  clearRuleScan();
+  const ticket=scanTicket,start=Number($("adj-seed").value),target=Number($("adj-target").value);
+  const counts=[0,0,0,0],source=run;
+  for(let i=0;i<12;i++){
+    $("adj-total").textContent=t("推演中　","Testing  ")+(i+1)+" / 12";
+    await new Promise(resolve=>requestAnimationFrame(resolve));
+    if(ticket!==scanTicket||!$("rules-panel").open||source!==run)return;
+    const seed=(start+i)%1000000;
+    const {a,b}=World.compareRules(source,pending,seed);
+    const x=tally(a,target),y=tally(b,target);
+    const idx=x===null||y===null?3:Math.sign(y-x)+1;
+    counts[idx]++;
+    const button=document.createElement("button");
+    button.value=String(seed);
+    button.textContent="#"+seed+"\n"+(x??"—")+" → "+(y??"—");
+    button.setAttribute("aria-current",String(seed===ruleTrial?.a.setup.seed));
+    button.onclick=()=>{
+      $("adj-seed").value=seed;
+      $("adj-run").onclick();
+      $("adj-end").onclick();
+      $("adj-status").scrollIntoView({block:"nearest"});
+    };
+    $("adj-cases").append(button);
+  }
+  const [less,same,more,incomplete]=counts;
+  $("adj-total").textContent=countLabel(target)+t(" · 甲 → 乙　增 "+more+"　平 "+same+"　减 "+less,
+    " · A → B　↑ "+more+"　= "+same+"　↓ "+less)+
+    (incomplete?t("　未解 ","　Incomplete ")+incomplete:"")+t("。点种子复看。",". Pick a seed to replay.");
+};
+$("adj-step").oninput=showRuleTrial;
+$("adj-first").onclick=()=>{$("adj-step").value=ruleTrial.first;showRuleTrial();};
+$("adj-end").onclick=()=>{$("adj-step").value=$("adj-step").max;showRuleTrial();};
+new ResizeObserver(showRuleTrial).observe($("adj-results"));
 $("matrix-close").onclick=()=>$("rules-panel").close();
+$("rules-panel").onclose=clearRuleTrial;
 $("matrix-reset").onclick=()=>{pending=World.links.slice();drawMatrix();};
 $("matrix-apply").onclick=()=>{
-  const next=World.generate({...run.setup,allowed:pending,boundary:null});
-  remember();use(next,{camera,probe,selected,scope,tool});$("rules-panel").close();
+  if(!$("adj-seed").reportValidity())return;
+  const next=World.generate({...run.setup,seed:Number($("adj-seed").value),allowed:pending,boundary:null});
+  remember();use(next,{camera,probe:waterMode()?defaultProbe("map"):probe,selected,scope,tool});$("rules-panel").close();
 };
 for(const button of document.querySelectorAll("[data-view]"))button.onclick=()=>{
   camera.auto=false;
@@ -1004,3 +1123,5 @@ if(location.hash==="#bridge"){
   const stashed=UniverseBridge.takeStashed("world");
   if(stashed){try{applyBridgeToWorld(stashed);}catch(e){warn("桥接信封无效，保留原地图。","Invalid bridge envelope.");}}
 }
+if(new URLSearchParams(location.search).get("inquiry")==="1" && !location.hash)
+  document.addEventListener("DOMContentLoaded",()=>{if(!run.setup.study)openRules(true);},{once:true});
