@@ -141,6 +141,11 @@ function drawCityAtlas(svg, trial, mode, alley) {
     for (const [stroke,width] of [["#fff9dc",3.5],["#704024",1.8]])
       add("rect",{x:150,y:150,width:150,height:150,fill:"none",stroke,"stroke-width":width,"stroke-dasharray":"7 4"});
   }
+  if (trial.inset && trial.inset < n) {
+    const w = trial.inset*s;
+    for (const [stroke,width] of [["#fff9dc",5],["#ad4c16",2.5]])
+      add("path",{d:"M0 "+(450-w)+"h"+w+"v"+w,fill:"none",stroke,"stroke-width":width,"stroke-dasharray":"8 5"});
+  }
   const closed = add("path",{transform:"scale("+s+")",fill:"#0a909b","fill-opacity":.42});
   const line = add("g",{fill:"none","stroke-linejoin":"round","stroke-linecap":"round"});
   for (const [id,char,fill] of [[grid.P,"P","#153948"],[grid.B,"B","#ab3b25"]]) {
@@ -148,14 +153,17 @@ function drawCityAtlas(svg, trial, mode, alley) {
     add("circle",{cx:x,cy:y,r:wide?11:15,fill,stroke:"#fffef6","stroke-width":2.4});
     add("text",{x,y:y+5,"text-anchor":"middle","font-size":15,"font-weight":800,fill:"#fff"},char);
   }
-  add("path",{d:"M13 426v7h50v-7",fill:"none",stroke:"#fff9e7","stroke-width":6});
-  add("path",{d:"M13 426v7h50v-7",fill:"none",stroke:"#20434b","stroke-width":2.4});
-  label(38,421,(n/unit/9*100)+t(" 米"," m"),12);
+  if (unit) {
+    add("path",{d:"M13 426v7h50v-7",fill:"none",stroke:"#fff9e7","stroke-width":6});
+    add("path",{d:"M13 426v7h50v-7",fill:"none",stroke:"#20434b","stroke-width":2.4});
+    label(38,421,(n/unit/9*100)+t(" 米"," m"),12);
+  }
   let order;
   return (result, count) => {
     order ??= [...result.closed].map(cell);
     closed.setAttribute("d", order.slice(0,count).join(""));
     if (count < result.expanded) return;
+    if (!result.path.length) return;
     const points = result.path.map(id=>[(col(id)+.5)*s,(row(id)+.5)*s]).join(" ");
     const width = n===81 ? 2.9 : 4.5;
     for (const [stroke,w] of [["#fffcee",width+2.8],["#00534f",width]])
@@ -493,5 +501,267 @@ function openCityScale(initial, measure = false) {
   regionLab.showModal();
   regionLab.scrollTop = 0;
 }
-if (missionKey==="city" && !startMouse && /^[123]$/.test(query.get("region")))
-  openCityScale(Number(query.get("region"))-1,query.get("bench")==="1");
+
+const trialDefaults = Object.freeze({small:9,large:27,density:20,seed:1,count:12,h:"L1",claim:"up",metric:"expanded"});
+const trialMetrics = ["expanded","candidateChecks","peakFrontier"];
+const trialVersion = "occ-map-trials-1";
+function trialError(p) {
+  const integer = (x,lo,hi) => Number.isInteger(x) && x>=lo && x<=hi;
+  if (p?.version !== trialVersion || Object.keys(p).length !== Object.keys(trialDefaults).length+1 ||
+      !["L1","L2","Linf","0"].includes(p.h) || !trialMetrics.includes(p.metric) || !["up","same","down"].includes(p.claim))
+    return t("请选择本实验导出的方案。","Choose a map trial design.");
+  if (!Engine.trialSizes.includes(p.small) || !Engine.trialSizes.includes(p.large) || p.small>=p.large)
+    return t("大图边长要大于小图。","Choose a longer side for the large map.");
+  if (!integer(p.density,0,60)) return t("障碍概率填 0 到 60 的整数。","Enter a whole wall chance from 0 to 60.");
+  if (!integer(p.count,1,100)) return t("每批 1 到 100 组。","Choose 1 to 100 pairs.");
+  if (!integer(p.seed,1,1000000-p.count)) return t("本批种子须在 1 到 999999 之间。","Keep all seeds within 1 to 999999.");
+  return "";
+}
+
+function trialSaving(row,k) {
+  return row.reachable ? (row.dijkstra[k]-row.astar[k])/row.dijkstra[k] : null;
+}
+function trialPercentages(pair,k) {
+  const [a,b] = pair.map(row=>trialSaving(row,k));
+  let digits = 1;
+  const fmt = v => v===null ? t("无路","Blocked") : (v*100).toFixed(digits)+"%";
+  while (digits<8 && a!==b && fmt(a)===fmt(b)) digits++;
+  return [fmt(a),fmt(b)];
+}
+function trialComparison([a,b],{metric:k,claim}) {
+  if (!a.reachable || !b.reachable) return {trend:"blocked",counter:false};
+  // Compare exact fractions. A strict claim also fails on equal savings.
+  const delta = a.astar[k]*b.dijkstra[k] - b.astar[k]*a.dijkstra[k];
+  const trend = delta>0 ? "up" : delta<0 ? "down" : "same";
+  return {trend,counter:trend!==claim};
+}
+function trialCSV(p,pairs) {
+  const rows = [["version","first_seed","pairs","wall_chance_pct","heuristic","metric","claim","seed",
+    "side","walls","reachable","shortest_steps",...trialMetrics.flatMap(k=>["dijkstra_"+k,"astar_"+k]),
+    "saving_fraction","pair_trend","counterexample"]];
+  for (const pair of pairs) {
+    const {trend,counter} = trialComparison(pair,p);
+    for (const r of pair) rows.push([p.version,p.seed,p.count,p.density,p.h,p.metric,p.claim,r.seed,
+      r.size,r.walls,Number(r.reachable),r.cost,...trialMetrics.flatMap(k=>[r.dijkstra[k],r.astar[k]]),
+      trialSaving(r,p.metric),trend,trend==="blocked"?null:Number(counter)]);
+  }
+  return rows.map(row=>row.map(experimentLog.csvCell).join(",")).join("\r\n");
+}
+
+function bindMapTrials(lab) {
+  const fields = Object.entries(trialDefaults).map(([key,value])=>[key,$("trial"+key[0].toUpperCase()+key.slice(1)),typeof value==="number"]);
+  const run = $("trialRun"), status = $("trialStatus"), notice = $("trialNotice"), list = $("trialRows");
+  const filter = $("trialFilter"), next = $("trialNext"), csv = $("trialCSV"), send = $("trialSend");
+  const file = $("trialFile"), report = $("trialReport");
+  let plan, timer = null, pairs = [], previous = [], selected, onlyCounters = false, algo = "astar", revision = 0;
+  for (const id of ["trialSmall","trialLarge"]) {
+    const select = $(id);
+    select.replaceChildren();
+    for (const size of Engine.trialSizes) {
+      const o = document.createElement("option");
+      o.textContent = o.value = String(size);
+      select.append(o);
+    }
+  }
+  const blocked = () => t("无路","Blocked");
+  const square = n => n+"×"+n;
+  function showPair(pair) {
+    selected = pair;
+    const seed = pair ? pair[0].seed : plan.seed;
+    const savings = pair && trialPercentages(pair,plan.metric);
+    $("trialSelection").textContent = t("种子 ","Seed ")+seed+(pair?"":t(" · 预览"," · Preview"));
+    $("trialLayers").hidden = !pair;
+    $("trialD").setAttribute("aria-pressed",String(algo==="dijkstra"));
+    $("trialA").setAttribute("aria-pressed",String(algo==="astar"));
+    $("trialLegend").textContent = t("虚线框内是小图，深色为墙。P 出发，B 到达。","Dashes mark the small map. Dark cells are walls. Go from P to B.")+
+      (pair?t("青色为已展开格，绿线为路线。"," Teal cells were expanded. Green marks the path."):"");
+    for (const [i,key] of ["Small","Large"].entries()) {
+      const size = i ? plan.large : plan.small;
+      const grid = Engine.trialGrid(size,plan.density,seed);
+      const draw = drawCityAtlas($("trialMap"+key),{grid,inset:plan.small},2,false);
+      const caption = $("trialCaption"+key), data = $("trialData"+key);
+      const b = document.createElement("b");
+      b.textContent = square(size);
+      const r = pair?.[i], walls = r?.walls ?? grid.costs.filter(c=>!c).length;
+      const route = r ? " · "+(r.reachable?r.cost+t(" 步"," steps"):blocked()) : "";
+      caption.replaceChildren(b," "+walls+t(" 格墙"," walls")+route);
+      data.textContent = "";
+      $("trialSaving"+key).textContent = r?.reachable ? t("节省比例 ","Saving ")+savings[i] : "";
+      if (r) {
+        const result = Engine.search(grid,{algo,h:plan.h,w:1});
+        draw(result,result.expanded);
+        data.textContent = "Dijkstra "+r.dijkstra[plan.metric]+"  ·  A* "+r.astar[plan.metric];
+      }
+    }
+    for (const button of list.children) button.setAttribute("aria-pressed",String(button.dataset.seed===String(seed)));
+  }
+  function tally(batch) {
+    let counters = 0, missing = 0;
+    for (const pair of batch) {
+      const {trend,counter} = trialComparison(pair,plan);
+      if (trend==="blocked") missing++;
+      if (counter) counters++;
+    }
+    const valid = batch.length-missing;
+    const score = valid ? t("可比 "+valid+" 组 · 反例 "+counters,"Comparable "+valid+" · Counterexamples "+counters)
+      : t("无可比样本","No comparable pairs");
+    return {counters,text:score+" · "+t("无路 ","Blocked ")+missing};
+  }
+  function showResults() {
+    const {counters,text} = tally(pairs);
+    onlyCounters = onlyCounters && counters>0;
+    const names = {up:t("↑ 上升","↑ Up"),same:t("＝ 持平","＝ Tie"),down:t("↓ 下降","↓ Down"),blocked:"—"};
+    let first, retained;
+    list.replaceChildren();
+    $("trialSmallLabel").textContent = square(plan.small);
+    $("trialLargeLabel").textContent = square(plan.large);
+    for (const pair of pairs) {
+      const {trend,counter} = trialComparison(pair,plan);
+      if (onlyCounters && !counter) continue;
+      if (trend!=="blocked") first ??= pair;
+      if (pair===selected) retained = pair;
+      const row = document.createElement("button");
+      row.dataset.seed = String(pair[0].seed);
+      row.dataset.counter = String(counter);
+      const line = [row.dataset.seed,...trialPercentages(pair,plan.metric),names[trend]];
+      line.forEach((text,i)=>{
+        const cell = document.createElement(i===3?"b":"span");
+        cell.textContent = text;
+        row.append(cell);
+      });
+      row.setAttribute("aria-label",t("种子 ","Seed ")+line.join(" ")+(counter?t(" 反例"," counterexample"):""));
+      row.onclick = () => showPair(pair);
+      list.append(row);
+    }
+    status.textContent = text;
+    $("trialPrevious").textContent = previous.length
+      ? t("上批 ","Previous ")+previous[0][0].seed+"–"+previous.at(-1)[0].seed+"　"+tally(previous).text : "";
+    filter.disabled = !counters;
+    filter.setAttribute("aria-pressed",String(onlyCounters));
+    filter.textContent = onlyCounters?t("看全部","Show all"):t("只看反例","Exceptions");
+    next.disabled = plan.seed+plan.count*2>1000000;
+    report.hidden = csv.disabled = false;
+    showPair(retained || first || pairs[0]);
+    const active = Array.from(list.children).find(row=>row.dataset.seed===String(selected[0].seed));
+    if (active) list.scrollTop = Math.max(0,active.offsetTop-list.offsetTop-list.clientHeight/2);
+  }
+  function stop() {
+    if (timer!==null) clearTimeout(timer);
+    timer = null;
+    run.textContent = t("运行","Run");
+  }
+  function clear() {
+    stop();
+    pairs = [];
+    onlyCounters = false;
+    status.textContent = "";
+    list.replaceChildren();
+    report.hidden = csv.disabled = true;
+  }
+  function change(key) {
+    revision++;
+    plan = {version:trialVersion};
+    for (const [name,input,numeric] of fields)
+      plan[name] = numeric ? (input.value===""?NaN:Number(input.value)) : input.value;
+    notice.textContent = trialError(plan);
+    send.disabled = run.disabled = !!notice.textContent;
+    if (!run.disabled && (key==="claim" || key==="metric")) {
+      if (pairs.length) showResults();
+      return;
+    }
+    previous = [];
+    clear();
+    $("trialPreview").setAttribute("aria-hidden",String(run.disabled));
+    if (!run.disabled) showPair();
+  }
+  function apply(p) {
+    for (const [key,input] of fields) input.value = String(p[key]);
+    change();
+  }
+  function start() {
+    clear();
+    notice.textContent = "";
+    const batch = [];
+    run.textContent = t("停止","Stop");
+    function advance() {
+      const seed = plan.seed+batch.length;
+      try {
+        batch.push([plan.small,plan.large].map(size=>Engine.trialSample(size,plan.density,seed,plan.h)));
+      } catch {
+        clear();
+        notice.textContent = t("两种搜索未通过核对。请检查方案。","Search verification failed. Check the design.");
+        return;
+      }
+      status.textContent = batch.length+" / "+plan.count;
+      if (batch.length<plan.count) timer = setTimeout(advance,0);
+      else {
+        stop();
+        pairs = batch;
+        showResults();
+      }
+    }
+    status.textContent = "0 / "+plan.count;
+    showPair();
+    timer = setTimeout(advance,0);
+  }
+  for (const [key,input,numeric] of fields) {
+    input.onchange = () => change(key);
+    if (numeric && input.type==="number") input.oninput = input.onchange;
+  }
+  run.onclick = () => {
+    revision++;
+    if (timer===null) start();
+    else clear();
+  };
+  filter.onclick = () => { onlyCounters = !onlyCounters; showResults(); };
+  next.onclick = () => {
+    const last = pairs;
+    apply({...plan,seed:plan.seed+plan.count});
+    previous = last;
+  };
+  for (const [id,name] of [["trialD","dijkstra"],["trialA","astar"]])
+    $(id).onclick = () => { algo=name; showPair(selected); };
+  csv.onclick = () => experimentLog.download(new Blob(["\uFEFF",trialCSV(plan,pairs)],{type:"text/csv;charset=utf-8"}),"occ-map-trials-"+plan.seed+".csv");
+  send.onclick = () => experimentLog.download(new Blob([JSON.stringify(plan)],{type:"application/json"}),"occ-map-design-"+plan.seed+".json");
+  $("trialLoad").onclick = () => file.click();
+  file.onchange = async () => {
+    const item = file.files[0];
+    if (!item) return;
+    file.value = "";
+    const id = ++revision;
+    try {
+      if (item.size>4096) throw Error();
+      const design = JSON.parse(await item.text());
+      if (id!==revision) return;
+      if (trialError(design)) throw Error();
+      apply(design);
+    } catch {
+      if (id===revision) notice.textContent = t("方案无效，已保留原实验。","Invalid design. Current trial kept.");
+    }
+  };
+  $("trialClose").onclick = () => lab.close();
+  function cancel() {
+    revision++;
+    if (timer!==null) clear();
+  }
+  lab.addEventListener("close",cancel);
+  window.addEventListener("pagehide",cancel);
+  apply(trialDefaults);
+  return () => { if (pairs.length) showResults(); else change(); };
+}
+
+let refreshMapTrials;
+function openMapTrials() {
+  window.occPause();
+  const lab = $("trialLab");
+  $("trialClaim").setAttribute("aria-label",t("我的猜想","My prediction"));
+  if (!refreshMapTrials) refreshMapTrials = bindMapTrials(lab);
+  else refreshMapTrials();
+  lab.showModal();
+  lab.scrollTop = 0;
+}
+$("regionTrials").onclick = openMapTrials;
+if (missionKey==="city" && !startMouse) {
+  if (query.get("trials")==="1") openMapTrials();
+  else if (/^[123]$/.test(query.get("region"))) openCityScale(Number(query.get("region"))-1,query.get("bench")==="1");
+}

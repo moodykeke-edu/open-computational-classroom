@@ -362,14 +362,32 @@ function openMission(search='?mission=city') {
     append(...nodes){ this.children.push(...nodes); },
     replaceChildren(...nodes){ this.children=nodes; },
     setAttribute(name,value){ this[name]=String(value); },
-    addEventListener(name,fn){ this[name]=fn; }
+    addEventListener(name,fn){ this[name==='close'?'onclose':name]=fn; },
+    showModal(){ this.open=true; },
+    close(){ this.open=false;this.onclose?.(); }
   });
-  const ids=Object.fromEntries([...missionHtml.matchAll(/\bid="([^"]+)"/g)].map(([,id])=>[id,node()]));
-  let timer=null;
+  const ids={},labels=[];
+  for(const [,attrs,content] of missionHtml.matchAll(/<[a-z][a-z0-9]*(\s[^>]*)>([^<]*)/gi)){
+    const item=node(),id=attrs.match(/\sid="([^"]+)"/)?.[1],en=attrs.match(/\sdata-en="([^"]+)"/)?.[1];
+    item.hidden=/\shidden(?:\s|$)/.test(attrs);
+    item.disabled=/\sdisabled(?:\s|$)/.test(attrs);
+    if(id)ids[id]=item;
+    if(en){item.dataset.en=en;item.textContent=content;labels.push(item);}
+  }
+  const jobs=new Map();
+  let timer=null,serial=0;
+  const tick=()=>{
+    const [id,fn]=jobs.entries().next().value;
+    jobs.delete(id);fn();
+  };
+  const finish=()=>{
+    for(let i=0;jobs.size;i++){assert.ok(i<500,'batch did not stop');tick();}
+  };
   const app={
     document:{...node(),documentElement:{},getElementById:id=>ids[id],
-      querySelectorAll:()=>[],createElement:node,createElementNS:node},
-    window:{...node(),scrollTo(){}},location:{hash:'',search},URLSearchParams,
+      querySelectorAll:s=>s==='[data-en]'?labels:[],createElement:node,createElementNS:node},
+    window:{...node(),scrollTo(){}},location:{hash:'',search},URLSearchParams,Blob,
+    setTimeout(fn){ jobs.set(++serial,fn);return serial; },clearTimeout(id){ jobs.delete(id); },
     setInterval(fn){ timer=fn;return 1; },clearInterval(){ timer=null; }
   };
   runInNewContext(missionLabCode,app);
@@ -389,7 +407,7 @@ function openMission(search='?mission=city') {
     return tr.children.slice(1).map(c=>c.textContent);
   };
   const result=()=>ids.missionResult.textContent;
-  return {app,ids,press,scene,step,cell,row,result,advance:()=>timer&&timer()};
+  return {app,ids,press,scene,step,cell,row,result,jobs,tick,finish,advance:()=>timer&&timer()};
 }
 
 test('idea samples follow the visible guess, trial position, reveal and search tick',()=>{
@@ -1178,6 +1196,205 @@ test('scale control derives its comparison from moved endpoints and invalidates 
     assert.deepEqual(fullMazeRecord(app).route,[]);
     assert.doesNotMatch(ids.paperState.textContent,/已到达/);
   }
+});
+
+const trialCSVCell=runInNewContext(toolbar+'\nexperimentLog.csvCell',{window:{},document:{currentScript:{dataset:{}}}});
+function openTrials(extra=''){
+  const page=openMission('?trials=1'+extra),{ids,app,jobs,finish}=page;
+  const change=(key,value)=>{
+    const field=ids['trial'+key];
+    field.value=String(value);field.onchange();
+  };
+  const run=()=>{
+    assert.equal(jobs.size,0);
+    ids.trialRun.onclick();
+    assert.equal(jobs.size,1);
+    finish();
+  };
+  const rows=()=>ids.trialRows.children;
+  const status=()=>ids.trialStatus.textContent;
+  const download=async button=>{
+    let file;
+    app.experimentLog={csvCell:trialCSVCell,download:blob=>{file=blob;}};
+    button.onclick();
+    return file.text();
+  };
+  const load=async data=>{
+    ids.trialFile.files=[new Blob([JSON.stringify(data)])];
+    await ids.trialFile.onchange();
+  };
+  return {...page,change,run,rows,status,download,load};
+}
+
+test('paired map trials reveal evidence only after a run and find the counterexample in the next batch',async()=>{
+  const {ids,app,jobs,rows,status,run,download}=openTrials();
+  const before=fullMazeRecord(app);
+  assert.equal(ids.trialLab.open,true);
+  assert.deepEqual(['Small','Large','Density','Seed','Count','H','Claim','Metric'].map(k=>String(ids['trial'+k].value)),
+    ['9','27','20','1','12','L1','up','expanded']);
+  assert.equal(jobs.size,0);
+  assert.equal(rows().length,0);
+  assert.ok(ids.trialReport.hidden);
+  assert.ok(ids.trialLayers.hidden);
+  assert.equal(ids.trialDataSmall.textContent,'');
+  assert.equal(ids.trialDataLarge.textContent,'');
+  run();
+  assert.equal(rows().length,12);
+  assert.match(status(),/可比 10 .*反例 0 .*无路 2/);
+  assert.ok(ids.trialFilter.disabled);
+  assert.ok(!ids.trialReport.hidden&&!ids.trialCSV.disabled);
+  ids.trialNext.onclick();
+  assert.equal(Number(ids.trialSeed.value),13);
+  assert.equal(rows().length,0);
+  assert.equal(jobs.size,0);
+  assert.ok(ids.trialReport.hidden);
+  assert.equal(status(),'');
+  assert.equal(ids.trialDataLarge.textContent,'');
+  assert.match(ids.trialSelection.textContent,/13.*预览/);
+  run();
+  assert.match(ids.trialPrevious.textContent,/1–12.*可比 10 .*反例 0/);
+  assert.match(status(),/可比 10 .*反例 1/);
+  assert.ok(!ids.trialFilter.disabled);
+  ids.trialFilter.onclick();
+  assert.equal(rows().length,1);
+  rows()[0].onclick();
+  assert.match(ids.trialSelection.textContent,/24/);
+  assert.match(ids.trialDataSmall.textContent,/68.*21/s);
+  assert.match(ids.trialDataLarge.textContent,/583.*225/s);
+  assert.ok(ids.trialMapSmall.children.length&&ids.trialMapLarge.children.length);
+  ids.trialD.onclick();
+  assert.equal(ids.trialD['aria-pressed'],'true');
+  assert.match(ids.trialSelection.textContent,/24/);
+  const [header,...lines]=(await download(ids.trialCSV)).split('\r\n');
+  assert.match(header,/saving_fraction,pair_trend,counterexample$/);
+  assert.equal(lines.length,24);
+  assert.match(lines.at(-1),/,24,27,140,1,52,583,225,.*?,down,1$/);
+  assert.equal(lines.filter(line=>line.endsWith(',blocked,')).length,4);
+  ids.trialFilter.onclick();
+  assert.equal(rows().length,12);
+  ids.trialMetric.value='candidateChecks';
+  ids.trialMetric.onchange();
+  assert.match(ids.trialPrevious.textContent,/反例 2/);
+  assert.deepEqual(fullMazeRecord(app),before);
+});
+
+test('the same samples support multiple metrics and unreachable pairs never enter the counterexample list',()=>{
+  const {ids,jobs,rows,status,run,change}=openTrials('&lang=en');
+  assert.equal(ids.trialCSV.textContent,'Export CSV');
+  run();
+  assert.match(status(),/Counterexamples 0/);
+  rows()[1].onclick();
+  for(const [metric,n] of [['candidateChecks',2],['peakFrontier',7]]){
+    change('Metric',metric);
+    assert.equal(jobs.size,0);
+    assert.equal(rows().length,12);
+    assert.equal(ids.trialSelection.textContent,'Seed 2');
+    ids.trialFilter.onclick();
+    assert.equal(rows().length,n);
+    ids.trialFilter.onclick();
+    rows()[1].onclick();
+  }
+  change('Metric','expanded');
+  change('Density',60);
+  assert.equal(rows().length,0);
+  run();
+  assert.match(status(),/No comparable pairs/i);
+  assert.ok(ids.trialFilter.disabled);
+});
+
+test('paired map heuristics change the claim outcome, with identical work under h=0',()=>{
+  const {ids,rows,run,change}=openTrials();
+  for(const [h,count] of [['L2',9],['Linf',10],['0',10]]){
+    change('H',h);
+    assert.equal(rows().length,0);
+    run();
+    ids.trialFilter.onclick();
+    assert.equal(rows().length,count);
+    ids.trialFilter.onclick();
+  }
+  change('Claim','same');
+  assert.equal(rows().length,12);
+  for(const metric of ['expanded','candidateChecks','peakFrontier']){
+    change('Metric',metric);
+    assert.equal(rows().length,12);
+    assert.ok(ids.trialFilter.disabled);
+    assert.deepEqual(rows()[1].children.slice(1,3).map(cell=>cell.textContent),['0.0%','0.0%']);
+  }
+});
+
+test('changing the trial seed or closing the dialog retires pending work without touching the classroom record',()=>{
+  const {ids,app,jobs,rows,tick,change}=openTrials();
+  const before=fullMazeRecord(app);
+  ids.trialRun.onclick();tick();
+  assert.equal(jobs.size,1);
+  change('Seed',20);
+  assert.equal(jobs.size,0);
+  assert.equal(rows().length,0);
+  assert.ok(ids.trialReport.hidden);
+  ids.trialRun.onclick();tick();
+  assert.equal(jobs.size,1);
+  ids.trialLab.close();
+  assert.equal(jobs.size,0);
+  assert.deepEqual(fullMazeRecord(app),before);
+});
+
+test('starting and stopping a trial supersede older asynchronous design reads',async()=>{
+  const {ids,jobs,tick,download,rows}=openTrials();
+  const plan=JSON.parse(await download(ids.trialSend));
+  for(const pending of [1,0]){
+    const file=Promise.withResolvers();
+    ids.trialFile.files=[{size:180,text:()=>file.promise}];
+    const reading=ids.trialFile.onchange();
+    ids.trialRun.onclick();
+    if(pending)tick();
+    file.resolve(JSON.stringify({...plan,seed:37}));
+    await reading;
+    assert.equal(Number(ids.trialSeed.value),1);
+    assert.equal(jobs.size,pending);
+    assert.equal(rows().length,0);
+  }
+});
+
+test('invalid inputs block trials and a real decline survives rounding to the same tenth of a percent',()=>{
+  const {ids,change,run,rows}=openTrials();
+  change('Density','');
+  assert.ok(ids.trialRun.disabled&&ids.trialSend.disabled);
+  change('Density',10);change('Seed',999999);
+  assert.ok(ids.trialRun.disabled&&ids.trialNotice.textContent);
+  change('Count',1);
+  assert.ok(!ids.trialRun.disabled);
+  change('Large',17);change('Seed',148);
+  run();
+  const [pair]=rows();
+  assert.deepEqual(pair.children.slice(1).map(c=>c.textContent),['77.92%','77.90%','↓ 下降']);
+  assert.equal(pair.dataset.counter,'true');
+});
+
+test('sharing a map trial imports only a plan, while invalid plans leave completed evidence intact',async()=>{
+  const sender=openTrials();
+  const settings={small:17,large:45,density:25,seed:13,count:3,h:'L2',claim:'down',metric:'peakFrontier'};
+  for(const [key,value] of Object.entries(settings))sender.change(key[0].toUpperCase()+key.slice(1),value);
+  sender.run();
+  const plan=JSON.parse(await sender.download(sender.ids.trialSend));
+  assert.deepEqual(plan,{version:'occ-map-trials-1',...settings});
+  const {ids,app,jobs,run,rows,status,load,download}=openTrials();
+  const before=fullMazeRecord(app);
+  await load(plan);
+  assert.deepEqual(JSON.parse(await download(ids.trialSend)),plan);
+  assert.equal(jobs.size,0);
+  assert.equal(rows().length,0);
+  run();
+  assert.equal(rows().length,3);
+  assert.equal(status(),sender.status());
+  const result=rows();
+  for(const patch of [{version:'invalid'},{small:45},{large:82},{density:61},{seed:999999},{count:101},
+    {count:1.5},{h:'L∞'},{claim:'constructor'},{metric:'time'},{results:[]}]){
+    await load({...plan,...patch});
+    assert.ok(ids.trialNotice.textContent);
+    assert.equal(rows(),result);
+    assert.equal(status(),sender.status());
+  }
+  assert.deepEqual(fullMazeRecord(app),before);
 });
 
 test('three regional routes open as scenes, compare searches and replay at a common rate',()=>{

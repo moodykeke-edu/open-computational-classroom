@@ -626,6 +626,7 @@ function renderMission() {
       button(ctrl, t(zh, en), () => { m.goal = id; m.pick = null; renderMission(); }, id === goal);
     }
     const expRow = group();
+    if (key === "city") button(expRow,t("自己设计实验","Design trials"),openMapTrials);
     button(expRow, m.clearControl ? t("恢复路况地图", "Restore traffic") : t("对照：清空全部路况", "Control: clear all traffic"), () => {
       m.clearControl = !m.clearControl; resetTrial();
     }, m.clearControl);

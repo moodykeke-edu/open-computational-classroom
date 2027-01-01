@@ -190,8 +190,9 @@ function practiceCard(selectedUnit) {
       <h3>${t(m.title)}</h3>
       <p class="lesson-lead">${say("加权路况、搜索过程可视化、尺度对照与电子鼠检验。","Weighted traffic, visible search expansion, scale control & robot check.")}</p>
     </a>
-    <div class="lesson-actions">
+    <div class="lesson-actions mission-actions">
       <a class="lesson-go" href="${missionUrl()}">${say("进入实践课","Open practice")} →</a>
+      <a class="lesson-sheet" href="${missionUrl()}&trials=1">${say("地图实验","Map trials")}</a>
       <a class="lesson-sheet" href="#investigation/maze">${say("任务单","Sheet")}</a>
     </div>
   </article>`;

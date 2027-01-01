@@ -261,6 +261,7 @@ for (const english of [false, true]) {
     const home = open();
     const city = new URL('mission.html?mission=city'+(english?'&lang=en':''),root);
     for(const show of [open, student]){
+      assert.ok(show('#labs').links.some(link=>link.href===city.href+'&trials=1'));
       for(const hash of ['#labs','#path/search','#investigation/maze']){
         assert.ok(show(hash).links.some(link=>link.href===city.href),hash+' city mission');
       }
