@@ -803,4 +803,19 @@
   });
   window.addEventListener("afterprint",()=>{$("paper").innerHTML="";});
   order=fresh();render();
+
+  if(typeof window!=="undefined")window.occIdeaSample=()=>{
+    const {round,config}=pane==="fog"&&fog?fog.state:st();
+    const types={swift:["快艇","Skiffs"],swarm:["蜂群","Swarm"],armor:["装甲舰","Armor"]};
+    return {
+      title:["本波若全员抵达，哪支船队更划算？","If every boat gets through this wave, which fleet is better value?"],
+      labels:[["全队伤害","Fleet damage"],["总耐久","Total HP"],["出航耗能","Energy cost"]],
+      names:H.fleets.map(k=>types[k]),
+      rows:H.fleets.map(k=>{
+        const f=H.fleet(k,round,config.waves);
+        return [f.count*f.damage,f.count*f.hp,H.fees[k]];
+      }),
+      weight:[1,0,-1],alternative:[1,0.5,-1]
+    };
+  };
 })();

@@ -90,6 +90,16 @@
     text("status",msg);$("status").toggleAttribute("data-error",err);
     statusTimer=setTimeout(()=>text("status",""),err?6500:3200);
   }
+  globalThis.occIdeaSample=()=>{
+    return {
+      title:["平均值一样，极值也相近吗？","Do similar means hide extremes?"],
+      labels:[["通道均值","Mean"],["最低","Min"],["最高","Max"]],
+      names:[["A","A"],["B","B"]],
+      rows:[stateA,stateB].map(s=>{const a=A.stats(s,view.channel);return [a.mean,a.min,a.max];}),
+      weight:[1,0,0],alternative:[0,-1,1]
+    };
+  };
+
   function snapshot(){
     return {model,recipeA:{...recipeA,params:{...recipeA.params},rules:{...recipeA.rules}},recipeB:{...recipeB,params:{...recipeB.params},rules:{...recipeB.rules}},
       stateA:A.clone(stateA),stateB:A.clone(stateB),view:{...view},

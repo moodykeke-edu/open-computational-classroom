@@ -725,6 +725,16 @@ function studyReading(t){
   return 'A · '+number(t-prev)+tr(' 步',' steps')+' · '+tr('位移 ','Shift ')+'('+(a.x-baseline.x)+', '+(a.y-baseline.y)+')'+
     tr(' · 黑格 +',' · Black +')+(a.black.size-baseline.count);
 }
+globalThis.occIdeaSample=()=>{
+  return {
+    title:["黑格更多，蚂蚁一定走得更远吗？","Do more black cells mean a longer displacement?"],
+    labels:[["横向位移","Horizontal"],["纵向位移","Vertical"],["黑格数","Black cells"]],
+    names:[["A","A"],["B","B"]],
+    rows:boards.map(b=>[Math.abs(b.x),Math.abs(b.y),b.black.size]),
+    weight:[1,1,0],alternative:[0,0,1]
+  };
+};
+
 function readExperiment(){
   const values={version:'occ-ant-1',step:boards[0].t,lens:lens.getAttribute('aria-pressed')==='true',same:same.checked};
   if(initial!==standard)values.initial=initial;
@@ -1490,5 +1500,7 @@ lang.addEventListener('click',()=>{english=!english;language()});
 language();
 window.occNotebook={readExperiment,restoreExperiment,experimentEvidence,validateExperiment,captureEvidence};
 </script>
+<script src="editor-runner.js"></script>
+<script src="idea-bench.js"></script>
 <script src="records.js" data-lab="ant"></script>
 </html>

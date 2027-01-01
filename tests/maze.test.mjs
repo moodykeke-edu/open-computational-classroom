@@ -20,12 +20,12 @@ const missionLabCode = engineSrc + '\n' + missionScenesSrc + '\n' + missionArtSr
 const m = runInNewContext(engineSrc + '\nMaze');
 
 test('the shared search engine and toolbar power both maze-lab and mission cleanly', () => {
-  assert.equal(scripts.length, 4);
+  assert.equal(scripts.length, 6);
   assert.deepEqual(scripts.map(([,attrs])=>attrs.trim()),
-    ['src="maze-engine.js"','src="maze-view.js"','src="maze-ui.js"','src="records.js" data-lab="maze"']);
-  assert.equal(missionScripts.length, 6);
+    ['src="maze-engine.js"','src="maze-view.js"','src="maze-ui.js"','src="editor-runner.js"','src="idea-bench.js"','src="records.js" data-lab="maze"']);
+  assert.equal(missionScripts.length, 8);
   assert.deepEqual(missionScripts.map(([,attrs])=>attrs.trim()),
-    ['src="maze-engine.js"','src="mission-scenes.js"','src="mission-art.js"','src="mission-ui.js"','src="mission-scale.js"','src="records.js" data-lab="mission"']);
+    ['src="maze-engine.js"','src="mission-scenes.js"','src="mission-art.js"','src="mission-ui.js"','src="mission-scale.js"','src="editor-runner.js"','src="idea-bench.js"','src="records.js" data-lab="mission"']);
   new Script(lab+'\n'+toolbar);
   new Script(missionLabCode+'\n'+toolbar);
   for (const page of [html, missionHtml]) {
@@ -392,6 +392,50 @@ function openMission(search='?mission=city') {
   return {app,ids,press,scene,step,cell,row,result,advance:()=>timer&&timer()};
 }
 
+test('idea samples follow the visible guess, trial position, reveal and search tick',()=>{
+  const {app,ids}=openMaze(),sample=()=>structuredClone(app.occIdeaSample());
+  ids.stBody.children.find(c=>c.className==='st-guess').children[2].onclick();
+  assert.deepEqual(sample().rows,[[0,0,0],[0,0,0],[1,0,0]]);
+  ids.st4.onclick();
+  assert.deepEqual(sample().rows.map(r=>r.slice(0,2)),[[1,4],[3,2]]);
+  ids.cells.children.find(b=>b.dataset.cell===20).click();
+  assert.deepEqual(sample().rows.map(r=>r.slice(0,2)),[[0,4],[4,2]]);
+  ids.st5.onclick();
+  assert.equal(sample().labels[2][1],'Approaches');
+  ids.reveal.onclick();
+  assert.deepEqual(sample().rows.map(r=>r[2]),[5,5]);
+  ids.reveal.onclick();
+  assert.equal(sample().labels[2][1],'Approaches');
+  const search=openMaze('#trial-left');
+  search.ids.next.onclick();
+  const before=fullMazeRecord(search.app);
+  assert.deepEqual(structuredClone(search.app.occIdeaSample().rows).map(r=>r.slice(1)),[[1,0],[1,0]]);
+  assert.deepEqual(fullMazeRecord(search.app),before);
+});
+
+test('mission samples keep predictions separate from solved and scaled route costs',()=>{
+  const {app,press,step,cell}=openMission(),sample=()=>structuredClone(app.occIdeaSample());
+  press('绕远路');
+  assert.deepEqual(sample().rows,[[0,0,0],[1,0,0],[0,0,0]]);
+  step(2);
+  assert.deepEqual(sample().rows[0],[9,0,0]);
+  cell(0);
+  assert.deepEqual(sample().rows[0],[8,0,1]);
+  press('套用参考模型继续');
+  assert.equal(sample().labels[2][1],'Blocked');
+  [38,39,40,41,42,43].forEach(cell);
+  assert.deepEqual(sample().rows.at(-1),[6,1,22]);
+  step(4);
+  assert.deepEqual(sample().rows[0],[1,22,44]);
+  step(5);
+  press('27×27 (9×)');
+  const before=fullMazeRecord(app);
+  assert.deepEqual(sample().rows[3],[1,28/3,92]);
+  assert.deepEqual(fullMazeRecord(app),before);
+  step(1);
+  assert.equal(sample().labels[0][1],'My vote');
+});
+
 test('map mission pairs each illustrated scene with its own route comparison',()=>{
   const {app,ids,scene,step,row}=openMission();
   for(const [label,key,landmarks,direct,detour] of [
@@ -465,6 +509,8 @@ test('heterogeneous topologies (hex honeycomb & irregular metro graph) share the
   const {app,ids,scene,step,press,row,result}=openMission();
   // Hexagonal Archipelago (6-connected)
   scene('群岛海图');
+  step(2);
+  assert.deepEqual(structuredClone(app.occIdeaSample().rows),Array.from({length:7},()=>[7,0,0]));
   step(4);
   assert.equal(ids.missionViewBar.hidden,false);
   assert.deepEqual(row('BFS').slice(0,2),['4','14']);
@@ -489,6 +535,10 @@ test('heterogeneous topologies (hex honeycomb & irregular metro graph) share the
   }
   // Irregular Metro Network G=(V,E,w)
   scene('轨道网络');
+  step(3);
+  assert.deepEqual(structuredClone(app.occIdeaSample().rows[0]),[6,0,0]);
+  [1,2,4].forEach(id=>app.missionCellClick(id));
+  assert.deepEqual(structuredClone(app.occIdeaSample().rows),[[1,6,6],[2,7,13],[3,6,19]]);
   step(4);
   assert.deepEqual(row('BFS').slice(0,2),['3','19']);
   assert.deepEqual(row('Dijkstra'),['5','10','11']);
@@ -566,10 +616,13 @@ test('the optional final race defaults to classic track, hides times until revea
   assert.equal(ids.missionSteps.hidden,true);
   assert.equal(fullMazeRecord(app).track,'classic');
   assert.deepEqual(row('近路'),['10','4','—','—']);
+  assert.deepEqual(structuredClone(app.occIdeaSample().rows),[[10,4,.3],[20,2,.3]]);
   press('看用时');
+  assert.equal(app.occIdeaSample().rows[1][2].toFixed(3),'3.900');
   assert.match(result(),/外圈快了 0\.197/);
   assert.deepEqual(row('外圈'),['20','2','3.300','3.900']);
   press('0.10 秒 / 弯');
+  assert.deepEqual(structuredClone(app.occIdeaSample().rows),[[10,4,.1],[20,2,.1]]);
   assert.match(ids.paperState.textContent,/每弯 0\.10 秒/);
   assert.doesNotMatch(result(),/快了/);
   press('看用时');
@@ -608,6 +661,7 @@ test('map mission sketch edits invalidate old walks and comparisons, including u
   for(const n of [4,5]) {
     step(n);
     assert.match(result(),/终点不可达/);
+    assert.ok(app.occIdeaSample().rows.every(([found,cost])=>found===0&&cost===0));
     for(const algo of ['BFS','DFS','Dijkstra','A*']) assert.deepEqual(row(algo).slice(0,2),['—','—']);
   }
   step(2);

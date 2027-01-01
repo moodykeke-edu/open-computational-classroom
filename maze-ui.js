@@ -95,6 +95,51 @@ window.occStream = {
   }
 };
 
+globalThis.occIdeaSample=()=>{
+  if(state.lesson==="search")return {
+    title:["只看当前一拍，发现更多点就一定先到吗？","At this tick, does seeing more points mean arriving first?"],
+    labels:[["已发现","Seen"],["已用拍数","Ticks"],["已到达","Arrived"]],
+    names:[["广搜","BFS"],["深搜","DFS"]],
+    rows:[race.bfs,race.dfs].map(seq=>{
+      const k=Math.min(state.tick,seq.length-1),f=seq[k];
+      return [f.depth.size,k,Number(f.action==="found")];
+    }),
+    weight:[1,0,0],alternative:[0,-1,100]
+  };
+  const first=lab.tier===1,guided=!presenting&&lab.stage<5;
+  if(guided&&lab.stage<3)return {
+    title:["先投一票，再填同伴的赞成和质疑票。你会改猜想吗？","Vote, add peers’ votes for and against, then reconsider your guess."],
+    labels:[["我的选择","My vote"],["同伴赞成","Peers for"],["同伴质疑","Peers against"]],
+    names:first?[["A 站近","A closer"],["一样近","Tie"],["B 站近","B closer"]]:
+      [["6 步有可能","6 possible"],["7 步最短","7 is shortest"]],
+    rows:(first?["A","tie","B"]:["6","7"]).map(k=>[Number(k===(first?state.guess:lab.trial.guess)),0,0]),
+    weight:[1,0,0],alternative:[1,1,-1]
+  };
+  const g=guided?tierBaseGrid(lab.tier):first?lab.l1Grid:lab.l2Grid;
+  const names=[["A 站","A"],["B 站","B"]],classic=first&&!lab.l1Custom&&lab.l1Metric!=="Linf";
+  if(guided||(classic&&!presenting&&!state.revealed)){
+    const from=guided&&lab.stage===4?lab.trial.path.at(-1):g.P;
+    return {
+      title:["从当前位置看，只比横距和只比纵距，选择会变吗？","From here, do horizontal and vertical gaps favour different stops?"],
+      labels:[["横距","Across"],["纵距","Along"],["站旁通路","Approaches"]],names,
+      rows:[g.A,g.B].map(id=>[Math.abs(Engine.gx(g.size,from)-Engine.gx(g.size,id)),
+        Math.abs(Engine.gy(g.size,from)-Engine.gy(g.size,id)),Engine.nbrs(g,id).length]),
+      weight:[-1,0,0],alternative:[0,-1,0]
+    };
+  }
+  const flying=first&&(classic?state.map==="line":lab.l1Metric==="L2");
+  return {
+    title:flying?["直飞和沿街走，哪一站更近？","Which stop is nearer by air or by street?"]:
+      ["直线近，实际走的步数一定少吗？","Does a shorter straight line mean fewer steps?"],
+    labels:[["直线距离","Straight line"],["步行可达","Walkable"],["步数（无路填 0）","Steps (0 if blocked)"]],names,
+    rows:[g.A,g.B].map(target=>{
+      const r=Engine.search(g,{algo:"bfs",start:g.P,target});
+      return [Math.sqrt(Engine.d2sq(g.size,g.P,target)),Number(r.found),r.found?r.steps:0];
+    }),
+    weight:[-1,0,0],alternative:[0,200,-1]
+  };
+};
+
 function readSetup() { return mazeRecord(false); }
 function restoreSetup(value) { loadMazeRecord(value, false); }
 

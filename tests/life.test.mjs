@@ -411,11 +411,25 @@ function openLife(host={}){
   const window={};
   const document={getElementById:get,documentElement:{}};
   const core=read('life-rules.js');
-  const api=runInNewContext([read('coordinates.js'),read('field.js'),source,ui,core,'({readSetup,restoreSetup,writeCells,frame,occViewport,seriesCsv,activateRule,occRules,probeCsv,edit,switchBranch})'].join('\n'),{
+  const api=runInNewContext([read('coordinates.js'),read('field.js'),source,ui,core,'({readSetup,restoreSetup,writeCells,frame,occViewport,seriesCsv,activateRule,occRules,probeCsv,edit,switchBranch,occIdeaSample})'].join('\n'),{
     window,document,performance,URLSearchParams,Option:class{constructor(text,value){Object.assign(this,{text,value});}},location:{search:'?lang=en'},ResizeObserver:class{observe(){}},...host
   });
   return {window,api,get,grid,document,stream:window.occStream};
 }
+
+test('life inquiry uses observed neighbours and only the preceding step of the visible timeline',()=>{
+  const {window,api,stream}=openLife();
+  window.occPresets.blinker();
+  const before=plain(api.occIdeaSample());
+  assert.equal(before.names[1][0],'(0,-1)');
+  assert.deepEqual(before.rows[1],[0,1,2]);
+  stream.step();
+  const snapshot=plain(window.occSession.capture());
+  assert.deepEqual(plain(api.occIdeaSample().rows[1]),[0,3,1]);
+  assert.deepEqual(plain(window.occSession.capture()),snapshot);
+  assert.ok(stream.seek(0n));
+  assert.deepEqual(plain(api.occIdeaSample()),before);
+});
 
 function ruleLab(host={}){
   const timers=new Set();

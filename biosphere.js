@@ -74,6 +74,17 @@ function restoreSetup(data){window.occSession.restore(data);}
   let previous=null,tab="lab",tool="orbit",speed=4,timer=null,rotating=null,drag=null,ready=false;
   const hits={a:[],b:[]},now=()=>T.now(book);
   const project=()=>S.project(book,view,$("name").value,$("notes").value,lesson);
+  globalThis.occIdeaSample=()=>{
+    const frame=book.track.frames[book.track.cursor],i=selected();
+    return {
+      title:["有水有光，植物就一定长得好吗？","Will more water and light always help plants?"],
+      labels:[["水","Water"],["光","Light"],["植被","Grass"]],
+      names:[["A","A"],["B","B"]],
+      rows:[frame.a,frame.b].map(s=>[s.water[i],s.light[i],s.grass[i]]),
+      weight:[0,0,1],alternative:[1,1,0]
+    };
+  };
+
   const selected=()=>view.selected<0?Math.floor(book.space.cells.length/2):view.selected;
   let probeSide="b",kymoSide="b";
   const current=()=>view.side==="both"?probeSide:view.side;

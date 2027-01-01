@@ -29,6 +29,18 @@
   const reason = run => run.reason==="timeout" ? t("超时","Timeout") :
     run.reason==="return" ? t("提前收车","Recalled") : t("到达","Arrived");
 
+  globalThis.occIdeaSample=()=>{
+    const s=current();
+    const runs=[...s.history,{path:s.path,turns:s.turns,seconds:s.elapsed}];
+    return {
+      title:["探得多，是否就更值得？","Is more exploration worth it?"],
+      labels:[["走过格数","Distinct cells"],["转弯数","Turns"],["用时秒","Seconds"]],
+      names:runs.map((_,i)=>i===runs.length-1?["此刻","Live"]:["第 "+(i+1)+" 趟","Run "+(i+1)]),
+      rows:runs.map(r=>[new Set(r.path).size,r.turns,r.seconds]),
+      weight:[1,0,0],alternative:[1,-1,-1]
+    };
+  };
+
   function select(id) {
     halt(true);
     if (!boards.has(id)) boards.set(id,ScoutBook.create(id));

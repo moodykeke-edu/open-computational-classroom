@@ -409,6 +409,16 @@ function radiusLabel(radius,band) {
   return Number(fixed(radius)) === outer ? "< "+outer+" mm" : "≈ "+fixed(radius)+" mm";
 }
 
+globalThis.occIdeaSample=()=>{
+  const s=readExperiment();
+  return {
+    title:["移动一小步，纹路就一定换带吗？","Does a small move always cross a ring?"],
+    labels:[["横向位置","Position"],["半径","Radius"],["环带编号","Band"]],
+    rows:[-2,-1,0,1,2].map(i=>{const x=s.u+i,m=measurePoint(s,cutPoint(s,x,s.v));return [x,m.radius,m.band];}),
+    weight:[0,1,0],alternative:[0,0,1]
+  };
+};
+
 function readExperiment() {
   return validateExperiment(current);
 }
@@ -655,6 +665,8 @@ byId("seed").value = current.seed;
 languageTimber();
 window.occNotebook={readExperiment,restoreExperiment,experimentEvidence,validateExperiment};
 </script>
+<script src="editor-runner.js"></script>
+<script src="idea-bench.js"></script>
 <script src="records.js" data-lab="timber"></script>
 </body>
 </html>

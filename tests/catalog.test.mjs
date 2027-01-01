@@ -253,7 +253,7 @@ function openHome(english, student = false) {
 for (const english of [false, true]) {
   test('file entry and all rendered routes in ' + (english ? 'English' : 'Chinese'), () => {
     assert.deepEqual(sources, ['catalog.js','transfer.js','concept-examples.js','zome.js','zome-extensions.js','zome-guides.js',
-      'zome-figures-a.js','zome-figures-b.js','zome-reader.js',...refFiles,'reference.js','growth.js','evidence.js','world-grid.js','convention.js','convention-lab.js','editor-material.js','print-work.js','teacher.js','transfer-view.js','classroom.js']);
+      'zome-figures-a.js','zome-figures-b.js','zome-reader.js',...refFiles,'reference.js','growth.js','evidence.js','world-grid.js','convention.js','convention-lab.js','editor-material.js','print-work.js','teacher.js','transfer-view.js','editor-runner.js','idea-bench.js','classroom.js']);
     for (const id of ['brand', 'lang', 'content', 'status']) assert.ok(index.includes('id="' + id + '"'));
     localLinks(index, 'index.html');
     const open = openHome(english);
@@ -535,6 +535,7 @@ test('challenge pages load offline scripts in dependency order',()=>{
     ['voyages.html',['voyages','voyages-capacity','voyages-pen','voyages-coast','voyages-sea','voyages-canal','voyages-stone','voyages-ui']],
     ['tidal-duel.html',['world-grid','tidal-engine','tidal-horizon','tidal-sea','tidal-workshop','tidal-league','tidal-strategy','tidal-app']]
   ]){
+    names.splice(-1,0,'editor-runner','idea-bench');
     const html=read(path);
     const scripts=scriptTags(html);
     assert.deepEqual(scripts.map(([,attrs])=>attrs.trim()),names.map(name=>'src="'+name+'.js"'),path);
@@ -559,6 +560,8 @@ test('labs have classic scripts, one shared toolbar and valid links', () => {
     }
     if(id==='life')sources.unshift('src="editor-runner.js"','src="life-rules.js"');
     if(['life','ant'].includes(id))sources.unshift('src="coordinates.js"',...id==='life'?['src="rule-graph.js"']:[],'src="field.js"');
+    if(!['life','world'].includes(id))sources.splice(-1,0,'src="editor-runner.js"');
+    sources.splice(-1,0,'src="idea-bench.js"');
     assert.deepEqual(records.map(m=>m[1].trim()),sources,path);
     assert.match(html,/data-explain/,path);
     const combined = scripts.map(([, attrs, code]) => attrs.includes('src=')?read(attrs.match(/src="([^"]+)"/)[1]):code).join('\n');

@@ -414,6 +414,17 @@ function endSeries(){
   $("rolling").textContent="";
   window.occStream.invalidate?.();
 }
+globalThis.occIdeaSample=()=>{
+  const {A,B}=Noise.experiment(state.seed,state.scale);
+  return {
+    title:["如果横边比竖边更显眼，哪个图案变化多？","What if horizontal changes count more?"],
+    labels:[["横向变化","Across"],["纵向变化","Down"],["变化率","Rate"]],
+    names:[["A","A"],["B","B"]],
+    rows:[A,B].map(a=>[a.horizontal,a.vertical,a.rate]),
+    weight:[1,1,0],alternative:[3,1,0]
+  };
+};
+
 function readExperiment(){return {...state}}
 function setupOnly(input){
   return {...validateExperiment(input),prediction:"",checked:false,edges:false,batch:false};
@@ -727,6 +738,8 @@ window.occStream={
 };
 window.occNotebook={readExperiment,restoreExperiment,experimentEvidence,validateExperiment};
 </script>
+<script src="editor-runner.js"></script>
+<script src="idea-bench.js"></script>
 <script src="records.js" data-lab="noise"></script>
 </body>
 </html>

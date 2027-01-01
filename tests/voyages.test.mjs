@@ -6,6 +6,38 @@ import { runInNewContext } from 'node:vm';
 const model = readFileSync(new URL('../voyages.js', import.meta.url), 'utf8');
 const { compare, ranges, limit } = runInNewContext(model + '\nVoyages');
 
+test('transport samples show inputs before comparison, then the current results and cargo',()=>{
+  const nodes=new Map();
+  const get=id=>{
+    if(!nodes.has(id))nodes.set(id,{dataset:{},classList:{toggle(){}},querySelectorAll:()=>[],
+      setAttribute(){},addEventListener(key,fn){this[key]=fn;}});
+    return nodes.get(id);
+  };
+  const cases=['fish','ice','tea','canal','stone'].map(id=>Object.assign(get(id),{dataset:{id}}));
+  const app={document:{getElementById:get,documentElement:{},querySelector:get,addEventListener(){},
+    querySelectorAll:q=>q==='nav button'?cases:[]},location:{search:''},innerWidth:1200,window:{addEventListener(){}},URLSearchParams};
+  const scripts=['capacity','pen','coast','sea','canal','stone','ui'].map(key=>
+    readFileSync(new URL('../voyages-'+key+'.js',import.meta.url),'utf8'));
+  runInNewContext([model,...scripts].join('\n'),app);
+  const click=dataset=>({target:{closest:()=>({dataset})}});
+  const sample=()=>structuredClone(app.occIdeaSample());
+  for(const [id,value,prior] of [['fish',30,[570,345,30]],['ice',5,[180,5,5]],['tea',16,[46,40,45]]]){
+    get('nav').click(click({id}));
+    get('value').oninput({target:{value}});
+    get('choices').onclick(click({choice:0}));
+    assert.deepEqual(sample().rows[0],prior);
+    assert.equal(get('comparison').hidden,true);
+    get('run').onclick();
+    assert.deepEqual(sample().rows.map(r=>r[2]),Array.from(compare(id,value).rows,r=>r.score));
+    get('reset').onclick();
+    assert.equal(get('comparison').hidden,true);
+    assert.equal(sample().labels[0][1],{fish:'Drive (min)',ice:'Load',tea:'Arrival (min)'}[id]);
+  }
+  get('nav').click(click({id:'stone'}));
+  get('choices').onclick(click({choice:1}));
+  assert.deepEqual(sample().rows.map(r=>r[1]),[5,0,0,5,5]);
+});
+
 test('the bilingual historic maps are deterministic with self-contained SVG resources', () => {
   const files = ['pen', 'coast', 'sea', 'canal', 'stone'].map(name =>
     readFileSync(new URL('../voyages-' + name + '.js', import.meta.url), 'utf8'));

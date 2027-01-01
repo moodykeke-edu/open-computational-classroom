@@ -28,6 +28,22 @@
     if (el) fn(el.dataset.key);
   };
 
+  globalThis.occIdeaSample=()=>{
+    if(session.step<2 || !rows.every(p=>p.found))return {
+      title:["少画几段，路费一定更低吗？先给两种走法估价。","Do fewer legs cost less? Estimate two trips."],
+      names:[["走法甲","Plan A"],["走法乙","Plan B"]],
+      labels:[["段数","Legs"],["预计路费","Estimated cost"],["等候","Wait"]],
+      rows:[[2,12,0],[4,8,0]], weight:[0,-1,0],alternative:[-3,-1,0],example:true
+    };
+    return {
+      title:["同一张路网，经过站点也收费呢？","What if each stop costs extra?"],
+      labels:[["中途站数","Stops"],["段数","Legs"],["路费","Cost"]],
+      names:[["少走路段","Fewest legs"],["低代价","Low cost"]],
+      rows:rows.map(p=>[Math.max(0,p.steps-1),p.steps,p.cost]),
+      weight:[0,0,-1],alternative:[-10,0,-1]
+    };
+  };
+
   function select(id) {
     stop();
     if (!sessions.has(id)) sessions.set(id, {

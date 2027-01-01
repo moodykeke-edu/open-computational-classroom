@@ -330,6 +330,16 @@ const $=id=>document.getElementById(id);
 let lang=new URLSearchParams(location.search).get("lang")==="en"?1:0;
 const tr=(zh,en)=>lang?en:zh;
 const round=newRound();
+globalThis.occIdeaSample=()=>{
+  const base=(instance?.index??0n)/8n*8n;
+  return {
+    title:["翻转颜色后，能只凭方向猜出原来的颜色吗？","Can heading alone recover the previous color?"],
+    labels:[["原朝向","Initial heading"],["原格黑色","Black before"],["新朝向","New heading"]],
+    rows:Array.from({length:8},(_,i)=>{const {before,after}=checkUndo(base+BigInt(i));return [before.dir,Number(before.board&1n),after.dir];}),
+    weight:[0,1,0],alternative:[0,0,1]
+  };
+};
+
 function readSetup(){
   return {version:"occ-proof-1",level:round.level};
 }
@@ -532,5 +542,7 @@ document.addEventListener("keydown",event=>{
 });
 render();
 </script>
+<script src="editor-runner.js"></script>
+<script src="idea-bench.js"></script>
 <script src="records.js" data-lab="proof"></script>
 </html>

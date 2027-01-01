@@ -12,10 +12,10 @@ const model = {};
 runInNewContext(scripts.find(match => match[1].includes('id="sierpinski-model"'))[2], model);
 const { cutRows, pascalRows, rule90Rows, combinations, compareRows, sampleChaos, validateExperiment } = model;
 
-test('the lab compiles with the shared notebook as its only dependency', () => {
-  assert.equal(scripts.length, 3);
+test('the lab compiles with the shared notebook and the rule workbench', () => {
+  assert.equal(scripts.length, 5);
   assert.deepEqual(scripts.filter(([,attrs]) => /\bsrc=/.test(attrs)).map(match => match[1].trim()),
-    ['src="records.js" data-lab="sierpinski"']);
+    ['src="editor-runner.js"','src="idea-bench.js"','src="records.js" data-lab="sierpinski"']);
   assert.match(page, /<div id="record"><\/div>/);
   assert.doesNotMatch(page, /<link[^>]*\bhref=/i);
   assert.doesNotMatch(page, /<details(?! data-explain)/);

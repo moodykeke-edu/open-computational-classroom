@@ -380,6 +380,17 @@ const choice=(value,translate=t)=>value==="a"?translate("A 更长","A longer"):v
 const measured=()=>state.mode==="measured";
 const format=value=>measured()?value.toFixed(2)+" mm":value.toFixed(4)+" u";
 const recipe=build=>build.map((v,i)=>v?v+labels[i]:"").filter(Boolean).join(" + ");
+globalThis.occIdeaSample=()=>{
+  const s=readExperiment();
+  return {
+    title:["换一批杆件，原来一样长的拼法还相等吗？","Will both constructions still match with different rods?"],
+    labels:[["短杆数","Short"],["中杆数","Medium"],["长杆数","Long"]],
+    names:[["A","A"],["B","B"]],
+    rows:[s.a.slice(),s.b.slice()],
+    weight:[1,1.618,2.618],alternative:s.lengths.map(n=>n/100)
+  };
+};
+
 function readExperiment(){return validateExperiment(state)}
 function setupOnly(input){
   return {...validateExperiment(input),prediction:"none",revealed:false};
@@ -652,5 +663,7 @@ window.occStream={
 };
 window.occNotebook={readExperiment,restoreExperiment,experimentEvidence,validateExperiment};
 </script>
+<script src="editor-runner.js"></script>
+<script src="idea-bench.js"></script>
 <script src="records.js" data-lab="golden"></script>
 </html>

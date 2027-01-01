@@ -521,4 +521,21 @@ if(location.hash==="#strategy")strategy();
 if(location.hash==="#league")leagueBoard();
 if(location.hash==="#coop")reset("coop");
 if(location.hash==="#duel")reset("pair");
+
+if(typeof window!=="undefined")window.occIdeaSample=()=>{
+  if(batch&&$("modal").open&&$("results"))return {
+    title:["把用电也算进去，哪套策略领先？","Which program leads after accounting for energy?"],
+    labels:[["胜场","Wins"],["累计净胜","Total margin"],["累计耗电","Energy used"]],
+    names:[["策略 A","Program A"],["策略 B","Program B"]],
+    rows:batch.map(r=>[r.wins,r.margin,r.spent]),
+    weight:[1,0,0],alternative:[0,1,-0.5]
+  };
+  const rounds=[1,2,3,4,5];
+  return {
+    title:["假设四艘都抵达，多派一艘走北线还是南线？","If all four arrive, send the extra ship north or south?"],
+    labels:[["北线单价","North fare"],["中线单价","Mid fare"],["南线单价","South fare"]],
+    names:rounds.map(i=>["第 "+i+" 轮","Round "+i]),
+    rows:rounds.map(i=>Tide.values(i)),weight:[2,1,1],alternative:[1,1,2]
+  };
+};
 })();

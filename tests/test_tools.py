@@ -49,6 +49,27 @@ class LocalAssets(unittest.TestCase):
                 script = (package.ROOT / name).read_bytes().decode("utf-8-sig")
                 offset = page.index(script, offset) + len(script)
 
+    def assert_idea_pages(self, archive):
+        pages = {name for name in archive.namelist() if name.endswith(".html")}
+        self.assertEqual(len(pages), 30)
+        pair = ["editor-runner.js", "idea-bench.js"]
+        source = [package.reviewed_file(name).decode("utf-8-sig") for name in pair]
+        for name, code in zip(pair, source):
+            self.assertEqual(archive.read(name).decode(), code.replace("\r\n", "\n"), name)
+        provider = re.compile(r"\b(?:globalThis|window)\.occIdeaSample\s*=")
+        for name in pages:
+            page = archive.read(name).decode()
+            refs = package.PageResources(page).scripts
+            if name in ("index.html", "editor.html"):
+                self.assertEqual([ref for ref in refs if ref in pair], pair, name)
+                self.assertFalse(any(code in page for code in source), name)
+            else:
+                self.assertFalse(refs, name)
+                for code in source:
+                    self.assertEqual(page.count(code), 1, name)
+                self.assertLess(page.index(source[0]), page.index(source[1]), name)
+            self.assertTrue(provider.search(page) or any(provider.search(archive.read(ref).decode()) for ref in refs), name)
+
     def test_complete_editor_library_has_two_portable_copies_and_no_orphan_topics(self):
         with ZipFile(BytesIO(package.knowledge_bundle())) as archive:
             self.assertIsNone(archive.testzip())
@@ -131,6 +152,7 @@ class LocalAssets(unittest.TestCase):
             self.assertIn("MANUAL.md", archive.namelist())
             self.assertIn("evidence.js", archive.namelist())
             self.assert_challenge_pages(archive)
+            self.assert_idea_pages(archive)
             for script in ("world-grid.js", "convention.js", "convention-lab.js"):
                 self.assertIn(script, archive.namelist())
             for script in ("zome.js", "zome-extensions.js", "zome-guides.js", "zome-reader.js",
@@ -159,6 +181,7 @@ class LocalAssets(unittest.TestCase):
             self.assertIn(b"vendor/editor.js", archive.read("editor.html"))
             self.assertNotIn("teacher.js", archive.namelist())
             self.assert_challenge_pages(archive)
+            self.assert_idea_pages(archive)
             self.assertIn(b"occ-evidence-1", archive.read("evidence.js"))
             self.assertIn(b"occ-convention-1", archive.read("convention-lab.js"))
             for script in ("world-grid.js", "convention.js", "convention-lab.js"):

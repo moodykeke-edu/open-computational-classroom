@@ -62,7 +62,7 @@ CHALLENGE_SCRIPTS = {
 }
 STUDENT_FILES = (
     "LICENSE", "CONTENT-LICENSE.txt",
-    *EDITOR,
+    *EDITOR, "idea-bench.js",
     "art/moon-rule.json", "art/moon-style.json",
     "index.html", "catalog.js", "zome.js", "zome-extensions.js", "classroom.js", "print-work.js",
     "concept-examples.js", "methods-core.js", "methods-lab.js", "methods-teaching.js", "methods.js",
@@ -404,6 +404,9 @@ def build(with_pdf: bool, *, student: bool = False) -> bytes:
                                         ("world-presets.js", "", ""), ("world-ui-core.js", "", ""),
                                         ("world-ui-town.js", "", ""), ("world-ui-network.js", "", ""),
                                         ("universe-bridge.js", "", ""), ("tour.js", "", ""), ("world-ui.js", "", "")]
+                    if lab not in ("world", "life"):
+                        scripts.insert(-1, ("editor-runner.js", "", ""))
+                    scripts.insert(-1, ("idea-bench.js", "", ""))
                     if PageResources(text).scripts != [source for source, _, _ in scripts]:
                         raise ValueError(f"Check offline script order in {name}")
                     for source, attrs, extra in scripts:

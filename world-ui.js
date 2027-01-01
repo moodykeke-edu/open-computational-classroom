@@ -516,6 +516,20 @@ $("biome-link").onclick=()=>{
   stop();
   updateBiomeLink();
 };
+globalThis.occIdeaSample=()=>{
+  const n=run.setup.size,rows=[];
+  for(let i=0;i<masks.length && rows.length<64;i+=n){
+    const line=Array.from(masks.slice(i,i+n),m=>World.tile(m));
+    rows.push([line.filter(v=>v>=0).length,line.filter(v=>v===3).length,line.filter(v=>v>=4).length]);
+  }
+  return {
+    title:["按土地数量还是分布来规划一座城？","Count tiles or balance their distribution?"],
+    labels:[["已确定","Settled"],["道路","Paths"],["建筑","Buildings"]],
+    rows:rows,
+    weight:[0,0,1],alternative:[0,1,1]
+  };
+};
+
 function readSetup(){
   const setup=World.validate(run.setup);
   if(networking())return {version:"occ-world-network-1",setup,river:River.snapshot(river),network:Studio.save(design,true)};

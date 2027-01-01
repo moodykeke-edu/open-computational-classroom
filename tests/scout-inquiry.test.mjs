@@ -22,13 +22,14 @@ function inquiry(search = '') {
       insertRow() { const row = node('tr'); this.append(row); return row; },
       insertCell() { const cell = node('td'); this.append(cell); return cell; },
       click() { if (!this.disabled) this.onclick?.(); },
-      scrollIntoView() {}, addEventListener(key,fn) { this['on'+key] = fn; }
+      focus() {}, scrollIntoView() {}, addEventListener(key,fn) { this['on'+key] = fn; }
     };
   }
   const ids = {}, labels = [];
   for (const [,tag,attrs,content] of html.matchAll(/<([a-z][a-z0-9]*)(\s[^>]*)>([^<]*)/gi)) {
     const item = node(tag), id = attrs.match(/\sid="([^"]+)"/)?.[1];
     const en = attrs.match(/\sdata-en="([^"]+)"/)?.[1];
+    item.hidden = /\shidden(?:\s|$)/.test(attrs);
     if (id) ids[id] = item;
     if (en) {
       item.textContent = content;
@@ -56,9 +57,9 @@ function inquiry(search = '') {
     .map(key => ids[key].value);
   const results = () => [ids.resultA.textContent,ids.resultB.textContent];
   const step = () => Number(ids.seek.value);
-  async function save() {
+  async function save(id = 'save') {
     download = null;
-    ids.save.click();
+    ids[id].click();
     return JSON.parse(await download.text());
   }
   async function open(data) {
@@ -66,7 +67,13 @@ function inquiry(search = '') {
     ids.file.files = [new Blob([JSON.stringify(data)])];
     await ids.file.onchange();
   }
-  return {ids,document,change,input,fields,results,step,save,open,tick:() => interval(),paused:() => !interval};
+  const sample = () => structuredClone(app.window.occIdeaSample());
+  const point = (x,y) => {
+    ids.editor.createSVGPoint = () => ({matrixTransform() { return this; }});
+    ids.editor.getScreenCTM = () => ({inverse() {}});
+    ids.editor.onclick({clientX:x,clientY:y});
+  };
+  return {ids,document,change,input,fields,results,step,save,open,sample,point,tick:() => interval(),paused:() => !interval};
 }
 
 function trail(svg) {
@@ -109,12 +116,13 @@ test('the two mice take the same five steps, then choose different exits on step
 });
 
 test('the return puzzle withholds the result at step 111 and compares the first lap to the new route', () => {
-  const {ids,fields,results,step} = inquiry('?case=return');
+  const {ids,fields,results,step,sample} = inquiry('?case=return');
   assert.deepEqual(fields().slice(0,6),['jp22s','goal','RFL','none','RFL','fresh']);
   assert.equal(step(),111);
   assert.equal(Number(ids.seek.max),111);
   assert.ok(ids.split.disabled);
   assert.equal(trail(ids.plotA),trail(ids.plotB));
+  assert.deepEqual(sample().rows.map(r=>r.slice(0,2)),[[100,111],[100,111]]);
   const place = ids.hereA.textContent;
   assert.equal(place,ids.hereB.textContent);
   for (const text of results()) assert.equal(text,'第 111 步 · 100 格');
@@ -140,6 +148,7 @@ test('the return puzzle withholds the result at step 111 and compares the first 
   assert.match(ids.traceB.textContent,/第 116 步.*北/);
   assert.match(ids.visitsA.textContent,/右 0.*左 0/);
   assert.match(ids.visitsB.textContent,/右 1.*左 0/);
+  assert.deepEqual(sample().rows.map(r=>r.slice(0,2)),[[6,5],[100,115]]);
 });
 
 test('a student can write a prediction before choosing rules and keep it for another trial', () => {
@@ -241,5 +250,144 @@ test('JSON round trips preserve the investigation and failed imports leave it un
     assert.match(second.ids.message.textContent,/无效/);
     assert.deepEqual(second.fields(),first.fields());
     assert.deepEqual(await second.save(),before);
+  }
+});
+
+test('one condition changes a loop to a two-step arrival, and swapping only the rules swaps results', async () => {
+  const {ids,change,point,results,sample,save} = inquiry();
+  ids.construct.click();
+  assert.equal(ids.builder.hidden,false);
+  ids.blankMap.click();
+  change('cellX','1');
+  change('cellY','1');
+  ids.setGoal.click();
+  ids.applyMap.click();
+  assert.equal(ids.track.value,'custom');
+  assert.equal(ids.scout.hidden,true);
+  assert.match(ids.budget.textContent,/420 s/);
+  change('orderB','RFL');
+  ids.compose.click();
+  ids.addB.click();
+  const first = () => ids.clausesB.children[0].children;
+  const choose = (control,value) => { control.value=value; control.onchange(); };
+  choose(first()[1],'left');
+  choose(first()[2],'LFR');
+  ids.step.click();
+  assert.match(ids.traceB.textContent,/第 1 条/);
+  ids.end.click();
+  const [a,b] = results();
+  assert.match(a,/循环/);
+  assert.match(b,/到达/);
+  assert.deepEqual(sample().rows.map(r=>r[1]),[29,2]);
+  ids.swap.click();
+  assert.deepEqual(sample().rows,[[1,0,0],[1,0,0]]);
+  ids.end.click();
+  assert.deepEqual(results(),[b,a]);
+  const data = await save();
+  assert.deepEqual(data.round.plan,data.history[0].plan);
+  assert.deepEqual(data.round.A,data.history[0].B);
+  assert.equal(data.round.plan.goals[0],49);
+  ids.construct.click();
+  ids.copyMap.click();
+  point(49,375);
+  assert.equal((await save()).draft.walls[56] & 2,2);
+  assert.deepEqual((await save()).round,data.round);
+});
+
+test('multiple matching conditions honor priority and the eight-row limit in both languages', async () => {
+  const {ids,save,input} = inquiry();
+  input('predict','我想先往前。');
+  ids.compose.click();
+  ids.addA.click();
+  ids.addA.click();
+  const row = i => ids.clausesA.children[i].children;
+  const when = row(1)[1];
+  when.value='front';
+  when.onchange();
+  const order = row(1)[2];
+  order.value='RFL';
+  order.onchange();
+  const initial = (await save()).round.A.conditions;
+  row(1)[3].click();
+  assert.deepEqual((await save()).round.A.conditions,[initial[1],initial[0]]);
+  row(0)[4].click();
+  assert.deepEqual((await save()).round.A.conditions,initial);
+  row(1)[5].click();
+  for (let i=0;i<8;i++) ids.addA.click();
+  assert.equal(ids.addA.disabled,true);
+  assert.equal(ids.clausesA.children.length,8);
+  ids.lang.click();
+  assert.equal(row(0)[1].children[0].textContent,'Right open');
+  assert.equal(ids.predict.value,'我想先往前。');
+  assert.equal(ids.records.children.length,0);
+});
+
+test('wall editing protects boundaries, permits a blocked counterexample and restores a prior round', async () => {
+  const {ids,save,change,point,step,results} = inquiry();
+  ids.fork.click();
+  const original = await save();
+  ids.construct.click();
+  ids.copyMap.click();
+  assert.equal(ids.wallS.disabled,true);
+  assert.equal(ids.wallW.disabled,true);
+  ids.wallN.click();
+  assert.match(ids.draftInfo.textContent,/不通/);
+  assert.equal(step(),5);
+  const data = await save();
+  assert.deepEqual(data.round,original.round);
+  const restored = inquiry();
+  await restored.open(data);
+  assert.equal(restored.ids.builder.hidden,false);
+  assert.deepEqual(await restored.save(),data);
+  ids.undoMap.click();
+  assert.match(ids.draftInfo.textContent,/可通往/);
+  ids.wallN.click();
+  ids.applyMap.click();
+  assert.equal(step(),0);
+  assert.ok(ids.end.disabled);
+  for (const result of results()) assert.match(result,/无路/);
+  ids.records.children[0].children.at(-1).children[0].click();
+  assert.deepEqual((await save()).round,original.round);
+  change('track','jp22c');
+  ids.construct.click();
+  ids.blankMap.click();
+  ids.brush.value='start';
+  point(125,225);
+  ids.brush.value='goal';
+  point(175,225);
+  ids.applyMap.click();
+  assert.equal(trail(ids.plotA),'M125 225');
+  assert.equal(trail(ids.plotB),'M125 225');
+  assert.deepEqual((await save()).round.plan.goals,[35]);
+});
+
+test('puzzle exchange strips notes and answers, then replays both teams on an independent maze', async () => {
+  const author = inquiry(), peer = inquiry();
+  author.ids.construct.click();
+  author.ids.copyMap.click();
+  author.ids.applyMap.click();
+  author.ids.compose.click();
+  author.ids.addB.click();
+  author.input('predict','只留在本地');
+  author.ids.end.click();
+  const task = await author.save('share');
+  assert.deepEqual(Object.keys(task).sort(),['A','B','game','id','plan','version']);
+  peer.ids.step.click();
+  const prior = await peer.save();
+  await peer.open(task);
+  assert.equal(peer.step(),0);
+  assert.equal(Number(peer.ids.seek.max),0);
+  assert.equal(peer.ids.predict.value,'');
+  assert.deepEqual((await peer.save()).history[0],prior.round);
+  peer.ids.end.click();
+  assert.deepEqual(peer.results(),author.results());
+  assert.deepEqual(peer.sample(),author.sample());
+  const before = await peer.save();
+  const invalid = structuredClone(task);
+  invalid.plan.walls[0] = 0;
+  for (const data of [invalid,{...task,A:{...task.A,conditions:[{when:'secret',order:'RFL'}]}}]) {
+    await peer.open(data);
+    assert.match(peer.ids.message.textContent,/无效/);
+    assert.deepEqual(await peer.save(),before);
   }
 });

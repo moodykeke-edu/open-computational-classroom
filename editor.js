@@ -173,6 +173,16 @@ function studio(){
     if(document.body.dataset.mode==="read")mode("split");
     editor.insert(value);editor.focus();
   }
+  globalThis.occIdeaSample=()=>{
+    const blocks=editor.get().split(/\n\s*\n/).filter(Boolean).slice(0,64);
+    return {
+      title:["哪段文字更需要一张示意图？","Which paragraph needs a diagram?"],
+      labels:[["字符","Characters"],["数字","Digits"],["问号","Questions"]],
+      rows:(blocks.length?blocks:['']).map(b=>[b.length,(b.match(/\d/g)||[]).length,(b.match(/[?？]/g)||[]).length]),
+      weight:[1,0,0],alternative:[0,1,5]
+    };
+  };
+
   function snapshot(){
     const value=editor.get();
     if(!value||versions[0]?.text===value)return;

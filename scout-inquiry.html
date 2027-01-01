@@ -36,6 +36,29 @@ header svg{width:34px;vertical-align:middle}
 header strong{font-size:18px;letter-spacing:.03em}
 #lead{padding:16px 0}
 #lead select{font-size:15px}
+#workshop{margin-bottom:12px}
+#workshop button,#workshop select{min-height:33px}
+#workshop .drawer{margin-top:9px;padding:12px 15px;background:var(--panel);border:1px solid var(--line);border-radius:8px}
+#workshop p{color:var(--dim);font-size:14px;margin:6px 0}
+#workshop .row{gap:6px}
+#conditionCount{font:600 13px var(--mono)}
+.programs,.draft{display:grid;gap:16px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.programs h3{font-size:16px}
+.programs button,.programs select{padding:3px 6px}
+.programs>div{min-width:0}
+#programA h3{color:var(--a)}
+#programB h3{color:var(--b)}
+.condition{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(115px,auto) repeat(3,34px);gap:4px;align-items:center;padding:4px;margin-top:4px}
+.condition.active{background:var(--pale);outline:1px solid var(--sea);border-radius:5px}
+.condition select{width:100%}
+.draft{margin-top:12px;grid-template-columns:minmax(0,1fr) minmax(300px,.9fr)}
+.draft>div{display:grid;align-content:start;gap:10px}
+#editor{display:block;width:100%;height:auto;max-height:65dvh;aspect-ratio:1;background:#153343;cursor:crosshair;border-radius:6px}
+#draftInfo{font-weight:650}
+#draftInfo.warn{color:var(--b)}
+#workshop label{font-size:14px}
+#workshop [aria-expanded=true]{color:var(--panel);background:var(--sea)}
+#budget{color:var(--dim);font-size:14px}
 #arena{display:grid;grid-template-columns:minmax(0,1fr) clamp(300px,24vw,354px) minmax(0,1fr);gap:clamp(14px,1.65vw,28px);align-items:start}
 figure{min-width:0;border-top:3px solid var(--team)}
 #teamA{--team:var(--a)}
@@ -108,6 +131,8 @@ footer{border-top:1px solid var(--line);padding:12px 0 22px}
  .trace{font-size:14px}
 }
 @media(max-width:980px){
+ .programs,.draft{grid-template-columns:1fr}
+ #editor{max-height:43dvh}
  #arena{grid-template-columns:1fr 1fr;gap:14px}
  #console{order:-1;grid-column:1/-1;grid-template-columns:1fr 1fr;gap:8px 14px}
  #prompt{grid-column:2;grid-row:1;padding:9px 12px}
@@ -122,6 +147,12 @@ footer{border-top:1px solid var(--line);padding:12px 0 22px}
  .map svg{max-height:45dvh}
 }
 @media(max-width:650px){
+ #workshop .drawer{padding:9px}
+ #workshop button,#workshop select,#budget,#workshop p{font-size:13px}
+ #workshop button,#workshop select{padding:3px 5px}
+ .condition{grid-template-columns:auto minmax(0,1fr) repeat(3,33px)}
+ .condition select:first-of-type{grid-column:2/-1}
+ .condition select:last-of-type{grid-column:2}
  body{font-size:14px}
  .wrap{width:calc(100% - 22px)}
  header svg{display:none}
@@ -159,7 +190,7 @@ footer{border-top:1px solid var(--line);padding:12px 0 22px}
  :root,:root.dark{color-scheme:light;--ink:#17383d;--dim:#34505b;--paper:white;--panel:white;--line:#adc1b9;--sea:#05605c;--pale:#e8f2ea;--a:#05605c;--b:#963f19}
  body{print-color-adjust:exact;font-size:10pt}
  .wrap{width:100%}
- header,select,button,input,textarea,#controls,#tools,#log,#message,details,a,#jumps{display:none!important}
+ header,select,button,input,textarea,#controls,#tools,#log,#message,details,a,#jumps,#workshop{display:none!important}
  .paper{display:block;white-space:pre-wrap;overflow-wrap:anywhere}
  #lead{padding:3mm 0}
  h1{font-size:17pt}
@@ -209,6 +240,63 @@ footer{border-top:1px solid var(--line);padding:12px 0 22px}
     </div>
   </div>
   <p role="status" id="message"></p>
+  <section id="workshop">
+    <div class="split">
+      <div class="row">
+        <button id="compose" aria-expanded="false" aria-controls="programs"><span data-en="If rules">自编条件</span> <span id="conditionCount"></span></button>
+        <button id="construct" aria-expanded="false" aria-controls="builder" data-en="Build a counterexample">改图造反例</button>
+        <button id="swap" data-en="Swap A and B">互换两组规则</button>
+        <button id="share" data-en="Share puzzle">导出题目给同伴</button>
+      </div>
+      <span id="budget"></span>
+    </div>
+    <div id="programs" class="drawer" hidden>
+      <p data-en="At a fork, use the first matching condition. Otherwise use the default order. Memory narrows the choices first. Each team can add up to eight rules.">岔口有两条以上的去路时，从上往下用第一条符合的条件。都不符合就用原顺序。先按记忆规则筛选，再按方向选路。每组最多八条。</p>
+      <div class="programs">
+        <div id="programA">
+          <div class="split"><h3 data-en="A · If … then try">甲组 · 如果符合，就依次尝试</h3><button id="addA" data-en="+ Add rule">＋ 加一条</button></div>
+          <div id="clausesA"></div>
+        </div>
+        <div id="programB">
+          <div class="split"><h3 data-en="B · If … then try">乙组 · 如果符合，就依次尝试</h3><button id="addB" data-en="+ Add rule">＋ 加一条</button></div>
+          <div id="clausesB"></div>
+        </div>
+      </div>
+      <p data-en="An edit starts both mice again. Use Next fork below and check which rule is highlighted.">调整条件后两组都从起点出发。点下方“下一岔口”，看哪一条被选中。</p>
+    </div>
+    <div id="builder" class="drawer" hidden>
+      <div class="split">
+        <button id="copyMap" data-en="Copy current maze">复制当前迷宫</button>
+        <div class="row">
+          <label for="boardSize" data-en="Size">边长</label><select id="boardSize"></select>
+          <button id="blankMap" data-en="Start a blank maze">新建空白迷宫</button>
+        </div>
+      </div>
+      <p data-en="A copy reveals the whole maze. Can one changed wall make a rule fail? The current round stays intact until you apply the draft.">复制后可见完整墙面。只改一面墙，能让原来有效的规则失效吗？应用草稿前，当前实验保持不变。</p>
+      <div id="draft" class="draft" hidden>
+        <svg id="editor" xmlns="http://www.w3.org/2000/svg" role="img"></svg>
+        <div>
+          <div class="row">
+            <label for="brush" data-en="Click to">点击操作</label>
+            <select id="brush">
+              <option value="wall" data-en="Toggle a wall">添墙或拆墙</option>
+              <option value="start" data-en="Move start">移动起点</option>
+              <option value="goal" data-en="Set one goal">设单格终点</option>
+            </select>
+          </div>
+          <p data-en="Click a cell edge to change its wall, or the middle to select the cell. Coordinates start at (0, 0) in the lower left. You can also use the controls below.">点格边改墙，点格子中央选中它。左下角是 (0, 0)，也可以按坐标选格操作。</p>
+          <div class="row">
+            <label for="cellX" data-en="Column x">横坐标 x</label><select id="cellX"></select>
+            <label for="cellY" data-en="Row y">纵坐标 y</label><select id="cellY"></select>
+          </div>
+          <div class="row"><button id="wallN"></button><button id="wallE"></button><button id="wallS"></button><button id="wallW"></button></div>
+          <div class="row"><button id="setStart" data-en="Start here">设为起点</button><button id="setGoal" data-en="Single goal here">设为单格终点</button></div>
+          <p id="draftInfo" role="status"></p>
+          <div class="row"><button id="undoMap" data-en="Undo edit">撤销改图</button><button class="primary" id="applyMap" data-en="Apply to both teams">两组共用此图</button></div>
+        </div>
+      </div>
+    </div>
+  </section>
   <div id="arena">
     <figure id="teamA">
       <div class="tune">
@@ -285,7 +373,7 @@ footer{border-top:1px solid var(--line);padding:12px 0 22px}
     </figure>
   </div>
   <div id="key" class="split">
-    <span data-en="Start at the lower left facing north. Gold marks the goal. Each mouse senses walls only on arrival.">从左下角朝北出发，金色格是终点。每到一格才探明四面，两组独立探路。</span>
+    <span data-en="Start at P facing north. Gold marks the goal. Each mouse senses walls only on arrival.">从 P 点朝北出发，金色格是终点。每到一格才探明四面，两组独立探路。</span>
     <a id="same" target="_blank" rel="noopener" href="scout-inquiry.html?case=return" data-en="A puzzle at step 111 ↗">第 111 步的疑问 ↗</a>
   </div>
   <section id="notebook">
@@ -316,7 +404,7 @@ footer{border-top:1px solid var(--line);padding:12px 0 22px}
     <p data-en="F means forward, R right and L left relative to the mouse. Read priorities from left to right. With no memory, take the first open exit. Turn back at dead ends.">直、右、左都以鼠头朝向为准。按从左到右的顺序，走第一条通路。只有死路才掉头。</p>
     <p data-en="With memory, prefer unvisited or less visited neighbors before applying the priority order. The return path is excluded unless forced. New or retrace takes an unvisited cell or reverses the last step still on its stack.">先走新格或先走去得少的格，都先排除来路，在其余通路中先比访问情况，再按方向顺序选。无路才掉头。选“无新格就原路退”时，把来路逐步记在栈里，周围没有新格就退回上一步，直到有新路可走。</p>
     <p data-en="Same step, separate maps. A step moves one cell. Unique cells include the start. A U-turn counts as two right angles. Each mouse stops at a goal, a confirmed loop or its time limit. The survey also stops at step 60.">按步同步，各自探图。每走一格算一步，探过的格子含起点，重复经过只算一格。掉头算两个直角。到达、确认循环或耗尽时间就停，探图玩法最多走 60 步。</p>
-    <p data-en="Scouting stops each cell for 0.05 s of sensing. Each right angle adds 0.30 s. Motion uses 100 g, 0.40 N, a grip limit of 6 m/s² and a top speed of 2 m/s. The classic maze allows 420 s, the others 600 s. Playback speed changes only the display.">课堂探路每格刹停，探测用 0.05 秒，转直角用 0.30 秒。车重 100 克，推力 0.40 牛，抓地加速度上限 6 米/秒²，限速 2 米/秒。经典组上限 420 秒，其余两图 600 秒。播放倍速只改变显示。</p>
+    <p data-en="Scouting stops each cell for 0.05 s of sensing. Each right angle adds 0.30 s. Motion uses 100 g, 0.40 N, a grip limit of 6 m/s² and a top speed of 2 m/s. Each team has 420 s on 18 cm cells and 600 s on 9 cm cells. Playback speed changes only the display.">课堂探路每格刹停，探测用 0.05 秒，转直角用 0.30 秒。车重 100 克，推力 0.40 牛，抓地加速度上限 6 米/秒²，限速 2 米/秒。每组限时相同，18 厘米格为 420 秒，9 厘米格为 600 秒。播放倍速只改变显示。</p>
     <p data-en="Page Down steps forward, Page Up steps back. The slider replays observed steps. Save before closing.">翻页笔下翻走一步，上翻退一步。拖动进度条回看已走过的路。关页前可将实验保存到本机。</p>
   </details>
   <footer class="split"><span id="source"></span><span data-en="Classroom simulation · Offline">课堂仿真　·　离线运行</span></footer>
@@ -328,5 +416,7 @@ footer{border-top:1px solid var(--line);padding:12px 0 22px}
 <script src="scout-book.js"></script>
 <script src="scout-map.js"></script>
 <script src="scout-rules.js"></script>
+<script src="editor-runner.js"></script>
+<script src="idea-bench.js"></script>
 <script src="scout-inquiry.js"></script>
 </body></html>

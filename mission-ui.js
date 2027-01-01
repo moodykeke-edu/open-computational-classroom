@@ -260,6 +260,79 @@ function loadMazeRecord(data, full) {
   }
   if (key === "local") { clearPhoto(); $("missionPhoto").hidden = true; }
 }
+globalThis.occIdeaSample=()=>{
+  const m=mission;
+  if(m.step===1)return {
+    title:["先投一票，再填同伴的赞成和质疑票。哪条猜想最值得检验？","Vote, add peer votes for and against, then pick a claim to test."],
+    labels:[["我的选择","My vote"],["同伴赞成","Peers for"],["同伴质疑","Peers against"]],
+    names:[["走近路","Short route"],["绕远路","Detour"],["可能到不了","May be impossible"]],
+    rows:["short","detour","none"].map(k=>[Number(m.guess===k),0,0]),
+    weight:[1,0,0],alternative:[1,1,-1]
+  };
+  if(m.reality){
+    const contest=MouseContests.ids.includes(m.track),own=m.track==="own"&&kindOf(m.key)==="grid";
+    const plan=contest?MouseContests.get(m.track):own?effectivePlan(m):Engine.mousePlan();
+    const config=m.mouseConfig??{...mouseSettings,turn:m.turn};
+    const {shortest,outer,fastest}=Engine.mouseRace(plan,config);
+    if(shortest){
+      const red=own?Engine.mouseTiming(Engine.search(Engine.missionGrid(plan,9),{algo:m.algo,h:m.advH,w:m.advW}).path,config):shortest;
+      return {
+        title:m.timed?["电子鼠实测用时和步数给出同样排名吗？","Do race times and step counts agree?"]:
+          ["电子鼠还没计时。你更看重少走几格还是少转几次？","Before timing, do you favour fewer steps or fewer turns?"],
+        labels:[["格数","Steps"],["弯数","Turns"],m.timed?["总用时（秒）","Time (s)"]:["每弯秒数","Seconds per turn"]],
+        names:[["红线","Red"],["青线","Teal"]],
+        rows:[red,contest||own?fastest:outer].map(r=>[r.steps,r.turns,m.timed?r.seconds:config.turn]),
+        weight:[-1,0,0],alternative:m.timed?[0,0,-1]:[0,-1,0]
+      };
+    }
+  }
+  if(m.step<4||m.reality){
+    const p=effectivePlan(m),metro=p.kind==="metro";
+    if(m.step===3&&m.route.length){
+      const graph=metro?Engine.metroGraph(p,1):null,rows=[];
+      let total=0;
+      m.route.forEach((id,i)=>{
+        const cost=metro?graph.neighbors(m.route[i-1]??graph.P).find(([v])=>v===id)[1]:p.terrain[id];
+        total+=cost;
+        if(i>=m.route.length-64)rows.push([i+1,cost,total]);
+      });
+      return {
+        title:["回看自己刚走的路，哪一步花费最多？（最近 64 步）","Which move cost most on your own route? (Last 64 moves)"],
+        labels:[["第几步","Step"],["本步代价","Step cost"],["累计代价","Total so far"]],
+        names:rows.map(([i])=>["第 "+i+" 步","Step "+i]),rows,
+        weight:[0,1,0],alternative:[0,0,1]
+      };
+    }
+    if(metro)return {
+      title:["看当前路网，哪些区间要优先改善？","Which links on the current map need attention first?"],
+      labels:[["区间耗时","Link time"],["停运","Closed"],["两端封站数","Closed ends"]],
+      names:Engine.METRO_EDGES.map(([a,b])=>["zh","en"].map(lang=>Engine.METRO_NODES[a][lang]+"–"+Engine.METRO_NODES[b][lang])),
+      rows:Engine.METRO_EDGES.map(([a,b],i)=>[p.weights[i],Number(!p.weights[i]),[a,b].filter(x=>p.blocked.includes(x)).length]),
+      weight:[1,0,0],alternative:[0,1,1]
+    };
+    const n=p.size??9;
+    return {
+      title:["按当前地图逐行数，慢区和禁行区集中在哪里？","In which rows do slow and blocked cells cluster?"],
+      labels:[["普通格","Clear"],["慢格","Slow"],["禁行格","Blocked"]],
+      rows:Array.from({length:n},(_,i)=>{
+        const line=p.terrain.slice(i*n,(i+1)*n);
+        return [line.filter(c=>c===1).length,line.filter(c=>c>1).length,line.filter(c=>!c).length];
+      }),
+      weight:[0,1,0],alternative:[0,0,1]
+    };
+  }
+  const size=m.step===5?m.size:scalesFor(m.key)[0],factor=scaleFactor(m.key,size);
+  const {rows}=getCompare({...m},size);
+  return {
+    title:rows.some(r=>r.found)?["同图比较，降低路线代价一定要多展开节点吗？","On this map, does a cheaper route require more expansions?"]:
+      ["各算法都没找到路，代价用 0 占位。谁检查的节点更少？","No route found. Cost is marked 0. Which search expanded fewer nodes?"],
+    labels:[["找到路线","Found"],m.step===5?["折算代价","Scaled cost"]:["通行代价","Cost"],["展开数","Expansions"]],
+    names:rows.map(r=>[r.algo,r.algo]),
+    rows:rows.map(r=>[Number(r.found),r.found?r.cost/factor:0,r.expanded]),
+    weight:[100000,-1,0],alternative:[100000,-1,-1]
+  };
+};
+
 function readSetup() { return mazeRecord(false); }
 function restoreSetup(value) { loadMazeRecord(value, false); }
 

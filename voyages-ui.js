@@ -17,6 +17,41 @@
   });
   const records = Object.fromEntries(cases.map(k => [k,initial(k)]));
   const state = () => records[id];
+  globalThis.occIdeaSample=()=>{
+    const {value,loads,weight,choice,compared}=state();
+    if(paired(id)){
+      const stone=id==="stone",capacity=cap.capacities(value);
+      const used=cap.measure(value,stone?cap.routes.map((_,i)=>i===choice?weight:0):loads).used;
+      return {title:stone?["选中的路段能承受整块石头吗？","Can the selected segments carry the whole stone?"]:
+        ["多条路线都经过这里，怎样分配通行量？","How should shared capacity be allocated?"],
+        labels:[["上限","Capacity"],stone?["所选线载重","Selected load"]:["运粮占用","Grain load"],["被几条路共用","Routes"]],
+        names:cap.edges.map(e=>[e,e]),rows:capacity.map((n,i)=>[n,used[i],cap.routes.filter(r=>r.includes(i)).length]),
+        weight:[1,0,0],alternative:[1,-1,0]};
+    }
+    const options=plans[id],names=options.map(p=>p.name.slice());
+    if(!compared){
+      if(id==="ice")return {
+        title:["只看装船量或每格损耗，你会选哪种保温层？","Which lining would you choose by load or melt rate alone?"],
+        labels:[["装冰量","Load"],["每格损耗","Melt per unit"],["额外受热","Extra heat"]],names,
+        rows:options.map(p=>[p.load,p.melt,value]),weight:[1,0,0],alternative:[0,-1,0]};
+      if(id==="tea")return {
+        title:["预计到闸时刻和进闸窗口能对上吗？","Does your estimated arrival fit the entry window?"],
+        labels:[["到闸时刻（分）","Arrival (min)"],["开闸时刻","Opens"],["关闸时刻","Closes"]],names,
+        rows:options.map(p=>[value+p.sail,p.open,p.close]),weight:[-1,0,0],alternative:[0,-1,1]};
+      return {
+        title:["赶得快，换马时就不用等吗？","Does travelling faster avoid waiting for horses?"],
+        labels:[["全程行车（分）","Drive (min)"],["备马时刻","Horses ready"],["晚出发（分）","Delay (min)"]],names,
+        rows:options.map(p=>[p.legs.reduce((a,b)=>a+b,0),p.ready,value]),weight:[-1,0,0],alternative:[0,-1,0]};
+    }
+    const {rows}=compare(id,value),ice=id==="ice";
+    return {title:ice?["多装冰和少融冰，怎样取舍？","Load more ice or reduce melting?"]:
+      ["等待和赶路，哪一种代价更高？","Which costs more, travel or waiting?"],
+      labels:ice?[["装载","Load"],["融化","Loss"],["送达","Delivered"]]:
+        [["行进（分）","Travel (min)"],["等待（分）","Wait (min)"],["送达时刻（分）","Arrival (min)"]],
+      names,rows:rows.map((r,i)=>ice?[options[i].load,r.loss,r.score]:
+        [r.score-value-r.wait,r.wait,r.score]),
+      weight:ice?[0,0,1]:[0,0,-1],alternative:ice?[1,-2,0]:[-1,-2,0]};
+  };
   const name = i => t(...plans[id][i].name);
   const names = winners => winners.map(name).join(t("、"," / "));
   const unit = () => id === "ice" ? t(" 格"," units") : t(" 分"," min");

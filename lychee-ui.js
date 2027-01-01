@@ -51,6 +51,21 @@
   function groupState(id,active) {
     [...$(id).children].forEach((el,i)=>el.setAttribute("aria-pressed",String(i===active)));
   }
+  globalThis.occIdeaSample=()=>{
+    const guessing=stage<2, deadline=stage===3?limit:72;
+    const open=routes.filter(r=>net.measure(r.path).arrived);
+    const candidates=open.length?open:routes, graph=open.length?net:network({mud:conditions.mud});
+    return {
+      title:guessing?["填入你的预计用时。每站多等一小时，会改选吗？","Estimate travel hours. Would one more hour per stop change your choice?"]:
+        open.length?["限 "+deadline+" 小时。每站多等多久才会换路？",deadline+" h limit. How much extra time per stop changes your choice?"]:
+        ["三路皆断。假如都修通，你会选哪条？","All routes blocked. What if all reopened?"],
+      labels:[guessing?["估时（自填）","Your estimate"]:["原用时（时）","Base hours"],["中途站数","Stops"],["水路段数","River legs"]],
+      names:candidates.map(r=>r.title),
+      rows:candidates.map(r=>{const v=graph.measure(r.path);return [guessing?0:v.hours,v.trip.length-1,v.trip.filter(e=>e.kind==="boat").length];}),
+      weight:[-1,0,0],alternative:[-1,guessing?-1:-8,0],example:!open.length
+    };
+  };
+
   function pickStop(id) {
     selected=id;
     if(stage===1 && net.options(walk.at(-1)).some(e=>e.to===id)) {

@@ -208,7 +208,7 @@ test("changing only the win condition gives three winners without changing any s
 test("offline island page uses its two classic scripts in order and has working DOM targets",()=>{
   const html=read("territory.html"), ui=read("territory-ui.js");
   assert.deepEqual([...html.matchAll(/<script src="([^"]+)"><\/script>/g)].map(m=>m[1]),
-    ["territory.js","territory-ui.js"]);
+    ["territory.js","editor-runner.js","idea-bench.js","territory-ui.js"]);
   const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);
   assert.equal(ids.length,new Set(ids).size);
   for(const [,id] of ui.matchAll(/(?:\$|put)\("([\w-]+)"/g)) assert.ok(ids.includes(id),id);
