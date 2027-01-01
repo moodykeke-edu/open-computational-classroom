@@ -77,8 +77,8 @@
     const result=k===r.steps && !puzzle() ? {
       goal:t("到达","Goal"),loop:t("循环","Loop"),timeout:t("时间用完","Time up")
     }[r.reason] : k===60 && survey()?t("停表","Stop") : stepName(k);
-    text("result"+key,result+" · "+count+t(" 格"," cells"));
-    text("stat"+key,k+t(" 步"," steps")+" / "+turns+t(" 转"," turns")+" / "+s.used.toFixed(2)+" s");
+    text("result"+key,result+" · "+count+t(" 格",count===1?" cell":" cells"));
+    text("stat"+key,k+t(" 步",k===1?" step":" steps")+" / "+turns+t(" 转",turns===1?" turn":" turns")+" / "+s.used.toFixed(2)+" s");
     const x=position%size,y=size-1-Math.floor(position/size);
     text("here"+key,"("+x+", "+y+") "+t("朝","facing ")+dir(heading)+"　"+
       t("通路","Exits ")+choices.map(c=>dir(c.relative)).join(t("、",", ")));
@@ -95,7 +95,8 @@
         r.reason==="timeout" ? t("下一步来不及走完。","No time to finish another step."):
         t("到达目标。换一张图还行吗？","Goal reached. Will it work on another maze?");
     } else if (survey() && k===60) {
-      trace=t("重复走了 "+(k+1-count)+" 步。",(k+1-count)+" revisits.");
+      const revisits=k+1-count;
+      trace=t("重复走了 "+revisits+" 步。",revisits+(revisits===1?" revisit.":" revisits."));
     } else if (!k) {
       trace=t("按鼠头朝向，依次试 ","Relative order · ")+orderName(r.rule);
     } else if (f.backtrack) {

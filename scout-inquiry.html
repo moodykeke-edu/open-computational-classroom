@@ -22,7 +22,8 @@ textarea{display:block;resize:vertical;width:100%;padding:8px 10px;line-height:1
 textarea::placeholder{color:var(--dim);opacity:.9}
 button,select{padding:5px 10px;min-height:36px;cursor:pointer;font-size:14px;font-weight:610}
 button:disabled{opacity:.5;cursor:default}
-button:hover:enabled,select:hover{background:var(--pale);border-color:var(--sea)}
+button:hover:enabled,select:hover{background:var(--pale);border-color:var(--sea);color:var(--ink)}
+button.primary:hover:enabled,button[aria-pressed=true]:hover:enabled{background:var(--sea);color:var(--panel);box-shadow:inset 0 0 0 2px var(--panel)}
 button.primary,button[aria-pressed=true]{background:var(--sea);color:var(--panel);border-color:var(--sea)}
 :focus-visible{outline:3px solid #dc8824;outline-offset:2px}
 header{color:#fff7df;background:#132f3e}
@@ -128,6 +129,7 @@ footer{border-top:1px solid var(--line);padding:12px 0 22px}
  header strong{font-size:16px}
  header button,#lead select,.controls button{font-size:13px;padding:4px 7px;min-height:33px}
  #lead .row{display:grid;width:100%;grid-template-columns:1fr 1fr;gap:5px}
+ :lang(en) #lead select{font-size:12px;padding-inline:3px}
  #console,#controls{display:flex;flex-direction:column;gap:7px;align-items:stretch}
  #arena{gap:8px}
  #claim{gap:4px}
