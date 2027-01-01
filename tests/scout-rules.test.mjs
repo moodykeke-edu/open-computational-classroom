@@ -6,8 +6,8 @@ import { runInNewContext } from 'node:vm';
 const read = file => readFileSync(new URL('../'+file,import.meta.url),'utf8');
 const model = ['maze-engine.js','mission-scenes.js','scout.js'].map(read).join('\n');
 const rules = ['scout-book.js','scout-rules.js'].map(read).join('\n');
-const {MouseContests,ScoutBook,ScoutRules} = runInNewContext(model+'\n'+rules+'\n({MouseContests,ScoutBook,ScoutRules})');
-const {run,at} = ScoutRules;
+const {MouseContests,Scout,ScoutBook,ScoutRules} = runInNewContext(model+'\n'+rules+'\n({MouseContests,Scout,ScoutBook,ScoutRules})');
+const {run,at,blank,copy,edit,reachable} = ScoutRules;
 const right = {order:'RFL',memory:'none'};
 const close = (a,b) => assert.ok(Math.abs(a-b)<1e-8, a+' vs '+b);
 
@@ -161,5 +161,136 @@ test('all 72 map, order and memory combinations follow local priorities and repl
       for (const c of frame.choices)
         assert.equal(c.visits,frame.path.filter(p=>p===frame.position+delta[compass.indexOf(c.dir)]).length);
     }
+  }
+});
+
+test('contest copies are editable in isolation and every interior edit is reciprocal', () => {
+  for (const id of MouseContests.ids) {
+    const original = MouseContests.get(id), plan = copy(id), r = run(plan,right);
+    assert.ok(reachable(plan));
+    assert.deepEqual(r.book.actions,run(id,right).book.actions);
+    assert.deepEqual(r.id,plan);
+    assert.notEqual(r.id.walls,plan.walls);
+    assert.equal(r.book.state.id,'custom');
+    const next = edit(plan,{kind:'wall',cell:plan.start,dir:'N',closed:true});
+    assert.equal(reachable(next),false);
+    assert.equal(run(next,right).reason,'blocked');
+    assert.deepEqual(edit(next,{kind:'wall',cell:plan.start-plan.size,dir:'S',closed:false}),plan);
+    plan.walls.fill(0);
+    plan.goals.length = 0;
+    assert.deepEqual(r.id,copy(id));
+    assert.deepEqual(MouseContests.get(id),original);
+    assert.throws(()=>{r.id.walls[0]=15;});
+    assert.deepEqual(at(r,5).state,at(run(copy(id),right),5).state);
+  }
+  for (const n of [4,8,9,12]) {
+    const plan = blank(n);
+    assert.equal(plan.start,n*(n-1));
+    assert.deepEqual([...plan.goals],[n-1]);
+    assert.ok(reachable(plan));
+    const m = edit(plan,{kind:'wall',cell:n+1,dir:'E',closed:true});
+    assert.ok((m.walls[n+1]&2) && (m.walls[n+2]&8));
+    assert.deepEqual(edit(m,{kind:'wall',cell:n+2,dir:'W',closed:false}),plan);
+    const moved = edit(edit(m,{kind:'start',cell:n}),{kind:'goal',cell:n+2});
+    assert.equal(moved.start,n);
+    assert.deepEqual([...moved.goals],[n+2]);
+    assert.equal(moved.pitch,0.18);
+    assert.deepEqual(copy(JSON.parse(JSON.stringify(moved))),moved);
+  }
+});
+
+test('invalid maps, edits, dimensions and non-declarative conditions fail without partial changes', () => {
+  for (const n of [3,13,16,32,4.5,NaN,'8']) assert.throws(()=>blank(n));
+  const plan = blank(4), before = JSON.stringify(plan);
+  for (const bad of [
+    {kind:'wall',cell:0,dir:'W',closed:false},{kind:'wall',cell:15,dir:'S',closed:false},
+    {kind:'wall',cell:3,dir:'E',closed:false},{kind:'wall',cell:0,dir:'N',closed:false},
+    {kind:'wall',cell:0,dir:'X',closed:true},{kind:'wall',cell:0,dir:'E',closed:1},
+    {kind:'start',cell:3},{kind:'goal',cell:12},{kind:'start',cell:1.5},{kind:'goal',cell:16},
+    {kind:'start',cell:-1},{kind:'start',cell:1,extra:true},null,{},[]
+  ]) assert.throws(()=>edit(plan,bad));
+  for (const patch of [
+    {size:5},{size:'4'},{pitch:0.09},{start:16},{start:3},{goals:[]},{goals:[1,1]},
+    {goals:[-1]},{goals:[0.5]},{goals:new Array(1)},{extra:true},{walls:new Uint8Array(plan.walls)},
+    {walls:[]},{walls:Array(16).fill(0)},{walls:[11,...plan.walls.slice(1)]},
+    ...[-1,16,0.2,'9'].map(mask=>({walls:[mask,...plan.walls.slice(1)]}))
+  ]) assert.throws(()=>run({...plan,...patch},right));
+  const clause = {when:'left',order:'LFR'};
+  for (const conditions of [null,undefined,'F',{},new Array(1),[null],Array(9).fill(clause),
+    [{...clause,when:'__proto__'}],[{...clause,order:'RRL'}],[{...clause,predicate:()=>true}],
+    [{when:'right',order:'RFL',extra:0}],['alert(1)']])
+    assert.throws(()=>run(plan,{...right,conditions}),/Invalid scout condition/);
+  assert.equal(run(plan,{...right,conditions:Array(8).fill(clause)}).rule.conditions.length,8);
+  assert.equal(JSON.stringify(plan),before);
+});
+
+test('sealing a goal keeps the maze playable and DFS proves exhaustion without seeing unexplored walls', () => {
+  const original = blank(4);
+  const sealed = edit(edit(original,{kind:'wall',cell:3,dir:'W',closed:true}),
+    {kind:'wall',cell:3,dir:'S',closed:true});
+  assert.equal(reachable(sealed),false);
+  const rule = {order:'FRL',memory:'stack',conditions:[{when:'front',order:'RFL'}]};
+  const maze = run(sealed,rule), other = run(original,rule);
+  assert.deepEqual([maze.reason,maze.steps,maze.visited],['blocked',28,15]);
+  const end = at(maze,maze.steps);
+  assert.equal(end.position,sealed.start);
+  assert.equal(end.action,null);
+  assert.equal(end.state.visited[3],false);
+  assert.equal(other.reason,'goal');
+  for (let k=0;k<=4;k++) assert.deepEqual(at(maze,k),at(other,k));
+  const isolated = edit(edit(original,{kind:'wall',cell:12,dir:'N',closed:true}),
+    {kind:'wall',cell:12,dir:'E',closed:true});
+  for (const memory of ['none','fresh','least','stack']) {
+    const r = run(isolated,{...right,memory});
+    assert.deepEqual([r.reason,r.steps,r.seconds,r.visited],['blocked',0,0,1]);
+    assert.equal(at(r,0).choices.length,0);
+  }
+});
+
+test('only the first matching junction clause applies, independent of edits to the original rule', () => {
+  const plan = blank(), a = {when:'right',order:'FRL'}, b = {when:'fresh',order:'RLF'};
+  assert.ok(Object.isFrozen(ScoutRules.orders));
+  const rule = {...right,conditions:[a,b]};
+  const r = run(plan,rule), frame = at(r,0);
+  assert.deepEqual([frame.condition,frame.order,frame.action],[0,'FRL','N']);
+  assert.equal(at(run(plan,{...right,conditions:[b,a]}),0).action,'E');
+  const middle = edit(plan,{kind:'start',cell:27});
+  const cross = {...right,conditions:[{when:'cross',order:'LFR'},a]};
+  assert.equal(at(run(plan,cross),0).condition,1);
+  assert.equal(at(run(middle,cross),0).action,'W');
+  assert.equal(at(run('jp22c',rule),0).condition,-1);
+  a.order = 'LRF';
+  rule.conditions.reverse();
+  assert.deepEqual(at(r,0),frame);
+  const replay = run(JSON.parse(JSON.stringify(r.id)),JSON.parse(JSON.stringify(r.rule)));
+  assert.deepEqual(replay,r);
+  assert.equal(at(r,r.steps).condition,-1);
+});
+
+test('a revisit clause can leave an apparent right-hand cycle on the next decision', () => {
+  const plan = edit(blank(),{kind:'goal',cell:49});
+  const fixed = run(plan,right);
+  assert.deepEqual([fixed.reason,fixed.steps,fixed.loopStart],['loop',29,1]);
+  const retry = run(plan,{...right,conditions:[{when:'revisit',order:'LFR'}]});
+  const first = at(retry,1), second = at(retry,29);
+  assert.deepEqual([first.position,first.heading],[second.position,second.heading]);
+  assert.deepEqual([first.condition,first.action,second.condition,second.action],[-1,'E',0,'N']);
+  assert.deepEqual([retry.reason,retry.steps,retry.loopStart],['goal',30,null]);
+  const direct = run(plan,{...right,conditions:[{when:'left',order:'LFR'}]});
+  assert.deepEqual([...at(direct,2).path],[56,57,49]);
+});
+
+test('small maps use the same cell timing and confirmed sprint paths keep their local coordinates', () => {
+  for (const n of [4,8,9,12]) {
+    const plan = blank(n);
+    let state = Scout.create(plan);
+    close(state.cellSeconds,Scout.create('jp22c').cellSeconds);
+    assert.equal(Scout.view(state).confirmed,null);
+    for (const dir of ['N','E']) for (let i=1;i<n;i++) state = Scout.step(state,dir);
+    const {confirmed,canSprint} = Scout.view(state);
+    assert.ok(canSprint);
+    assert.deepEqual(confirmed.path,state.history[0].path);
+    assert.deepEqual(Array.from(confirmed.segments,s=>[s.from,s.to]),[[plan.start,0],[0,n-1]]);
+    close(Scout.step(state,'sprint').best,confirmed.seconds);
   }
 });
