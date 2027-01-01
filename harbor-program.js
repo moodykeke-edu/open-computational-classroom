@@ -240,6 +240,18 @@ const HarborProgram=(()=>{
     if(type==="strike")return state.config.life-state.hp[1-side]>=value;
     return state.hp[side]>state.hp[1-side]&&(type==="win"||type==="save"&&state.spent[side]<=value);
   }
+  function judge(state,{hp,energy,limit}){
+    demand(state.done===true&&[hp,energy].every(v=>Number.isInteger(v)&&v>=0&&v<=10));
+    demand(limit===null||Number.isInteger(limit)&&limit>=0&&limit<=48);
+    const rows=state.hp.map((left,i)=>{
+      const spent=state.spent[i],loss=state.config.life-left;
+      return {left,spent,loss,eligible:limit===null||loss<=limit,score:left*hp-spent*energy};
+    });
+    const [a,b]=rows;
+    const winner=a.eligible!==b.eligible?(a.eligible?0:1):!a.eligible?"none":
+      a.score===b.score?"draw":a.score>b.score?0:1;
+    return {rows,winner};
+  }
   function encode(game,rows,task=course(game.state.seed,game.state.config)){
     demand(!game.history.some(r=>r.meter));
     const fixed=lesson(task);
@@ -314,5 +326,5 @@ const HarborProgram=(()=>{
     }
     return {teams,results,payoff,spent,rows:TideLeague.standings({count,schedule:pairs,results})};
   }
-  return {fields,limit,rates,valueMax,lessonFormat,lesson,course,passed,program,preset,block,sense,decide,search,start,play,alternatives,match,encode,decode,evolve,arena};
+  return {fields,limit,rates,valueMax,lessonFormat,lesson,course,passed,judge,program,preset,block,sense,decide,search,start,play,alternatives,match,encode,decode,evolve,arena};
 })();

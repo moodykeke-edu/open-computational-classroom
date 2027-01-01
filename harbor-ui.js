@@ -24,11 +24,13 @@
   applyDisplayPrefs();
   let game=P.start(/^\d{1,4}$/.test(q.get("seed"))?Number(q.get("seed")):13);
   let task=P.course(game.state.seed),fileGoal="auto",savedRules=null,savedBlocks=null;
-  let pane=q.get("mode")==="fog"?"fog":"fight",phase="plan",mission=0,side=0,locked=null,order;
+  let pane=q.get("inquiry")==="1"?"inquiry":q.get("mode")==="fog"?"fog":"fight",phase="plan",mission=0,side=0,locked=null,order;
   let rows=P.preset(0),level=2,rival=2,examples=null,roundIndex=0;
   let rate=4,charged=null;
   let watch=null,timer=null,speed=1,chartCount=5,arena=null,boost=0,epoch=0;
   let testSide=0,trial=null,botCount=0;
+  const sampleRule=()=>({hp:2,energy:1,limit:null});
+  let rule=sampleRule(),scored=null,reported=null,playForPoints=false;
   const t=(zh,eng)=>en?eng:zh;
   const st=()=>game.state;
   const last=a=>a[a.length-1];
@@ -37,7 +39,7 @@
   const names=()=>({
     cpu:t("挑战电脑","Vs CPU"),solo:t("单人闯关","Quests"),coop:t("双人配合","Co-op"),duel:t("双人对抗","Duel"),
     fog:t("雾港","Fog"),design:t("关卡设计","Design"),breed:t("育种场","Evolution"),museum:t("博物馆","Museum"),
-    fight:t("攻防战","Battle"),code:t("编程台","Program"),lab:t("策略生态","Ecology"),
+    fight:t("攻防战","Battle"),inquiry:t("谁算赢？","Who wins?"),code:t("编程台","Program"),lab:t("策略生态","Ecology"),
     swift:t("快艇","Skiffs"),swarm:t("蜂群","Swarm"),armor:t("装甲舰","Armor"),
     none:t("留能","Save"),bolt:t("速射塔","Bolt"),frost:t("冰塔","Frost"),splash:t("浪涌塔","Surge"),up:t("升级","Upgrade"),
     first:t("最前","Leader"),weak:t("低血","Weakest"),strong:t("高血","Strongest"),
@@ -97,6 +99,7 @@
   }
   function reset(seed=st().seed){
     stop();epoch++;
+    reported=scored=null;
     fog=null;
     task={...task,seed};studio.clear();
     game=P.start(seed,task.config);watch=locked=arena=examples=charged=trial=null;
@@ -181,10 +184,10 @@
   function mast(){
     const closed=phase==="pass"||!!locked||phase==="guard";
     const editing=closed||pane==="design";
-    const studioTabs=["code","lab","breed","museum","design"];
+    const studioTabs=["inquiry","code","lab","breed","museum","design"];
     const themeLabel=themePref==="light"?t("亮屏投影","Bright"):themePref==="dark"?t("暗光机房","Dark"):t("外观:自动","Theme: Auto");
     $("mast").innerHTML=`<div class="line"><a class="back-home" href="index.html${en?"?lang=en":""}">← OCC</a>${crest}<h1>${document.title}</h1></div>
-      <nav class="nav">${each(["fight","fog"],k=>button("pane:"+k,n(k),"",k===pane,closed))}<details class="studio-nav"${studioTabs.includes(pane)?" open":""}><summary>${t("进阶工坊","Studio")} ▾</summary><span class="studio-items">${each(studioTabs,k=>button("pane:"+k,n(k),"",k===pane,closed))}</span></details></nav>
+      <nav class="nav">${each(["fight","fog"],k=>button("pane:"+k,n(k),"",k===pane,closed))}<details class="studio-nav"${pane!=="inquiry"&&studioTabs.includes(pane)?" open":""}><summary>${t("进阶工坊","Studio")} ▾</summary><span class="studio-items">${each(studioTabs,k=>button("pane:"+k,n(k),"",k===pane,closed))}</span></details></nav>
       <div id="kit"><label for="seed">${t("海图","Map")}</label><input id="seed" type="number" inputmode="numeric" max="9999" min="0" aria-label="${t("海图编号","Map number")}" value="${st().seed}" ${editing||st().config.grid?"disabled":""}>
       ${button("reset",t("新局","New"),"",undefined,editing)}${button("stage",projectorOn?t("退出大屏","Normal text"):t("大屏字号","Large text"),"",projectorOn)}${button("theme",themeLabel,"",themePref!=="auto")}${button("language",t("English","中文"))}</div>`;
   }
@@ -257,6 +260,7 @@
     return group(modes,k=>button("mode:"+k,n(k),"",k===mode,frozen))+
       `<div class="split">${intro}<b class="pip">${team(side)} · ${st().energy[side]} ${t("能量","energy")}</b></div>
       <p class="hint">${st().config.grid?t("A* 按用时与风险之和选路。对手建塔后，路线可能改变。","A* minimizes time plus risk. Enemy construction can change your route."):t("让船进港扣耐久，先破港或结束时耐久高者胜。","Reach the far port to damage it. Break it or finish with more HP.")}</p>
+      ${playForPoints?`<p class="note">${t("我的规则","My rule")} · ${formula()}</p>`:""}
       ${task.title||task.goal||task.mission.type!=="win"?`<div class="summary"><b>${task.title?HarborStudio.escape(task.title)+" · ":""}${studio.goalText(task.mission)}</b><br>${HarborStudio.escape(task.goal)}</div>`:""}`;
   }
   function draft(){
@@ -287,6 +291,84 @@
   function outcome(s){
     const [a,b]=s.hp;
     return a===b?t("平局","Draw"):team(a>b?0:1)+t("获胜"," wins");
+  }
+  function formula(){
+    return t(`剩余耐久 × ${rule.hp} − 累计耗能 × ${rule.energy}`,`Final HP × ${rule.hp} − energy spent × ${rule.energy}`)+
+      (rule.limit===null?"":t(`，损失 ≤ ${rule.limit}`,`, HP lost ≤ ${rule.limit}`));
+  }
+  function ruling(winner){
+    return winner==="none"?t("双方超限，无胜者","Both over the limit. No winner."):
+      winner==="draw"?t("平局","Draw"):team(winner)+t("获胜"," wins");
+  }
+  function scoreReport(print=false){
+    const {match,source,opponent}=scored,{state:s,history}=match;
+    const id=name=>print?"":` id="${name}"`;
+    const label=source==="demo"?t("复现实例","Example")+" · "+captain(4)+" / "+captain(3):
+      source==="battle"?t("我的攻防战","My battle"):captain(0)+" / "+captain(opponent);
+    const {rows:totals,winner}=P.judge(s,rule);
+    const official=outcome(s),student=ruling(winner),pair=arr=>arr.join(" ∶ ");
+    return `<p><b>${label}</b> · ${chart(s)} · ${t("初始耐久 ","Starting HP ")}${s.config.life} · ${history.length}${t(" 波"," waves")}</p>
+      <div class="grade" aria-live="polite">
+        <div${id("officialResult")}>${t("正式规则 · 比剩余耐久","Official · Final HP")}<br><b>${official}</b>　${pair(s.hp)}</div>
+        <div${id("studentResult")}>${t("我的规则 · 比合格队得分","My rule · Eligible scores")}<br><b>${student}</b>　${pair(totals.map(r=>r.eligible?r.score:"—"))}</div>
+      </div>
+      <div class="table"><table${id("scoreProof")}><thead><tr>${each(t(["港口","损失","得分计算","资格"],["Port","HP lost","Score calculation","Eligible"]),k=>`<th>${k}</th>`)}</tr></thead>
+      <tbody>${each(totals,(r,i)=>`<tr><th>${team(i)}</th><td>${s.config.life} − ${r.left} = ${r.loss}</td>
+        <td>${r.left} × ${rule.hp} − ${r.spent} × ${rule.energy} = <b>${r.score}</b></td><td>${r.eligible?t("合格","Yes"):t("超限","No")}</td></tr>`)}</tbody></table></div>
+      <p class="note">${official===student?t("两次判定相同。只改一项，能让结果改变吗？","Same verdict. Can you change it by editing just one setting?"):
+        t("判定变了。哪一项扭转了结果？只改一个数，能让两队打平吗？","The verdict changed. What tipped the balance? Can one edit force a tie?")}</p>
+      ${print?"<h3>":"<details><summary>"}${t("逐波核对 · 青港 ∶ 赤港","Check each wave · Teal ∶ Coral")}${print?"</h3>":"</summary>"}
+        <div class="table"><table${id("scoreWaves")} class="compact"><thead><tr>${each(t(["波","剩余耐久","本波耗能","累计耗能"],["Wave","HP left","Cost","Total spent"]),h=>`<th>${h}</th>`)}</tr></thead>
+        <tbody>${each(history,(r,j)=>`<tr><th>${j+1}</th><td>${pair(r.state.hp)}</td><td>${pair(r.orders.map(H.cost))}</td><td>${pair(r.state.spent)}</td></tr>`)}</tbody></table></div>
+      ${print?"":"</details>"}`;
+  }
+  function inquiry(){
+    const weights=Array.from({length:11},(_,i)=>i);
+    const field=(key,title,values)=>`<label>${title}${choice("score:"+key,values,rule[key],title,x=>x===null?t("不限","None"):x)}</label>`;
+    return `<div id="harborInquiry" class="sheet stack">
+      <h2>${t("多保住一点耐久，值得多花三点能量吗？","Is saving one HP worth three extra energy?")}</h2>
+      <p>${t("先猜谁该赢。用同一局的战报改判，正式胜负和关卡成绩照旧。","Predict who should win. Rescore the same match while keeping official results and quest progress.")}</p>
+      <div class="line wrap">${button("score:demo",t("复现示例 · 海图 1","Run example · Map 1"),"go")}
+        ${button("score:battle",t("用我的终局","My final report"),"",undefined,reported!==game)}
+        ${button("score:play",reported===game?t("带着规则回终局","Return to final report"):t("带着规则去布防","Play with this rule"),"dark")}
+        ${playForPoints?button("score:off",t("收起对局中的自订规则","Hide rule in battle"),"slim"):""}</div>
+      <p class="hint">${t("示例会恢复 2 分耐久、1 分耗能、不限损失。攻防战打完并查看终局战报，就能用自己的数据。","Example resets to 2 per HP, 1 per energy and no loss limit. Finish a battle and view its final report to use your own data.")}</p>
+      <div class="workgrid"><div class="stack">
+        ${scored?scoreReport()+button("score:replay",t("逐波回放","Replay waves"),"slim"):
+        `<p class="step-guide">${t("试用你的规则。甲比乙多剩 1 点耐久，多用 3 点能量，分差是多少？","Try your rule. A has 1 more HP and spent 3 more energy than B. What is the score gap?")}</p>`}
+      </div><div class="stack">
+        <h3>${t("我的胜负规则","My scoring rule")}</h3>
+        <div class="editgrid">${field("hp",t("每点耐久加分","Points per HP"),weights)}${field("energy",t("每点耗能扣分","Cost per energy"),weights)}
+          ${field("limit",t("最多损失耐久","Max HP loss"),[null,...Array.from({length:49},(_,i)=>i)])}</div>
+        <p class="summary"><b>${formula()}</b></p>
+        <p class="hint">${t("先排除超限队，再比得分，高分胜，同分平局。两队都超限就没有胜者。","Exclude teams over the limit. Higher score wins, equal scores draw. If neither qualifies, nobody wins.")}</p>
+        <h3>${t("换上自己的程序","Try your own program")}</h3>
+        <div class="line wrap">${button("pane:code",t("改程序","Edit program"),"slim")}
+          ${choice("rival",teams.slice(1),rival,t("程序对手","Test opponent"),captain)}
+          ${button("score:program",t("试跑","Run")+" · "+chart(st()),"dark")}</div>
+        <p class="hint">${t("试赛使用当前攻防战的海图和关卡，另起一局。上面的规则只改评分。","Test on the current battle map and level in a separate match. Your rule only changes scoring.")}</p>
+      </div></div></div>`;
+  }
+  function scoreAction(key){
+    if(locked||phase==="guard"||phase==="pass")return;
+    if(key==="battle"&&reported===game){
+      scored={source:key,match:game};
+      leave("inquiry");return;
+    }
+    if(pane!=="inquiry"||watch)return;
+    if(key==="demo"){
+      rule=sampleRule();
+      scored={source:key,match:P.match(1,[P.preset(4),P.preset(3)],true,{life:36})};
+    }else if(key==="program"){
+      scored={source:key,opponent:rival,match:P.match(st().seed,[rows,P.preset(rival)],true,task.config)};
+    }else if(key==="off"){
+      playForPoints=false;
+    }else if(key==="play"){
+      playForPoints=true;leave("fight");return;
+    }else if(key==="replay"&&scored){
+      inspect(scored.match.history.slice(),0,true);return;
+    }else return;
+    render();
   }
   function shotLog(record,tick){
     const tallies=H.slots.map(slots=>slots.map(id=>{
@@ -321,6 +403,7 @@
     const x=choices[trial??0];
     const next=back?t("回到实验","Back to lab"):done&&(trial!==null||index!==history.length-1)?t("回到终局","Final score"):after;
     const live=phase==="result"&&!back&&index===history.length-1&&trial===null;
+    if(live&&done)reported=game;
     const won=P.passed(st(),0,task.mission);
     const note=done&&live&&mode==="solo"?(won?(mission===2?t("三关达标！试试让程序接管。","All quests cleared. Try automating the fleet."):t("过关！","Cleared!")):t("回看最后一波，换一种策略再试。","Replay the last wave and try a different strategy.")):"";
     return `<div class="split"><h2>${live&&done?outcome(st()):t("第 "+(index+1)+" 波战报","Wave "+(index+1)+" report")}</h2>
@@ -328,6 +411,8 @@
         ${note?`<p>${note}</p>`:""}
         ${original.meter?`<p class="summary">${t("本波算力费","Compute fee this wave")} · ${original.meter.map(m=>m.fee).join(" ∶ ")}</p>`:""}
         ${live&&done?`<p class="summary">${studio.goalText(task.mission)} · ${team(0)} ${studio.verdict(st(),0,task.mission)}${mode==="duel"?" · "+team(1)+" "+studio.verdict(st(),1,task.mission):""}</p>`:""}
+        ${live&&done?`<div class="split">${playForPoints?`<b>${t("我的规则","My rule")} · ${ruling(P.judge(st(),rule).winner)}</b>`:""}
+          ${button("score:battle",t("换个规则，谁算赢？","Who wins under a new rule?"),"dark")}</div>`:""}
         <div class="grade">${each(r.orders,(o,i)=>`<div><strong>${team(i)}</strong> · ${H.cost(o)} ${t("能量","energy")}<br><b>${r.damage[i]}</b> ${t("伤害","damage")}<br><small>${commitText(o)}</small></div>`)}</div>
         <p class="hint">${t("本波结束耐久 ","HP after this wave ")}${r.state.hp.join(" ∶ ")}　${t("累计耗能 ","Total energy ")}${r.state.spent.join(" ∶ ")}</p>
         ${live&&botCount&&index===game.history.length-1?`<p class="hint">${t("高手在开局面上试算 ","Tactician tested ")}${botCount} ${t("种攻守组合，只读取已揭晓的波次。","combinations using revealed waves only.")}</p>`:""}
@@ -527,12 +612,14 @@
       return;
     }
     $("curtain").innerHTML="";
-    $("footer").innerHTML=`${button("save",t("下载战局和程序","Save game and rules"))}${button("load",t("导入复验","Open and check"))}${button("print",t("打印纸上推演","Print worksheet"))}<small>${t("关闭前请下载。只在此设备计算。","Save before closing. All calculations stay here.")}</small>`;
+    $("footer").innerHTML=pane==="inquiry"&&!watch?
+      `${button("print",t("打印规则与证据","Print rule and evidence"))}${button("load",t("导入战局复验","Check saved battle"))}<small>${t("我的规则只在本页使用。导入后到终局战报再改判。","Your rule stays on this page. After loading, rescore from the final report.")}</small>`:
+      `${button("save",t("下载战局和程序","Save game and rules"))}${button("load",t("导入复验","Open and check"))}${button("print",t("打印纸上推演","Print worksheet"))}<small>${t("关闭前请下载。只在此设备计算。","Save before closing. All calculations stay here.")}</small>`;
     guide();
     const wide=pane!=="fight"&&!watch;
     $("lab").hidden=!wide;$("sea").hidden=$("controls").hidden=wide;
     if(wide){
-      $("lab").innerHTML=({fog:fogView,code:compiler,lab:environment,breed:studio.breedView,museum:studio.museum,design:studio.design})[pane]();
+      $("lab").innerHTML=({inquiry,fog:fogView,code:compiler,lab:environment,breed:studio.breedView,museum:studio.museum,design:studio.design})[pane]();
       if(pane==="code"&&HarborBlocks.is(rows))HarborBlocks.bind(document,rows,source=>{
         rows=source;invalidate();render();
       },en);
@@ -571,6 +658,7 @@
     if(k==="language"){en=!en;render();return;}
     if(k==="pass"){phase="plan";side=1;order=fresh();render();return;}
     if(phase==="pass")return;
+    if(k==="score"){scoreAction(v);return;}
     if(k==="fog"){fogAction(v);return;}
     if(k==="path"){fog.algorithm=v;render();return;}
     if(k==="desk"){studio.act(v,arg);return;}
@@ -707,6 +795,14 @@
     if(!field)return;
     epoch++;
     const [k,i,key]=field.split(":"),value=e.target.value,num=Number(value);
+    if(k==="score"){
+      if(pane!=="inquiry"||watch||!["hp","energy","limit"].includes(i))return;
+      if(i==="limit"&&value==="null")rule.limit=null;
+      else if(/^\d{1,2}$/.test(value)&&num<=(i==="limit"?48:10))rule[i]=num;
+      render();
+      $("harborInquiry").querySelector?.(`[data-field="score:${i}"]`)?.focus({preventScroll:true});
+      return;
+    }
     if(k==="fog"){
       fog.move[i]=i==="lane"||i==="slot"?num:value;
       if(i==="slot")fog.move.build="none";
@@ -792,6 +888,13 @@
   }
   window.addEventListener("beforeprint",()=>{
     if(locked)return;
+    if(pane==="inquiry"&&!watch){
+      $("paper").innerHTML=`<h2>${document.title} · ${t("谁算赢？","Who wins?")}</h2>
+        <p>${formula()}</p>${scored?scoreReport(true):""}
+        <p>${t("我的预测 ______　决定胜负的数据 ______　同伴的质疑 ______","Prediction ______　Deciding evidence ______　Peer challenge ______")}</p>
+        <p>${t("只改 ______ 后，结果变成 ______，因为 ______。","Changing only ______ gave ______ because ______.")}</p>`;
+      return;
+    }
     const start=H.create(st().seed,task.config),titles=t(["波","能量","航道","船队","塔位与建造","瞄准","双方耐久"],["Wave","Energy","Lane","Fleet","Slot & build","Aim","Both HP"]);
     $("paper").innerHTML=`<h2>${document.title} · ${chart(start)}</h2>
       <p>${task.config.grid||task.title||task.goal||task.mission.type!=="win"?HarborStudio.escape(task.title+" "+task.goal)+" · "+studio.goalText(task.mission):t("同桌各拿一张，遮住指令。1 和 2 号塔护上中路，3 和 4 号塔护中下路。","Print one sheet per player. Keep orders hidden. Pads 1–2 guard top and middle, 3–4 middle and bottom.")}</p>
@@ -805,6 +908,16 @@
   order=fresh();render();
 
   if(typeof window!=="undefined")window.occIdeaSample=()=>{
+    if(pane==="inquiry"&&scored&&!watch){
+      const {state:s}=scored.match;
+      return {
+        title:["先不设损失上限，只改耐久和耗能的分值，谁会赢？","Without a loss limit, who wins if we change HP and energy weights?"],
+        labels:[["剩余耐久","HP left"],["累计耗能","Energy spent"],["耐久损失","HP lost"]],
+        names:[["青港","Teal"],["赤港","Coral"]],
+        rows:s.hp.map((left,i)=>[left,s.spent[i],s.config.life-left]),
+        weight:[1,0,0],alternative:[rule.hp,-rule.energy,0]
+      };
+    }
     const {round,config}=pane==="fog"&&fog?fog.state:st();
     const types={swift:["快艇","Skiffs"],swarm:["蜂群","Swarm"],armor:["装甲舰","Armor"]};
     return {

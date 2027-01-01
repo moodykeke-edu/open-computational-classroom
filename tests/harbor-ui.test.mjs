@@ -18,7 +18,7 @@ function desk(search="",reduced=true){
   }
   const document={documentElement:{},getElementById:el,addEventListener:(k,fn)=>events[k]=fn,
     querySelector:sel=>{assert.equal(sel,'[data-field="what"]');return el("what");}};
-  runInNewContext(source,{
+  const sample=runInNewContext(source+"\nwindow.occIdeaSample",{
     document,location:{search},URLSearchParams,
     window:{addEventListener:(k,fn)=>events[k]=fn,
       matchMedia:media=>({matches:reduced&&media.includes("reduced-motion")})},
@@ -34,8 +34,91 @@ function desk(search="",reduced=true){
     await events["file-change"]();
   };
   const controls=()=>el("controls").innerHTML;
-  return {el,act,change,pick,controls,events,load,timers,pending};
+  return {el,act,change,pick,controls,events,load,timers,pending,sample};
 }
+
+test("the inquiry starts with a question, rescores the same waves, prints and replays in either language",()=>{
+  const {act,change,el,events,controls,sample}=desk("?inquiry=1&lang=en&mode=duel&seed=43");
+  const lab=()=>el("lab").innerHTML;
+  assert.match(lab(),/Is saving one HP worth three extra energy/);
+  assert.match(lab(),/data-act="score:battle"[^>]*disabled/);
+  assert.doesNotMatch(lab(),/officialResult|studentResult/);
+  act("score:demo");
+  const snapshot=sample();
+  assert.deepEqual(structuredClone(snapshot.rows),[[19,36,17],[18,33,18]]);
+  snapshot.rows[0][0]=0;
+  assert.equal(sample().rows[0][0],19);
+  assert.match(lab(),/Echo \/ Southerly<\/b> · Map 1 · Starting HP 36 · 6 waves/);
+  assert.match(lab(),/Teal wins<\/b>　19 ∶ 18/);
+  assert.match(lab(),/Coral wins<\/b>　2 ∶ 3/);
+  assert.match(lab(),/19 × 2 − 36 × 1 = <b>2/);
+  assert.match(lab(),/<th>6<\/th><td>19 ∶ 18<\/td><td>5 ∶ 3<\/td><td>36 ∶ 33/);
+  change("score:hp",3);assert.match(lab(),/Draw<\/b>　21 ∶ 21/);
+  assert.deepEqual(structuredClone(sample().alternative),[3,-1,0]);
+  change("score:hp",4);assert.match(lab(),/Teal wins<\/b>　40 ∶ 39/);
+  change("score:hp","");change("score:hp","11");
+  assert.match(lab(),/40 ∶ 39/);
+  change("score:hp",2);change("score:limit",17);
+  assert.match(lab(),/Teal wins<\/b>　2 ∶ —/);
+  change("score:limit",16);assert.match(lab(),/Both over the limit/);
+  change("score:limit","null");act("language");
+  assert.match(lab(),/赤港获胜<\/b>　2 ∶ 3/);
+  events.beforeprint();
+  assert.match(el("paper").innerHTML,/青港获胜/);
+  assert.match(el("paper").innerHTML,/赤港获胜/);
+  assert.doesNotMatch(el("paper").innerHTML,/<details|id="score/);
+  assert.match(el("paper").innerHTML,/逐波核对/);
+  events.afterprint();assert.equal(el("paper").innerHTML,"");
+  const evidence=lab();
+  act("score:replay");assert.match(controls(),/第 1 波战报/);
+  assert.equal(sample().labels[0][1],"Fleet damage");
+  act("wave:5");assert.match(controls(),/19 ∶ 18/);
+  act("advance");assert.equal(lab(),evidence);
+  act("score:program");assert.match(lab(),/我的程序 \/ 铁甲<\/b> · 海图 43/);
+  act("score:play");assert.match(controls(),/本波暗选/);
+  assert.match(el("scores").innerHTML,/海图 43/);
+  act("commit");act("score:demo");act("pane:inquiry");
+  assert.equal(el("lab").innerHTML,"");
+  assert.equal(el("workspace").hidden,true);
+  act("pass");act("pane:inquiry");
+  assert.equal(el("lab").hidden,true);
+  assert.equal(sample().labels[0][1],"Fleet damage");
+});
+
+test("only the real revealed terminal wave unlocks a battle, including verified imports",async()=>{
+  const {act,el,load,controls,events}=desk("?inquiry=1",false);
+  act("score:play");
+  for(let i=0;i<H.waves;i++){
+    act("commit");act("score:battle");
+    assert.equal(el("lab").hidden,true);
+    assert.doesNotMatch(controls(),/score:battle/);
+    act("end");
+    if(controls().includes("再来一局"))break;
+    assert.doesNotMatch(controls(),/score:battle/);
+    act("advance");
+  }
+  const original=controls();
+  assert.match(original,/我的规则/);
+  act("score:battle");
+  assert.match(el("lab").innerHTML,/我的攻防战/);
+  act("pane:fight");assert.equal(controls(),original);
+  act("advance");act("pane:inquiry");
+  assert.match(el("lab").innerHTML,/data-act="score:battle"[^>]*disabled/);
+  const rows=P.preset(4),data=P.encode(P.match(1,[rows,P.preset(3)],false,{life:36}),rows);
+  await load(data);act("score:battle");
+  const verified=el("lab").innerHTML;
+  assert.match(verified,/赤港获胜<\/b>　2 ∶ 3/);
+  data.waves.at(-1).spent[0]--;
+  await load(data);
+  assert.equal(el("lab").innerHTML,verified);
+  assert.match(el("message").textContent,/复算失败/);
+  events.beforeprint();assert.match(el("paper").innerHTML,/36 ∶ 33/);
+  const legacy=P.encode(P.match(1,[rows,P.preset(3)]),rows);
+  legacy.format="occ-harbor-1";delete legacy.lesson;
+  await load(legacy);act("score:battle");
+  assert.match(el("lab").innerHTML,/青港获胜<\/b>　11 ∶ 10/);
+  assert.match(el("lab").innerHTML,/赤港获胜<\/b>　-14 ∶ -13/);
+});
 
 test("Fog Harbor opens directly, scans once per wave, replays and preserves the normal board",()=>{
   const {act,el,change}=desk("?mode=fog&lang=en");

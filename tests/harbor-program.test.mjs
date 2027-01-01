@@ -11,6 +11,29 @@ const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-12,a+" ≠ "+b);
 const move=(lane,fleet="swift",build="none",slot=0)=>({lane,fleet,build,slot,target:"first"});
 const block=changes=>({...P.block(),...changes});
 
+test("a real completed match can reverse or tie on cost and loss limits without changing its official result",()=>{
+  const team=P.preset(4),game=P.match(1,[team,P.preset(3)],true,{life:36});
+  const before=plain(P.encode(game,team)),s=game.state;
+  const rule={hp:2,energy:1,limit:null},judge=patch=>P.judge(s,{...rule,...patch});
+  assert.deepEqual(plain(judge()),{rows:[
+    {left:19,spent:36,loss:17,eligible:true,score:2},
+    {left:18,spent:33,loss:18,eligible:true,score:3}
+  ],winner:1});
+  assert.equal(judge({hp:3}).winner,"draw");
+  assert.equal(judge({hp:4}).winner,0);
+  assert.equal(judge({energy:0}).winner,0);
+  assert.equal(judge({hp:0,energy:0}).winner,"draw");
+  assert.equal(judge({limit:18}).winner,1);
+  assert.equal(judge({limit:17}).winner,0);
+  assert.equal(judge({limit:16}).winner,"none");
+  assert.throws(()=>P.judge(game.history[0].state,rule));
+  for(const patch of [{hp:11},{energy:1.5},{limit:49},{limit:-1},{limit:"17"},{hp:NaN},{energy:Infinity}])
+    assert.throws(()=>judge(patch));
+  assert.equal(P.passed(s,0,before.lesson.mission),true);
+  assert.deepEqual(plain(P.encode(game,team)),before);
+  assert.deepEqual(plain(P.judge(P.decode(before).game.state,rule)),plain(judge()));
+});
+
 test("gaps and automatic pads follow the actual path when a fleet bends away from its lane",()=>{
   for(const side of [0,1]){
     const state=H.create(13,{grid:M.fresh(13),life:48});
