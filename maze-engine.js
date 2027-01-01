@@ -7,9 +7,7 @@
 "use strict";
 
 const Maze = (() => {
-  /* =========================================================================
-   * A. 经典 5×5 核心 API（兼容 occ-maze-1 与第 1/2 课历史验证门禁）
-   * ========================================================================= */
+  // A. 经典 5×5 网格
   const P = 21, A = 0, B = 14;
   const ids = Array.from({ length: 25 }, (_, i) => i);
   const labels = { [P]: "P", [A]: "A", [B]: "B" };
@@ -149,9 +147,7 @@ const Maze = (() => {
     return { walls, flip };
   }
 
-  /* =========================================================================
-   * B. 统一多级网格图与搜索内核 Engine（共享给第 1/2 课与独立实践课）
-   * ========================================================================= */
+  // B. 共享网格与搜索内核
   const Engine = (() => {
     const idx = (n, cx, cy) => cy * n + cx;
     const gx = (n, i) => i % n;
@@ -200,22 +196,26 @@ const Maze = (() => {
       const n = grid.size, total = n * n, parent = new Map(), frames = [];
       const stride = Math.max(1, Math.floor(sample));
       let stepTick = 0;
-      const pushFrame = (frame, force = false) => {
+      const pushFrame = (current, open, closed, force = false) => {
         if (!record) return;
-        if (force || stepTick % stride === 0) frames.push(frame);
-        stepTick++;
+        if (stepTick++ % stride !== 0 && !force) return;
+        const path = current < 0 ? [] : algo === "dfs" ? open.slice() : rebuild(parent, current);
+        frames.push({ current, open: [...open], closed: new Set(closed), path });
+      };
+      const finishTrace = closed => {
+        if (record && frames.at(-1).closed.size !== closed.size) pushFrame(-1, [], closed, true);
       };
 
       if (algo === "bfs") {
         const dist = new Map([[start, 0]]), q = [start], closed = new Set();
-        pushFrame({ current: start, open: q.slice(), closed: new Set(), path: [start] }, true);
+        pushFrame(start, q, closed, true);
         let found = false;
         while (q.length) {
           const u = q.shift();
           closed.add(u);
           if (u === target) {
             found = true;
-            pushFrame({ current: u, open: q.slice(), closed: new Set(closed), path: rebuild(parent, u) }, true);
+            pushFrame(u, q, closed, true);
             break;
           }
           for (const v of nbrs(grid, u)) {
@@ -224,12 +224,9 @@ const Maze = (() => {
             parent.set(v, u);
             q.push(v);
           }
-          pushFrame({ current: u, open: q.slice(), closed: new Set(closed), path: rebuild(parent, u) });
+          pushFrame(u, q, closed);
         }
-        if (record && !found && frames.length) {
-          const last = frames.at(-1);
-          if (last.closed.size !== closed.size) pushFrame({ current: -1, open: [], closed: new Set(closed), path: [] }, true);
-        }
+        if (!found) finishTrace(closed);
         const path = found ? rebuild(parent, target) : [];
         return { algo, found, path, steps: found ? path.length - 1 : Infinity, cost: found ? pathCost(grid, path) : Infinity, expanded: closed.size, closed, open: new Set(q), g: dist, frames };
       }
@@ -237,13 +234,13 @@ const Maze = (() => {
       if (algo === "dfs") {
         const seen = new Set([start]), stack = [start], closed = new Set();
         let found = false;
-        pushFrame({ current: start, open: stack.slice(), closed: new Set(), path: [start] }, true);
+        pushFrame(start, stack, closed, true);
         while (stack.length) {
           const u = stack[stack.length - 1];
           closed.add(u);
           if (u === target) {
             found = true;
-            pushFrame({ current: u, open: stack.slice(), closed: new Set(closed), path: stack.slice() }, true);
+            pushFrame(u, stack, closed, true);
             break;
           }
           const next = nbrs(grid, u).find(v => !seen.has(v));
@@ -251,16 +248,13 @@ const Maze = (() => {
             seen.add(next);
             parent.set(next, u);
             stack.push(next);
-            pushFrame({ current: next, open: stack.slice(), closed: new Set(closed), path: stack.slice() });
+            pushFrame(next, stack, closed);
           } else {
             stack.pop();
-            pushFrame({ current: u, open: stack.slice(), closed: new Set(closed), path: stack.slice() });
+            pushFrame(u, stack, closed);
           }
         }
-        if (record && !found && frames.length) {
-          const last = frames.at(-1);
-          if (last.closed.size !== closed.size) pushFrame({ current: -1, open: [], closed: new Set(closed), path: [] }, true);
-        }
+        if (!found) finishTrace(closed);
         const path = found ? stack.slice() : [];
         return { algo, found, path, steps: found ? path.length - 1 : Infinity, cost: found ? pathCost(grid, path) : Infinity, expanded: closed.size, closed, open: new Set(stack), g: new Map(), frames };
       }
@@ -272,14 +266,15 @@ const Maze = (() => {
       g[start] = 0;
       const open = new Set([start]);
       const gMap = () => { const m = new Map(); for (let i = 0; i < total; i++) if (g[i] < Infinity) m.set(i, g[i]); return m; };
-      const rank = u => { const hv = heuristic(n, u, target, hKind); return [g[u] + weight * hv, hv, u]; };
-      pushFrame({ current: start, open: [start], closed: new Set(), path: [start] }, true);
+      const estimates = new Float64Array(total), abs = Math.abs;
+      if (hKind !== "0") for (let u = 0; u < total; u++) estimates[u] = heuristic(n, u, target, hKind);
+      pushFrame(start, open, closed, true);
       let found = false;
       while (open.size) {
         let best = -1, bf = Infinity, bh = Infinity;
         for (const u of open) {
-          const [f, hv] = rank(u);
-          if (f < bf - 1e-9 || (Math.abs(f - bf) <= 1e-9 && (hv < bh - 1e-9 || (Math.abs(hv - bh) <= 1e-9 && u < best)))) {
+          const hv = estimates[u], f = g[u] + weight * hv;
+          if (f < bf - 1e-9 || (abs(f - bf) <= 1e-9 && (hv < bh - 1e-9 || (abs(hv - bh) <= 1e-9 && u < best)))) {
             bf = f; bh = hv; best = u;
           }
         }
@@ -287,7 +282,7 @@ const Maze = (() => {
         closed.add(best);
         if (best === target) {
           found = true;
-          pushFrame({ current: best, open: [...open], closed: new Set(closed), path: rebuild(parent, best) }, true);
+          pushFrame(best, open, closed, true);
           break;
         }
         for (const v of nbrs(grid, best)) {
@@ -299,12 +294,9 @@ const Maze = (() => {
             open.add(v);
           }
         }
-        pushFrame({ current: best, open: [...open], closed: new Set(closed), path: rebuild(parent, best) });
+        pushFrame(best, open, closed);
       }
-      if (record && !found && frames.length) {
-        const last = frames.at(-1);
-        if (last.closed.size !== closed.size) pushFrame({ current: -1, open: [], closed: new Set(closed), path: [] }, true);
-      }
+      if (!found) finishTrace(closed);
       const path = found ? rebuild(parent, target) : [];
       return { algo, found, path, steps: found ? path.length - 1 : Infinity, cost: found ? g[target] : Infinity, expanded: closed.size, closed, open, g: gMap(), frames };
     }
@@ -367,9 +359,40 @@ const Maze = (() => {
       return g;
     }
 
-    /* -----------------------------------------------------------------------
-     * C. 独立实践课地图模型、多尺度比较、逐帧轨迹与电子鼠运动学
-     * ----------------------------------------------------------------------- */
+    // C. 地图模型、逐帧轨迹与电子鼠运动学
+    function cityRegion(size) {
+      if (![9, 27, 81].includes(size)) throw Error("Invalid city region size");
+      if (size === 9) return { ...presets.l3Toll(), river: new Set() };
+      const offset = size / 3, inner = cityRegion(offset), mid = (size - 1) / 2;
+      const margin = size === 27 ? 1 : 2;
+      const grid = makeGrid(size, [margin, mid], [margin, 0], [size - 1 - margin, mid]);
+      grid.river = new Set();
+      const hubs = size === 27 ? [[-6, -3, 3], [7, -2, 3], [9, 7, 2], [-10, 9, 1]]
+        : [[-22, 4, 5], [-31, -8, 4], [16, -3, 6], [29, -7, 5], [18, 15, 3], [-30, 26, 4], [5, -25, 5]];
+      for (let y = -mid; y <= mid; y++) {
+        const bank = -9 + Math.round(1.6 * Math.sin(y / 3));
+        const west = -27 + Math.round(2.6 * Math.sin(y / 4));
+        const east = 21 + Math.round(3.2 * Math.cos(y / 5));
+        for (let x = -mid; x <= mid; x++) {
+          const id = idx(size, x + mid, y + mid), cx = x + mid - offset, cy = y + mid - offset;
+          if (cx >= 0 && cx < offset && cy >= 0 && cy < offset) {
+            const old = idx(offset, cx, cy);
+            grid.costs[id] = inner.costs[old];
+            if (inner.river.has(old)) grid.river.add(id);
+          } else if (x === bank || x === bank + 1) {
+            grid.river.add(id);
+            grid.costs[id] = [-23, -3, 7, 24].includes(y) ? 1 : 0;
+          } else if ((Math.abs(x - west) <= 1 && ![-19, 5, 26].includes(y)) ||
+                     (Math.abs(x - east) <= 2 && ![-24, -2, 15].includes(y))) {
+            grid.costs[id] = 0;
+          } else for (const [hx, hy, radius] of hubs) {
+            const d = Math.hypot(x - hx, y - hy);
+            if (d <= radius) grid.costs[id] = d <= radius / 2 ? 5 : 3;
+          }
+        }
+      }
+      return grid;
+    }
     function missionGrid(plan, size, diag = false) {
       if (![9, 27, 45].includes(size) || !isRecord(plan)) throw Error("Invalid mission grid");
       const { start, end, terrain } = plan;
@@ -549,9 +572,7 @@ const Maze = (() => {
       return { accel, shortest: timing(bfs.path), fastest, outer };
     }
 
-    /* -----------------------------------------------------------------------
-     * D. 预设地图库（第 1 课 L1/L2 + 迁移进阶预设）
-     * ----------------------------------------------------------------------- */
+    // D. 地图预设
     const presets = {
       l1Flip: () => makeGrid(5, [0, 4], [3, 4], [2, 2]),
       l1Triple: () => makeGrid(9, [2, 6], [7, 6], [6, 3]),
@@ -607,9 +628,7 @@ const Maze = (() => {
       }
     };
 
-    /* -----------------------------------------------------------------------
-     * E. 通用异构图引擎（六边形蜂巢 6 邻接 + 不规则轨道拓扑图 G=(V,E,w)）
-     * ----------------------------------------------------------------------- */
+    // E. 六边形蜂巢与轨道网络
     function searchGraph(graph, opts = {}) {
       const { algo = "dijkstra", h = "admissible", w = 1, record = false, sample = 1 } = opts;
       const start = graph.P, target = graph.B, parent = new Map(), frames = [], stride = Math.max(1, Math.floor(sample));
@@ -685,18 +704,26 @@ const Maze = (() => {
     }
     const blankHexPlan = () => ({ kind: "hex", size: 7, start: [1, 3], end: [5, 3], terrain: Array(49).fill(1) });
     function hexGraph(plan, scale = 1) {
-      const cols = 7 * scale, rows = 7 * scale, off = Math.floor((scale - 1) / 2), terrain = Array(cols * rows);
-      for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) terrain[r * cols + c] = plan.terrain[Math.floor(r / scale) * 7 + Math.floor(c / scale)];
-      const P = (plan.start[1] * scale + off) * cols + (plan.start[0] * scale + off);
-      const B = (plan.end[1] * scale + off) * cols + (plan.end[0] * scale + off);
-      const neighbors = u => {
+      const cols = 7 * scale, rows = cols, off = Math.floor((scale - 1) / 2);
+      // 保留奇数行的半格偏移，从各粗格中心同时扩张，让细格继承最近中心的地形。
+      const center = (c, r) => idx(cols, c * scale + Math.floor(((r & 1) * scale + off) / 2), r * scale + off);
+      const P = center(...plan.start), B = center(...plan.end);
+      const adjacent = Array.from({ length: cols * rows }, (_, u) => {
         const c = u % cols, r = Math.floor(u / cols), out = [];
         for (const [dc, dr] of (r & 1) ? HEX_ODD : HEX_EVEN) {
           const nc = c + dc, nr = r + dr;
-          if (nc >= 0 && nc < cols && nr >= 0 && nr < rows && terrain[nr * cols + nc] > 0) out.push([nr * cols + nc, terrain[nr * cols + nc]]);
+          if (nc >= 0 && nc < cols && nr >= 0 && nr < rows) out.push(idx(cols, nc, nr));
         }
         return out;
-      };
+      });
+      const owner = Array(cols * rows), queue = Array.from({ length: 49 }, (_, i) => center(i % 7, Math.floor(i / 7)));
+      queue.forEach((u, i) => { owner[u] = i; });
+      for (const u of queue) for (const v of adjacent[u]) if (owner[v] === undefined) {
+        owner[v] = owner[u];
+        queue.push(v);
+      }
+      const terrain = owner.map(i => plan.terrain[i]);
+      const neighbors = u => adjacent[u].filter(v => terrain[v] > 0).map(v => [v, terrain[v]]);
       const heuristic = (u, target, kind) => kind === "0" ? 0 : hexDist(cols, u, target) * (kind === "L1" ? 1.35 : 1);
       return { kind: "hex", cols, rows, scale, count: cols * rows, P, B, terrain, neighbors, heuristic };
     }
@@ -761,7 +788,7 @@ const Maze = (() => {
 
     return {
       idx, gx, gy, gcoord, d2sq, heuristic, nbrs, search, costMap, cutVertices, threeRulers,
-      makeGrid, missionGrid, compareMission, traceMission, missionPlan, blankMissionPlan,
+      makeGrid, cityRegion, missionGrid, compareMission, traceMission, missionPlan, blankMissionPlan,
       mousePlan, mouseKinematics, mouseTiming, mouseRace, presets,
       searchGraph, compareGraph, traceGraph, hexDist, hexPlan, blankHexPlan, hexGraph,
       METRO_NODES, METRO_EDGES, metroPlan, blankMetroPlan, metroGraph
