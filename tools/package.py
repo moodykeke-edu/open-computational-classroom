@@ -40,6 +40,10 @@ CHALLENGE_SCRIPTS = {
         "maze-engine.js", "mission-scenes.js", "mission-art.js", "scout.js",
         "scout-book.js", "scout-map.js", "scout-ui.js",
     ),
+    "scout-inquiry.html": (
+        "maze-engine.js", "mission-scenes.js", "mission-art.js", "scout.js",
+        "scout-book.js", "scout-map.js", "scout-rules.js", "scout-inquiry.js",
+    ),
     "lychee.html": ("maze-engine.js", "lychee.js", "voyages-pen.js", "lychee-map.js", "lychee-ui.js"),
     "atlas.html": (
         "maze-engine.js", "voyages-pen.js", "lychee.js", "lychee-map.js",

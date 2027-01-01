@@ -140,8 +140,9 @@ const ScoutMap = (() => {
     const angle = { N: -90, E: 0, S: 90, W: 180 }[heading] ?? -90;
     locate(svg, board, pose ?? { x, y, angle });
     board.description = en
-      ? `Exploration maze, ${size} by ${size}. ${floor.length} cells visited. Solid cyan shows the trail, dashed orange the suggested route. Gold cells are goals.`
-      : `探路迷宫，${size}×${size}，已探 ${floor.length} 格。青实线是走过的路，橙虚线是建议路线，金色格是目标。`;
+      ? `Exploration maze, ${size} by ${size}. ${floor.length} cells visited. Solid cyan shows the trail. Gold cells are goals.`
+      : `探路迷宫，${size}×${size}，已探 ${floor.length} 格。青实线是走过的路，金色格是目标。`;
+    if (guide.length>1) board.description += en ? " Dashed orange shows the guide." : "橙虚线是建议路线。";
     const row = Math.floor(position / size) + 1, col = position % size + 1;
     const facing = { N: "北", E: "东", S: "南", W: "西" }[heading];
     const here = en ? ` Robot in row ${row}, column ${col}${heading ? ", facing " + heading : ""}.`

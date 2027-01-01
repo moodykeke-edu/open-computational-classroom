@@ -529,6 +529,7 @@ test('challenge pages load offline scripts in dependency order',()=>{
     ['oracle.html',['world-grid','coordinates','oracle','oracle-ui']],
     ['cargo.html',['world-grid','cargo','cargo-ui']],
     ['scout.html',['maze-engine','mission-scenes','mission-art','scout','scout-book','scout-map','scout-ui']],
+    ['scout-inquiry.html',['maze-engine','mission-scenes','mission-art','scout','scout-book','scout-map','scout-rules','scout-inquiry']],
     ['lychee.html',['maze-engine','lychee','voyages-pen','lychee-map','lychee-ui']],
     ['atlas.html',['maze-engine','voyages-pen','lychee','lychee-map','voyages','voyages-capacity','voyages-coast','voyages-canal','voyages-stone','voyages-sea','atlas-scenes','atlas-model','atlas-ui']],
     ['voyages.html',['voyages','voyages-capacity','voyages-pen','voyages-coast','voyages-sea','voyages-canal','voyages-stone','voyages-ui']],

@@ -68,6 +68,17 @@ function studio(search = '?track=jp22c') {
   return {ids,document,tick,finish,key,track,scores};
 }
 
+test('manual entry from the two-rule inquiry does not give the next move away', () => {
+  const {ids,key}=studio('?manual=1&track=jp22s');
+  assert.equal(ids.hint['aria-pressed'],'false');
+  assert.equal(ids.inquiry.href,'scout-inquiry.html?track=jp22s');
+  key('ArrowUp');
+  assert.doesNotMatch(ids.decision.textContent,/建议向/);
+  ids.hint.click();
+  assert.equal(ids.hint['aria-pressed'],'true');
+  assert.match(ids.decision.textContent,/建议向/);
+});
+
 test('auto scout stops at first arrival, a sprint scores once, and prior actions stay read-only', () => {
   const {ids,finish,tick,key,scores} = studio();
   assert.equal(ids.sprint.disabled,true);

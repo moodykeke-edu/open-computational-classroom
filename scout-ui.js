@@ -13,7 +13,7 @@
     const {title, source} = MouseContests.get(id);
     return [id,{title,source}];
   }));
-  let en = params.get("lang")==="en", book, cursor = null, showHint = true, zoom = false, known = false;
+  let en = params.get("lang")==="en", book, cursor = null, showHint = params.get("manual")!=="1", zoom = false, known = false;
   let timer = null, watch = null, rate = 4, printing = false;
   const t = (zh, english) => en ? english : zh;
   const seconds = n => n.toFixed(2) + " s";
@@ -48,6 +48,7 @@
     $("atlas").href="atlas.html"+suffix;
     $("reveal").href="mission.html?mission=mouse&track="+book.state.id+t("","&lang=en");
     $("challengeLink").href="scout.html?track="+book.state.id+"&decision=1"+t("","&lang=en");
+    $("inquiry").href="scout-inquiry.html?track="+book.state.id+t("","&lang=en");
     $("note").placeholder=t("这次我决定继续探索／立即冲刺，因为……我预计还能快……秒。","Explore again or sprint now? Explain your choice and estimate how much time you could save.");
     text("lang",t("English","中文"));
     text("source",titles.get(book.state.id).source[Number(en)]);
