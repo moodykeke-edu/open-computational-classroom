@@ -49,13 +49,17 @@
     render();
   }
 
+  function remember(imported) {
+    session.undo.push({book, imported});
+    if (session.undo.length > 40) session.undo.shift();
+    session.redo = [];
+  }
+
   function edit(fn) {
     const next = structuredClone(book);
     fn(next);
     if (next.roads.length > M.limits.roads) return status(t("最多 90 段路。","Up to 90 legs."));
-    session.undo.push(book);
-    if (session.undo.length > 40) session.undo.shift();
-    session.redo = [];
+    remember(false);
     session.book = book = next;
     render();
   }
@@ -63,10 +67,10 @@
   function undo(back) {
     const src = back ? session.undo : session.redo;
     if (!src.length) return;
-    (back ? session.redo : session.undo).push(book);
-    const past = src.pop();
+    const {book:past, imported} = src.pop();
+    (back ? session.redo : session.undo).push({book, imported});
     // 手绘和路网共用撤销栈。文字由输入框独立编辑。
-    past.note = book.note; past.prediction = book.prediction;
+    if (!imported) { past.note = book.note; past.prediction = book.prediction; }
     session.book = book = past;
     from = 0; to = 1; chosen = null;
     render();
@@ -118,12 +122,23 @@
       const color = r.closed ? "#6a6257" : on ? "#bc391b" : step===1 && from===r.from && to===r.to ? "#7e418d" : "#07595b";
       const d = Math.atan2(b.y-a.y,b.x-a.x);
       const offset = M.edge(book.roads,r.to,r.from) ? 18 : 0;
-      const x = (a.x+b.x)/2 - Math.sin(d)*offset, y = (a.y+b.y)/2 + Math.cos(d)*offset;
-      const line = "M"+a.x+" "+a.y+" L"+x+" "+y+" "+b.x+" "+b.y;
+      let x = (a.x+b.x)/2 - Math.sin(d)*offset, y = (a.y+b.y)/2 + Math.cos(d)*offset;
+      let line = "M"+a.x+" "+a.y+" L"+x+" "+y+" "+b.x+" "+b.y;
+      const course = fade===0 && !offset && M.edge(scene.roads,r.from,r.to);
+      let angle = Math.atan2(b.y-y,b.x-x);
+      if (course) {
+        line = course.d;
+        const arc = document.createElementNS(canvas.namespaceURI,"path");
+        arc.setAttribute("d",line);
+        const half = arc.getTotalLength()/2;
+        ({x,y}=arc.getPointAtLength(half));
+        const ahead = arc.getPointAtLength(half+20);
+        angle = Math.atan2(ahead.y-y,ahead.x-x);
+      }
       return '<g data-road="'+i+'"><title>'+route(r)+" · "+r.cost+" "+unit()+'</title>'+
         '<path d="'+line+'" stroke="#fffcf1" stroke-width="9" fill="none"/>'+
         '<path d="'+line+'" stroke="'+color+'" stroke-width="'+(on?7:4)+'" fill="none" '+(r.closed?'stroke-dasharray="4 7"':'')+'/>'+
-        '<g transform="translate('+x+' '+y+')"><path d="M23 0L11 8V-8Z" transform="rotate('+(d*180/Math.PI)+')" fill="'+color+'"/>'+
+        '<g transform="translate('+x+' '+y+')"><path d="M28 0L14 9V-9Z" transform="rotate('+(angle*180/Math.PI)+')" fill="'+color+'" stroke="#fff7db" stroke-width="1.5"/>'+
         '<rect x="-15" y="-13" rx="5" width="30" height="26" fill="'+color+'" stroke="#fff7db" stroke-width="1.5"/>'+
         '<text fill="white" text-anchor="middle" y="6">'+(r.closed?"×":r.cost)+'</text></g></g>';
     }).join("");
@@ -221,8 +236,8 @@
         }
       }
     });
-    status(t("沿笔顺取点，每笔只取首次经过。样例外的路段暂用 "+session.cost+" "+unit()+"，请逐段核对。",
-      "First visit per stroke, in pen order. Check all legs. New ones default to "+session.cost+" "+unit()+"."));
+    status(t("按笔顺连线，折返也保留。样例外的路段暂用 "+session.cost+" "+unit()+"，请逐段核对。",
+      "Links follow pen order, including returns. New legs default to "+session.cost+" "+unit()+". Check each time."));
   }
 
   function buildTools() {
@@ -303,6 +318,8 @@
     const [b,d] = rows;
     const verdict = !d.found ? t("还没有从起点通往终点的路。检查箭头方向和封路标记。","No route yet. Check one-way links and closures.") :
       b.cost===d.cost ? t("两次用时相同。如果改一个路段的时间呢？","Same time. What if one leg took longer?") :
+      b.steps===d.steps ? t("同样的段数，节省 "+(b.cost-d.cost)+" "+unit()+"。",
+        "Same leg count, saving "+(b.cost-d.cost)+" "+unit()+".") :
       t("多走 "+(d.steps-b.steps)+" 段，节省 "+(b.cost-d.cost)+" "+unit()+"。",
         (d.steps-b.steps)+" extra legs save "+(b.cost-d.cost)+" "+unit()+".");
     $("tools").innerHTML = '<div id="sums"><span>'+t("算法","Search")+'</span><span>'+t("段数","Legs")+'</span><span>'+
@@ -386,8 +403,13 @@
     if (pointer===e.pointerId) {pointer=null;stroke=null;overlay();}
   };
 
+  let printTick = null;
   function sheet() {
     stop();
+    if (session.step===2 && printTick===null) {
+      printTick=tick;
+      seek(rows[algo].frames.length-1);
+    }
     const host = $("sheet");
     host.replaceChildren();
     function add(tag,text) {
@@ -401,11 +423,17 @@
       add("p",(i?"Dijkstra":"BFS")+"　"+time(row)+"　"+(row.found?row.steps+t(" 段"," legs"):"")+"　"+
         t("展开 ","Expanded ")+row.expanded+"　"+pathText(row));
     }
+    if (session.step===2) add("p", t("本图显示　","Map shows　")+(algo?"Dijkstra":"BFS")+
+      t("　第 "," · Frame ")+tick+" / "+(rows[algo].frames.length-1)+t(" 步。× 表示封路。"," · × marks a closure."));
     add("p",t("我的证据　","Evidence　")+book.note);
     add("p",t("只改变一个条件。哪条路会先到？写下你的理由。","Change one condition. Which route wins now? Explain."));
   }
-  function printSheet() { sheet(); window.print(); }
+  function printSheet() { window.print(); }
   window.onbeforeprint=sheet;
+  window.onafterprint=()=>{
+    if (printTick!==null) seek(printTick);
+    printTick=null;
+  };
   click("print",printSheet);
   click("save",()=>{
     const link=document.createElement("a");
@@ -422,7 +450,7 @@
       if (file.size>512000) throw Error("Oversized sketch");
       const next=M.restore(JSON.parse(await file.text()));
       select(next.id);
-      session.undo.push(book); session.redo=[];
+      remember(true);
       session.book=book=next;
       setStep(book.roads.length?2:0);
       status(t("已读取，算法结果按路网重新计算。","Loaded. Search results recomputed from the saved network."));

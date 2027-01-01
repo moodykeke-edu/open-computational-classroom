@@ -66,9 +66,14 @@ test('sparse strokes project onto finite segments, sorting stops by first contac
   const a = [100,100], b = [520,100];
   assert.deepEqual([...trace(canal,book,[a,b])], [5,4]);
   assert.deepEqual([...trace(canal,book,[b,a])], [4,5]);
-  assert.deepEqual([...trace(canal,book,[a,b,a,[126,231]])], [5,4,1]);
+  assert.deepEqual([...trace(canal,book,[a,b,a,[126,231]])], [5,4,5,1]);
   assert.deepEqual([...trace(canal,book,[[200,100],[200,100]])], [5]);
   assert.deepEqual([...trace(canal,book,[a])], []);
+});
+
+test('backtracking through Tongzhou cannot create an untraveled shortcut from road to wharf', () => {
+  const line = [0,2,0,0,3,1].map(i=>[canal.points[i].x,canal.points[i].y]);
+  assert.deepEqual([...trace(canal,blank('canal'),line)], [0,2,0,3,1]);
 });
 
 test('deleting a custom stop renumbers both ends of surviving roads and keeps map landmarks stable', () => {

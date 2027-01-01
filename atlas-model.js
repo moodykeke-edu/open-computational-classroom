@@ -64,18 +64,21 @@ const AtlasModel = (() => {
 
   // 逐段投影，稀疏的触屏采样也能识别笔画中间经过的地标。
   function trace(scene, book, line) {
-    const order = new Set();
+    const order = [];
     for (let j = 1; j < line.length; j++) {
       const [x, y] = line[j-1], dx = line[j][0]-x, dy = line[j][1]-y;
       const hits = [];
       for (let i = 0; i < scene.points.length + book.extra.length; i++) {
         const p = point(scene, book, i);
+        if (j > 1 && Math.hypot(p.x-x, p.y-y) <= 28) continue;
         const t = Math.min(1, Math.max(0, ((p.x-x)*dx + (p.y-y)*dy) / (dx*dx + dy*dy || 1)));
         if (Math.hypot(p.x-x-t*dx, p.y-y-t*dy) <= 28) hits.push({i, t});
       }
-      hits.sort((a,b) => a.t-b.t).forEach(({i}) => order.add(i));
+      hits.sort((a,b) => a.t-b.t).forEach(({i}) => {
+        if (order[order.length-1] !== i) order.push(i);
+      });
     }
-    return [...order];
+    return order;
   }
 
   function solve(book) {
