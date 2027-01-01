@@ -205,6 +205,12 @@ const IdeaBench = (() => {
       th input{width:calc(100% - 24px);padding:4px;font-size:13px}
       .view{margin:9px 0}
       #width{width:58px}
+      #brush{width:86px}
+      #paint{max-width:480px;margin:9px auto}
+      #paintTitle{cursor:pointer;font-weight:650;color:var(--leaf)}
+      #paint button{min-width:0;font-size:13px;overflow-wrap:anywhere;padding:3px}
+      #paint button.positive{background:var(--leaf);color:var(--card)}
+      #paint button.negative{background:var(--gold);color:var(--card)}
       .field{display:grid;gap:2px;align-content:start}
       .field span{min-width:0;text-align:center;padding:8px 1px;border-radius:3px;
         font:650 14px/1.2 Consolas,monospace;overflow-wrap:anywhere;border:1px solid var(--line)}
@@ -334,6 +340,15 @@ const IdeaBench = (() => {
             <label id="span">${t("每排格数","Columns")} <input id="width" type="number" min="1" max="8"></label>
             <p id="gridHelp">${t("每行数据放一格，从左往右排。只观察变化，描边标出两组不同的格子。","One cell per row, left to right. Compare values without ranking. Outlines mark differences.")}</p>
           </div>
+          <details id="initial" class="noprint">
+            <summary id="paintTitle"></summary>
+            <div class="row">
+              <label>${t("点格子填入","Click to set")} <input id="brush" type="number" value="1" step="any" required min="-1000000000" max="1000000000"></label>
+              <button id="square">${t("用 0 补齐方阵","Pad square with zeros")}</button>
+              <p>${t("再点相同的数就清零。两组共用这份起点。","Click the same value to clear it. This changes both starting grids.")}</p>
+            </div>
+            <div id="paint" class="field"></div>
+          </details>
           <section id="runbar" class="row">
             <label id="limit">${t("迭代轮数","Steps")} <input id="steps" type="number" min="1" max="32" step="1"></label>
             <button id="run" class="primary">${t("同场试验","Compare")}</button>
@@ -365,10 +380,19 @@ const IdeaBench = (() => {
         $(id).oninput=()=>{dirty=true;d[id]=$(id).value;};
       }
       $("steps").value=d.steps;
+      $("square").onclick=()=>{
+        while(d.rows.length<d.width*d.width){
+          d.rows.push([0,0,0,0]);
+          d.names.push(["第 "+d.rows.length+" 格","Cell "+d.rows.length]);
+        }
+        table();invalidate();
+      };
+      $("initial").ontoggle=paint;
       $("field").value=d.field;
       $("width").value=d.width;
       const view=()=>{
-        $("span").hidden=$("gridHelp").hidden=d.field<0;
+        $("initial").hidden=$("span").hidden=$("gridHelp").hidden=d.field<0;
+        paint();
         $("scoreHelp").hidden=d.field>=0;
         for(const k of sides){
           $("weights"+k).hidden=$("method"+k).hidden=d.field>=0;
@@ -435,8 +459,31 @@ const IdeaBench = (() => {
       const input=create("input");
       input.type="number";input.step="any";input.value=row[i];
       input.setAttribute("aria-label",label);
-      input.oninput=()=>{row[i]=input.valueAsNumber;invalidate();};
+      input.oninput=()=>{row[i]=input.valueAsNumber;invalidate();if(i===d.field)paint();};
       return input;
+    }
+    function paint(){
+      if(d.field<0)return;
+      text("paintTitle",t("点格子改起点","Edit starting cells")+" · "+keys[d.field]+" "+local(d.labels[d.field]));
+      if(!$("initial").open)return;
+      $("square").disabled=d.rows.length>=d.width*d.width;
+      const board=$("paint");
+      board.style.gridTemplateColumns="repeat("+d.width+",minmax(0,1fr))";
+      board.replaceChildren(...d.rows.map((row,i)=>{
+        const n=row[d.field],cell=create("button",Number.isFinite(n)?String(n):"?");
+        cell.className=n>0?"positive":n<0?"negative":"";
+        cell.title=local(d.names[i])+" · "+keys[d.field]+" "+cell.textContent;
+        cell.setAttribute("aria-label",cell.title);
+        cell.onclick=()=>{
+          if(!$("brush").reportValidity())return;
+          const value=$("brush").valueAsNumber;
+          const input=$("rows").children[i].cells[d.field+1].querySelector("input");
+          input.value=n===value?0:value;
+          input.dispatchEvent(new Event("input"));
+          board.children[i].focus({preventScroll:true});
+        };
+        return cell;
+      }));
     }
     function table(){
       const head=$("heading"),body=$("rows");
@@ -449,6 +496,7 @@ const IdeaBench = (() => {
         input.oninput=()=>{
           d.labels[i]=[input.value,input.value];
           for(const k of sides) text(keys[i]+k,keys[i]+" "+input.value);
+          if(i===d.field)paint();
           invalidate();
         };
         col.append(input);
@@ -460,7 +508,7 @@ const IdeaBench = (() => {
         const line=create("tr"),name=create("input");
         name.value=local(d.names[i]);name.maxLength=80;
         name.setAttribute("aria-label",t("行名 ","Row ")+(i+1));
-        name.oninput=()=>{d.names[i]=[name.value,name.value];invalidate();};
+        name.oninput=()=>{d.names[i]=[name.value,name.value];invalidate();paint();};
         line.insertCell().append(name);
         row.forEach((_,j)=>line.insertCell().append(numeric((i+1)+" "+keys[j],row,j)));
         const del=create("button","−");
@@ -471,6 +519,7 @@ const IdeaBench = (() => {
         body.append(line);
       });
       $("add").disabled=d.rows.length>=model.maxRows;
+      paint();
     }
     function settings(k){
       const r=d[k],group=$("weights"+k);
@@ -608,7 +657,7 @@ const IdeaBench = (() => {
         return;
       }
       text("reason",fixed?(split<0?t("两组的优先项相同。改一个数，能让它们分开吗？","Same leaders. Can you change one value to separate them?"):
-        t("两组的优先项不同。哪项权重改变了选择？","Different leaders. Which weight changed the choice?")):
+        t("两组选出了不同的优先项。是权重，还是比较方法改变了选择？","Different leaders. Did the weights or the scoring method change the choice?")):
         (split<0?t("这次优先项始终相同。","Same leaders throughout. "):
         t("第 "+split+" 轮首次选出不同的优先项。","The leaders first differ at step "+split+". "))+
         (changed===-1?t("两组各行数值相同。","Both rules have identical row values."):
@@ -627,8 +676,10 @@ const IdeaBench = (() => {
           const lead=leaders.includes(i);
           bar.style.width=(bound===0?0:100*Math.abs(scores[i])/bound)+"%";
           if(scores[i]<0)bar.style.background="repeating-linear-gradient(110deg,var(--tone) 0 5px,transparent 5px 7px)";
-          col.append(create("b",k+"　"+fmt(scores[i])+(lead?t("　优先"," · Top"):"")),bar,
-            create("small",rows[i].map(fmt).join(" / ")));
+          const terms=rows[i].flatMap((n,j)=>d[k].weight[j] && n*d[k].weight[j]===scores[i]?[keys[j]]:[]);
+          const weak=d[k].method==="min" && terms.length?t("　短板 "," · Min ")+terms.join(" + "):"";
+          col.append(create("b",k+"　"+fmt(scores[i])+(lead?t("　优先"," · Top"):"")+weak),bar,
+            create("small",rows[i].map((n,j)=>keys[j]+" "+fmt(n)).join(" / ")));
           line.append(col);
         }
         chart.append(line);
