@@ -83,7 +83,7 @@
     $("lang").textContent = t("English","中文");
     $("home").href = "mission.html" + t("","?lang=en");
     $("scale").href = "mission.html?region=2&bench=1" + t("","&lang=en");
-    $("mouse").href = "mission.html?mission=mouse" + t("","&lang=en");
+    $("mouse").href = "mission.html?mission=mouse&track=jp22c" + t("","&lang=en");
     $("story").href = scene.id === "lychee" ? "lychee.html" + t("","?lang=en")
       : "voyages.html?case=" + scene.id + t("","&lang=en");
     $("cases").innerHTML = AtlasScenes.ids.map((id,i) =>

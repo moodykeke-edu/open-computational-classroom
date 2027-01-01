@@ -723,3 +723,105 @@ function metroLabelOffset(nd) {
   };
   return map[nd.id] || [0, 21];
 }
+
+// NTF《第43回全日本マイクロマウス大会走行記録集》MM2022，2023-02-19。
+// 按 PDF 第 27、19、15 页的墙位和 G 区重建。自上而下，每格十六进制位为北 1、东 2、南 4、西 8。
+const MouseContests = (() => {
+  const maps = {
+    jp22c: {
+      title:["经典组","Classic"],
+      page:27, pitch:.18, goal:[7,7,2],
+      rows:[
+        "9555555555551517",
+        "83955555553d4503",
+        "aa855555554553aa",
+        "aa83b95555513aaa",
+        "aaaaaa91553aaa82",
+        "86802aa85504686a",
+        "abaaaaac512956ba",
+        "aaaaaaa93aa83baa",
+        "aa8446ac2c6a82ae",
+        "aae95385453aac2b",
+        "aaba92c1516c4382",
+        "a8286ad41695546a",
+        "c6c696d16d45517a",
+        "955143d41553d412",
+        "a95454538554556a",
+        "ec555556c5555556"
+      ]
+    },
+    jp22s: {
+      title:["半尺寸半决赛","Half-size semi-final"],
+      page:19, pitch:.09, goal:[4,4,2],
+      rows:[
+        "b955151395395113",
+        "86d1696aa90692aa",
+        "8156943a86c56aaa",
+        "ac57c3ac6d5156aa",
+        "c5513aa95554552a",
+        "b93aaaac1115152a",
+        "aaaaaac3aac1696a",
+        "aac42856aa969692",
+        "84552c556aa9696a",
+        "a951453954069456",
+        "aa9293ec3903853b",
+        "82aac29506aa83c2",
+        "aaac38694546e83a",
+        "aac12c5695395682",
+        "a85685516968556a",
+        "ec554556d4545556"
+      ]
+    },
+    jp22: {
+      title:["半尺寸决赛","Half-size final"],
+      page:15, pitch:.09, goal:[14,14,3],
+      rows:[
+        "b9155555555555555555555555555517",
+        "82a955555393911139555555555553c3",
+        "aec6d15556aa80002a95555553953c3a",
+        "a9113a9393aa80002aa9555556c3c12a",
+        "a8046aaaaaaac4446aaa955555547aaa",
+        "a82956aaaaaa939396aaa9111111382a",
+        "a82c552aaaaaaaaaa96aac4444446aaa",
+        "a803d16aaaac6c6c6a968139551396aa",
+        "a806947aaaa9555556c3aaaa93ec696a",
+        "a829457aaaaa95555556aac6ac1796ba",
+        "ac6a9556aaaaa9555553aab96969692a",
+        "a93aa9556c6aaa955556aa869696902a",
+        "aaaaaa91113aaaa951792aa92d2d002a",
+        "aac6aa80002aaaaabc3aaaaec3c3c02a",
+        "ac396a80002aaac4696aaaa93c3c3c2a",
+        "83aa9680002aaa913c56aaa803c3c3ea",
+        "aaaaabc4446aaa8029552aa8003c3c3a",
+        "aaaaa8555556aac42a93c6a80003c3aa",
+        "aaaaaa9393916a93ac6c556800003aaa",
+        "aaaaaaac6c6c3aaa8555393c44446aaa",
+        "aaaaaaa91113aaac4553aac5555556aa",
+        "ac2aaaa80002aaa9113aaa95555553aa",
+        "a92c6aa80002aaa8002a86c393953aaa",
+        "aac156ac4446ac68002aa95682abaaaa",
+        "aa96956955554538002aaa9102aaaaaa",
+        "aaa9693a955553a8002aaa8002aaaaaa",
+        "aaac56ac69393aac446c6a8046c2aaaa",
+        "aa8553c556c6aac55555568293bac6aa",
+        "aaa93a911113ac5555555382aaac556a",
+        "ac2c6a800002a955555556c6aa839112",
+        "83c552c44446ac55555555556c6aaeea",
+        "ec5554555557c5555555555555544556"
+      ]
+    }
+  };
+  const ids = Object.freeze(Object.keys(maps));
+  function get(id) {
+    if (!ids.includes(id)) throw Error("Unknown contest map");
+    const {rows, pitch, goal:[x,y,width], title, page} = maps[id];
+    const size = rows.length, goals = [];
+    for (let j=0; j<width; j++) for (let i=0; i<width; i++) goals.push((size-1-y-j)*size+x+i);
+    return {
+      title, size, pitch, goals, start:size*(size-1), walls:Array.from(rows.join(""), s=>parseInt(s,16)),
+      source:["第 43 届全日本电子鼠大会 · MM2022 记录集 PDF 第 "+page+" 页",
+        "43rd All Japan Micromouse · MM2022 records, PDF p. "+page]
+    };
+  }
+  return {ids,get};
+})();

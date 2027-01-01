@@ -162,6 +162,7 @@ tests/life.test.mjs
 tests/lychee.test.mjs
 tests/material.test.mjs
 tests/maze.test.mjs
+tests/mouse-contest.test.mjs
 tests/mouse-studio.test.mjs
 tests/noise.test.mjs
 tests/oracle.test.mjs

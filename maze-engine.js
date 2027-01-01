@@ -165,12 +165,14 @@ const Maze = (() => {
 
     const DIRS4 = [[1, 0], [0, -1], [-1, 0], [0, 1]];
     const DIRS8 = [[1, 0], [1, -1], [0, -1], [-1, -1], [-1, 0], [-1, 1], [0, 1], [1, 1]];
+    const wallBit = (dx, dy) => dx === 1 ? 2 : dx === -1 ? 8 : dy === 1 ? 4 : 1;
 
     function nbrs(grid, i, blocked = -1) {
       const n = grid.size, cx = gx(n, i), cy = gy(n, i), dirs = grid.diag ? DIRS8 : DIRS4, out = [];
       for (const [dx, dy] of dirs) {
         const nx = cx + dx, ny = cy + dy;
         if (nx < 0 || nx >= n || ny < 0 || ny >= n) continue;
+        if (grid.edgeWalls && (grid.edgeWalls[i] & wallBit(dx,dy))) continue;
         const j = ny * n + nx;
         if (j === blocked || grid.costs[j] === 0) continue;
         out.push(j);
@@ -209,7 +211,7 @@ const Maze = (() => {
       if (algo === "bfs") {
         const dist = new Map([[start, 0]]), q = [start], closed = new Set();
         pushFrame(start, q, closed, true);
-        let found = false;
+        let found = false, end = target;
         while (q.length) {
           if (opts.stats) {
             candidateChecks++;
@@ -217,7 +219,8 @@ const Maze = (() => {
           }
           const u = q.shift();
           closed.add(u);
-          if (u === target) {
+          if (grid.goalCells ? grid.goalCells.has(u) : u === target) {
+            end = u;
             found = true;
             pushFrame(u, q, closed, true);
             break;
@@ -231,7 +234,7 @@ const Maze = (() => {
           pushFrame(u, q, closed);
         }
         if (!found) finishTrace(closed);
-        const path = found ? rebuild(parent, target) : [];
+        const path = found ? rebuild(parent, end) : [];
         const result = { algo, found, path, steps: found ? path.length - 1 : Infinity, cost: found ? pathCost(grid, path) : Infinity, expanded: closed.size, closed, open: new Set(q), g: dist, frames };
         if (opts.stats) result.stats = { candidateChecks, peakFrontier, bufferBytes: 0 };
         return result;
@@ -492,14 +495,34 @@ const Maze = (() => {
       return { start: [0, 2], end: [8, 2], terrain };
     }
 
-    function mouseKinematics(config) {
+    function mouseGrid(plan) {
+      if (plan?.size === undefined || plan.size === 9) return missionGrid(plan,9);
+      const { size, pitch, start, goals, walls } = plan, total = size * size;
+      const cell = id => Number.isInteger(id) && id >= 0 && id < total;
+      if (![16,32].includes(size) || ![0.18,0.09].includes(pitch) || !cell(start)
+        || !Array.isArray(goals) || !goals.length || !Array.from(goals).every(cell)
+        || !(Array.isArray(walls) || ArrayBuffer.isView(walls)) || walls.length !== total)
+        throw Error("Invalid mouse maze");
+      for (let i = 0; i < total; i++) {
+        const mask = walls[i];
+        if (!Number.isInteger(mask) || mask < 0 || mask > 15
+          || (i % size && Boolean(mask & 8) !== Boolean(walls[i - 1] & 2))
+          || (i >= size && Boolean(mask & 1) !== Boolean(walls[i - size] & 4)))
+          throw Error("Invalid mouse walls");
+      }
+      return { size, P:start, goalCells:new Set(goals), edgeWalls:walls, costs:new Array(total).fill(1) };
+    }
+
+    function mouseKinematics(config, plan) {
       const { mass, force, grip, speed, turn } = config ?? {};
+      const n = plan?.size ?? 9, pitch = n === 9 ? 0.18 : plan.pitch;
       const within = (value, lo, hi) => Number.isFinite(value) && value >= lo && value <= hi;
-      if (!within(mass, 40, 200) || !within(force, 0.1, 1) || !within(grip, 1, 16)
+      if (![9,16,32].includes(n) || ![0.18,0.09].includes(pitch)
+        || !within(mass, 40, 200) || !within(force, 0.1, 1) || !within(grip, 1, 16)
         || !within(speed, 0.4, 4) || !within(turn, 0, 0.6)) throw Error("Invalid mouse configuration");
       const accel = Math.min(force * 1000 / mass, grip);
-      const runs = Array.from({ length: 8 }, (_, i) => {
-        const distance = (i + 1) * 0.18;
+      const runs = Array.from({ length: n - 1 }, (_, i) => {
+        const distance = (i + 1) * pitch;
         const peak = Math.min(speed, Math.sqrt(accel * distance));
         return { distance, peak, seconds: distance / peak + peak / accel };
       });
@@ -507,7 +530,10 @@ const Maze = (() => {
         if (!Array.isArray(path) || !path.length) throw Error("Invalid mouse path");
         for (let i = 0; i < path.length; i++) {
           const p = path[i];
-          if (!Number.isInteger(p) || p < 0 || p >= 81 || (i && d2sq(9, path[i - 1], p) !== 1)) throw Error("Invalid mouse path");
+          const prev = path[i - 1];
+          if (!Number.isInteger(p) || p < 0 || p >= n * n || (i && d2sq(n,prev,p) !== 1)
+            || (i && n !== 9 && plan.walls && (plan.walls[prev] & wallBit(gx(n,p)-gx(n,prev),gy(n,p)-gy(n,prev)))))
+            throw Error("Invalid mouse path");
         }
         const segments = [];
         let straight = 0, turns = 0;
@@ -527,13 +553,14 @@ const Maze = (() => {
       return { accel, runs, timing };
     }
 
-    function mouseTiming(path, config) {
-      return mouseKinematics(config).timing(path);
+    function mouseTiming(path, config, plan) {
+      return mouseKinematics(config,plan).timing(path);
     }
 
     function mouseRace(plan, config) {
-      const grid = missionGrid(plan, 9);
-      const { accel, runs, timing } = mouseKinematics(config);
+      const grid = mouseGrid(plan), n = grid.size;
+      const goal = id => grid.goalCells ? grid.goalCells.has(id) : id === grid.B;
+      const { accel, runs, timing } = mouseKinematics(config,plan);
       const { turn } = config;
       const bfs = search(grid, { algo: "bfs" });
       if (!bfs.found) return { accel, shortest: null, fastest: null, outer: null };
@@ -541,7 +568,7 @@ const Maze = (() => {
         const path = [corners[0]];
         for (let k = 1; k < corners.length; k++) {
           const from = corners[k - 1], to = corners[k];
-          const delta = Math.sign(to - from) * (gx(9, from) === gx(9, to) ? 9 : 1);
+          const delta = Math.sign(to - from) * (gx(n, from) === gx(n, to) ? n : 1);
           for (let i = from + delta; i !== to + delta; i += delta) path.push(i);
         }
         return path;
@@ -554,30 +581,33 @@ const Maze = (() => {
         for (const k of open) if (elapsed.get(k) < best) { key = k; best = elapsed.get(k); }
         open.delete(key);
         const u = key === launch ? grid.P : Math.floor(key / 4);
-        if (u === grid.B) {
+        if (goal(u)) {
           const corners = rebuild(parent, key).map(k => k === launch ? grid.P : Math.floor(k / 4));
           fastest = timing(expand(corners));
           break;
         }
         for (const [dir, [dx, dy]] of DIRS4.entries()) {
           if (key !== launch && key % 2 === dir % 2) continue;
-          let cx = gx(9, u), cy = gy(9, u);
+          let cx = gx(n, u), cy = gy(n, u);
           for (const run of runs) {
+            if (grid.edgeWalls && (grid.edgeWalls[idx(n,cx,cy)] & wallBit(dx,dy))) break;
             cx += dx; cy += dy;
-            if (cx < 0 || cx >= 9 || cy < 0 || cy >= 9) break;
-            const v = idx(9, cx, cy);
+            if (cx < 0 || cx >= n || cy < 0 || cy >= n) break;
+            const v = idx(n, cx, cy);
             if (!grid.costs[v]) break;
             const next = v * 4 + dir;
             const candidate = best + run.seconds + (key === launch ? 0 : turn);
-            if (candidate >= (elapsed.get(next) ?? Infinity)) continue;
-            elapsed.set(next, candidate);
-            parent.set(next, key);
-            open.add(next);
+            if (candidate < (elapsed.get(next) ?? Infinity)) {
+              elapsed.set(next, candidate);
+              parent.set(next, key);
+              open.add(next);
+            }
+            if (goal(v)) break;
           }
         }
       }
       let outer = null;
-      if (grid.P === idx(9, 0, 2) && grid.B === idx(9, 8, 2)) {
+      if (n === 9 && grid.P === idx(9, 0, 2) && grid.B === idx(9, 8, 2)) {
         const path = expand([grid.P, idx(9, 0, 8), idx(9, 8, 8), grid.B]);
         if (path.every(i => grid.costs[i] !== 0)) outer = timing(path);
       }

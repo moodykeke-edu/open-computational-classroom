@@ -220,7 +220,8 @@ function loadMazeRecord(data, full) {
   requireMission(data?.version === "occ-maze-2" && typeof data.mission === "string" && Object.hasOwn(missions, data.mission));
   const { mission: key, step, plan, route, guess, algo, size, goal, pick, note, turn, track, reality } = data;
   const k = kindOf(key);
-  requireMission([0.30, 0.10].includes(turn) && ["own", "classic"].includes(track) && typeof reality === "boolean" && (!reality || step === 5) && typeof data.timed === "boolean" && (!data.timed || reality));
+  requireMission([0.30, 0.10].includes(turn) && ["own", "classic", ...MouseContests.ids].includes(track)
+    && typeof reality === "boolean" && (!reality || step === 5) && typeof data.timed === "boolean" && (!data.timed || reality));
   requireMission([1, 2, 3, 4, 5].includes(step) && scalesFor(key).includes(size) && ["cost", "steps"].includes(goal)
     && [null, "short", "detour", "none"].includes(guess) && typeof algo === "string" && Object.hasOwn(missionAlgos, algo)
     && (pick === null || pick === algo) && typeof note === "string" && note.length <= 480 && Array.isArray(route) && route.length <= 4096);
@@ -810,6 +811,9 @@ const initParam = query.get("mission");
 const startMouse = initParam === "mouse";
 missionKey = Object.hasOwn(missions, initParam) ? initParam : "city";
 mission = newMission(missionKey);
-if (startMouse) Object.assign(mission, { step: 5, track: "classic", reality: true });
+if (startMouse) {
+  const track = query.get("track");
+  Object.assign(mission, { step: 5, track: MouseContests.ids.includes(track) ? track : "classic", reality: true });
+}
 missionCases.set(missionKey, mission);
 language();

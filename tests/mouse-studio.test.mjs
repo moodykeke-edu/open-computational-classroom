@@ -172,3 +172,36 @@ test("English controls support a zero turn and an unreachable sketch can always 
   press("Resume");
   press("Pause");
 });
+
+test("contest layers, zoom and playback never change the maze or the saved result", () => {
+  const { app, ids, tools, record, press, advance, adjust } = studio("?mission=mouse&track=jp22");
+  const source = record();
+  assert.equal(source.track, "jp22");
+  press("只看迷宫");
+  press("放大赛图");
+  press("快放 8×");
+  press("同时发车");
+  advance(500);
+  press("暂停");
+  const clock = tools().find(n => n.tag === "input" && !n.dataset.mouse);
+  assert.match(clock["aria-valuetext"], /^4\.00 s/);
+  press("适应窗口");
+  press("只看最少格");
+  press("只看最短用时");
+  press("双线对照");
+  assert.deepEqual(record(), source);
+  press("看用时");
+  assert.match(ids.missionResult.textContent, /4\.191 秒.*10 格.*8 弯/);
+  adjust("mass", 110);
+  const saved = record(), result = ids.missionResult.textContent;
+  const choice = tools().find(n=>n.id==="mouseContest");
+  choice.value = "jp22s";
+  choice.onchange();
+  assert.equal(record().track, "jp22s");
+  assert.equal(record().timed, false);
+  app.loadMazeRecord(saved, true);
+  assert.deepEqual(record(), saved);
+  assert.equal(ids.missionResult.textContent, result);
+  assert.throws(()=>app.loadMazeRecord({...saved,track:"forged"},true),/Invalid/);
+  assert.deepEqual(record(), saved);
+});
