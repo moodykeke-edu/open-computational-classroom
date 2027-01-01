@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>长安的荔枝 · 开放计算思维课堂</title>
+<style>
+*{box-sizing:border-box}
+body{--page:#ece9dc;--paper:#fffcf0;--ink:#193b36;--dim:#53655a;--edge:#cac7ad;--accent:#a72f20;--active:#184d47;--pale:#e7eddf;--serif:"STKaiti","KaiTi","Songti SC",SimSun,serif;background:var(--page);color:var(--ink);font:16px/1.5 system-ui,"Microsoft YaHei",sans-serif;margin:0}
+body.dark{--page:#132622;--paper:#203832;--ink:#fbf4da;--dim:#c0d2c3;--edge:#4c665d;--accent:#ffaf8d;--active:#35685d;--pale:#2b4a43}
+button,a,textarea,input{font:inherit;color:inherit}
+button,a{touch-action:manipulation}
+button{cursor:pointer;min-height:36px;border:1px solid var(--edge);background:var(--paper);border-radius:6px;padding:6px 11px;font-weight:620;line-height:1.35;font-size:14px}
+button:hover:enabled{border-color:var(--active);box-shadow:inset 0 0 0 1px var(--active)}
+button[aria-pressed=true],button.main{background:var(--active);border-color:var(--active);color:#fffbed}
+button:disabled{opacity:.45;cursor:default}
+a:focus-visible,button:focus-visible,textarea:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid #cf7811;outline-offset:3px}
+h1,h2,h3,p,figure{margin:0}h1,h2,h3{font-family:var(--serif);line-height:1.32}
+h1{display:flex;gap:13px;align-items:center;font-size:clamp(25px,2.5vw,38px);letter-spacing:.05em}
+h2{font-size:clamp(23px,2vw,31px);text-wrap:pretty}
+html:lang(en) :is(h1,h2,h3,#map){font-family:Georgia,serif;letter-spacing:0}
+h3{font-size:21px;margin:14px 0 5px}
+main{max-width:1540px;margin:auto;padding:0 clamp(14px,2.5vw,40px) 20px}
+header,.spread,.row,nav,.travel,footer{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+header,.spread,footer{justify-content:space-between}
+header{padding:11px 0 9px}
+header a{font-size:14px;text-decoration:none;color:var(--dim);font-weight:650}
+header a:hover{text-decoration:underline}
+.stamp{font-family:var(--serif);padding:2px 3px;background:#a93223;box-shadow:inset 0 0 0 2px #ffeed0;outline:1px solid #a93223;color:#fff3ca;font-size:14px;letter-spacing:.12em;border-radius:2px;writing-mode:vertical-rl}
+nav{border-bottom:1px solid var(--edge);border-top:1px solid var(--edge);gap:0}
+nav button{background:none;border:0;border-radius:0;flex:1;padding:9px 4px;font-size:16px;min-height:43px}
+nav button[aria-pressed=true]{background:none;color:var(--accent);box-shadow:inset 0 -3px var(--accent)}
+.scene{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(360px,1fr);gap:clamp(14px,1.9vw,30px);align-items:start;margin-top:16px}
+.layers{gap:4px}.layers button{border-color:transparent;background:transparent}
+.layers button[aria-pressed=true]{background:var(--active)}
+.chart{max-width:min(100%,110dvh);width:100%;justify-self:center}
+.chart>.spread{margin-bottom:9px}
+#map,#enlarged svg{display:block;width:100%;aspect-ratio:920/650;background:#f8efd3;border:1px solid #a5874a;box-shadow:0 5px 15px #4d39181f;font:17px/1.4 var(--serif)}
+#map text{user-select:none}#messenger{pointer-events:none}
+.place{cursor:pointer}.place:hover circle:first-of-type{stroke:#cb3420;stroke-width:5px}
+#legend,.hint,footer{font-size:14px;color:var(--dim)}
+#legend{display:flex;gap:18px;flex-wrap:wrap;margin:8px 0 5px}
+#legend span:before{display:inline-block;content:"";width:24px;border-top:3px solid #7e5838;margin:0 6px 4px 0}
+#legend span:nth-child(2):before{border-top:3px dashed #276c85}
+#legend span:nth-child(3):before{border-color:#b83d28}
+.dark #legend span:before{border-color:#e9bd85}.dark #legend span:nth-child(2):before{border-color:#68cbe1}.dark #legend span:nth-child(3):before{border-color:#ff9479}
+#insight{min-height:3em;font-size:15px;line-height:1.55}
+aside{padding:clamp(14px,1.6vw,25px);background:var(--paper);border-block:3px double var(--edge)}
+aside>*+*{margin-top:12px}
+#goal{font-size:14px;color:var(--accent);font-weight:700;letter-spacing:.06em}
+#brief{line-height:1.65}
+#actions{display:grid;gap:8px}
+#actions button.route,#actions button.choice{display:grid;width:100%;gap:3px;text-align:left;background:transparent;padding:10px 12px;color:var(--ink)}
+#actions button.route[aria-pressed=true],#actions button.choice[aria-pressed=true]{border-color:var(--active);box-shadow:inset 4px 0 var(--active);background:var(--pale)}
+#actions button strong{font-size:17px}
+#actions button small{font-weight:450;line-height:1.45;color:var(--dim);font-size:14px}
+#note{padding:11px 13px;background:var(--pale);font-size:15px;line-height:1.55;border-left:3px solid var(--active);overflow-wrap:anywhere}
+#note em,#actions em{font-style:normal;color:var(--accent);font-weight:700}
+#decision{line-height:1.52;font-size:15px;overflow-wrap:anywhere}
+#decision span{font-weight:650}
+#next{flex:1;min-height:42px;font-size:16px}
+#travel{border-top:1px solid var(--edge);padding-top:10px;gap:8px}
+#travel>input{flex:1;width:85px}
+input{accent-color:var(--active)}.dark input{accent-color:#8ed7b6}
+input[type=range]{min-height:24px}
+#elapsed{font-variant-numeric:tabular-nums;font-size:14px}
+#actions .row>*{flex:1}
+#actions .options{display:flex;flex-wrap:wrap;gap:7px 15px;font-size:15px}
+#actions .options label{cursor:pointer;display:flex;align-items:center;gap:5px}
+input[type=checkbox]{width:18px;height:18px;margin:0}
+table{font-size:14px;border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+td,th{padding:5px 3px;text-align:right;border-bottom:1px solid var(--edge)}
+td:first-child,th:first-child{text-align:left}td button{min-height:30px;font-size:14px;padding:4px 7px}
+th{color:var(--dim);font-weight:600}
+#actions .line{display:flex;align-items:center;gap:8px;font-size:15px}
+.line input{min-width:60px;width:80px;flex:1}.line output{font-weight:700;min-width:56px;color:var(--accent)}
+details{padding:10px 0;border-top:1px solid var(--edge);font-size:15px}
+summary{cursor:pointer;font-weight:650}
+textarea{width:100%;height:82px;resize:vertical;background:var(--paper);border:1px solid var(--edge);border-radius:6px;padding:10px;margin-top:8px}
+footer{border-top:1px solid var(--edge);padding-top:10px;margin-top:12px}
+dialog{max-width:min(740px,95vw);color:var(--ink);background:var(--paper);border:1px solid var(--edge);border-radius:9px;max-height:94dvh;padding:22px}
+dialog::backdrop{background:#061915ba}dialog p{line-height:1.7}body:has(dialog[open]){overflow:hidden}
+#enlarged{width:min(97vw,123dvh);max-width:97vw;padding:10px}
+#enlarged>.spread{margin-bottom:7px}
+#evidence{display:none}
+[hidden]{display:none!important}
+@media(min-width:961px) and (max-height:830px){
+  .chart{max-width:min(100%,96dvh)}
+  .scene{margin-top:10px}header{padding:7px 0}
+  aside{padding:12px 18px}aside>*+*{margin-top:7px}
+  #note{padding:8px 10px}
+  #actions button.route{padding:8px 10px}
+  #brief{font-size:15px;line-height:1.45}
+}
+@media(max-width:960px){
+  .scene{grid-template-columns:1fr}.chart{max-width:min(100%,780px)}aside{max-width:780px;width:100%;justify-self:center}
+  main{padding:0 12px 12px}.scene{gap:10px;margin-top:9px}
+}
+@media(max-width:560px){
+  h1{font-size:23px}header{gap:9px}header button{font-size:13px;min-height:32px;padding:4px 7px}
+  nav button,.layers button,#zoom{font-size:13px;padding:5px;min-height:37px}
+  .layers{gap:0}.chart>.spread{gap:3px;margin-bottom:6px}
+  #legend{font-size:12px;gap:9px}#legend span:before{width:14px}
+  aside>*+*{margin-top:9px}#insight{font-size:14px}
+  #actions button strong{font-size:16px}
+  #enlarged{width:98vw;overflow:auto}#enlarged svg{min-width:780px}
+  #enlarged>.spread{position:sticky;left:0}
+  :lang(en) nav button{font-size:12px}header a{font-size:13px}
+}
+@media print{
+  body,body.dark{--ink:#142b27;--paper:white;--edge:#888;--pale:#f1f3eb;--dim:#454545;--accent:#802c1a;background:white;color:#182521;print-color-adjust:exact}
+  nav,header .row,.chart>.spread,aside,footer,dialog,#insight{display:none!important}
+  main{padding:0}#evidence{display:block;margin:12px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+  .scene{display:block}.chart{margin:auto;max-width:155mm}#map{box-shadow:none}
+}
+</style>
+<main>
+<header>
+  <h1><span class="stamp" data-en="唐">大唐</span><span data-en="Lychees for Chang’an">长安的荔枝</span></h1>
+  <div class="row">
+    <a href="mission.html" id="back" data-en="← Map mission">← 地图实践</a>
+    <button id="sources" data-en="Sources" aria-haspopup="dialog">史料与图据</button>
+    <button id="dark" aria-pressed="false" data-en="Night">暗色</button>
+    <button id="lang">English</button>
+  </div>
+</header>
+<nav aria-label="Steps" id="steps">
+  <button data-en="1 · Read the map">一　读山河</button>
+  <button data-en="2 · Plan a trip">二　排驿程</button>
+  <button data-en="3 · Compare">三　比算法</button>
+  <button data-en="4 · Reroute">四　验变局</button>
+</nav>
+<div class="scene">
+  <figure class="chart">
+    <div class="spread">
+      <div class="row layers" id="layers">
+        <button data-layer="art" data-en="Post roads">驿路图</button>
+        <button data-layer="terrain" data-en="Relief">山川地势</button>
+        <button data-layer="climate" data-en="Rainfall">夏季雨候</button>
+        <button data-layer="graph" data-en="Graph">抽象路网</button>
+      </div>
+      <button id="zoom" aria-haspopup="dialog" data-en="Enlarge">放大读图</button>
+    </div>
+    <div id="plate"><svg id="map" role="img" aria-describedby="insight" viewBox="0 0 920 650"></svg></div>
+    <figcaption>
+      <div id="legend"><span data-en="Land">陆路</span><span data-en="Boat">水路</span><span data-en="Selected">所选路线</span></div>
+      <p id="insight"></p>
+    </figcaption>
+  </figure>
+  <aside>
+    <div id="goal"></div>
+    <h2 id="question"></h2>
+    <p id="brief"></p>
+    <div id="actions"></div>
+    <div id="decision"></div>
+    <div class="row" id="travel" hidden>
+      <button id="play"></button>
+      <input type="range" min="0" value="0" step="1" id="clock">
+      <output id="elapsed" for="clock"></output>
+    </div>
+    <div id="note" role="status"></div>
+    <div class="row">
+      <button id="prev" data-en="Back">上一步</button>
+      <button class="main" id="next"></button>
+    </div>
+  </aside>
+</div>
+<div id="evidence"></div>
+<details id="reflection">
+  <summary data-en="My dispatch decision and evidence">我的调度理由与证据</summary>
+  <label for="memo" data-en="Which route did you pick? What changed your choice? Use two times as evidence.">我选了哪条路？哪一段的变化让我改选？用两个时间数据说明理由。</label>
+  <textarea id="memo" maxlength="600"></textarea>
+</details>
+<footer>
+  <span data-en="Fuzhou scenario · Historical corridors, simulated hours · Schematic, not to scale">涪州假说　·　历史通道概绘　·　时间为课堂设定　·　图示不按比例</span>
+  <div class="row"><button id="restart" data-en="Reset conditions">重置路况</button><button id="print" data-en="Print evidence">打印证据</button></div>
+</footer>
+</main>
+<dialog id="archive" aria-labelledby="sourceTitle">
+  <div class="spread"><h2 id="sourceTitle" data-en="History, maps and assumptions">史料、图据与课堂假设</h2><button data-close data-en="Close">合上</button></div>
+  <div id="references"></div>
+</dialog>
+<dialog id="enlarged" aria-labelledby="zoomTitle">
+  <div class="spread"><h2 id="zoomTitle"></h2><button data-close data-en="Back">返回</button></div>
+  <div id="largePlate"></div>
+</dialog>
+<script src="maze-engine.js"></script>
+<script src="lychee.js"></script>
+<script src="lychee-map.js"></script>
+<script src="lychee-ui.js"></script>
+</html>

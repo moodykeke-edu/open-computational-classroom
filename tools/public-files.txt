@@ -79,6 +79,10 @@ harbor.js
 index.html
 life-lab.html
 life-rules.js
+lychee-map.js
+lychee-ui.js
+lychee.html
+lychee.js
 maze-engine.js
 maze-lab.html
 maze-ui.js
@@ -149,6 +153,7 @@ tests/life-divergence.test.mjs
 tests/life-measure.test.mjs
 tests/life-rules.test.mjs
 tests/life.test.mjs
+tests/lychee.test.mjs
 tests/material.test.mjs
 tests/maze.test.mjs
 tests/noise.test.mjs

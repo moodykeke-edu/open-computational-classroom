@@ -788,6 +788,7 @@ function language() {
   $("home").href = "index.html" + langSuffix;
   $("l1Link").href = "maze-lab.html" + langSuffix;
   $("l2Link").href = "maze-lab.html?lesson=2" + (english ? "&lang=en" : "");
+  $("lycheeLink").href = "lychee.html" + langSuffix;
   renderMission();
 }
 $("lang").onclick = () => { english = !english; language(); };
