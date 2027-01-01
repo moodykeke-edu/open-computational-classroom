@@ -10,6 +10,79 @@ const csvCell = runInNewContext(read('records.js') + '\nexperimentLog.csvCell', 
 });
 const algorithms = ['bfs','dijkstra','astar'];
 
+test('seeded maps preserve coordinates on resize and only add walls at higher density', () => {
+  const E = runInNewContext(engine + '\nMaze.Engine');
+  const large = E.trialGrid(81,25,42);
+  assert.ok(Object.isFrozen(E.trialSizes));
+  assert.deepEqual([...E.trialSizes],[9,17,27,45,81]);
+  for (const n of E.trialSizes) {
+    const grid = E.trialGrid(n,25,42), dense = E.trialGrid(n,60,42);
+    assert.deepEqual([grid.size,grid.P,grid.A,grid.B,grid.diag,grid.costs.length],[n,0,0,n*n-1,false,n*n]);
+    assert.equal(grid.costs[grid.P],1);
+    assert.equal(grid.costs[grid.B],1);
+    for (let i=1; i<grid.B; i++) {
+      assert.ok(grid.costs[i] === 0 || grid.costs[i] === 1);
+      assert.equal(grid.costs[i],large.costs[E.idx(81,i%n,Math.floor(i/n))]);
+      if (!grid.costs[i]) assert.equal(dense.costs[i],0);
+    }
+  }
+  assert.equal(large.costs[E.idx(81,8,8)],0);
+  const grid = E.trialGrid(9,25,42);
+  assert.deepEqual(grid.costs.join('').match(/.{9}/g),[
+    '111111110','111111101','111111110','111111101','001101101','011111011','111110111','111111101','111111111'
+  ]);
+  assert.notDeepEqual(grid.costs,E.trialGrid(9,25,43).costs);
+  grid.costs[1] = 0;
+  assert.equal(E.trialGrid(9,25,42).costs[1],1);
+  assert.ok(E.trialGrid(81,0,999999).costs.every(x => x === 1));
+});
+
+test('trial samples match four-neighbour BFS cost and native search counters for every heuristic', () => {
+  const E = runInNewContext(engine + '\nMaze.Engine');
+  for (const args of [[9,0,1],[17,25,42],[17,25,43],[27,35,999999],[45,20,42],[81,60,2]]) {
+    const grid = E.trialGrid(...args), bfs = E.search(grid,{algo:'bfs'});
+    for (const h of ['L1','L2','Linf','0']) {
+      const row = structuredClone(E.trialSample(...args,h));
+      assert.equal(row.reachable,bfs.found);
+      assert.equal(row.cost,bfs.found ? bfs.steps : null);
+      assert.equal(row.walls,grid.costs.filter(x => x === 0).length);
+      for (const algo of ['dijkstra','astar']) {
+        const {expanded,stats:{candidateChecks,peakFrontier}} = E.search(grid,{algo,h,w:1,stats:true});
+        assert.deepEqual(row[algo],{expanded,candidateChecks,peakFrontier});
+      }
+      if (h === '0') assert.deepEqual(row.astar,row.dijkstra);
+    }
+  }
+});
+
+test('trials retain blocked starts and a reachable case where fewer expansions cost more candidate checks', () => {
+  const E = runInNewContext(engine + '\nMaze.Engine');
+  const one = {expanded:1,candidateChecks:1,peakFrontier:1};
+  assert.deepEqual(structuredClone(E.trialSample(9,60,2,'L1')),{
+    size:9,seed:2,walls:45,reachable:false,cost:null,dijkstra:one,astar:one
+  });
+  assert.deepEqual(structuredClone(E.trialSample(17,25,11,'L1')),{
+    size:17,seed:11,walls:67,reachable:true,cost:32,
+    dijkstra:{expanded:222,candidateChecks:2103,peakFrontier:18},
+    astar:{expanded:98,candidateChecks:2277,peakFrontier:40}
+  });
+});
+
+test('trials reject unsupported sizes, probabilities, seeds and heuristic names without coercion', () => {
+  const E = runInNewContext(engine + '\nMaze.Engine');
+  for (const [slot,values] of [[0,[0,10,17.1,82,'9',[9]]],[1,[-1,61,0.5,Infinity,'25',null]],[2,[0,1000000,1.5,NaN,'42',true]]]) {
+    for (const value of [...values,undefined]) {
+      const args = [9,25,42];
+      args[slot] = value;
+      assert.throws(() => E.trialGrid(...args),/Invalid trial/);
+      assert.throws(() => E.trialSample(...args,'L1'),/Invalid trial/);
+    }
+  }
+  for (const h of [undefined,null,0,'l1','L∞','toString',['L1']]) {
+    assert.throws(() => E.trialSample(9,25,42,h),/Invalid trial heuristic/);
+  }
+});
+
 test('candidate checks and peak frontier match every queue snapshot without changing the original search', () => {
   const E = runInNewContext(engine + '\nMaze.Engine');
   const blocked = E.makeGrid(3,[0,0],[0,1],[2,2],{walls:[[1,0],[1,1],[1,2]]});

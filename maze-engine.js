@@ -375,6 +375,33 @@ const Maze = (() => {
     }
 
     // C. 地图模型、逐帧轨迹与电子鼠运动学
+    const trialSizes = Object.freeze([9, 17, 27, 45, 81]);
+    function trialGrid(size, density, seed) {
+      if (!trialSizes.includes(size)) throw RangeError("Invalid trial size");
+      if (!Number.isInteger(density) || density < 0 || density > 60) throw RangeError("Invalid trial density");
+      if (!Number.isInteger(seed) || seed < 1 || seed > 999999) throw RangeError("Invalid trial seed");
+      const grid = makeGrid(size, [0, 0], [0, 0], [size - 1, size - 1]);
+      // 按坐标独立取样，扩图时原有格子的随机值不变。仅跳过起终点。
+      for (let i = 1; i < grid.B; i++) {
+        let v = seed ^ Math.imul(gx(size, i) + 1, 0x9e3779b1) ^ Math.imul(gy(size, i) + 1, 0x85ebca6b);
+        v = Math.imul(v ^ (v >>> 16), 0x7feb352d);
+        v = Math.imul(v ^ (v >>> 15), 0x846ca68b);
+        if (((v ^ (v >>> 16)) >>> 0) % 100 < density) grid.costs[i] = 0;
+      }
+      return grid;
+    }
+
+    function trialSample(size, density, seed, h) {
+      if (!["L1", "L2", "Linf", "0"].includes(h)) throw RangeError("Invalid trial heuristic");
+      const grid = trialGrid(size, density, seed);
+      const run = algo => search(grid, { algo, h, w: 1, stats: true });
+      const d = run("dijkstra"), a = run("astar");
+      if (d.found !== a.found || d.cost !== a.cost) throw Error("Trial search results disagree");
+      const counts = ({ expanded, stats: { candidateChecks, peakFrontier } }) => ({ expanded, candidateChecks, peakFrontier });
+      const walls = grid.costs.reduce((n, cost) => n + (cost === 0 ? 1 : 0), 0);
+      return { size, seed, walls, reachable: d.found, cost: d.found ? d.cost : null, dijkstra: counts(d), astar: counts(a) };
+    }
+
     function cityRegion(size) {
       if (![9, 27, 81].includes(size)) throw Error("Invalid city region size");
       if (size === 9) return { ...presets.l3Toll(), river: new Set() };
@@ -830,7 +857,7 @@ const Maze = (() => {
 
     return {
       idx, gx, gy, gcoord, d2sq, heuristic, nbrs, search, costMap, cutVertices, threeRulers,
-      makeGrid, cityRegion, missionGrid, compareMission, traceMission, missionPlan, blankMissionPlan,
+      makeGrid, trialSizes, trialGrid, trialSample, cityRegion, missionGrid, compareMission, traceMission, missionPlan, blankMissionPlan,
       mousePlan, mouseKinematics, mouseTiming, mouseRace, presets,
       searchGraph, compareGraph, traceGraph, hexDist, hexPlan, blankHexPlan, hexGraph,
       METRO_NODES, METRO_EDGES, metroPlan, blankMetroPlan, metroGraph
