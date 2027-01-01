@@ -64,7 +64,7 @@ function drawMissionScene(svg, key, helpers, layers = {}) {
   const showRoads = layers.roads !== false;
   const showTraffic = layers.traffic !== false;
 
-  const mkGroup = visible => { const g = svgNode("g", visible ? {} : { opacity: "0.06" }); svg.append(g); return g; };
+  const mkGroup = visible => { const g = svgNode("g", visible ? {} : { display: "none" }); svg.append(g); return g; };
   const rect = (host, x, y, width, height, fill, rx = 0, stroke = "none", sw = 1) =>
     host.append(svgNode("rect", { x, y, width, height, fill, rx, stroke, "stroke-width": sw }));
   const dot = (host, cx, cy, r, fill, stroke = "none", dash = "none", sw = 1.6) =>
@@ -90,281 +90,627 @@ function drawMissionScene(svg, key, helpers, layers = {}) {
     host.append(svgNode("text", { x: cx, y: cy - r - 3, "text-anchor": "middle", fill: ink, "font-size": 9.5, "font-weight": 800 }, t("北", "N")));
   };
 
+  const group = (host, transform) => {
+    const g = svgNode("g", { transform });
+    host.append(g);
+    return g;
+  };
+  const sail = (host, x, y, angle, scale = 1) => {
+    const g = group(host, `translate(${x} ${y}) rotate(${angle}) scale(${scale})`);
+    line(g, "M-18 6q10 6 28 1m-20 6h10", "#d1fbeb", 1.4);
+    shape(g, "M-11 3H13L7 8H-7Z", "#a94331", "#723e33", .7);
+    line(g, "M-2 3V-18", "#345866", 1.6);
+    shape(g, "M0 -17L12 1H0ZM-4 -11L-12 1H-4Z", "#fff9df");
+    shape(g, "M0 -17V-12L7 -7Z", "#e9955a");
+  };
+  const grove = (host, x, y, count, spread = 16) => {
+    for (let i = 0; i < count; i++) {
+      const a = i * 2.4, r = spread * Math.sqrt(i / count);
+      tree(host, x + Math.cos(a) * r, y + Math.sin(a) * r * .7, 4 + i % 4);
+    }
+  };
+  const building = (host, x, y, w, h, floors, kind) => {
+    const g = group(host, `translate(${x} ${y})`);
+    const roof = ["#c5513a", "#418b95", "#d88b3b", "#547281"][kind], wall = floors * 7 + 2;
+    shape(g, `M0 0h${w}l8 6v${h + wall}H6Z`, "#29465138");
+    rect(g, 0, h, w, wall, "#fff3d3", 1, "#996d55", .7);
+    rect(g, w - 5, h, 5, wall, "#bd866a");
+    for (let f = 0; f < floors; f++) {
+      const yy = h + f * 7;
+      rect(g, 0, yy, w, 2, "#7c4c4360");
+      for (let u = 3; u < w - 6; u += 6) rect(g, u, yy + 3, 3.3, 4, "#446478", .4);
+    }
+    rect(g, -1, 0, w + 2, h, roof, 1, "#fff8e0", 1);
+    if (kind % 2) {
+      rect(g, 2, 3, w - 4, h - 6, "#bfd7cf", 1);
+      for (let u = 5; u < w - 8; u += 7) rect(g, u, 5, 4.8, h - 10, roof);
+    } else {
+      shape(g, `M0 0H${w}l-6 ${h / 2}H6Z`, "#ffe4a660");
+      for (let u = 3; u < w; u += 4) line(g, `M${u} 1v${h - 2}`, "#ffe6b848", .8);
+      line(g, `M5 ${h / 2}h${w - 10}`, "#fff1b4", 1.4);
+      rect(g, w - 8, 2, 4, 6, "#914933", .4, "#ffe6ca", .7);
+    }
+  };
+
   if (key === "city") {
-    rect(svg, 0, 0, 450, 450, "url(#gCityBg)");
-    const gDecor = mkGroup(showDecor);
-    shape(gDecor, "M84 0H348Q324 28 342 74L358 105H94Q110 62 84 0", "url(#gPark)", "#9ab984", 1.2);
-    shape(gDecor, "M108 14Q168 18 192 56T282 72Q322 50 342 74L350 96H104Z", "#bad8a1", "none");
-    line(gDecor, "M98 28Q152 21 174 62T246 72Q296 47 340 62", "#fff5d8", 6);
-    shape(gDecor, "M196 34C172 4 278 0 298 30S264 50 248 68Q218 90 214 64Z", "url(#gLake)", "#deefdc", 3);
-    line(gDecor, "M250 22q12-3 22 0m-16 8q10-2 18 0m-56 22q8-2 14 0", "#e3f7f4", 1.7);
-    shape(gDecor, "M240 34l9 4-9 2Z", "#ffffff"); shape(gDecor, "M237 40h13l-2 3h-9Z", "#b23b24");
-    const roofs = [["#c48668", "#a4684d"], ["#7e9aa6", "#5e7987"], ["#bfa888", "#9c8566"], ["#6c8b90", "#4d6b70"]];
-    const block = (x, y, w, h, kind) => {
-      rect(gDecor, x + 5, y + 7, w, h, "#2a3e4c2e", 3);
-      rect(gDecor, x, y + 4, w, h, roofs[kind][1], 3);
-      rect(gDecor, x, y, w, h, roofs[kind][0], 2.5, "#fffcf2", 1.1);
-      if (kind % 2 === 0) {
-        shape(gDecor, `M${x + 1} ${y + 1}h${w - 2}l-7 ${h / 2 - 1}h${14 - w}Z`, "#fff7de4d");
-        line(gDecor, `M${x + 7} ${y + h / 2}h${w - 14}`, "#fff6e5", 1.4);
-      } else {
-        rect(gDecor, x + 5, y + 5, w - 10, h - 10, "#d7e7e7", 1.5);
-        for (let i = 8; i < w - 12; i += 10) rect(gDecor, x + i, y + 8, 6.5, h - 16, "#658594", 1);
+    rect(svg, 0, 0, 450, 450, "#efdfbd");
+    const land = mkGroup(showDecor);
+    shape(land, "M0 0H450V86Q337 104 260 98T0 105Z", "#9fc576");
+    shape(land, "M0 0H377Q368 18 337 24C289 25 316 63 263 70S177 51 148 77Q99 99 0 73Z", "#f9e6ae");
+    shape(land, "M0 0H366C348 29 302 2 288 41S202 45 149 69Q98 93 0 67Z", "#328994");
+    shape(land, "M0 0H350C312 16 296 6 281 30S159 34 133 55Q77 77 0 51Z", "#4baeb1");
+    for (let i = 0; i < 38; i++) {
+      const x = i * 79 % 273, y = (i * 17 % 30) + (x < 125 ? 13 : 0);
+      line(land, `M${x} ${y}q4 -2 10 0t8 0`, "#b9eee4", .8);
+    }
+    sail(land, 75, 35, -12); sail(land, 188, 27, 12, .75);
+    line(land, "M-6 92C110 109 132 78 190 76S320 118 355 53Q380 24 456 41", "#fff0c6", 6);
+    for (const [x,y,len] of [[29,72,29],[120,80,26],[242,69,16]]) {
+      rect(land,x-4,y-len,8,len+6,"#965838",1,"#e4bd87",1);
+      for (let j=0;j<len;j+=4) line(land,`M${x-3} ${y-j}h6`,"#dfad75",1);
+    }
+    for (const [x,y] of [[8,86],[51,89],[133,90],[166,66],[275,84],[323,46],[350,22],[374,71],[418,24],[430,80]]) grove(land,x,y,9,21);
+    // The lake pavilion and its curved tiled eaves.
+    const pavilion=group(land,"translate(324 84)");
+    rect(pavilion,-22,-22,44,26,"#894c36",1);
+    for(let i=-17;i<=17;i+=11) rect(pavilion,i,-18,6,18,"#ebbd80");
+    for(const [y,r] of [[-20,32],[-34,23]]) {
+      shape(pavilion,`M${-r} ${y-6}Q-10 ${y} 0 ${y-19}Q9 ${y} ${r} ${y-6}L${r-5} ${y+2}H${5-r}Z`,"#21635e","#f6d586",1.6);
+      line(pavilion,`M${-r+4} ${y}H${r-4}`,"#192f43",2);
+    }
+    dot(pavilion,0,-54,2.7,"#f4b349");
+    label(land,212,93,"湖滨公园","Lakeside Park","#285c47",14);
+
+    const streets=mkGroup(showRoads);
+    const main="M-6 225H456M-6 124Q87 130 153 119T305 117Q376 130 456 104M75 84V345Q75 390 25 408L-5 420M375 81V338Q375 387 458 390M75 325H375";
+    const alleys="M168 122L175 175V275L162 325M225 116V325M282 115L275 175V275L288 325M175 175H275M175 275H275M5 345H70M378 347H451M113 325V454M300 325V455M113 413H300";
+    for(const [d,w] of [[main,21],[alleys,13]]) {
+      line(streets,d,"#baa584",w+5);line(streets,d,"#fff9e6",w+3);line(streets,d,"#b6b6ae",w);
+      line(streets,d,"#fff9e5",1.4,"6 5");
+    }
+    for(const x of [57,92,356,391])for(const y of [125,225,325])line(streets,`M${x} ${y-8}v16`,"#fff9ea",7,"2 2");
+    const town=mkGroup(showDecor);
+    for(const [x,y,w,h,f,j] of [
+      [4,151,43,29,2,1],[9,189,35,12,1,2],[99,148,29,21,1,0],[131,145,22,24,1,3],
+      [300,146,40,27,2,2],[401,136,42,32,3,3],[3,249,43,29,2,0],[102,251,45,24,2,3],
+      [303,247,44,19,3,1],[400,247,28,20,3,0],[400,287,44,24,2,2],
+      [11,359,38,14,1,1],[56,407,35,17,2,2],[135,349,26,21,2,0],[167,345,45,26,2,3],
+      [238,353,41,23,1,1],[314,351,34,14,3,0],[324,397,55,18,2,3],
+      [125,428,34,16,1,1],[167,428,33,14,1,0],[215,426,59,23,1,2]
+    ])building(town,x,y,w,h,f,j);
+    for(const x of [184,234]) for(const y of [136,186,237,287])building(town,x,y,31,13,1,(x/50+y)%3<1?2:0);
+    const stall=(x,y,w)=>{
+      rect(town,x,y,w,10,"#873c2d",2);
+      for(let i=0;i<w-3;i+=5)rect(town,x+i,y,5,8,i%2?"#cc4535":"#fff1cc",1);
+    };
+    for (const x of [99,299]) {stall(x,192,53);stall(x,286,51);}
+    for (const [x,y] of [[4,309],[45,316],[112,179],[154,184],[349,154],[311,180],[14,201],[140,302],[348,298],[419,333],[95,366],[211,393],[260,391],[323,383],[405,366],[388,438]])grove(town,x,y,5,10);
+    for(let i=0;i<8;i++)tree(town,135+i*19,398,5);
+    compass(town,416,415,19);
+    const traffic=mkGroup(showTraffic);
+    const car=(x,y,angle,color,bus=false)=>{
+      const g=group(traffic,`translate(${x} ${y}) rotate(${angle})`), w=bus?26:14;
+      rect(g,1,-2,w,8,"#4b403b77",3);rect(g,0,-4,w,8,color,2.5,"#424749",.8);
+      rect(g,2,-3,w-4,6,"#244856",1.5);rect(g,4,-3,w-9,6,color,.6);
+      line(g,`M${w-1} -2v4`,"#fdf1be",1.4);
+      if(bus)line(g,"M4 -2h15","#fff2c4",2,"2 2");
+    };
+    const palette=["#eb6139","#f9ce43","#f7f2da","#447a93"];
+    for(const [y,start,end] of [[220,113,333],[230,132,321],[174,183,273],[275,185,269]]){
+      for(let x=start,i=0;x<end;x+=17,i++)car(x,y,0,palette[(i*3+y)%4]);
+    }
+    for(const x of [175,225,275])for(const y of [145,189,248,287])car(x,y,90,palette[(x+y)%4]);
+    car(129,119,-5,"#f9ecd5");car(339,119,3,"#229998",true);
+    car(210,321,0,"#ed6035",true);car(248,330,180,"#fff9e6");car(196,330,180,"#ffd046");
+    label(streets,227,120,"北环快路","North Loop","#135567",13.5);
+    label(streets,142,330,"南街","South St","#544b3a",12);
+    label(traffic,226,205,"商业街","Market St","#86331f",13.5);
+  }
+  else if (key === "tower") {
+    const land = mkGroup(showDecor), water = mkGroup(showRoads), woods = mkGroup(showDecor);
+    const road = mkGroup(showRoads), town = mkGroup(showDecor), fire = mkGroup(showTraffic);
+    const at = (host, x, y, s = 1) => group(host, `translate(${x} ${y}) scale(${s})`);
+    rect(land, 0, 0, 450, 450, "url(#gHillBg)");
+    shape(land, "M0 0H450V450H0Z", "#fdd67740");
+    shape(land, "M0 0H195Q175 40 148 42T32 145L0 169Z M450 10Q366 32 371 62T450 132Z M0 450V396Q73 414 133 370T192 450Z M450 450V218Q417 268 389 287T278 400L281 450Z", "#90b16c");
+    shape(land, "M0 0H138Q98 26 77 30T0 102Z M450 450V295Q402 327 356 352T299 450Z M93 192Q118 116 165 121L196 220Q128 253 93 192Z", "#749863");
+    for (let i = 0; i < 88; i++) {
+      const x = 6 + (i * 127) % 431, y = 8 + (i * i * 7 + i * 31) % 435;
+      line(land, `M${x} ${y}l-2 -4m3 4l2 -5m1 4l3 -2`, i % 3 ? "#78974e99" : "#fff0a6", 1.15);
+    }
+    const stream = "M221 -40Q212 27 225 77C242 132 211 156 225 205S219 284 222 317S251 385 218 472";
+    for (const [width, ink] of [[109, "#91a455"], [100, "#dfbf82"], [92, "#835746"], [73, "#524644"], [61, "#216778"], [50, "#318c9b"], [35, "#4cb9ba"]]) line(water, stream, ink, width);
+    for (const side of [-1, 1]) for (let i = 0; i < 16; i++) {
+      const y = i * 30 - 14, x = 224 + 8 * Math.sin(y / 39 - 1.1) + side * (50 + 4 * Math.sin(i * 27));
+      const rock = group(water, `translate(${x} ${y}) scale(${-side} 1)`);
+      shape(rock, "M-4 2L10 -4L21 4L16 19L21 29L3 38L-6 25Z", i % 2 ? "#91634e" : "#af7752", "#694239", 1.2);
+      shape(rock, "M-4 2L10 -4L21 4L8 10L-2 8Z", "#f0c387");
+      shape(rock, "M8 10L21 4L16 19L21 29L8 34L12 21Z", "#563f42");
+      line(rock, "M-2 12l5 9l-3 6M8 28l-2 -4", "#cf9562", 1.6);
+      shape(rock, "M-11 -2L-4 3L4 1L9 7L5 16L-3 19L-1 27L-13 33Z", "#aec369");
+    }
+    for (const [x, y, s] of [[221, 1, .72], [226, 126, 1], [224, 212, .5], [238, 395, .89]]) {
+      const fall = at(water, x, y, s);
+      shape(fall, "M-21 0Q0 -7 21 0L25 41Q-4 50 -26 41Z", "#a9eee4");
+      line(fall, "M-20 35L-16 1M-10 7L-12 28M0 1L1 36M9 11L11 32M16 0L20 35", "#4cbac7", 3.5);
+      line(fall, "M-22 23L-20 0Q0 -6 19 0L20 12M-7 1L-8 19M5 29V8", "#ffffef", 2.8);
+      for (let i = 0; i < 8; i++) dot(fall, i * 6 - 21, 39 + 3 * Math.cos(i * 4), 4 + i % 4, "#edfcec");
+      line(fall, "M-15 49Q-4 53 9 49M6 56l9 -3", "#c8fff0", 2);
+    }
+    const fir = (x, y, s) => {
+      const pine = at(woods, x, y, s);
+      shape(pine, "M-12 -3L-3 -8L18 -3L22 2L-4 5Z", "#284b3c42");
+      line(pine, "M0 0V-14", "#643f2b", 4);
+      shape(pine, "M0 -40L-9 -24L-5 -24L-13 -14L-7 -15L-16 -5Q1 1 16 -5L8 -15L13 -14L6 -24H9Z", "#215849", "#234b36", 1.2);
+      shape(pine, "M0 -40L-9 -24L-5 -24L-13 -14L-7 -15L-16 -5L-3 -8L2 -15L-2 -16L2 -25Z", "#54944f");
+      line(pine, "M-8 -24L-1 -29M-12 -14L-5 -19M-14 -6L-5 -11", "#a3c561", 1.75);
+    };
+    for (const [x, y, s] of [[17,29,1.6],[60,29,1.25],[123,23,.9],[164,42,.75],[37,60,1.4],[76,52,.9],[10,91,1.3],[42,106,.9],[17,137,1.2],[285,38,1.05],[322,34,1.45],[356,29,.9],[411,49,1.6],[437,64,1.2],[404,93,.82],[431,115,1],[161,156,1],[132,177,1.33],[107,189,.94],[166,200,1.16],[139,209,.86],[295,222,.92],[19,223,1.1],[6,247,.89],[28,274,1.26],[15,315,.9],[438,278,1.33],[412,303,.92],[380,325,1.23],[431,339,1.65],[347,357,1.36],[315,376,1.06],[400,383,1.64],[360,391,.96],[438,410,1.42],[16,432,1.5],[50,451,1.21],[103,445,.9],[158,440,1.32],[321,437,1.5],[382,442,1.65],[418,451,1.14]]) fir(x,y,s);
+    for (const [x,y] of [[22,76],[92,23],[309,26],[420,81],[134,146],[157,214],[294,147],[27,239],[419,314],[379,374],[137,414],[349,427]]) tree(woods,x,y,10);
+    for(const [x, y] of [[100,144],[123,232],[41,218],[382,274],[359,87],[399,355],[344,330],[137,339],[122,49]]) {
+      for (const [dx,dy] of [[0,0],[4,-4],[-4,-3]]) dot(woods,x+dx,y+dy,1.6,dy?"#fff0bf":"#ea9342");
+    }
+    const route = "M75 325C66 295 31 241 68 174S59 74 139 75H297C366 75 299 139 319 190Q332 213 375 225M75 325C107 315 108 274 154 275H288Q333 277 375 225";
+    for (const [w, ink] of [[21,"#8c7649"],[18,"#f6df9c"],[12,"#e1b676"]]) line(road, route, ink, w);
+    line(road, route, "#ffe6a2", 2.3, "4 8");
+    const pennant = (host, x, y, ink, s = 1) => {
+      const flag = at(host, x, y, s);
+      line(flag, "M0 0V-34", "#553c2b", 2.5);
+      shape(flag, "M1 -32C10 -36 15 -25 25 -30L19 -23L24 -19C13 -15 12 -23 1 -20Z", ink, "#643c27", 1);
+      shape(flag, "M4 -27l4 -3l3 5l-4 2Z", "#fff5b9"); dot(flag, 0, -35, 2.4, "#f9cf74", "#694631", "none", 1);
+    };
+    for (const y of [75, 275]) {
+      const deck = at(road, 225, y);
+      shape(deck, "M-56 8H56V34H39Q28 2 -1 13Q-32 3 -40 34H-56Z", "#45382f");
+      rect(deck, -56, -15, 112, 34, "#774332", 3, "#4b3125", 2);
+      for (let i = 0; i < 12; i++) rect(deck, -54 + 9*i, -12 + i%2, 8, 24, ["#e6ac5c","#fac879","#d2914d"][i%3], .8);
+      for (const dy of [-14, 14]) {
+        line(deck, `M-54 ${dy}q27 8 54 0t54 0`, "#5b351e", 3);
+        for (const x of [-54,0,54]) rect(deck, x-3, dy-4, 6, 10, "#ae6034", 1, "#512f1f", 1.4);
+      }
+      for (const x of [171,279]) pennant(road, x, y-15, y===75?"#15797c":"#ce4829",.77);
+      label(road,225,y-26,y===75?"北桥":"南桥",y===75?"North bridge":"South bridge","#512f24",14);
+    }
+    const keep = at(town, 375, 204);
+    shape(keep,"M-52 -7L-25 -19L30 -16L68 -1L45 10L-11 7Z","#47543369");
+    rect(keep,-38,-54,77,53,"#b17d59",2,"#513c35",2);
+    for (const [x,y,s] of [[0,-37,1.27],[-30,-7,.94],[31,-7,.94]]) {
+      const spire=at(keep,x,y,s);
+      rect(spire,-13,-34,26,39,"#ffdfa3",4,"#533e33",2);
+      shape(spire,"M3 -34H13V2L3 4Z","#bf875b");
+      shape(spire,"M-18 -33Q-7 -46 0 -67Q7 -46 18 -33Q0 -27 -18 -33Z","#16667a","#233b48",2);
+      shape(spire,"M0 -64L-2 -32L-13 -34Z","#47acaa");
+      line(spire,"M-14 -37Q0 -33 14 -37M-11 -3H11","#ffe178",2);
+      rect(spire,-4,-25,6,13,"#3d3734",3); dot(spire,0,-67,2.4,"#ffbd56");
+    }
+    pennant(keep,0,-121,"#bf3028",.8);
+    shape(keep,"M-20 0V-37H-13V-31H-6V-37H6V-31H13V-37H20V0Z","#f3c98c","#624336",2);
+    shape(keep,"M-10 0V-15Q-9 -23 0 -26Q10 -22 10 -15V0Z","#453031");
+    for(const x of [-5,0,5]) line(keep,`M${x} -17v15`,"#976448",2);
+    for (const [x,y] of [[-17,-20],[17,-20],[-12,-29],[7,-31],[-39,-21],[35,-10]]) rect(keep,x,y,5,3,"#ab6945",1);
+    const camp=at(town,65,385);
+    shape(camp,"M-54 -1L-2 -16L74 -8L82 1L48 7L-23 7Z","#40341d43");
+    shape(camp,"M-52 0L-25 -44L-11 -47L17 -2L-8 5Z","#f9e2a3","#673e2c",2);
+    line(camp,"M-60 0L-25 -44L22 -4","#725039",1.5);
+    shape(camp,"M-25 -44L-9 4L17 -2L-11 -47Z","#c15d2e");
+    shape(camp,"M-39 0L-26 -27L-18 2Z","#674231"); pennant(camp,-24,-43,"#187478",.86);
+    const wagon=at(camp,42,-14);
+    line(wagon,"M-22 1H42","#70452e",5);
+    shape(wagon,"M-20 -4Q-24 -29 -9 -29H10Q26 -29 20 -4Z","#fff3cd","#6b4934",2);
+    line(wagon,"M-10 -28Q-15 -23 -13 -5M3 -28Q-1 -22 0 -5M14 -27Q11 -21 12 -5","#c29959",2);
+    rect(wagon,-23,-8,46,13,"#ae5b2b",2,"#55351e",2);
+    for(const x of [-14,15]) {
+      const wheel = at(wagon,x,5);
+      dot(wheel,0,0,8,"#f5bd5a","#583b2c","none",3);
+      line(wheel,"M-7 0H7M-3 -6L3 6M-3 6L3 -6","#975425",1.5);
+      dot(wheel,0,0,2.6,"#6f3824");
+    }
+    const fort=at(fire,225,346);
+    shape(fort,"M-21 -30L4 -39L15 -31L28 -28L38 -7L37 15L25 26L6 33L-17 35L-38 24L-44 6L-35 -18Z","#58484b","#383642",2);
+    shape(fort,"M-42 6L-24 17L-17 33L-34 23ZM-16 32L-10 23L10 25L1 32ZM20 26L24 16L36 11L30 20Z","#ac7761");
+    line(fort,"M-28 34l11 4l20 -2M27 28l7 -6","#d3f4d8",2);
+    shape(fort,"M-41 5L-29 -19L3 -26L30 -17L41 7L28 24L-16 26Z","#573b3d","#332d38",2);
+    shape(fort,"M-33 7L-19 -17H20L33 7L13 18H-17Z","#a4543e","#e29b54",2);
+    shape(fort,"M-26 -16L-4 -23L21 -17L26 -4L20 7H-18L-28 -3Z","#503d42","#30283a",2);
+    pennant(fort,24,-15,"#ab231d",.94);
+    const gun=group(fort,"rotate(-32)");
+    rect(gun,-9,-51,18,49,"#5d6370",3,"#302633",3);rect(gun,-5,-46,4,39,"#a3a29b",2);
+    rect(gun,-12,-53,24,9,"#7e7881",2,"#27293b",2);dot(gun,0,-3,10,"#e0a04b","#5f3326","none",3);
+    shape(gun,"M-4 -54L-16 -64L-8 -63L-10 -78L1 -69L12 -82L9 -63L18 -64L5 -54Z","#ffcf46","#dd542c",2);
+    for(const x of [152,280]) {
+      const hit=at(fire,x,279,x === 152 ? .91 : .68);
+      for(const [cx,cy,r] of [[-7,-25,6],[0,-32,8],[-6,-41,6],[1,-48,4]]) dot(hit,cx,cy,r,"#655046bf");
+      shape(hit,"M-10 -1L-15 -9L-9 -7L-6 -24L-1 -16L6 -27L9 -12L14 -16L12 -3L6 0Z","#ef5724","#963727",1.5);
+      shape(hit,"M-6 -3L-5 -12L-1 -8L4 -19L6 -5Z","#ffdf55");
+    }
+    label(fire,225,390,"敌方炮台","Enemy cannon","#8c271c",14);
+    compass(town,29,32,17);
+  }
+  else if (key === "palace") {
+    rect(svg, 0, 0, 450, 450, "url(#gXuan)");
+    rect(svg, 4, 4, 442, 442, "none", 6, "#87664a", 1.2);
+    rect(svg, 8, 8, 434, 434, "none", 5, "#ae8c56", 0.7);
+    const enclosure = mkGroup(showRoads);
+    const lane = "M42 25H408Q425 25 425 42V408Q425 425 408 425H42Q25 425 25 408V42Q25 25 42 25Z";
+    line(enclosure, lane, "#a28b6c", 27); line(enclosure, lane, "#fff7de", 24);
+    line(enclosure, lane, "#c9ac7e", 1.4, "3 8");
+    rect(enclosure, 48, 48, 354, 354, "#a3be97", 8, "#738962", 1.3);
+    rect(enclosure, 78, 50, 294, 350, "url(#gMoat)", 9, "#376e6a", 1.4);
+    rect(enclosure, 78, 50, 294, 350, "url(#pWaves)", 9);
+    rect(enclosure, 83, 55, 284, 340, "none", 7, "#d2edce", 0.9);
+    rect(enclosure, 97, 68, 256, 314, "#f1d7a0", 3, "#38706b", 1.3);
+    rect(enclosure, 105, 76, 244, 304, "#613e2c40");
+    rect(enclosure, 102, 72, 246, 304, "#b1432b", 2, "#6a3427", 1.4);
+    rect(enclosure, 110, 80, 230, 288, "#ead5ae", 0, "#76412a");
+    rect(enclosure, 106, 76, 238, 296, "none", 1, "#ffcf74", 1.2);
+    for (const d of ["M225 42V87", "M225 366V408", "M42 275H112", "M338 275H408"]) {
+      line(enclosure, d, "#785338", 17); line(enclosure, d, "#fff2cd", 14.5);
+      line(enclosure, d, "#c8b597", 10); line(enclosure, d, "#f1e5c8", 8);
+    }
+    const court = mkGroup(showDecor);
+    const pine = (x, y, s) => {
+      const p = group(court, `translate(${x} ${y}) scale(${s})`);
+      shape(p, "M-6 7L8 15L14 9L4 4Z", "#34462c40");
+      line(p, "M0 9V-3", "#67432c", 2);
+      shape(p, "M-10 5L-4-2H-7L-2-8H-4L0-16L5-8H3L8-1H5L11 5Q0 11-10 5", "#205b4c", "#264d40", 0.6);
+      shape(p, "M-10 5L-4-2H-7L-2-8H-4L0-16L1-6L-3-4L1-4L-2 1L-6 3L2 2L0 5Z", "#6e9d62");
+    };
+    for (const x of [62, 388]) for (const y of [83, 110, 137, 164, 191, 218, 305, 333, 361, 389]) {
+      pine(x - 3, y, 0.89); pine(x + 6, y + 5, 0.63);
+    }
+    const hall = (x, y, s, double = false) => {
+      const p = group(court, `translate(${x} ${y}) scale(${s})`);
+      shape(p, "M-35-5L-29 5L41 6L31-7Z", "#50302d50");
+      rect(p, -30, -11, 60, 13, "#fcf0c8", 1, "#987347", 0.8);
+      rect(p, -27, -13, 54, 12, "#922d21");
+      line(p, "M-25-6H25", "#542e26", 6, "5 4");
+      line(p, "M-27-6H27", "#ef8960", 8, "1 8");
+      rect(p, -28, -13, 56, 4, "#145d56", 0, "#4e3020", 0.75);
+      line(p, "M-26-11H26", "#e9bf61", 1.6, "2 2");
+      const roof = g => {
+        shape(g, "M-35-16Q-25-13-19-26H19Q25-13 35-16Q31-10 25-10H-25Q-31-10-35-16Z", "#76351b");
+        shape(g, "M-35-16Q-25-13-19-26H19Q25-13 35-16Q21-10 0-12Q-21-10-35-16Z", "url(#gGoldRoof)", "#8d4e1d", 1);
+        line(g, "M-24-14L-17-25M-17-14L-13-25M-10-14L-7-25M-4-14L-3-25M4-14L3-25M10-14L7-25M17-14L13-25M24-14L17-25", "#fff0aa", 0.85);
+        line(g, "M-33-16Q0-9 33-16M-22-29L-19-26H19L22-29", "#94531a", 2.5);
+        line(g, "M-33-16Q0-9 33-16M-22-29L-19-26H19L22-29", "#ffdf80", 1.15);
+      };
+      roof(p);
+      if (double) {
+        rect(p, -21, -25, 42, 6, "#216057", 0, "#844323", 1);
+        line(p, "M-19-22H19", "#f6ce73", 2.4, "1 4");
+        roof(group(p, "translate(0 -11) scale(.84)"));
       }
     };
-    [[9, 12, 38, 42, 0], [10, 65, 46, 34, 1], [374, 7, 62, 28, 3], [389, 47, 47, 49, 2],
-      [9, 148, 44, 43, 2], [97, 151, 40, 42, 1], [316, 148, 37, 45, 0], [399, 153, 40, 38, 3],
-      [14, 250, 38, 64, 3], [98, 260, 41, 36, 0], [313, 250, 39, 44, 1], [399, 256, 40, 62, 2],
-      [95, 347, 58, 49, 2], [175, 354, 41, 30, 3], [254, 350, 48, 37, 0], [316, 351, 38, 47, 3],
-      [30, 420, 59, 22, 1], [124, 416, 50, 25, 0], [248, 404, 60, 35, 1], [326, 414, 52, 24, 2]
-    ].forEach(args => block(...args));
-    for (const x of [190, 240]) for (const y of [191, 241]) block(x, y, 20, 18, 1);
-    for (const [x, y] of [[110, 72], [125, 46], [161, 20], [186, 88], [271, 79], [304, 21], [322, 84], [298, 91],
-      [24, 332], [42, 359], [22, 380], [401, 349], [417, 369], [364, 413], [155, 300], [303, 303], [24, 201]]) tree(gDecor, x, y);
-    for (const [x, y] of [[116, 86], [143, 87], [312, 62], [63, 108], [127, 245], [388, 315], [341, 311], [48, 378]]) tree(gDecor, x, y, 6);
-    compass(gDecor, 412, 412, 14);
-    label(gDecor, 222, 97, "湖滨公园", "Lakeside Park");
-
-    const gRoads = mkGroup(showRoads);
-    const roads = "M-5 125H455M-5 225H455M75 -5V355Q75 389 42 401L-5 418M355 -5Q352 59 375 97V336Q375 395 455 406M75 325H375M175 125V325M275 125V325M225 125V325M175 175H275M175 275H275";
-    line(gRoads, roads, "#b9b8aa", 24); line(gRoads, roads, "#fffef8", 20);
-    line(gRoads, roads, "#5e6a6a55", 1.1, "5 6");
-    for (const x of [56, 90, 356, 390]) line(gRoads, `M${x} 116v18m4 -18v18`, "#8e9a96", 2, "2 2");
-    label(gRoads, 225, 129, "北环快路", "North Loop");
-    label(gRoads, 225, 310, "南街", "South St");
-
-    const gTraffic = mkGroup(showTraffic);
-    line(gTraffic, "M100 225H350M205 325H245", "#f0b643", 18);
-    line(gTraffic, "M154 225H296M175 159V291M225 159V291M275 159V291M175 175H275M175 275H275", "#de6147", 18);
-    const car = (x, y, color) => {
-      rect(gTraffic, x - 7, y - 3.5, 15, 8, "#30201655", 2.5);
-      rect(gTraffic, x - 7, y - 5, 14, 8, color, 2.5, "#6b3828", 0.9);
-      rect(gTraffic, x - 4, y - 4, 8, 6, "#2c4c63", 1);
-      rect(gTraffic, x - 2, y - 4, 4, 6, color);
-    };
-    for (const y of [175, 225, 275]) {
-      for (const x of [174, 192, 211, 230, 249, 268]) car(x, y - 3, x % 2 ? "#fff4cc" : "#b33025");
-      for (const x of [183, 222, 259]) car(x, y + 6, "#f7d074");
+    rect(court, 177, 87, 96, 66, "#91aa79", 2, "#8b6845");
+    for (const x of [187, 261]) for (const y of [100, 115, 130, 145]) pine(x, y, 0.64);
+    line(court, "M225 83V364", "#c3966b", 17); line(court, "M225 83V364", "#fff3d8", 14);
+    line(court, "M225 83V364", "#bd8660", 4);
+    for (const x of [139, 311]) for (const y of [87, 135, 183, 292]) {
+      rect(court, x - 24, y, 48, 44, "#ce9465", 1, "#9e5136", 1.2);
+      rect(court, x - 20, y + 3, 40, 39, "#f4e2ba", 0, "#e9b368", 1.5);
+      hall(x, y + 16, 0.56); hall(x, y + 36, 0.47);
+      pine(x - 17, y + 28, 0.39); pine(x + 17, y + 28, 0.39);
     }
-    for (const [x, y] of [[122, 225], [321, 225], [224, 325], [147, 128], [344, 122]]) car(x, y, "#fffbf0");
-  } else if (key === "tower") {
-    rect(svg, 0, 0, 450, 450, "url(#gHillBg)");
-    const gDecor = mkGroup(showDecor);
-    shape(gDecor, "M0 0H168Q126 70 64 72T0 162Z", "#b0c68b");
-    shape(gDecor, "M0 0H126Q96 52 46 56T0 120Z", "#99b376");
-    shape(gDecor, "M450 450H252Q338 424 334 362T450 284Z", "#a8be82");
-    shape(gDecor, "M450 450H310Q372 426 376 382T450 326Z", "#92ab6f");
-    line(gDecor, "M-8 164Q34 128 74 148T166 112 M298 378Q336 322 396 332T458 308", "#e2ebb7", 2.2, "8 5");
-    for (const [x, y, r] of [[16, 24, 17], [44, 30, 14], [20, 54, 17], [64, 14, 10], [122, 38, 13], [172, 108, 11],
-      [392, 94, 18], [422, 104, 17], [431, 74, 15], [368, 72, 11], [292, 118, 11], [282, 138, 13], [94, 170, 10],
-      [35, 228, 12], [15, 206, 15], [126, 238, 10], [303, 413, 14], [355, 313, 12], [427, 407, 16], [404, 431, 17],
-      [379, 413, 12], [416, 385, 11], [17, 421, 15], [36, 408, 11], [101, 390, 10], [115, 423, 12]]) tree(gDecor, x, y, r);
-    for (const x of [26, 77]) {
-      shape(gDecor, `M${x + 4} 371l20 -25l22 25Z`, "#2a3b2a33");
-      shape(gDecor, `M${x} 367l20 -28l22 28Z`, "#fcf1d2", "#6e5c3b", 1.8);
-      shape(gDecor, `M${x + 20} 339l8 28h14Z`, "#cc7f4d");
-      shape(gDecor, `M${x + 12} 367l6 -15l6 15Z`, "#5b483a");
+    hall(225, 116, 0.62); hall(225, 146, 0.81, true); hall(225, 175, 0.74);
+    for (let i = 0; i < 3; i++) {
+      rect(court, 165 + i * 4, 184 + i * 3, 120 - i * 8, 109 - i * 8, "#fff3d6", 1, "#aa9671", 1);
     }
-    rect(gDecor, 336, 174, 86, 46, "#2c342838", 4);
-    rect(gDecor, 331, 168, 86, 44, "#746451", 3);
-    rect(gDecor, 336, 163, 76, 42, "#efe0bd", 2, "#877558");
-    for (const x of [330, 389]) {
-      rect(gDecor, x, 150, 30, 56, "#c9b896", 2, "#756756");
-      shape(gDecor, `M${x - 4} 151l19 -32l19 32Z`, "#386387", "#273f54", 1.8);
-      shape(gDecor, `M${x + 15} 119l19 32h-19Z`, "#274a68");
-      rect(gDecor, x + 12, 162, 6, 15, "#494035", 3);
+    rect(court, 177, 194, 96, 81, "#dfc8a4", 1, "#af906e");
+    for (const x of [193, 225, 257]) line(court, `M${x} 278V296`, "#b7a483", 11, "1 2");
+    hall(225, 215, 0.81, true); hall(225, 240, 0.57); hall(225, 278, 1.24, true);
+    shape(court, "M111 311C161 284 177 338 225 321S282 295 339 312V319C282 302 273 314 225 328S161 291 111 318Z", "#629b9b", "#456f6e", 1);
+    for (const [x, y] of [[202, 325], [225, 324], [248, 315]]) rect(court, x - 5, y - 8, 10, 16, "#faf0ce", 2, "#a07d52");
+    hall(225, 358, 0.93, true);
+    for (const x of [105, 345]) {
+      for (const y of [79, 378]) hall(x, y, 0.5, true);
+      hall(x, 282, 0.61, true);
     }
-    shape(gDecor, "M362 208V191a13 13 0 0 1 26 0V208Z", "#423224");
-    line(gDecor, "M375 163V114", "#5c4d3e", 2);
-    shape(gDecor, "M375 114l28 8l-28 8Z", "#1e6e84");
-
-    const gRoads = mkGroup(showRoads);
-    const route = "M75 325Q57 282 108 276L182 275H280Q327 284 375 225M75 325Q27 201 74 110Q87 74 134 75H287Q377 68 375 225";
-    line(gRoads, route, "#a08b60", 23); line(gRoads, route, "#ebd399", 19); line(gRoads, route, "#fff0c4", 2.6, "6 7");
-    const river = "M224 -10C208 67 241 129 224 196S223 276 224 336Q231 411 219 460";
-    line(gRoads, river, "#81976e", 62); line(gRoads, river, "#ecd7a8", 54); line(gRoads, river, "url(#gRiver)", 48);
-    line(gRoads, "M216 12q-4 17 1 29m13 65q4 21 0 46m-9 49q-6 15 -5 31m18 128q1 18 -5 33", "#c9eee3", 2);
-    for (const y of [75, 275]) {
-      rect(gRoads, 188, y - 13, 76, 36, "#14384455", 3);
-      rect(gRoads, 185, y - 17, 80, 34, "#7e5030", 3);
-      for (let x = 188; x < 263; x += 8) rect(gRoads, x, y - 14, 6.5, 28, x % 3 ? "#d8aa6a" : "#f0cb92", 1);
-      for (const x of [187, 262]) for (const dy of [-15, 15]) dot(gRoads, x, y + dy, 4, "#6d4228", "#f6d79e");
+    hall(225, 82, 0.74, true);
+    hall(225, 383, 0.86);
+    for (const x of [188, 262]) hall(x, 388, 0.47, true);
+    compass(court, 389, 65, 12, "#80321e");
+    const gates = mkGroup(showRoads);
+    label(gates, 225, 50, "神武门", "Shenwu Gate", "#702619", 13);
+    label(gates, 94, 250, "西华门", "Xihua Gate", "#702619", 13);
+    label(gates, 356, 250, "东华门", "Donghua Gate", "#702619", 13);
+    label(gates, 225, 406, "午门", "Meridian Gate", "#702619", 13);
+    const crowd = mkGroup(showTraffic);
+    line(crowd, "M160 425H290", "#e59c68", 25);
+    for (let i = 0; i < 27; i++) {
+      const x = 158 + (i % 14) * 10 + (i > 13 ? 4 : 0), y = 420 + Math.floor(i / 14) * 11 + 1.6 * Math.sin(i * 4);
+      const coat = ["#a43720", "#135453", "#f6dc96", "#364563", "#c26525"][i % 5];
+      dot(crowd, x + 2, y + 2.5, 3.5, "#77342e44");
+      line(crowd, `M${x} ${y - 1}v4`, coat, 5.8); dot(crowd, x, y - 3, 2.5, "#402c29");
     }
-    label(gRoads, 224, 46, "北桥", "North bridge"); label(gRoads, 224, 245, "南桥", "South bridge");
-
-    const gTraffic = mkGroup(showTraffic);
-    dot(gTraffic, 225, 325, 122, "url(#gFireZone)", "#b58420", "6 5", 1.8);
-    dot(gTraffic, 225, 325, 78, "#d94f3a38", "#a83322", "5 4", 1.8);
-    shape(gTraffic, "M200 316l10 -18l20 -3l17 13l5 19l-14 21l-19 6l-17 -13Z", "#7d7663", "#f6d08a", 2);
-    dot(gTraffic, 225, 325, 21, "#d9bb96", "#5c4a35"); dot(gTraffic, 225, 325, 15, "#b33425", "#fff4db");
-    line(gTraffic, "M225 325l-18 -23", "#3f332e", 12); line(gTraffic, "M225 325l-18 -23", "#685f59", 6.5);
-    dot(gTraffic, 225, 325, 8, "#ebb566", "#6b372b");
-    label(gTraffic, 225, 368, "敌方炮台", "Enemy cannon", "#7b281d");
-  } else if (key === "palace") {
-    rect(svg, 0, 0, 450, 450, "url(#gXuan)");
-    rect(svg, 7, 7, 436, 436, "none", 4, "#b89f78", 1.4);
-    rect(svg, 11, 11, 428, 428, "none", 2, "#b89f7866", 0.9);
-    const gRoads = mkGroup(showRoads);
-    rect(gRoads, 46, 46, 358, 358, "#c2cc9e", 14);
-    const road = "M39 25H411Q425 25 425 39V411Q425 425 411 425H39Q25 425 25 411V39Q25 25 39 25Z";
-    line(gRoads, road, "#c1b294", 28); line(gRoads, road, "#fff8e6", 24);
-    rect(gRoads, 81, 50, 288, 350, "url(#gMoat)", 10, "#3b797e", 1.6);
-    rect(gRoads, 86, 55, 278, 340, "none", 7, "#b6e0d2", 1.1);
-    rect(gRoads, 96, 62, 258, 326, "#e6d2a4", 4);
-    rect(gRoads, 103, 69, 244, 312, "#9a3b2c", 2, "#6a2e25", 1.6);
-    rect(gRoads, 109, 75, 232, 300, "#eedbb3", 1, "#79352d");
-    for (const d of ["M224 47V89", "M225 361V401", "M48 275H124", "M326 275H402"]) { line(gRoads, d, "#988468", 15); line(gRoads, d, "#f7e8cc", 11); }
-    rect(gRoads, 376, 42, 24, 24, "#a83324", 4, "#fff6de", 1.2);
-    gRoads.append(svgNode("text", { x: 388, y: 59, "text-anchor": "middle", fill: "#fff8e6", "font-size": 14, "font-weight": 800, "font-family": "Georgia, SimSun, serif" }, t("北", "N")));
-    label(gRoads, 225, 56, "神武门", "Shenwu Gate", "#5c271d");
-    label(gRoads, 103, 255, "西华门", "Xihua Gate", "#5c271d"); label(gRoads, 347, 255, "东华门", "Donghua Gate", "#5c271d");
-    label(gRoads, 225, 403, "午门", "Meridian Gate", "#5c271d");
-
-    const gDecor = mkGroup(showDecor);
-    for (const x of [63, 387]) for (const y of [98, 136, 177, 214, 245, 318, 364]) { tree(gDecor, x, y, 9); tree(gDecor, x + 5, y + 11, 6); }
-    const hall = (x, y, w, h) => {
-      const l = x - w / 2, r = x + w / 2, top = y - h;
-      rect(gDecor, l + 4, y - 1, w - 2, 11, "#4e291e48", 2);
-      rect(gDecor, l + 4, y - 5, w - 8, 11, "#ad3725", 1, "#6f2e22");
-      shape(gDecor, `M${l} ${y - 3}Q${l + w * 0.2} ${y - 2} ${l + w * 0.25} ${top}H${r - w * 0.25}Q${r - w * 0.2} ${y - 2} ${r} ${y - 3}Q${x} ${y + 2} ${l} ${y - 3}Z`, "url(#gGoldRoof)", "#8f491a", 1.1);
-      line(gDecor, `M${l + w * 0.26} ${top + 1.5}H${r - w * 0.26}`, "#fff2b3", 1.4);
-    };
-    line(gDecor, "M225 83V368", "#fff5dc", 12);
-    for (const x of [143, 307]) for (const y of [101, 153, 205, 312]) {
-      rect(gDecor, x - 27, y - 14, 54, 46, "#e5ca9b", 1, "#ae6350");
-      hall(x, y + 1, 36, 10); hall(x, y + 22, 24, 8);
-    }
-    rect(gDecor, 180, 85, 90, 35, "#9eb87d", 2, "#9c7b4a");
-    for (const [y, w] of [[132, 48], [154, 29], [177, 52], [219, 58], [268, 86], [311, 60]]) hall(225, y, w, 14);
-    for (const x of [104, 346]) for (const y of [72, 379]) { hall(x, y, 36, 10); hall(x, y - 7, 27, 10); }
-    for (const x of [103, 347]) hall(x, 275, 34, 13);
-    hall(225, 74, 46, 12); hall(225, 374, 56, 13);
-
-    const gTraffic = mkGroup(showTraffic);
-    line(gTraffic, "M152 425H298", "#ef9e78", 25);
-    for (let i = 0; i < 15; i++) {
-      const x = 157 + 9.7 * i, y = 425 + Math.sin(i * 4) * 4;
-      line(gTraffic, `M${x} ${y + 3}v-5`, ["#a33624", "#315b6d", "#c76822"][i % 3], 5);
-      dot(gTraffic, x, y - 5, 2.7, "#523b2f");
-    }
-  } else if (key === "house") {
+  }
+  else if (key === "house") {
     rect(svg, 0, 0, 450, 450, "url(#gOak)");
-    const gDecor = mkGroup(showDecor);
-    rect(gDecor, 0, 0, 450, 450, "url(#pWood)");
-    rect(gDecor, 250, 250, 200, 200, "#e2e7dd");
-    for (let k = 275; k < 450; k += 25) { line(gDecor, `M${k} 250V450`, "#c8d0c4", 0.7); line(gDecor, `M250 ${k}H450`, "#c8d0c4", 0.7); }
-    for (const y of [108, 151, 255, 298]) rect(gDecor, 204, y, 15, 40, "#b89a79", 2, "#7d6240");
-    for (const x of [17, 54, 163, 252, 363, 400]) rect(gDecor, x, 208, 33, 11, "#86a4a3", 2, "#547075");
-    rect(gDecor, 12, 12, 86, 86, "#8d6546", 5); rect(gDecor, 16, 17, 78, 76, "#faf8eb", 4);
-    rect(gDecor, 16, 42, 78, 51, "#5d9196", 3); rect(gDecor, 22, 22, 28, 16, "#fffdf7", 4, "#c5cfc8"); rect(gDecor, 56, 22, 28, 16, "#fffdf7", 4, "#c5cfc8");
-    for (const x of [105, 152, 255, 302, 349]) rect(gDecor, x, x < 200 ? 10 : 405, 45, 34, "#cba681", 2, "#856247");
-    rect(gDecor, 305, 11, 133, 36, "#b0865d", 3, "#7f5e41");
-    rect(gDecor, 404, 52, 34, 38, "#86a8a2", 7, "#52726c");
-    rect(gDecor, 12, 255, 35, 137, "#4d7570", 7); rect(gDecor, 12, 399, 137, 38, "#4d7570", 7);
-    rect(gDecor, 368, 254, 56, 91, "#bf8a52", 10, "#855e3b");
-    rect(gDecor, 395, 404, 44, 34, "#94a9a8", 3);
-    tree(gDecor, 266, 272, 10); tree(gDecor, 422, 198, 9);
-    label(gDecor, 341, 155, "书房", "Study"); label(gDecor, 309, 327, "餐厨区", "Kitchen");
-
-    const gRoads = mkGroup(showRoads);
-    const walls = "M5 5H445V445H5ZM225 5V45M225 105V345M225 405V445M5 225H95M155 225H295M355 225H445";
-    line(gRoads, walls, "#b3a48c", 14); line(gRoads, walls, "#384e5a", 10);
-    for (const d of ["M101 225V177A48 48 0 0 1 149 225", "M301 225V177A48 48 0 0 1 349 225",
-      "M225 51H273A48 48 0 0 1 225 99", "M225 351H273A48 48 0 0 1 225 399"]) line(gRoads, d, "#827054", 1.6, "4 3");
-
-    const gTraffic = mkGroup(showTraffic);
-    for (const [y, base, rim] of [[103, "#edc678", "#b07829"], [253, "#d1735b", "#943a26"]]) {
-      rect(gTraffic, 53, y, 144, 94, base, 4, rim, 1.5);
-      rect(gTraffic, 57, y + 4, 136, 86, "url(#pRug)", 2, "#fff0cc", 1);
+    const floor = mkGroup(showDecor);
+    rect(floor, 0, 0, 450, 450, "url(#pWood)");
+    for (let y = 14; y < 450; y += 14) {
+      const x = 12 + (y * 9) % 129;
+      line(floor, `M${x} ${y - 6}q28-5 55-1t41 0m70 0q32-4 75 0`, "#ae724027", 1);
     }
-    label(gTraffic, 125, 154, "薄地毯", "Thin rug"); label(gTraffic, 125, 304, "厚地毯", "Thick rug");
-  } else if (key === "hex") {
-    // 大航海复古群岛海图（坐标严格对齐 7×7 六边形蜂巢）
+    rect(floor, 230, 230, 215, 215, "#dfe6dc");
+    for (let a = 237; a < 445; a += 26) line(floor, `M${a} 230V445M230 ${a}H445`, "#becfc4", 0.9);
+    const furniture = mkGroup(showRoads);
+    const block = (x, y, w, h, fill, edge, rad = 4) => {
+      rect(furniture, x + 3, y + 4, w, h, "#593d2630", rad);
+      rect(furniture, x, y, w, h, fill, rad, edge, 1.4);
+      line(furniture, `M${x + 4} ${y + 3}h${w - 8}`, "#ffffff66", 1.8);
+    };
+    block(12, 11, 82, 83, "#985f3f", "#754629", 5);
+    rect(furniture, 16, 16, 74, 74, "#fff7de", 4);
+    for (const x of [19, 55]) rect(furniture, x, 20, 32, 18, "#fffef7", 6, "#cbbf9e", 1);
+    rect(furniture, 16, 41, 74, 50, "#6c9595", 3, "#386166");
+    for (let x = 21; x < 90; x += 10) line(furniture, `M${x} 47v36`, "#49797a", 1);
+    rect(furniture, 15, 41, 76, 10, "#b1cdbe", 3, "#47716b");
+    rect(furniture, 17, 73, 72, 13, "#e3ae58", 1);
+    line(furniture, "M20 76H85M20 83H85", "#fff3c2", 1.8, "3 3");
+    block(155, 10, 60, 35, "#bf8b5b", "#865532");
+    block(305, 10, 134, 35, "#b7804d", "#865532");
+    block(403, 50, 35, 41, "#67898b", "#3c6163", 9);
+    rect(furniture, 405, 55, 29, 26, "#9dbaae", 6);
+    for (const y of [104, 253]) {
+      block(203, y, 15, 92, "#946243", "#72452f", 2);
+      for (let i = 0; i < 13; i++) rect(furniture, 205, y + 3 + i * 6.6, i % 3 ? 11 : 9, 5.4, ["#eec06e", "#759b87", "#a44f39", "#f7eac7"][i % 4], 1);
+    }
+    for (const x of [10, 53, 157, 234, 355, 398]) block(x, 203, x === 234 ? 60 : 39, 14, "#789b97", "#4c6f69", 2);
+    block(11, 253, 34, 143, "#427471", "#245651", 8);
+    block(11, 399, 134, 39, "#427471", "#245651", 8);
+    for (let i = 0; i < 3; i++) {
+      rect(furniture, 20, 259 + i * 45, 23, 42, "#75a69a", 6, "#335f5b");
+      rect(furniture, 17 + i * 42, 401, 40, 27, "#75a69a", 6, "#335f5b");
+    }
+    for (const [x, y, col, a] of [[29, 278, "#efb657", 13], [28, 369, "#ffedc9", -15], [109, 415, "#d77d50", 14]]) {
+      const cushion = group(furniture, `translate(${x} ${y}) rotate(${a})`);
+      rect(cushion, -10, -10, 20, 20, col, 4, "#335f5b");
+      line(cushion, "M-7 0L0-7L7 0L0 7Z", "#ffedc5", 1.5);
+    }
+    block(355, 251, 82, 94, "#bc8456", "#795439", 7);
+    rect(furniture, 360, 256, 72, 84, "#eae4d4", 5, "#927457");
+    rect(furniture, 366, 264, 59, 29, "#afc6c5", 4, "#617b79", 1.4);
+    rect(furniture, 370, 267, 51, 22, "#7ca1a4", 4);
+    dot(furniture, 394, 280, 3, "#406766"); line(furniture, "M395 261v13", "#fffaf1", 3);
+    rect(furniture, 365, 298, 61, 37, "#405155", 4);
+    for (const x of [381, 409]) {
+      dot(furniture, x, 317, 11, "#202f34", "#a9baba", "none", 1.3);
+      dot(furniture, x, 317, 6.5, "none", "#7d9191", "none", 1);
+    }
+    for (const x of [235, 276, 317, 358]) {
+      block(x, 404, 40, 36, "#c29666", "#865e3e", 2);
+      line(furniture, `M${x + 13} 409h14`, "#775438", 2);
+    }
+    block(399, 404, 41, 36, "#abbdb9", "#46676b", 3); line(furniture, "M405 409h28", "#547378", 2);
+    const decor = mkGroup(showDecor);
+    const plant = (x, y, s) => {
+      const pot = group(decor, `translate(${x} ${y}) scale(${s})`);
+      dot(pot, 3, 5, 13, "#72533836"); dot(pot, 0, 0, 12, "#995231", "#eee3c3");
+      for (let i = 0; i < 7; i++) {
+        const leaf = group(pot, `rotate(${i * 51})`);
+        shape(leaf, "M0 0Q-10-6-1-17Q8-9 0 0", ["#407b59", "#78a559", "#285d49"][i % 3]);
+        line(leaf, "M0 0L-1-12", "#b5d180", 0.9);
+      }
+      dot(pot, 0, 0, 3, "#b0ce76");
+    };
+    plant(197, 28, 0.76); plant(324, 28, 0.8); plant(421, 185, 1.03); plant(276, 420, 0.8); plant(61, 209, 0.64);
+    rect(decor, 346, 12, 47, 30, "#354f56", 3); rect(decor, 350, 15, 39, 20, "#8dbab7", 2);
+    line(decor, "M356 31l13-13m-7 13l13-13", "#c9eeec", 2.2);
+    line(decor, "M362 39h16", "#e2e6d4", 1.6); line(decor, "M422 29l-17-6", "#573c34", 3);
+    dot(decor, 420, 28, 8, "#eeb44e", "#865432"); dot(decor, 418, 26, 4, "#fff8c7");
+    dot(decor, 378, 423, 13, "#f7e4be", "#925438");
+    for (const [x, y, col] of [[372, 425, "#d56332"], [381, 428, "#83a13a"], [380, 418, "#e3a733"]]) dot(decor, x, y, 5, col);
+    label(decor, 337, 148, "书房", "Study", "#375650", 13);
+    label(decor, 296, 306, "餐厨区", "Kitchen", "#375650", 13);
+    const walls = mkGroup(showRoads);
+    const frame = "M5 5H445V445H5ZM225 5V45M225 105V345M225 405V445M5 225H95M155 225H295M355 225H445";
+    line(walls, frame, "#776347", 13); line(walls, frame, "#304952", 10);
+    for (const [x, y, a] of [[100, 225, 0], [300, 225, 0], [225, 50, 90], [225, 350, 90]]) {
+      const door = group(walls, `translate(${x} ${y}) rotate(${a})`);
+      line(door, "M0 0L43-24", "#845c3e", 3.5);
+      line(door, "M0 0L43-24", "#f3cc94", 1.7);
+      line(door, "M43-24A49 49 0 0 1 49 0", "#936a44", 1.5, "3 3");
+    }
+    for (const d of ["M55 5h85M280 5h95", "M5 112v74M445 110v69M445 356v30M5 290v64", "M155 445h47"]) {
+      line(walls, d, "#96c9cf", 6); line(walls, d, "#f9fffc", 1.5);
+    }
+    rect(walls, 101, 11, 48, 39, "#2b434c", 6, "#152f32"); rect(walls, 105, 15, 40, 23, "#617c82", 3);
+    shape(walls, "M126 17l-7 11h6l-2 8 9-12h-6l3-7Z", "#ffe379");
+    for (const x of [112, 138]) rect(walls, x, 43, 5, 9, "#f7ca74", 1);
+    dot(walls, 128, 378, 23, "#513d2e40"); dot(walls, 125, 375, 23, "#fffdf6", "#193b40", "none", 2);
+    line(walls, "M106 377A19 19 0 0 0 144 377", "#729998", 2); line(walls, "M121 356h8", "#1c816f", 3);
+    const rugs = mkGroup(showTraffic);
+    for (const [y, fill, edge] of [[103, "#e5bd6c", "#a96626"], [253, "#b85341", "#813b2e"]]) {
+      line(rugs, `M54 ${y + 4}v86M196 ${y + 4}v86`, "#d8b17e", 9, "1.8 2.2");
+      rect(rugs, 54, y, 142, 94, fill, 3, edge, 1.7);
+      rect(rugs, 58, y + 4, 134, 86, "url(#pRug)", 1, "#fff0c4", 1.5);
+      rect(rugs, 66, y + 12, 118, 70, "none", 1, edge, 1.6);
+      for (const x of [78, 172]) shape(rugs, `M${x} ${y + 31}l8 16-8 16-8-16Z`, edge, "#ffedc2", 1.4);
+    }
+    label(rugs, 125, 155, "薄地毯", "Thin rug", "#69411d", 14);
+    label(rugs, 125, 305, "厚地毯", "Thick rug", "#813528", 14);
+  }
+  else if (key === "hex") {
+    const hl = hexLayout(7, 7), ink = "#244955", cream = "#fff4d3", rust = "#a7412c";
     rect(svg, 0, 0, 450, 450, "url(#gSea)");
-    rect(svg, 0, 0, 450, 450, "url(#pWaves)");
-    rect(svg, 8, 8, 434, 434, "none", 6, "#325b68", 1.6);
-    const hl = hexLayout(7, 7);
-    const gDecor = mkGroup(showDecor);
-    // 罗盘辐射航向线（置于左下开阔水域，避免裁剪与岛屿遮挡）
-    for (let a = 0; a < 12; a++) {
-      const ang = (Math.PI / 6) * a;
-      line(gDecor, `M132 406L${(132 + Math.cos(ang) * 500).toFixed(1)} ${(406 + Math.sin(ang) * 500).toFixed(1)}`, "#244e5c", 0.65, "4 6");
+    const sea = mkGroup(showDecor);
+    shape(sea, "M0 114Q68 158 138 102T296 103Q377 131 450 83V0H0Z M0 350Q56 308 125 357T303 360Q400 308 450 334V450H0Z", "#29647d27");
+    for (const shift of [0, 5, 12]) {
+      const swell = group(sea, `translate(0 ${shift})`);
+      line(swell, "M3 115Q68 158 138 102T296 103Q377 131 447 83 M3 350Q56 308 125 357T303 360Q400 308 447 334", "#21566a59", .78);
     }
-    compass(gDecor, 132, 406, 17, "#244e5c");
-    // 6 座火山岛屿（对应 terrain=0 的六边形格）
-    const islands = [[0, 0, 1.05], [6, 0, 1.05], [2, 2, 0.92], [4, 4, 0.92], [0, 6, 1.0], [6, 6, 1.0]];
-    for (const [c, r, sc] of islands) {
-      const [cx, cy] = hl.center(r * 7 + c), rad = hl.r * 0.88 * sc;
-      dot(gDecor, cx, cy, rad + 12, "#b5e0dd66", "#d8f4ee", "none", 1.5);
-      dot(gDecor, cx, cy, rad + 5, "#ead9ac");
-      shape(gDecor, `M${cx - rad} ${cy + 2}Q${cx - rad * 0.4} ${cy - rad} ${cx + rad * 0.15} ${cy - rad * 0.85}T${cx + rad * 0.95} ${cy + 3}Q${cx + rad * 0.25} ${cy + rad * 0.95} ${cx - rad * 0.4} ${cy + rad * 0.7}Z`, "#6f9f63", "#496f44", 1.4);
-      shape(gDecor, `M${cx - rad * 0.45} ${cy}Q${cx} ${cy - rad * 0.62} ${cx + rad * 0.42} ${cy + 1}Q${cx} ${cy + rad * 0.4} ${cx - rad * 0.45} ${cy}Z`, "#99be78");
-      tree(gDecor, cx - 5, cy - 3, 5.5); tree(gDecor, cx + 6, cy + 4, 4.5);
+    for (let j = 0; j < 14; j++) {
+      const y = 25 + j * 31, x = (43 * j) % 79 - 36;
+      let crests = "";
+      for (let i = 0; i < 6; i++) crests += `M${x + 83 * i} ${y + (i * 11 + j) % 14}q5-5 10 0q5-5 10 0m-11 4q6-4 13 0m4-3h5`;
+      line(sea, crests, "#f5ffef9c", 1.05);
     }
-    label(gDecor, 225, 36, "翡翠北航道", "Emerald North Channel", "#143d4a");
-    label(gDecor, 294, 418, "南群岛", "South Isles", "#143d4a");
-
-    const gRoads = mkGroup(showRoads);
-    const [px, py] = hl.center(3 * 7 + 1), [bx, by] = hl.center(3 * 7 + 5);
-    const northPts = [hl.center(22), hl.center(14), hl.center(8), hl.center(9), hl.center(10), hl.center(18), hl.center(26)];
-    line(gRoads, "M" + northPts.map(p => p.map(v => v.toFixed(1)).join(" ")).join("L"), "#fff8dc", 4.5, "7 6");
-    line(gRoads, `M${px.toFixed(1)} ${py.toFixed(1)}L${bx.toFixed(1)} ${by.toFixed(1)}`, "#f2d694", 3.5, "5 5");
-    // 西港码头与东崖灯塔（偏置避让 P/B 标牌）
-    rect(gRoads, px - 28, py + 14, 22, 7, "#825434", 2);
-    rect(gRoads, bx + 20, by - 14, 9, 24, "#fffef8", 2, "#b23b24", 1.4);
-    rect(gRoads, bx + 20, by - 7, 9, 6, "#b23b24");
-    dot(gRoads, bx + 24.5, by - 17, 5, "#ffe482");
-    label(gRoads, px - 6, py + 36, "西港", "West Port", "#1a3c48");
-    label(gRoads, bx + 8, by + 36, "灯塔", "Lighthouse", "#7a2417");
-
-    const gTraffic = mkGroup(showTraffic);
-    const [sx, sy] = hl.center(3 * 7 + 3);
-    dot(gTraffic, sx + 10, sy, 86, "url(#gStorm)", "#b0442a", "6 5", 1.6);
-    for (const [c, r] of [[2, 3], [2, 4], [4, 2]]) {
-      const [rx, ry] = hl.center(r * 7 + c);
-      dot(gTraffic, rx, ry, hl.r * 0.72, "#f0b94a66", "#b87a1c", "4 3", 1.4);
+    const rose = group(sea, "translate(151 376)");
+    for (let i = 0; i < 16; i++) {
+      const ray = group(rose, `rotate(${22.5 * i})`);
+      line(ray, "M0 -38V-490", "#1644564d", .7, "7 4 1 4");
+      shape(ray, "M-2 -30L0 -38L2 -30Z", i % 2 ? ink : cream, ink, .75);
     }
-    for (let k = 0; k < 3; k++) {
-      const rad = 18 + k * 14;
-      shape(gTraffic, `M${(sx - rad).toFixed(1)} ${sy.toFixed(1)}A${rad} ${rad * 0.72} 0 1 1 ${(sx + rad * 0.75).toFixed(1)} ${(sy + rad * 0.45).toFixed(1)}`, "none", "#8f2419", 2.2 - k * 0.4);
+    dot(rose, 0, 0, 31, "#ebd19c", ink, "none", 1.4);
+    dot(rose, 0, 0, 28, "#faeed4", ink, "1 3", 2.8);
+    compass(rose, 0, 2, 20, ink);
+    dot(rose, 0, 2, 2.6, "#efba54", ink, "none", .85);
+    const coasts = [
+      "M-30 7Q-33-2-24-7L-20-17L-8-20L-2-25Q7-27 13-18L21-15L23-8L31-2L29 6L19 12Q11 11 8 18L-2 21L-12 17L-21 20L-28 14Z",
+      "M-28 2L-25-9L-15-12Q-12-22 1-21L11-24L20-16L18-10Q32-6 28 7L21 11L13 10L3 16L-4 23L-16 20L-22 11L-31 8Z",
+      "M-31 9L-26 1L-27-5L-18-10L-17-16L-8-15Q-4-24 7-21L11-14L19-15L24-8L23-2Q33 4 25 11L14 12L6 21L-1 18L-10 21L-19 14Z"
+    ];
+    for (const [id, index, sx, sy, height] of [[0,0,1.07,1.14,32],[6,1,-1.28,1,24],[16,2,.85,.93,20],[32,0,-.78,.9,26],[42,1,.98,1.27,18],[48,2,-1.33,1.22,30]]) {
+      const [x, y] = hl.center(id), land = group(sea, `translate(${x} ${y}) scale(${sx} ${sy})`), d = coasts[index];
+      shape(land, d, "#5dc1b6", "#f5f6cd91", 13);
+      line(land, d, "#448d91", 10);
+      line(land, d, "#a6e4ce", 8);
+      line(land, d, "#fff9dc", 5, "9 2 1.5 2");
+      shape(land, d, "#eecf90", "#795231", 1.15);
+      line(land, "M-23 9l5 2m4 2 4 1m14 2 6-4M20 5l5-4M-15-12l4-3", "#b98754", 1.1);
+      shape(land, "M-23 4Q-17-10-6-9Q4-17 15-9L21-1L17 8L7 8L-4 14L-13 8Z", "#779454", "#475c42", 1);
+      shape(land, "M-19 5L-9-9L-5-6L4-14L13-4L18 1L14 5L4 5L-3 11Z", "#b6b265");
+      const peak = (dx, dy, h) => {
+        const mountain = group(land, `translate(${dx} ${dy}) scale(${h / 24})`);
+        shape(mountain, "M-15 2L-8-8L-6-15L0-24L5-18L8-10L16 1L6-1L2 3L-5 0Z", "#c18352", "#654832", 1.2);
+        shape(mountain, "M0-24L5-17L7-10L15 0L5-2L2 2L-2-5L2-10L-1-15Z", "#725443");
+        shape(mountain, "M-7-12L0-23L5-15L1-17L-3-12L-3-15Z", "#fff2bc");
+        line(mountain, "M-10-1L-6-6M-7-2L-2-10M5-9L10-3M4-6L6-3", "#f1c279", .9);
+      };
+      peak(-11, 1, 14 + index * 2);
+      peak(3, 3, height);
+      for (const [tx, ty, tr] of [[-15,3,3.5],[-9,5,4],[-3,8,3],[11,4,4.5],[16,1,3]]) tree(land, tx, ty, tr);
+      line(land, "M-21 24q6 4 13 2m5 1q5 1 9-2M-31-11l5-5", cream, 1.4);
     }
-    label(gTraffic, sx + 10, sy + 52, "暗礁风暴眼", "Storm Vortex", "#751b12");
-  } else if (key === "metro") {
-    // 极简主义现代轨道拓扑图（对应 14 站不规则加权图）
-    rect(svg, 0, 0, 450, 450, "url(#gMetroBg)");
-    const nodes = Maze.Engine.METRO_NODES, edges = Maze.Engine.METRO_EDGES;
-    const gDecor = mkGroup(showDecor);
-    shape(gDecor, "M-10 340Q120 295 210 198T460 112L460 156Q310 218 228 242T-10 386Z", "#a8d8dc88");
-    shape(gDecor, "M165 44Q230 22 292 56Q264 114 190 112Z", "#c6deb388");
-    shape(gDecor, "M304 344Q360 326 422 364Q396 424 316 406Z", "#c6deb388");
-    for (const r of [95, 175]) dot(gDecor, 225, 225, r, "none", "#b8beb3", "3 5", 1);
-    label(gDecor, 405, 130, "清江", "Qing River", "#34727c", 11.5);
-    compass(gDecor, 412, 406, 15, "#3a545d");
-
-    const lineColors = { old: "#c44530", exp: "#0b7b76", south: "#d18a20", cross: "#6a7b8c" };
-    const gRoads = mkGroup(showRoads);
-    for (const [u, v, , kind] of edges) {
-      const a = nodes[u], b = nodes[v];
-      line(gRoads, `M${a.x} ${a.y}L${b.x} ${b.y}`, "#ffffff", kind === "cross" ? 6 : 9);
-      line(gRoads, `M${a.x} ${a.y}L${b.x} ${b.y}`, lineColors[kind], kind === "cross" ? 3.2 : 6.2, kind === "cross" ? "6 4" : "none");
+    const traffic = mkGroup(showTraffic);
+    for (const id of [23, 30, 18]) {
+      const [x, y] = hl.center(id), shoal = group(traffic, `translate(${x} ${y})`);
+      shape(shoal, "M-21 6Q-27-9-11-14T13-12Q24-9 19 4T3 14Q-11 20-21 6Z", "#efc465c9", "#a46024", 1.5, "2 3");
+      shape(shoal, "M-14 3L-9-4L-5 2L1-10L7-3L9-5L14 3Z", "#855834", "#63422b", 1.1);
+      shape(shoal, "M-14 3L-9-4L-10 3M-6 2L1-10L-1 1M6 3L9-5L10 3", "#f7e7b9");
+      line(shoal, "M-15 4q5-2 9 0t9 0t11 0m-22 4q5-2 10 0", cream, 1.6);
     }
-    for (const nd of nodes) {
-      dot(gRoads, nd.x, nd.y, nd.hub ? 9 : 6, "#fffdf8", "#1f3d47", "none", nd.hub ? 3 : 2.2);
-      const [lx, ly] = metroLabelOffset(nd);
-      label(gRoads, nd.x + lx, nd.y + ly, nd.zh, nd.en, "#1c3842", 11.5);
+    for (const id of [17, 24, 25, 31]) {
+      const [x, y] = hl.center(id);
+      dot(traffic, x, y, 38, "url(#gStorm)");
+      dot(traffic, x, y, 22, "#c664404d", rust, "3 4", 1.1);
+      if (id !== 24) shape(group(traffic, `translate(${x} ${y})`), "M-1-13L-9 2H-2L-5 14L9-4H2L7-13Z", "#ffe497", "#9c3b25", 1.45);
     }
-    label(gRoads, 215, 38, "北环快线", "North Express", "#08635f", 12);
-    label(gRoads, 242, 418, "南湾观光线", "South Scenic", "#9a600e", 11.5);
-
-    const gTraffic = mkGroup(showTraffic);
-    for (const [u, v, wt, kind] of edges) {
-      const a = nodes[u], b = nodes[v], mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
-      if (kind === "old") line(gTraffic, `M${a.x} ${a.y}L${b.x} ${b.y}`, "#dc493255", 16);
-      const bg = wt >= 6 ? "#c23b26" : wt >= 4 ? "#c98316" : "#0b726e";
-      rect(gTraffic, mx - 12, my - 9, 24, 17, bg, 8, "#fffef8", 1.4);
-      gTraffic.append(svgNode("text", { x: mx, y: my + 3.5, "text-anchor": "middle", fill: "#ffffff", "font-size": 10.5, "font-weight": 800 }, String(wt)));
+    const [ex, ey] = hl.center(24), storm = group(traffic, `translate(${ex} ${ey}) scale(1 .88)`);
+    dot(storm, 0, 0, 22, "#8d3826");
+    for (let i = 0; i < 5; i++) {
+      const arm = group(storm, `rotate(${i * 72})`);
+      shape(arm, "M0-7Q15-6 16 6Q24-6 13-22Q4-35-15-36Q10-30 10-15Q6-10 0-7Z", "#e87646", "#873523", 1.3);
+      line(arm, "M6-9Q23-19 0-31", "#ffe2a1", 2);
     }
-    label(gTraffic, 294, 198, "旧城限速段", "Slow Old-Town Line", "#8f2214", 11.5);
+    dot(storm, 0, 0, 6, "#fff3cb", "#da7045", "none", 2);
+    label(traffic, 215, 314, "暗礁风暴眼", "Storm Vortex", "#872d1c", 12);
+    const ports = mkGroup(showRoads);
+    const [px, py] = hl.center(22), [bx, by] = hl.center(26);
+    const boat = group(ports, `translate(${px - 61} ${py})`);
+    line(boat, "M-39 10Q-29 7-21 12T9 15M-19 20Q-9 17 6 21M18 15L29 13", cream, 1.6);
+    shape(boat, "M-31 0L-11 4L9 4L34-2L21 11Q-3 18-23 9Z", "#90442c", "#452e24", 1.8);
+    line(boat, "M-25 4Q-6 12 25 4M-3-58V5M-20-37V3M17-36V2M20 1L39-7", "#56382a", 1.8);
+    line(boat, "M-23 4Q-7 11 25 4", "#ffc762", 1.7);
+    shape(boat, "M-3-56L-22-51L-3-47Z", rust, "#83381f");
+    shape(boat, "M-4-47Q-9-23-5-2Q-16-9-30-4Q-22-18-4-47Z M-1-46Q12-41 16-20L0-23Z M0-20L17-17Q16-7 22-3L0 0Z M19-33L35-8L21-6Z", cream, "#634a34", 1.2);
+    line(boat, "M-5-25L-8-8L-20-10M2-41L3-26L11-24M3-17L4-3L14-5", "#dfb777", 1.6);
+    const beacon = group(ports, `translate(${bx + 47} ${by})`);
+    shape(beacon, "M0-45L-33-104L-93-66Z", "#fff2a285");
+    shape(beacon, "M-27 14L-16 3L-5-4L12 2L22 6L30 14L4 18Z", "#97724e", "#4a4540", 1.4);
+    shape(beacon, "M-12 7L-6-37H6L12 7Z", cream, ink, 1.6);
+    shape(beacon, "M-10-5L-9-14H9L10-5Z M-8-22L-7-31H7L8-22Z M-9-48L0-56L9-48Z", rust);
+    rect(beacon, -7, -48, 14, 11, "#ffdf7d", 1, ink, 1.5);
+    line(beacon, "M-11-36H11M0-6V5M0-54V-60", ink, 2.6);
+    dot(beacon, 0, -43, 3.6, "#fffcd7");
+    line(beacon, "M-28 16Q-9 20 12 19M-11 23H8M18 19H26", cream, 1.5);
+    label(ports, px - 29, py + 39, "西港", "West Port", ink, 13);
+    label(ports, bx + 25, by + 39, "灯塔", "Lighthouse", "#812e1c", 13);
+    for (const [x, y] of [[114,114],[132,106],[318,330],[336,323],[350,335]]) line(group(sea, `translate(${x} ${y})`), "M-7-2Q-1-3 0 2Q2-2 7-2", ink, 1.5);
+    shape(ports, "M128 25H164V40H128L134 33Z M286 25H322L316 33L322 40H286Z", "#d8ab68", "#6a5232");
+    rect(ports, 143, 17, 164, 23, cream, 4, "#5f4830", 1.4);
+    label(ports, 225, 33, "翡翠北航道", "Emerald North Channel", ink, 11.5);
+    label(sea, 283, 416, "南群岛", "South Isles", ink, 12);
+    line(sea, "M242 423H324M265 427H301", "#31596d", .8);
+    rect(svg, 4, 4, 442, 442, "none", 4, ink, 7);
+    rect(svg, 4, 4, 442, 442, "none", 4, "#efd3a1", 4);
+    shape(svg, "M5 5H445V445H5Z", "none", "#826240", 3, "10 10");
+    rect(svg, 10, 10, 430, 430, "none", 1, "#745333", 1.2);
+  }
+  else if (key === "metro") {
+    rect(svg,0,0,450,450,"#f1e9d3");
+    const town=mkGroup(showDecor), nodes=Maze.Engine.METRO_NODES;
+    for(let x=-80;x<580;x+=39) line(town,`M${x} -10l-130 470`,"#fffaf0",5);
+    for(let y=-35;y<530;y+=31) line(town,`M-10 ${y}l475 94`,"#fffaf0",4);
+    for(const [x,y] of [[51,46],[407,59],[43,376],[386,398],[91,295],[301,47],[280,314],[150,138]]){
+      for(let i=0;i<4;i++)building(town,x+i%2*24-22,y+Math.floor(i/2)*25-21,19,13,1,i);
+    }
+    const river="M-10 343C100 335 98 257 188 219S278 198 315 153S360 85 463 104";
+    line(town,river,"#95bd87",65);line(town,river,"#fffbe0",54);line(town,river,"#6bb7c2",48);
+    line(town,river,"#85cdd1",37);line(town,river,"#c8ebd8",1.6,"6 18");
+    for(const [x,y] of [[72,100],[100,39],[400,146],[252,44],[348,367],[250,300],[158,340],[205,415],[19,265],[325,276]])grove(town,x,y,12,22);
+    shape(town,"M37 160Q19 148 51 119T105 95Q112 132 85 144T37 160","#76b6c7","#fffeec",3);
+    sail(town,48,328,-15,.7);sail(town,397,101,13,.8);
+    // A clock tower, the high-rise district and the quayside give the lines a setting.
+    const skyline=(x,y,h)=>{
+      shape(town,`M${x} ${y}v-${h}l10 -5 9 5v${h}Z`,"#6d9aa4","#375a71",1);
+      rect(town,x+10,y-h,9,h,"#4a788d");
+      for(let i=4;i<h;i+=6)line(town,`M${x+2} ${y-i}h6m5 0h4`,"#d5f8ed",1.7);
+      line(town,`M${x+10} ${y-h-3}v-7`,"#3b6a7c",1.3);
+    };
+    skyline(226,64,38);skyline(252,71,53);skyline(275,73,28);
+    const bell=group(town,"translate(225 216)");
+    shape(bell,"M-15 0V-48H15V0","#b96941","#884637",1);
+    rect(bell,-10,-44,20,42,"#f3cf88");
+    shape(bell,"M-20 -43L0 -65L20 -43Z","#24566b","#173b55",1);
+    line(bell,"M0 -65V-76","#a64a28",2);dot(bell,0,-76,2.5,"#ce8b26");
+    dot(bell,0,-30,9,"#fffae6","#8e462f");line(bell,"M-5 -33L0 -30V-37","#263d4b",2);
+    rect(bell,-4,-13,8,13,"#4d5260",3);
+    const museum=group(town,"translate(288 362)");
+    rect(museum,-25,-23,50,23,"#c68a63",2);
+    shape(museum,"M-33 -25L0 -43L33 -25V-21H-33Z","#b45239","#fff6d7",2);
+    for(let i=-21;i<24;i+=10)rect(museum,i,-21,5,20,"#fff7d6");
+    rect(museum,-30,-3,60,4,"#935d45");
+    const wheel=group(town,"translate(400 305)");
+    line(wheel,"M-9 21L0 0L9 21","#6596a2",3);
+    dot(wheel,0,0,21,"none","#bb6253");
+    for(let i=0;i<12;i++){const spoke=group(wheel,`rotate(${30*i})`);line(spoke,"M0 0V21","#bc7964",1);dot(spoke,0,21,3,"#ab4835");}
+    label(town,162,261,"清江","Qing River","#235769",11);
+    compass(town,416,406,17);
+    const roads=mkGroup(showRoads), traffic=mkGroup(showTraffic);
+    const colors={old:"#b24534",exp:"#00786e",south:"#b57821",cross:"#787a8c"};
+    for(const [u,v,,kind] of Maze.Engine.METRO_EDGES) {
+      const a=nodes[u], b=nodes[v], dx=b.x-a.x, dy=b.y-a.y;
+      const arc=kind==="exp"?-.065:kind==="south"?.08:0;
+      const d=`M${a.x} ${a.y}Q${(a.x+b.x)/2-dy*arc} ${(a.y+b.y)/2+dx*arc} ${b.x} ${b.y}`;
+      const transfer=kind==="cross";
+      line(roads,d,"#fffef1",transfer?6:11);
+      line(roads,d,colors[kind],transfer?3:7,transfer?"4 3":"none");
+      if(!transfer)line(roads,d,"#fff5d6",1.5,"1 4");
+    }
+    const train=(x,y,theta,col)=>{
+      const g=group(traffic,`translate(${x} ${y}) rotate(${theta})`);
+      rect(g,-20,-8,42,15,"#233d4c44",6);
+      rect(g,-21,-10,42,14,"#fff9e6",6,col,1.6);
+      rect(g,-19,-8,38,7,col,3);
+      for(let i=-15;i<16;i+=6)rect(g,i,-7,3,4,"#d1edf2",.4);
+      line(g,"M-14 1H14",col,1.5);dot(g,-13,5,2,"#183c49");dot(g,13,5,2,"#183c49");
+    };
+    train(162,95,-22,colors.exp);train(310,225,0,colors.old);train(154,357,25,colors.south);
+    for(const x of [90,111,169,192]){
+      const g=group(traffic,`translate(${x} 223)`);
+      shape(g,"M-6 0L0 -13L6 0Z","#da592d","#fffae4",1.2);
+      line(g,"M-3 -5H3","#fff7db",2);
+    }
+    for(const nd of nodes){
+      dot(roads,nd.x,nd.y,nd.hub?9:6,"#fffcf0","#203f52","none",2.4);
+      if(nd.hub)dot(roads,nd.x,nd.y,4.5,"#2c6269");
+      const [dx,dy]=metroLabelOffset(nd);
+      label(roads,nd.x+dx,nd.y+dy,nd.zh,nd.en,"#163744",t(12.5,11.2));
+    }
+    label(roads,144,54,"北环快线","North Express","#006756",14);
+    label(roads,242,427,"南湾观光线","South Scenic","#88510e",13);
+    label(traffic,304,201,"旧城限速段","Old town · slow","#962b1e",13);
   }
 }
 
