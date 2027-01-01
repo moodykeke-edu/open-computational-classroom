@@ -606,7 +606,7 @@ function renderReality({ group, button, table, prompt }) {
   const center = contest ? id => [25 + 50 * (id % plan.size), 25 + 50 * Math.floor(id / plan.size)] : mouseCenter;
   const pitch = contest ? plan.pitch : .18;
   const original = classic || contest ? null : Engine.search(Engine.missionGrid(plan, 9), { algo: m.algo, h: m.advH, w: m.advW });
-  const names = contest ? [t("最少格", "Fewest steps"), t("最短用时", "Fastest")]
+  const names = contest ? [t("最少格", "BFS path"), t("最短用时", "Fastest")]
     : classic ? [t("近路", "Shortcut"), t("外圈", "Outer")] : [missionAlgos[m.algo], t("按用时重算", "Fastest")];
   const colors = ["#be4228", "#006961"];
   const config = { ...(m.mouseConfig ?? { ...mouseSettings, turn: m.turn }) };
