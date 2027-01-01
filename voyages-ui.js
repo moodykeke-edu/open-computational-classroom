@@ -6,17 +6,50 @@
   const {path, stroke, dot, label} = VoyagesPen;
   const query = new URLSearchParams(location.search);
   const words = [...document.querySelectorAll("[data-en]")].map(el => [el,el.textContent]);
-  const cases = ["fish","ice","tea"];
+  const cases = [...document.querySelectorAll("nav button")].map(b=>b.dataset.id);
   let id = cases.includes(query.get("case")) ? query.get("case") : "fish";
   let en = query.get("lang") === "en";
   const t = (zh,english) => en ? english : zh;
-  const initial = () => ({choice:null, value:0, compared:false, scanned:false, plot:false, memo:""});
-  const records = Object.fromEntries(cases.map(k => [k,initial()]));
+  const paired = k => k==="canal" || k==="stone";
+  const initial = k => ({
+    choice:null, value:paired(k)?6:0, compared:false, scanned:false, plot:false, memo:"",
+    loads:[0,0,0], weight:5, edge:null
+  });
+  const records = Object.fromEntries(cases.map(k => [k,initial(k)]));
   const state = () => records[id];
   const name = i => t(...plans[id][i].name);
   const names = winners => winners.map(name).join(t("、"," / "));
   const unit = () => id === "ice" ? t(" 格"," units") : t(" 分"," min");
   function story() {
+    if (id==="canal") return {
+      route:t("通州 → 朝阳门","Tongzhou → Chaoyang Gate"),
+      task:t("清代 · 水陆运粮　／　同一轮运得最多","Qing China · Most grain in one round"),
+      title:t("粮分三路，哪两队在抢路？","Which teams share a road?"),
+      brief:t("粮可分批。把粮分给三队，争取一轮多送几份。两队共用一段路时，要把这一段上的粮加起来。",
+        "Divide the grain among three teams. Send as much as possible this round. Add the loads on any shared segment."),
+      rule:t("每段的上限只算一次。转运线先走陆路，经过 A → B，再接水路。","Count each limit once. The transfer uses the first road, A → B and the last water leg."),
+      param:t("B → T 运力","B → T capacity"), plot:t("运力图","Network"),
+      prompt:t("先把转运线装满，再少给它几份。哪两段腾出了位置？用两次总量说明。","Fill the transfer first, then reduce it. Which two segments gain room? Compare both totals."),
+      history:t("清代漕粮抵通州后可由水陆分运进京。河道、石道与入城短驳经过简化，A、B 和中间接驳路为课堂假设。",
+        "Grain went from Tongzhou to Beijing by land and water. The roads and final cart leg are simplified. A, B and the link are invented."),
+      source:t("据中国国家博物馆《通惠河漕运图卷》、北京市文物局《大通桥与东南角楼》及御制通州石道碑资料概绘。水线含大通桥一带至朝阳门的末段短驳。用一轮内可运的份数表示各段运力，暂不计车船往返。",
+        "Drawn from the National Museum of China’s Tonghui Canal scroll, the Beijing heritage account of Datong Bridge and the Tongzhou road stele. The canal route includes a final cart leg. Limits apply per round. Return trips are omitted.")
+    };
+    if (id==="stone") return {
+      route:t("拉赫塔 → 圣彼得堡","Lakhta → St Petersburg"),
+      task:t("1770 · 俄国　／　整石能否通过","1770 · Russia / Can the stone pass?"),
+      title:t("整块巨石能走哪条路？","Which route can take the stone?"),
+      brief:t("巨石要整块运到。石重初设为 5 份。请对照每段的承重上限选一条路线，找出最先限制石重的地方。",
+        "Choose one route for the whole stone. Every segment must support its weight, initially 5 units."),
+      rule:t("每段都要能单独承受整石。图上三条候选路线为课堂设想。","Each segment must bear the full load. All three options are hypothetical."),
+      param:t("B → T 承重","B → T limit"), plot:t("承重图","Network"),
+      prompt:t("整石重 5 份。把 B → T 从 6 改到 4，指出每条路线卡在哪里。粮食为什么还能分运？",
+        "Set the weight to 5. Reduce B → T from 6 to 4. What stops each route? Why can grain still move?"),
+      history:t("用作纪念碑基座的雷石先经陆运，再乘特制船抵达圣彼得堡。图中另外设计了陆桥和接驳点，供比较承重。",
+        "The monument’s stone travelled overland and then by a purpose-built vessel. The land bridge and transfer stops are classroom additions."),
+      source:t("参考卡尔布里 1777 年运输图册（苏黎世联邦理工学院图书馆藏 Rar 1172）与圣彼得堡自然保护区管理局的彼得罗夫池史料。史实中冬季陆运，后经海运抵城。假设途中石重不变，沿用漕粮案的五个数字，观察货物能否分拆带来的差别。",
+        "Based on Marin Carburi’s 1777 plates (ETH Library, Rar 1172) and the St Petersburg protected areas history of Petrovsky Pond. Winter overland transport preceded the sea leg. Assume constant weight and use the same five limits as for grain.")
+    };
     if (id === "fish") return {
       route:t("迪耶普港 → 巴黎中央市场","Dieppe → Les Halles, Paris"),
       task:t("19 世纪初 · 法国　／　比送达时刻","Early 1800s · France / Earliest delivery"),
@@ -185,18 +218,107 @@
     return svg+label(460,597,t("绿带为可进闸时段　·　圆点到闸，三角进闸　·　斜线处省略时间",
       "Green = open     ● arrival     ▲ entry     // time omitted, scale changes"),21,teal);
   }
+  const cap = VoyagesCapacity;
+  const pathNames = () => en ? ["Land","Transfer","Water"] : ["陆运","转运","水运"];
+  const routeCodes = cap.routes.map(legs=>["S",...legs.map(i=>cap.edges[i][1])].join("→"));
+  const picked = s => id==="canal" ? s.loads.some(n=>n>0) : s.choice!==null;
+  function dispatch(s) {
+    const loads = id==="canal" ? s.loads : cap.routes.map((_,i)=>i===s.choice?s.weight:0);
+    return {...cap.measure(s.value,loads),...cap.solve(s.value),loads,capacity:cap.capacities(s.value)};
+  }
+  function explainEdge(s,r,i) {
+    const prefix=cap.edges[i].split("").join(" → ")+"  ";
+    const limit=r.capacity[i];
+    if(id==="stone") {
+      const fits=s.weight<=limit;
+      return prefix+t("承重 ","Limit ")+limit+t("，石重 ",", weight ")+s.weight+
+        (fits?t("。单看这段，可以通过。",". This segment can carry it."):t("。这里承受不住。",". Too heavy for this segment."));
+    }
+    const shares=cap.routes.flatMap((route,j)=>route.includes(i)?[pathNames()[j]+" "+r.loads[j]]:[]);
+    const spare=limit-r.used[i];
+    return prefix+shares.join(" + ")+(shares.length>1?" = "+r.used[i]:"")+t("，限额 ",", limit ")+limit+
+      (spare<0?t("，超出 ",", excess ")+(-spare):t("，剩余 ",", spare ")+spare);
+  }
+  function networkPlate(s,r) {
+    const grain=id==="canal", flat=s.plot;
+    const towns=grain?
+      [[800,428,t("通州","Tongzhou")],[506,206,t("陆站","Road")],[392,430,t("河埠","Wharf")],[126,231,t("朝阳门","City gate")]]:
+      [[133,157,t("拉赫塔","Lakhta")],[410,151,t("陆站","Road")],[360,346,t("码头","Pier")],[786,423,t("彼得堡","St Petersburg")]];
+    const nodes=flat?[[99,242],[460,116],[460,370],[821,242]]:towns;
+    const mid=flat?[[275,177],[275,307],[645,177],[460,242],[645,307]]:grain?
+      [[660,299],[590,451],[311,232],[477,302],[255,387]]:
+      [[270,142],[232,258],[608,246],[396,249],[561,421]];
+    let tracks="",badges="";
+    const code="SABT";
+    const base=grain?CanalRoads:StoneRoads;
+    cap.edges.forEach(([from,to],i)=>{
+      const [x,y]=mid[i], [x1,y1]=nodes[code.indexOf(from)], [x2,y2]=nodes[code.indexOf(to)];
+      const d=flat?`M${x1} ${y1}L${x2} ${y2}`:base[i];
+      const used=r.used[i], max=r.capacity[i], excess=used>max;
+      const color=excess?red:used?teal:"#716247";
+      const w=flat?9:5;
+      tracks+=stroke(d,s.edge===i?"#edb653":paper,w+(s.edge===i?9:4))+stroke(d,color,w,used?"":'stroke-dasharray="12 13"');
+      if (flat) {
+        const angle=Math.atan2(y2-y1,x2-x1);
+        tracks+=path("M-12 -12L13 0L-12 12Z",color,paper,1.8,
+          `transform="translate(${x2-53*Math.cos(angle)} ${y2-53*Math.sin(angle)}) rotate(${angle*180/Math.PI})"`);
+      }
+      const amount=flat?used+" / "+max:max;
+      const half=flat?56:excess?31:23;
+      badges+='<g data-edge="'+i+'" role="button" tabindex="0" aria-pressed="'+(s.edge===i)+'" aria-label="'+explainEdge(s,r,i)+'">'+
+        '<rect x="'+(x-half)+'" y="'+(y-18)+'" rx="9" width="'+(half*2)+'" height="37" fill="'+paper+'" stroke="'+color+'" stroke-width="2.5"/>'+
+        label(x,y+8,(excess?"! ":"")+amount,flat?22:21,color)+"</g>";
+    });
+    const pins=nodes.map(([x,y],i)=>{
+      const title=towns[i][2];
+      if (!flat && !grain && i===3) return pin(x,y,"T "+title,7,-29,"middle",true);
+      if (!flat) return pin(x,y,code[i]+" "+title,0,-22,"middle",i===0||i===3);
+      return dot(x,y,25,ink,paper,3)+label(x,y+9,code[i],26,paper,"middle",ink)+
+        label(x,y+(i===1?-37:54),title,21,ink);
+    }).join("");
+    if (!flat) return tracks+badges+pins;
+    const legend=grain?t("已分配 / 本轮运力","Assigned / Capacity"):t("本次载重 / 承重上限","Load / Limit");
+    const banner=label(460,43,legend,25,ink);
+    let foot=stroke("M55 454H865","#bbaa88",1.3);
+    if (!s.scanned) {
+      pathNames().forEach((title,i)=>{
+        const x=182+i*278;
+        foot+=label(x,505,title+"  "+routeCodes[i],22)+
+          label(x,552,grain?t("分配 ","Load ")+r.loads[i]:i===s.choice?t("石重 ","Stone ")+s.weight:t("未选","Not selected"),23,teal);
+      });
+      foot+=label(460,606,t("有叹号的路段已超限。沿箭头追踪共用路段。","Follow the arrows. An exclamation mark means overload."),20);
+    } else if (grain) {
+      foot+=label(69,510,t("转运量","Via"),21,ink,"start")+label(69,559,t("最多送达","Best total"),21,ink,"start");
+      r.trials.forEach(({total},i)=>{
+        const x=244+i*114;
+        foot+=label(x,510,i,23)+label(x,559,total,26,total===r.split?red:teal);
+      });
+      foot+=label(460,610,t("固定转运量，再把剩余运力分给两条直达线。","Fix the transfer load. Fill the two direct routes with what remains."),21);
+    } else {
+      pathNames().forEach((title,i)=>{
+        const x=184+i*276;
+        foot+=label(x,503,title+"  "+routeCodes[i],22)+
+          label(x,553,cap.routes[i].map(j=>r.capacity[j]).join(" · ")+"  →  "+r.limits[i],24,r.winners.includes(i)?red:teal);
+      });
+      foot+=label(460,608,t("沿每条路取最小值，再在三条路中取最大值。","Take each path’s minimum. Pick the largest of those minima."),21);
+    }
+    return banner+tracks+badges+pins+foot;
+  }
   let background="", loaded="";
   function draw(info,result) {
     const s=state();
-    $("plot").disabled=!s.compared;
+    $("plot").disabled=!paired(id)&&!s.compared;
     $("plot").textContent=info.plot;
     $("plot").setAttribute("aria-pressed",s.plot);
     $("atlas").setAttribute("aria-pressed",!s.plot);
     const svg=$("map");
+    svg.setAttribute("role",paired(id)?"group":"img");
+    $("inspection").hidden=!paired(id);
     const key=id+en+s.plot;
     if (key!==loaded) {
       loaded=key;
       background=s.plot ? '<rect width="920" height="650" fill="#fbf4de"/>' :
+        id==="canal" ? VoyagesCanal(en) : id==="stone" ? VoyagesStone(en) :
         id==="fish" ? VoyagesCoast(en) : VoyagesSea(en,id==="ice");
       svg.innerHTML=background+frame+'<g id="overlay"></g>';
     }
@@ -204,6 +326,12 @@
     svg.setAttribute("aria-label",title);
     $("zoomTitle").textContent=title;
     const overlay=$("overlay");
+    if (paired(id)) {
+      overlay.innerHTML=networkPlate(s,result);
+      $("inspection").textContent=s.edge===null ? t("点图上任一数字，核对这段路的限额和用量。","Select a number to inspect a segment.") : explainEdge(s,result,s.edge);
+      $("caption").textContent=s.plot ? info.rule+" "+t("“同图”沿用 B → T 的限额，换一种货物再试。","Swap cargo to keep the B → T limit and try the other task.") : info.history;
+      return;
+    }
     if (s.plot) {
       const graph={fish:fishChart,ice:iceChart,tea:teaChart}[id];
       overlay.innerHTML=label(460,57,info.plot+"　·　"+info.param+" "+s.value+unit(),28,red)+graph(result.rows);
@@ -228,9 +356,73 @@
     }).join("");
     return "<table><thead><tr>"+head+"</tr></thead><tbody>"+body+"</tbody></table>";
   }
+  function capacityChoices() {
+    const slider=(i,title,min)=>'<label class="dispatch">'+title+
+      '<input type="range" data-load="'+i+'" min="'+min+'" max="'+cap.max+'" step="1"><output></output></label>';
+    const lines=pathNames().map((title,i)=>id==="canal"?
+      slider(i,title+" "+routeCodes[i],0):
+      '<button class="whole" data-choice="'+i+'"><strong>'+title+" "+routeCodes[i]+'</strong><small></small></button>');
+    if (id==="stone") lines.push(slider("weight",t("整石重量","Weight"),1));
+    return lines.join("");
+  }
+  function currentReport(s,r) {
+    if (!picked(s)) return id==="canal" ? t("先拖动三队的分配量。图中数字为每段上限。","Assign the loads. Numbers on the map are limits.") :
+      t("先选路线。整块石头不能拆开分给几条路。","Pick a route. The stone must travel in one piece.");
+    if (r.over.length) {
+      const issues=r.over.map(i=>cap.edges[i]+" "+r.used[i]+" > "+r.capacity[i]).join(t("、",", "));
+      return t("超限　","Overloaded  ")+issues+t("。请调整方案。",". Adjust the plan.");
+    }
+    if(s.scanned && id==="canal" && r.total===r.split)
+      return t("已送达 ","Delivered ")+r.total+t(" 份。哪一处上限说明不能再多送？"," units. Which limit proves this is optimal?");
+    return id==="canal" ? t("可送达 ","Deliverable ")+r.total+t(" 份。还能多送一份吗？"," units. Can you add one more?") :
+      t("可以通过。试试再加重一份。","It fits. Try a heavier stone.");
+  }
+  function capacityResult(s,r) {
+    if (id==="stone") {
+      const can=r.limits.flatMap((n,i)=>n>=s.weight?[pathNames()[i]]:[]);
+      return t("整石最多 ","Largest stone ")+r.single+t(" 份。当前可走　"," units. Now possible  ")+
+        (can.join(t("、",", "))||t("无","None"));
+    }
+    const combined=r.capacity[0]+r.capacity[1], finish=r.capacity[2]+r.capacity[4];
+    return t("起点最多发 ","Can send ")+combined+t("，终点最多收 "," and receive ")+finish+
+      t("。实配可达 ",". Best plan delivers ")+r.split+t(" 份。"," units.");
+  }
+  function showCapacity(s,info,r) {
+    $("choices").querySelectorAll("[data-load]").forEach(input=>{
+      const k=input.dataset.load;
+      const n=k==="weight"?s.weight:s.loads[k];
+      input.value=n;
+      input.nextElementSibling.textContent=n;
+    });
+    $("choices").querySelectorAll(".whole small").forEach((el,i)=>{
+      el.textContent=cap.routes[i].map(j=>r.capacity[j]).join(" · ");
+    });
+    $("message").textContent=currentReport(s,r);
+    $("comparison").hidden=!s.scanned;
+    $("comparison").textContent=s.scanned?capacityResult(s,r):"";
+    $("run").disabled=!picked(s);
+    $("run").textContent=!s.compared ? t("逐段核对","Check loads") :
+      !s.scanned ? t("比较所有方案","Find the best") : t("写下证据","Record evidence");
+    $("ranges").hidden=!s.scanned || id!=="canal";
+    if (!$("ranges").hidden) {
+      $("ranges").innerHTML=r.trials.map(({loads},i)=>'<button data-trial="'+i+
+        '" aria-pressed="'+loads.every((n,j)=>n===s.loads[j])+'">'+t("试转 ","Via ")+i+'</button>').join("");
+    }
+    $("swap").textContent=id==="canal"?t("同图运石","Try stone"):t("同图运粮","Try grain");
+    if ($("memo").value!==s.memo) $("memo").value=s.memo;
+    draw(info,r);
+  }
+  function printCapacity(s,line) {
+    const r=dispatch(s);
+    const labels=cap.edges.map((e,i)=>e+" "+r.capacity[i]).join("   ");
+    line("p",t("各段上限　","Limits  ")+labels);
+    if (id==="stone") line("p",t("石重 ","Weight ")+s.weight+t(" 份　·　路线 "," units · Route ")+(picked(s)?routeCodes[s.choice]:"____"));
+    else line("p",pathNames().map((n,i)=>n+" "+routeCodes[i]+"  "+(picked(s)?s.loads[i]:"____")).join("     "));
+    if (picked(s)) line("p",currentReport(s,r));
+    if (s.scanned) line("p",capacityResult(s,r));
+  }
   function render() {
     const s=state(), info=story();
-    const result=compare(id,s.value);
     const suffix=t("","?lang=en");
     $("tang").href="lychee.html"+suffix;
     $("back").href="mission.html"+suffix;
@@ -238,18 +430,21 @@
     for(const key of ["route","task","brief","prompt"]) $(key).textContent=info[key];
     $("parameter").textContent=info.param;
     $("question").textContent=info.title;
-    $("value").max=limit[id];
+    $("value").max=paired(id)?cap.max:limit[id];
     $("value").value=s.value;
-    $("amount").textContent=s.value+unit();
+    $("amount").textContent=s.value+(paired(id)?t(" 份"," units"):unit());
+    $("swap").hidden=!paired(id);
     if ($("choices").dataset.case!==id+en) {
-      $("choices").innerHTML=plans[id].map((p,i)=>
+      $("choices").innerHTML=paired(id)?capacityChoices():plans[id].map((p,i)=>
         '<button data-choice="'+i+'"><strong>'+name(i)+'</strong><small>'+description(p)+'</small></button>'
       ).join("")+'<p class="hint">'+info.rule+'</p>';
       $("choices").dataset.case=id+en;
     }
     $("choices").querySelectorAll("button").forEach((b,i)=>b.setAttribute("aria-pressed",i===s.choice));
-    $("comparison").hidden=!s.compared;
     document.querySelector("aside").classList.toggle("compared",s.compared);
+    if (paired(id)) return showCapacity(s,info,dispatch(s));
+    const result=compare(id,s.value);
+    $("comparison").hidden=!s.compared;
     $("comparison").innerHTML=s.compared ? table(result) : "";
     const best=result.winners.length>1 ? t("并列","Tie") : id==="ice" ? t("剩冰最多","Most ice") : t("最早","Earliest");
     const suggestion=s.scanned ? t("点区间，试相邻值。","Test both sides of a boundary.") :
@@ -290,6 +485,20 @@
     state().choice=Number(b.dataset.choice);
     render();
   };
+  $("choices").oninput=e=>{
+    const k=e.target.dataset.load;
+    if (k==="weight") state().weight=Number(e.target.value);
+    else state().loads[k]=Number(e.target.value);
+    render();
+  };
+  $("swap").onclick=()=>{
+    const q=state().value;
+    id=id==="canal"?"stone":"canal";
+    state().value=q;
+    state().plot=true;
+    $("memoBox").open=false;
+    render();
+  };
   $("value").oninput=e=>{state().value=Number(e.target.value);render();};
   $("memo").oninput=e=>{state().memo=e.target.value;};
   $("run").onclick=()=>{
@@ -297,25 +506,32 @@
     if (!s.compared) {
       s.compared=true;
       s.plot=true;
-    } else if (!s.scanned) s.scanned=true;
+    } else if (!s.scanned) {s.scanned=true;s.plot=true;}
     else {
       $("memoBox").open=true;
       $("memo").focus();
       return;
     }
     render();
-    if (innerWidth<=960) $(s.scanned?"comparison":"route").scrollIntoView({block:"start"});
+    if (innerWidth<=960) $(s.scanned&&!paired(id)?"comparison":"route").scrollIntoView({block:"start"});
   };
   $("ranges").onclick=e=>{
     const b=e.target.closest("button");
     if (!b) return;
+    if (b.dataset.trial!==undefined) {
+      state().loads=cap.solve(state().value).trials[Number(b.dataset.trial)].loads;
+      state().plot=true;
+      render();
+      $("ranges").querySelector('[data-trial="'+b.dataset.trial+'"]').focus({preventScroll:true});
+      return;
+    }
     state().value=Number(b.dataset.range);
     render();
     $("value").focus();
   };
   $("atlas").onclick=()=>{state().plot=false;render();};
   $("plot").onclick=()=>{state().plot=true;render();};
-  $("reset").onclick=()=>{records[id]={...initial(),memo:state().memo};render();};
+  $("reset").onclick=()=>{records[id]={...initial(id),memo:state().memo};render();};
   $("lang").onclick=()=>{en=!en;language();};
   $("dark").onclick=()=>{$("dark").setAttribute("aria-pressed",document.body.classList.toggle("dark"));};
   $("sources").onclick=()=>{
@@ -325,10 +541,21 @@
     $("archive").showModal();
   };
   $("zoom").onclick=()=>{
-    $("large").append($("map"));
+    $("large").append($("map"),$("inspection"));
     $("zoomBox").showModal();
   };
-  $("zoomBox").addEventListener("close",()=>$("caption").before($("map")));
+  $("zoomBox").addEventListener("close",()=>$("caption").before($("map"),$("inspection")));
+  function inspect(e) {
+    const edge=e.target.closest("[data-edge]");
+    if (!edge) return;
+    e.preventDefault();
+    const i=Number(edge.dataset.edge), s=state();
+    s.edge=s.edge===i?null:i;
+    draw(story(),dispatch(s));
+    if (e.type==="keydown") $("overlay").querySelector('[data-edge="'+i+'"]').focus();
+  }
+  $("map").onclick=inspect;
+  $("map").onkeydown=e=>{if (e.key==="Enter" || e.key===" ") inspect(e);};
   for (const b of document.querySelectorAll("[data-close]")) b.onclick=()=>b.closest("dialog").close();
   $("print").onclick=()=>window.print();
   window.addEventListener("beforeprint",()=>{
@@ -341,9 +568,12 @@
     };
     line("h3",info.title);
     if (!s.compared) line("p",info.brief);
-    line("p",info.param+" "+s.value+unit()+"　·　"+t("我的选择 ","My pick ")+(s.choice===null?"____":name(s.choice)));
-    if (s.compared) el.insertAdjacentHTML("beforeend",table(compare(id,s.value)));
-    else plans[id].forEach(p=>line("p",t(...p.name)+"　"+description(p)));
+    if (paired(id)) printCapacity(s,line);
+    else {
+      line("p",info.param+" "+s.value+unit()+"　·　"+t("我的选择 ","My pick ")+(s.choice===null?"____":name(s.choice)));
+      if (s.compared) el.insertAdjacentHTML("beforeend",table(compare(id,s.value)));
+      else plans[id].forEach(p=>line("p",t(...p.name)+"　"+description(p)));
+    }
     line("p",info.rule);
     line("h3",info.prompt);
     if (s.memo) line("p",s.memo);
@@ -359,7 +589,7 @@
     if (e.ctrlKey || e.altKey || e.metaKey || e.repeat || document.querySelector("dialog[open]") ||
         e.target.closest("input,textarea,summary") || !["PageUp","PageDown"].includes(e.key)) return;
     const s=state();
-    if (s.choice===null) return;
+    if (!picked(s)) return;
     e.preventDefault();
     if (e.key==="PageUp") {
       if (s.scanned) s.scanned=false;

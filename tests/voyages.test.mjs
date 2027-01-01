@@ -6,12 +6,14 @@ import { runInNewContext } from 'node:vm';
 const model = readFileSync(new URL('../voyages.js', import.meta.url), 'utf8');
 const { compare, ranges, limit } = runInNewContext(model + '\nVoyages');
 
-test('the bilingual relay and ocean maps are deterministic with self-contained SVG resources', () => {
-  const files = ['pen', 'coast', 'sea'].map(name =>
+test('the bilingual historic maps are deterministic with self-contained SVG resources', () => {
+  const files = ['pen', 'coast', 'sea', 'canal', 'stone'].map(name =>
     readFileSync(new URL('../voyages-' + name + '.js', import.meta.url), 'utf8'));
-  const { VoyagesCoast, VoyagesSea } = runInNewContext(files.join('\n') + '\n({ VoyagesCoast, VoyagesSea })');
+  const { VoyagesCoast, VoyagesSea, VoyagesCanal, VoyagesStone } = runInNewContext(
+    files.join('\n') + '\n({ VoyagesCoast, VoyagesSea, VoyagesCanal, VoyagesStone })');
   for (const en of [true, false]) {
-    for (const draw of [() => VoyagesCoast(en), () => VoyagesSea(en, true), () => VoyagesSea(en, false)]) {
+    for (const draw of [() => VoyagesCoast(en), () => VoyagesSea(en, true), () => VoyagesSea(en, false),
+      () => VoyagesCanal(en), () => VoyagesStone(en)]) {
       const svg = draw();
       assert.equal(svg, draw());
       assert.doesNotMatch(svg, /undefined|NaN|Infinity|https?:|<script|<image/i);

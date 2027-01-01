@@ -529,7 +529,7 @@ test('challenge pages load offline scripts in dependency order',()=>{
     ['oracle.html',['world-grid','coordinates','oracle','oracle-ui']],
     ['cargo.html',['world-grid','cargo','cargo-ui']],
     ['lychee.html',['maze-engine','lychee','voyages-pen','lychee-map','lychee-ui']],
-    ['voyages.html',['voyages','voyages-pen','voyages-coast','voyages-sea','voyages-ui']],
+    ['voyages.html',['voyages','voyages-capacity','voyages-pen','voyages-coast','voyages-sea','voyages-canal','voyages-stone','voyages-ui']],
     ['tidal-duel.html',['world-grid','tidal-engine','tidal-horizon','tidal-sea','tidal-workshop','tidal-league','tidal-strategy','tidal-app']]
   ]){
     const html=read(path);

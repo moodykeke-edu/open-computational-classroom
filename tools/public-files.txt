@@ -263,10 +263,12 @@ universe.js
 vendor/NOTICE.txt
 vendor/OFL.txt
 vendor/editor.js
+voyages-canal.js
 voyages-capacity.js
 voyages-coast.js
 voyages-pen.js
 voyages-sea.js
+voyages-stone.js
 voyages-ui.js
 voyages.html
 voyages.js
