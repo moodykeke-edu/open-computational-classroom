@@ -249,6 +249,7 @@ function restoreSetup(data){window.occSession.restore(data);}
       "bridge-save":["导出 .bridge.json","Export .bridge.json"]
     };
     for(const [k,words] of Object.entries(captions))text(k,t(...words));
+    growthLabels();
     displayLabels();
     const hints={undo:["撤销实验改动 · Ctrl+Z","Undo edit · Ctrl+Z"],redo:["重做 · Ctrl+Y","Redo · Ctrl+Y"],tracked:["观察物种","Track species"],paths:["下载逐轮格号","Download individual tracks"],cell:["观察格编号","Cell ID"],cases:["实验案例","Scenario"],display:["显示模式","Display"],"field-select":["观察指标","Metric"],kind:["空间结构","Topology"],rate:["每秒目标轮数","Target rounds per second"],time:["时间轴","Timeline"],target:["更新字段","Target field"],formula:["下一轮表达式","Update expression"],examples:["示例公式","Formula examples"],theme:["配色方案","Palette"],slice:["空间层","Slice"],curve:["色标公式","Color formula"],radius:["画笔半径","Brush radius"],"brush-field":["画笔字段","Brush field"],"zoom-in":["放大","Zoom in"],"zoom-out":["缩小","Zoom out"],fit:["视角复位","Fit"],prev:["回看一轮","Previous"],next:["前进一步","Step"],jump:["推进 24 轮","Advance 24"],name:["作品名","Title"],notes:["预测、观察与解释","Predictions, observations and explanation"],a:["A 案","World A"],b:["B 案","World B"]};
     for(const [id,words] of Object.entries(hints)){
@@ -493,6 +494,7 @@ function restoreSetup(data){window.occSession.restore(data);}
   }
   function refresh(){
     knobs();updateMode();
+    growthFeedback();
     const active=Object.keys(now().beta.rules);
     text("active",active.length?t("已编程　","Programmed　")+active.map(name).join(" · "):t("使用内置模型。组件保存 B 的参数、各场公式和配色。","Built-in model. A kit contains B parameters, rules and colors."));
     $("undo-new").disabled=!previous;
@@ -553,6 +555,10 @@ function restoreSetup(data){window.occSession.restore(data);}
   }
   function initialize(){
     showBridgeReceipt();
+    const trial=growthRuns.get(book.track.frames[12]);
+    $("growth-inquiry").open=Boolean(trial||growthStart===book.track.frames[0]);
+    if(trial)for(const [key,value] of Object.entries(trial))$("growth-"+key).value=value;
+    else $("growth-predict").value="";
     $("tracked").value=view.tracked;
     $("cell").max=book.space.cells.length-1;
     $("kind").value=book.space.kind;$("size").value=book.space.size;$("seed").value=book.space.seed;
@@ -582,6 +588,100 @@ function restoreSetup(data){window.occSession.restore(data);}
   }
   $("cases").onchange=()=>preset($("cases").value);
   on("undo-new",()=>{if(previous)activate(previous);});
+  const growthRules={
+    min:["短板 · 取较小值","Smaller value","min(water, light)"],
+    sqrt:["几何平均","Geometric mean","sqrt(water * light)"],
+    mean:["互补 · 取平均值","Arithmetic mean","(water + light) / 2"],
+    max:["取较大值","Larger value","max(water, light)"],
+    custom:["自己写","Write your own","0.75 * water + 0.25 * light"]
+  };
+  const growthMaps={split:["三带 · 水光 1:9、5:5、9:1","Bands · 1:9, 5:5, 9:1"],even:["全图 · 水光 5:5","All cells · 5:5"]};
+  const predictions={"":["先选一个","Predict…"],a:["A 更高","A higher"],b:["B 更高","B higher"],tie:["相同","Equal"]};
+  const growthRuns=new WeakMap();
+  let growthStart;
+  function growthLabels(){
+    text("growth-question",t("光照能弥补缺水吗？","Can light make up for low water?"));
+    text("growth-plan",t("同一张 9 × 9 地图，植被从 20% 起步。每格水光之和为 1，保持不变。A 取两者的平均值，B 由你定。","Same 9 × 9 map, 20% initial cover. Water and light stay fixed and sum to 1 in each cell. A averages them. You set B."));
+    text("growth-map-label",t("水与光","Water / light"));
+    text("growth-rule-label",t("B 的规则","Rule B"));
+    text("growth-model",t("用 water 和 light 写资源值（0 到 1）。每轮植被增加量为植被 × 空地 × 资源值 × 0.6，再扣去原植被的 12%。","Use water and light to score resources from 0 to 1. Each round adds 0.6 × cover × empty space × score and removes 12% of prior cover."));
+    text("growth-guess",t("第 12 轮植被均值","Mean cover at t=12"));
+    text("growth-run",t("新建对照 · 跑 12 轮","New 12-round trial"));
+    text("growth-edit",t("改完整公式","Edit formula"));
+    $("growth-mix").setAttribute("aria-label",t("B 的资源表达式","B resource expression"));
+    for(const [key,options,initial] of [["rule",growthRules,"min"],["map",growthMaps,"split"],["predict",predictions,""]]){
+      const id="growth-"+key;
+      opts(id,Object.keys(options),k=>t(...options[k]),$(id).value||initial);
+    }
+    if(!ready)$("growth-mix").value=growthRules.min[2];
+  }
+  function growthProject(map,mix){
+    const space=WorldSpace.make("square",9,39);
+    const makeRule=source=>{
+      const r=T.standard();
+      r.rules={water:"water",light:"light",grass:"grass + 0.6 * grass * (1 - grass) * ("+source+") - 0.12 * grass"};
+      return r;
+    };
+    const next=T.make(space,makeRule(growthRules.mean[2]));
+    const bands=map==="split"?[[.1,.9],[.5,.5],[.9,.1]]:[[.5,.5]];
+    const score=occCoordinates.field(mix,["water","light"]);
+    for(const [water,light] of bands){
+      const v=score({water,light});
+      if(!Number.isFinite(v)||v<0||v>1)throw new RangeError("Resource score");
+    }
+    for(const key of ["grass","water","light"]){
+      const b=space.cells.map(({id,x})=>{
+        const [water,light]=bands[Math.floor(bands.length*x)];
+        return [id,key==="grass"?.2:key==="water"?water:light];
+      });
+      T.edit(next,{type:"patch",key,a:[],b});
+    }
+    T.edit(next,{type:"sync"});
+    T.edit(next,{type:"recipe",value:makeRule(mix)});
+    const v=Object.assign(S.initial(space),{display:"heatmap",side:"both",yaw:0,pitch:0,gridWidth:.7,selected:37});
+    return {book:next,view:v,lesson:"custom",name:t("水光与植被","Water, light and cover")};
+  }
+  function growthReport(frame,trial){
+    const a=S.mean(frame.a.grass),b=S.mean(frame.b.grass);
+    return t("预测 · ","Prediction · ")+t(...predictions[trial.predict])+
+      "\nt 12　A "+pct(a)+"　B "+pct(b)+"\nB − A　"+((b-a)*100).toFixed(2)+t(" 个百分点"," pp");
+  }
+  function growthFeedback(){
+    const frame=book.track.frames[12],trial=growthRuns.get(frame);
+    const match=trial&&Object.entries(trial).every(([k,v])=>$("growth-"+k).value===v);
+    $("growth-run").disabled=!$("growth-predict").value;
+    $("growth-edit").hidden=$("growth-compare").hidden=!match;
+    text("growth-result",match?growthReport(frame,trial):"");
+    if(match)text("growth-compare",trial.map==="split"?
+      t("比较第 12 轮的边带和中带。改成全图 5:5，再猜一次，差距会怎样变？","Compare the outer and middle bands. Predict again with 5:5 everywhere. What happens to the gap?"):
+      t("换回三带，水光总量不变。哪一带最能区分这两种规则？","Switch back to bands with the same totals. Which band best distinguishes the rules?"));
+  }
+  function repredict(){$("growth-predict").value="";growthFeedback();}
+  $("growth-rule").onchange=()=>{
+    $("growth-mix").value=growthRules[$("growth-rule").value][2];repredict();
+  };
+  $("growth-mix").oninput=()=>{$("growth-rule").value="custom";repredict();};
+  $("growth-map").onchange=repredict;
+  $("growth-predict").onchange=growthFeedback;
+  on("growth-run",()=>{
+    const trial=Object.fromEntries(["map","rule","mix","predict"].map(k=>[k,$("growth-"+k).value]));
+    if(!trial.predict)return;
+    try{
+      const data=growthProject(trial.map,trial.mix);
+      for(let i=0;i<12;i++)T.step(data.book);
+      const frame=T.now(data.book);
+      growthRuns.set(frame,trial);
+      data.note=[t(...growthMaps[trial.map]),"A = "+growthRules.mean[2],"B = "+trial.mix,growthReport(frame,trial)].join("\n");
+      activate(data);
+    }catch(e){
+      text("growth-result",e instanceof RangeError?t("请让每个格子的资源值都在 0 到 1 之间。","Each cell needs a score from 0 to 1."):failure(e));
+    }
+  });
+  on("growth-edit",()=>{
+    pause();stopSpin();
+    if(simpleOn){simpleOn=false;applyDisplayPrefs();displayLabels();}
+    $("target").value="grass";readRule();section("code");
+  });
   on("dice",()=>{$("seed").value=Math.floor(Math.random()*1000000);});
   on("generate",()=>{
     try{
@@ -636,6 +736,11 @@ function restoreSetup(data){window.occSession.restore(data);}
     pause();T.seek(book,i);refresh();readRule();
   }
   function advance(n=1){
+    if(growthStart===now()&&tab==="lab"&&$("growth-inquiry").open){
+      pause();panel(true);
+      notify(t("先预测，再点“新建对照”。收起问题可自由运行。","Predict first, then select New 12-round trial. Close the question for free play."));
+      return false;
+    }
     try{
       const before=now().beta;
       for(let i=0;i<n;i++)T.step(book);
@@ -1000,7 +1105,7 @@ function restoreSetup(data){window.occSession.restore(data);}
       return;
     }
     if(e.key==="Escape"&&$("app").hasAttribute("data-focus")){focus();return;}
-    if(e.target.closest("input,textarea,select,a,[contenteditable=true],[role=slider]")||e.key===" "&&e.target.closest("button"))return;
+    if(e.target.closest("input,textarea,select,a,summary,[contenteditable=true],[role=slider]")||e.key===" "&&e.target.closest("button"))return;
     if(e.key==="PageDown"||e.key==="PageUp"){
       e.preventDefault();
       if(e.repeat)return;
@@ -1018,6 +1123,11 @@ function restoreSetup(data){window.occSession.restore(data);}
   applyDisplayPrefs();
   labels();$("name").value=label(lesson);
   if(lesson==="spill")view.display="heatmap";
+  if(query.get("inquiry")==="1"&&!location.hash&&!query.has("case")&&!query.has("panel")&&!query.has("view")){
+    const start=growthProject("split",growthRules.min[2]);
+    ({book,view,lesson}=start);view.field="water";$("name").value=start.name;
+    growthStart=now();
+  }
   if(location.hash==="#bridge"){
     const stashed=UniverseBridge.takeStashed("biosphere");
     if(stashed){
