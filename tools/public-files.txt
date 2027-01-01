@@ -191,6 +191,7 @@ tests/universe-sphere-agents.test.mjs
 tests/universe-ui.test.mjs
 tests/universe-voxel-agents.test.mjs
 tests/universe.test.mjs
+tests/voyages.test.mjs
 tests/world-adaptation.test.mjs
 tests/world-allocation.test.mjs
 tests/world-biosphere-studio.test.mjs
@@ -261,6 +262,12 @@ universe.js
 vendor/NOTICE.txt
 vendor/OFL.txt
 vendor/editor.js
+voyages-coast.js
+voyages-pen.js
+voyages-sea.js
+voyages-ui.js
+voyages.html
+voyages.js
 world-allocation.js
 world-brush.js
 world-eco.js

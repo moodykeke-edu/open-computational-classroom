@@ -6,6 +6,24 @@ import { runInNewContext } from 'node:vm';
 const model = readFileSync(new URL('../voyages.js', import.meta.url), 'utf8');
 const { compare, ranges, limit } = runInNewContext(model + '\nVoyages');
 
+test('the bilingual relay and ocean maps are deterministic with self-contained SVG resources', () => {
+  const files = ['pen', 'coast', 'sea'].map(name =>
+    readFileSync(new URL('../voyages-' + name + '.js', import.meta.url), 'utf8'));
+  const { VoyagesCoast, VoyagesSea } = runInNewContext(files.join('\n') + '\n({ VoyagesCoast, VoyagesSea })');
+  for (const en of [true, false]) {
+    for (const draw of [() => VoyagesCoast(en), () => VoyagesSea(en, true), () => VoyagesSea(en, false)]) {
+      const svg = draw();
+      assert.equal(svg, draw());
+      assert.doesNotMatch(svg, /undefined|NaN|Infinity|https?:|<script|<image/i);
+      const ids = [...svg.matchAll(/\bid="([^"]+)"/g)].map(m => m[1]);
+      const unique = new Set(ids);
+      assert.equal(ids.length, unique.size);
+      assert.ok(unique.size > 0);
+      for (const [, id] of svg.matchAll(/(?:href="|url\()#([^")]+)/g)) assert.ok(unique.has(id), id);
+    }
+  }
+});
+
 test('fish deliveries absorb up to 90 minutes of delay at the west relay and tie at 30', () => {
   for (let d = 0; d <= 120; d++) {
     const wait = d < 90 ? 90 - d : 0;

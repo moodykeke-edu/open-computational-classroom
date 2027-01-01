@@ -19,7 +19,7 @@ const Voyages = (() => {
   };
   const limit = { fish:120, ice:30, tea:90 };
   const cycle = 720, lock = 10;
-  const heat = [3, 2, 4, 3];
+  const heat = (extra=0) => [3, 2, 4 + extra, 3];
   function fish(plan, delay) {
     const [first, second, third, last] = plan.legs;
     const fork = delay + first;
@@ -30,11 +30,12 @@ const Voyages = (() => {
   }
   function ice(plan, extra) {
     const trace = [plan.load];
-    for (const [i, units] of heat.entries()) {
-      const loss = (units + (i === 2 ? extra : 0)) * plan.melt;
-      trace.push(Math.max(0, trace[trace.length - 1] - loss));
+    let left = plan.load;
+    for (const units of heat(extra)) {
+      left = Math.max(0, left - units * plan.melt);
+      trace.push(left);
     }
-    return { trace, loss:plan.load - trace[trace.length - 1], score:trace[trace.length - 1] };
+    return { trace, loss:plan.load - left, score:left };
   }
   function tea(plan, delay) {
     const arrival = delay + plan.sail;

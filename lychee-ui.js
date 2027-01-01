@@ -267,6 +267,7 @@
     for(const [el,zh] of text) el.textContent=t(zh,el.dataset.en);
     $("lang").textContent=t("English","中文");
     $("back").href="mission.html"+t("","?lang=en");
+    $("voyages").href="voyages.html"+t("","?lang=en");
     icon.setAttribute("aria-label",t("涪州至长安驿路示意图","Courier routes to Chang’an"));
     $("clock").setAttribute("aria-label",t("运输已用小时","Elapsed hours"));
     LycheeMap.mount(icon,t);
