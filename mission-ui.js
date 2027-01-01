@@ -174,7 +174,10 @@ function getTrace(m, sz, algo) {
 }
 
 function stopSearchAnim() { if (searchTimer !== null) { clearInterval(searchTimer); searchTimer = null; } }
-function stopMouseRace() { if (mouseFrame !== null) { cancelAnimationFrame(mouseFrame); mouseFrame = null; } }
+function stopMouseRace() {
+  if (mouseFrame !== null) { cancelAnimationFrame(mouseFrame); mouseFrame = null; }
+  mousePauseUI?.();
+}
 
 /* =========================================================================
  * 2. 存档与验证契约（完全兼容 occ-maze-2，并支持 hex / metro）
@@ -188,6 +191,7 @@ function mazeRecord(full) {
     advH: m.advH, advW: m.advW, advDiag: m.advDiag,
     layers: { ...m.layers }, showRefPreview: m.showRefPreview,
     view: m.view, track: m.track, turn: m.turn, reality: full && m.reality, timed: full && m.reality && Boolean(m.timed),
+    ...(m.mouseConfig && { mouseConfig: { ...m.mouseConfig } }),
     step: full ? m.step : 2, route: full ? m.route.slice() : [], guess: full ? m.guess : null,
     algo: m.algo, size: m.size, goal: m.goal, pick: full ? m.pick : null, note: full ? m.note : ""
   };
@@ -222,6 +226,13 @@ function loadMazeRecord(data, full) {
     && (pick === null || pick === algo) && typeof note === "string" && note.length <= 480 && Array.isArray(route) && route.length <= 4096);
   validateMissionPlan(k, plan);
   const next = newMission(key);
+  if (Object.hasOwn(data, "mouseConfig")) {
+    Engine.mouseKinematics(data.mouseConfig);
+    const { mass, force, grip, speed, turn } = data.mouseConfig;
+    requireMission(Number.isInteger(mass) && [force*100, grip*10, speed*10, turn*100]
+      .every(v => Math.abs(v-Math.round(v)) < 1e-8));
+    next.mouseConfig = { mass, force, grip, speed, turn };
+  }
   const { userEdited = true, centerBlock = false, clearControl = false, showRefPreview = false, layers = next.layers,
     advH = next.advH, advW = 1, advDiag = false, view = "map" } = data;
   requireMission([userEdited, centerBlock, clearControl, showRefPreview, advDiag].every(v => typeof v === "boolean")
@@ -790,6 +801,7 @@ function language() {
   $("l2Link").href = "maze-lab.html?lesson=2" + (english ? "&lang=en" : "");
   $("lycheeLink").href = "lychee.html" + langSuffix;
   $("voyagesLink").href = "voyages.html" + langSuffix;
+  $("atlasLink").href = "atlas.html" + langSuffix;
   renderMission();
 }
 $("lang").onclick = () => { english = !english; language(); };

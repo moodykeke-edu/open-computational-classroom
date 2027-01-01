@@ -195,7 +195,7 @@ const Maze = (() => {
       const { algo = "dijkstra", h = "0", w = 1, start = grid.P, target = grid.B, record = false, sample = 1 } = opts;
       const n = grid.size, total = n * n, parent = new Map(), frames = [];
       const stride = Math.max(1, Math.floor(sample));
-      let stepTick = 0;
+      let stepTick = 0, candidateChecks = 0, peakFrontier = 0;
       const pushFrame = (current, open, closed, force = false) => {
         if (!record) return;
         if (stepTick++ % stride !== 0 && !force) return;
@@ -211,6 +211,10 @@ const Maze = (() => {
         pushFrame(start, q, closed, true);
         let found = false;
         while (q.length) {
+          if (opts.stats) {
+            candidateChecks++;
+            peakFrontier = Math.max(peakFrontier, q.length);
+          }
           const u = q.shift();
           closed.add(u);
           if (u === target) {
@@ -228,7 +232,9 @@ const Maze = (() => {
         }
         if (!found) finishTrace(closed);
         const path = found ? rebuild(parent, target) : [];
-        return { algo, found, path, steps: found ? path.length - 1 : Infinity, cost: found ? pathCost(grid, path) : Infinity, expanded: closed.size, closed, open: new Set(q), g: dist, frames };
+        const result = { algo, found, path, steps: found ? path.length - 1 : Infinity, cost: found ? pathCost(grid, path) : Infinity, expanded: closed.size, closed, open: new Set(q), g: dist, frames };
+        if (opts.stats) result.stats = { candidateChecks, peakFrontier, bufferBytes: 0 };
+        return result;
       }
 
       if (algo === "dfs") {
@@ -271,6 +277,10 @@ const Maze = (() => {
       pushFrame(start, open, closed, true);
       let found = false;
       while (open.size) {
+        if (opts.stats) {
+          candidateChecks += open.size;
+          peakFrontier = Math.max(peakFrontier, open.size);
+        }
         let best = -1, bf = Infinity, bh = Infinity;
         for (const u of open) {
           const hv = estimates[u], f = g[u] + weight * hv;
@@ -298,7 +308,9 @@ const Maze = (() => {
       }
       if (!found) finishTrace(closed);
       const path = found ? rebuild(parent, target) : [];
-      return { algo, found, path, steps: found ? path.length - 1 : Infinity, cost: found ? g[target] : Infinity, expanded: closed.size, closed, open, g: gMap(), frames };
+      const result = { algo, found, path, steps: found ? path.length - 1 : Infinity, cost: found ? g[target] : Infinity, expanded: closed.size, closed, open, g: gMap(), frames };
+      if (opts.stats) result.stats = { candidateChecks, peakFrontier, bufferBytes: g.byteLength + estimates.byteLength };
+      return result;
     }
 
     function costMap(grid, source, reverseEntry = false) {

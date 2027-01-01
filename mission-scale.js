@@ -163,19 +163,183 @@ function drawCityAtlas(svg, trial, mode, alley) {
   };
 }
 
+function cityClockStep(now) {
+  let last = now(), min = Infinity, ticks = 0;
+  for (let i = 0; i < 65536 && ticks < 4; i++) {
+    const time = now();
+    if (time > last) {
+      min = Math.min(min, time - last);
+      ticks++;
+    }
+    last = time;
+  }
+  return ticks ? +min.toPrecision(4) : null;
+}
+
+const citySamples = 5;
+function* measureCity(trials, names, now) {
+  const tick = cityClockStep(now), rows = [];
+  for (const [level, {grid, unit}] of trials.entries()) {
+    for (const algo of names) {
+      const opts = { algo, h: "L1", w: 1 };
+      const result = Engine.search(grid, { ...opts, stats: true });
+      const row = { level, algo, size: grid.size, unit, steps: result.steps, cost: result.cost,
+        expanded: result.expanded, discovered: result.g.size, ...result.stats, batch: 0, samples: [], medianMs: null };
+      if (tick) {
+        const sample = () => {
+          const start = now();
+          for (let i = 0; i < row.batch; i++) Engine.search(grid, opts);
+          return now() - start;
+        };
+        Engine.search(grid, opts);
+        row.batch = 1;
+        while (row.batch < 256 && sample() < Math.max(1, tick * 5)) row.batch *= 2;
+        for (let i = 0; i < citySamples; i++) {
+          yield rows.length;
+          row.samples.push(sample());
+        }
+        const middle = [...row.samples].sort((a,b) => a-b)[Math.floor(citySamples/2)];
+        if (middle / tick >= 3 - 1e-6) row.medianMs = middle / row.batch;
+      }
+      rows.push(row);
+    }
+  }
+  return { rows, tick };
+}
+
+function cityBenchCSV({rows, tick}, detail, alley) {
+  const header = ["axis","alley_open","side_cells","cell_m","algorithm","heuristic","weight",
+    "steps","trip_m","delivery_min","expanded","discovered","candidate_checks","peak_frontier","gh_float64_bytes",
+    "observed_clock_step_ms","searches_per_batch","timing_status","median_ms_per_search",
+    ...Array.from({length:citySamples}, (_,i) => "batch_" + (i+1) + "_ms")];
+  const data = rows.map(r => [detail ? "detail" : "area", Number(alley && r.level === 2), r.size, 100/r.unit,
+    r.algo, r.algo === "astar" ? "L1" : "0", Number(r.algo === "astar"), r.steps, r.steps*100/r.unit, r.cost/r.unit,
+    r.expanded, r.discovered, r.candidateChecks, r.peakFrontier, r.bufferBytes, tick, r.batch,
+    !tick ? "no_tick" : r.medianMs === null ? "too_short" : "ok", r.medianMs,
+    ...Array.from({length:citySamples}, (_,i) => r.samples[i])]);
+  return [header, ...data].map(row => row.map(experimentLog.csvCell).join(",")).join("\r\n");
+}
+
 const regionLab = $("regionLab");
-let regionTimer = null;
+let regionTimer = null, regionMeasure = null;
 function stopRegion() {
   clearInterval(regionTimer);
   regionTimer = null;
+  if (regionMeasure !== null) clearTimeout(regionMeasure);
+  regionMeasure = null;
 }
 $("regionClose").onclick = () => regionLab.close();
 regionLab.addEventListener("close", stopRegion);
 window.addEventListener("pagehide", stopRegion);
 
-function openCityScale(initial) {
+function cityBenchPanel(host, names, pick) {
+  const add = (to, tag, text) => {
+    const el = document.createElement(tag);
+    if (text !== undefined) el.textContent = text;
+    to.append(el);
+    return el;
+  };
+  host.replaceChildren();
+  const toolbar = add(host,"div"), metric = add(toolbar,"select");
+  toolbar.className = "spread";
+  metric.setAttribute("aria-label",t("比较指标","Compare by"));
+  for (const [key, zh, en] of [
+    ["medianMs","搜索耗时 · ms","Search time · ms"], ["expanded","展开格数","Expanded cells"],
+    ["discovered","发现格数","Discovered cells"], ["candidateChecks","候选检查次数","Candidate checks"],
+    ["peakFrontier","前沿峰值 · 格","Peak frontier · cells"], ["bufferBytes","g/h 缓冲 · B","g/h buffers · B"]
+  ]) add(metric, "option", t(zh,en)).value = key;
+  metric.value = "medianMs";
+  const rerun = add(toolbar,"button",t("重新测量","Rerun")), save = add(toolbar,"button",t("导出 CSV","Export CSV"));
+  const chart = add(host,"div"), status = add(host,"p"), notes = add(host,"details");
+  chart.id = "regionBenchRows";
+  status.id = "regionBenchStatus";
+  status.setAttribute("role","status");
+  notes.setAttribute("data-explain","");
+  add(notes,"summary",t("怎样测量和读图？","How to read the results"));
+  const clock = add(notes,"p");
+  add(notes,"p",t(
+    "条长按九组中的最大值等比绘制。发现格数包括已展开和仍在等待的格子。前沿峰值是同时等待的最多格数。BFS 每次只取队首，Dijkstra 和 A*（曼哈顿距离，权重 1）每次扫描整个前沿，重复检查也计次。",
+    "Bars share the largest of nine values. Discovered cells include expanded and waiting cells. Peak frontier counts the most cells waiting at once. BFS takes one queue head. Dijkstra and A* (Manhattan, weight 1) scan the whole frontier, including repeat checks."));
+  add(notes,"p",t(
+    "仅统计累计代价 g 和估价 h 两个浮点数组的字节数，每格共 16 B。BFS 未分配这两个数组。队列、集合、映射等另占内存，此列不表示总内存。",
+    "Only the cost (g) and estimate (h) arrays are counted, 16 B per cell together. BFS allocates neither. Queues, sets and maps use additional memory. This is not total memory."));
+  let report, key, current;
+  const time = r => !report.tick ? t("未测","N/A") : r.medianMs === null ? t("过短","Too short")
+    : r.medianMs < 0.001 ? "<0.001" : String(+r.medianMs.toFixed(3));
+  function paint() {
+    if (!report) return;
+    const k = metric.value, max = Math.max(...report.rows.map(r => r[k] ?? 0));
+    const measure = Array.from(metric.children).find(option => option.value === k).textContent;
+    report.rows.forEach((r,i) => {
+      const button = chart.children[i], active = r.level === current.level && r.algo === current.algo;
+      button.setAttribute("aria-pressed",String(active));
+      button.children[2].style.width = (max ? 100 * (r[k] ?? 0) / max : 0) + "%";
+      button.children[3].textContent = k === "medianMs" ? time(r) : String(r[k]);
+      const label = missionAlgos[r.algo] + " · " + r.size + "×" + r.size + "　";
+      button.setAttribute("aria-label", label + measure + " " + button.children[3].textContent);
+      if (active) {
+        const ms = time(r) + (r.medianMs === null ? "" : " ms");
+        const min = +(r.cost/r.unit).toFixed(2);
+        status.textContent = label + t(
+          `送件 ${min} 分钟，搜索 ${ms}。发现 ${r.discovered} 格，展开 ${r.expanded} 格，检查候选 ${r.candidateChecks} 次，前沿峰值 ${r.peakFrontier} 格。g/h 数组 ${r.bufferBytes} B（仅计两数组）。`,
+          `Delivery ${min} min, search ${ms}. Discovered ${r.discovered}, expanded ${r.expanded}, candidate checks ${r.candidateChecks}, peak frontier ${r.peakFrontier}. g/h arrays only · ${r.bufferBytes} B.`);
+        clock.textContent = !report.tick ? t("未观测到计时器跳动，仅列出搜索统计。","No clock tick observed. Search counts only.") : t(
+          `本机观测到的最小计时步长约 ${report.tick} ms。预热后分 ${citySamples} 组测量，当前每组 ${r.batch} 次，取每次平均耗时的中位数。整组中位数低于 3 个计时步长标为“过短”。仅计搜索，不含建图、绘制和回放。设备负载会影响读数。`,
+          `Smallest observed clock step ≈ ${report.tick} ms. After warm-up, median of ${citySamples} batch averages, here ${r.batch} searches per batch. A median batch below 3 ticks is marked “Too short”. Excludes map setup, drawing and replay. Device load affects timing.`);
+      }
+    });
+  }
+  function run() {
+    report = null;
+    chart.replaceChildren();
+    clock.textContent = "";
+    save.disabled = rerun.disabled = true;
+    status.textContent = t("正在预热…","Warming up…");
+    const now = () => performance.now();
+    const task = measureCity(current.trials, names, now);
+    function advance() {
+      const until = now() + 12;
+      let step;
+      do { step = task.next(); } while (!step.done && now() < until);
+      if (!step.done) {
+        status.textContent = t("搜索实测中","Measuring") + " · " + step.value + " / 9";
+        regionMeasure = setTimeout(advance, 0);
+        return;
+      }
+      regionMeasure = null;
+      report = step.value;
+      if (!report.tick && metric.value === "medianMs") metric.value = "expanded";
+      for (const r of report.rows) {
+        const button = add(chart,"button");
+        add(button,"span",r.size + "×" + r.size);
+        add(button,"span",missionAlgos[r.algo]);
+        add(button,"i").setAttribute("aria-hidden","true");
+        add(button,"b");
+        button.onclick = () => pick(r.level, r.algo);
+      }
+      save.disabled = rerun.disabled = false;
+      paint();
+    }
+    regionMeasure = setTimeout(advance, 0);
+  }
+  metric.onchange = paint;
+  rerun.onclick = run;
+  save.onclick = () => {
+    const csv = cityBenchCSV(report,current.detail,current.alley);
+    experimentLog.download(new Blob(["\uFEFF",csv], {type:"text/csv;charset=utf-8"}), "occ-city-search.csv");
+  };
+  return selection => {
+    current = selection;
+    const next = current.detail ? (current.alley ? "alley" : "detail") : "area";
+    if (next !== key || !report) run();
+    else paint();
+    key = next;
+  };
+}
+
+function openCityScale(initial, measure = false) {
   window.occPause();
-  let detail = false, level = initial, alley = false, mode = 0, algo = "dijkstra";
+  let detail = false, level = initial, alley = false, mode = measure ? 3 : 0, algo = "dijkstra", bench;
   const fmt = x => String(+x.toFixed(2));
   const axis = $("regionAxis"), levels = $("regionLevels"), views = $("regionControls");
   const algorithms = $("regionAlgorithms"), compare = $("regionCompare"), progress = $("regionProgress");
@@ -209,8 +373,14 @@ function openCityScale(initial) {
     setGroup(axis, [t("扩大地域","Larger area"),t("同地细化","Finer detail")], Number(detail), i=>{
       detail = !!i; reset();
     });
-    setGroup(levels,titles,level,i=>{ level=i; reset(); });
-    setGroup(views, [t("看实景","Scene"),t("叠网格","Grid"),t("比较路线","Compare")],mode,i=>{ mode=i; render(); });
+    setGroup(levels,titles,level,i=>{ level=i; if (mode !== 3) alley=false; render(); });
+    setGroup(views, [t("看实景","Scene"),t("叠网格","Grid"),t("比较路线","Compare"),t("实测性能","Benchmark")],mode,i=>{
+      mode=i;
+      if (level !== 2) alley=false;
+      render();
+    });
+    views.children[3].setAttribute("aria-controls","regionBench");
+    views.children[3].setAttribute("aria-expanded",String(mode === 3));
     const facts = $("regionFacts");
     facts.replaceChildren();
     for (const [number,desc] of [
@@ -238,14 +408,27 @@ function openCityScale(initial) {
     verify.textContent = alley ? t("撤销核查 · 恢复原路况","Undo field check") : t("现场核查 · 20 米支巷可以通行","Field check · 20 m alley is open");
     verify.setAttribute("aria-pressed",String(alley));
     verify.onclick = () => { alley = !alley; render(); };
-    const map = drawCityAtlas($("regionMap"),trial,mode,alley);
+    const map = drawCityAtlas($("regionMap"),trial,mode,alley && level === 2);
     $("regionLegend").textContent = mode
       ? t("上下左右走。每 100 米，普通路段用 1 分钟，黄色缓行用 3 分钟，红色拥堵用 5 分钟。","Four directions. Per 100 m, allow 1 min on clear roads, 3 on yellow, 5 on red.") +
         (wide?t(" 河道、山岭禁行，桥和山口可通行。"," Cross water and ridges only at bridges or passes."):"") +
-        (mode===2?t(" 青色是已展开的格子，深绿线是路线。"," Teal marks expanded cells, dark green the route."):"")
+        (mode>=2?t(" 青色是已展开的格子，深绿线是路线。"," Teal marks expanded cells, dark green the route."):"")
       : t("P 出发　→　B 目的地　·　课堂模拟地图","P Start　→　B Destination · classroom simulation");
     const guide = $("regionGuide");
     algorithms.hidden = compare.hidden = progress.hidden = mode !== 2;
+    const host = $("regionBench");
+    host.hidden = mode !== 3;
+    guide.hidden = mode === 3;
+    if (mode === 3) {
+      $("regionQuestion").textContent = t("展开的格子少，搜索就快吗？","Do fewer expansions mean a faster search?");
+      $("regionPrompt").textContent = t("换指标比较三种算法，点选一行查看路线。","Choose a measure. Select a row to see its route.") +
+        (alley ? t(" 细分 5 倍图已开放支巷。"," The alley is open on the 5× grid.") : "");
+      const selected = Engine.search(trial.grid, {algo,h:"L1",w:1});
+      map(selected,selected.expanded);
+      bench ??= cityBenchPanel(host, names, (i, name) => { level=i; algo=name; render(); });
+      bench({trials,detail,alley,level,algo});
+      return;
+    }
     if (mode !== 2) {
       guide.textContent = detail
         ? t("面积不变。每边格数变成原来的 "+unit+" 倍，格子总数就是原来的 "+unit*unit+" 倍。走的步数能直接比较吗？",
@@ -310,4 +493,5 @@ function openCityScale(initial) {
   regionLab.showModal();
   regionLab.scrollTop = 0;
 }
-if (missionKey==="city" && !startMouse && /^[123]$/.test(query.get("region"))) openCityScale(Number(query.get("region"))-1);
+if (missionKey==="city" && !startMouse && /^[123]$/.test(query.get("region")))
+  openCityScale(Number(query.get("region"))-1,query.get("bench")==="1");

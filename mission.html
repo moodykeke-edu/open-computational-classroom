@@ -125,6 +125,21 @@ body:has(.map-reader[open]){overflow:hidden}
 #regionCompare i{display:block;height:4px;background:var(--teal);opacity:.75;border-radius:2px;margin-left:auto}
 #regionCompare td:last-child{width:29%}
 #regionProgress{font-weight:650;font-variant-numeric:tabular-nums}
+#regionBench{display:grid;gap:7px;min-width:0;font-size:13px}
+#regionBench .spread{gap:5px}
+#regionBench select{flex:1;min-width:8em;background:var(--surface);color:var(--ink);border:1px solid var(--edge);border-radius:7px;font:inherit;font-weight:650;padding:5px;min-height:34px}
+#regionBench select:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+#regionBenchRows{display:grid;gap:2px}
+#regionBenchRows button{display:grid;grid-template-columns:3.6em 4.5em 1fr 6em;align-items:center;gap:5px;text-align:left;font-variant-numeric:tabular-nums;padding:3px 6px;min-height:32px;font-size:13px}
+#regionBenchRows button:nth-child(3n+4){margin-top:4px}
+#regionBenchRows button[aria-pressed=true]{color:var(--surface);background:var(--teal)}
+#regionBenchRows b{text-align:right}
+#regionBenchRows i{height:7px;background:var(--teal);border-radius:2px}
+#regionBenchRows button[aria-pressed=true] i{background:var(--surface)}
+#regionBenchStatus{font-variant-numeric:tabular-nums;line-height:1.5}
+#regionBench summary{cursor:pointer;font-weight:650;color:var(--teal)}
+#regionBench details p{color:var(--soft);margin-top:4px}
+@media(max-width:390px){#regionBenchRows button{font-size:12px;padding:4px;gap:3px}}
 #regionControls button{min-height:36px}
 @media(max-width:780px){
   .region-body{grid-template-columns:1fr;gap:6px}
@@ -184,6 +199,7 @@ body:has(.map-reader[open]){overflow:hidden}
     <button id="missionTab" aria-pressed="true" data-en="Practice　Map mission">实践　地图任务</button>
     <a id="lycheeLink" href="lychee.html" data-en="Chang’an courier">长安的荔枝</a>
     <a id="voyagesLink" href="voyages.html" data-en="East &amp; West">中西运筹</a>
+    <a id="atlasLink" href="atlas.html" data-en="Route studio">山河绘路</a>
   </nav>
   <div class="tier-bar" id="missionTabs"></div>
 </div>
@@ -242,6 +258,7 @@ body:has(.map-reader[open]){overflow:hidden}
       <div id="regionProgress" role="status"></div>
       <table id="regionCompare" class="map-table"></table>
       <p id="regionGuide"></p>
+      <section id="regionBench" hidden></section>
     </div>
   </div>
 </dialog>
