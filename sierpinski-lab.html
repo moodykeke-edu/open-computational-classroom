@@ -667,6 +667,16 @@ function label(name,zh,en){id(name).setAttribute("aria-label",text(zh,en))}
 function trialSettings(){
   return {mode,depth:Number(depth.value),seed,samples:Number(id("samples").value),ratio:Number(id("ratio").value)};
 }
+globalThis.occIdeaSample=()=>{
+  const {depth}=readExperiment();
+  return {
+    title:["每加一层，留下格子的数量和比例一起变大吗？","Do cell count and fraction grow together?"],
+    labels:[["层数","Depth"],["保留格","Retained"],["保留比例","Fraction"]],
+    rows:Array.from({length:depth+1},(_,d)=>[d,3**d,(3/4)**d]),
+    weight:[0,1,0],alternative:[0,0,1]
+  };
+};
+
 function readExperiment(){
   const guess=id("guess");
   return validateExperiment({
@@ -1301,6 +1311,8 @@ window.occAppearance={
 };
 window.occNotebook={readExperiment,restoreExperiment,experimentEvidence,validateExperiment,captureEvidence};
 </script>
+<script src="editor-runner.js"></script>
+<script src="idea-bench.js"></script>
 <script src="records.js" data-lab="sierpinski"></script>
 </body>
 </html>

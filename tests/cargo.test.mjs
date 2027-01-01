@@ -118,7 +118,7 @@ test("exact minimum energy and time agree with independent forward enumeration",
 test("the yard remains printable, bilingual and entirely local",()=>{
   const html=read("cargo.html"),ui=read("cargo-ui.js");
   const scripts=[...html.matchAll(/<script src="([^"]+)"><\/script>/g)].map(m=>m[1]);
-  assert.deepEqual(scripts,["world-grid.js","cargo.js","cargo-ui.js"]);
+  assert.deepEqual(scripts,["world-grid.js","cargo.js","editor-runner.js","idea-bench.js","cargo-ui.js"]);
   const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);
   assert.equal(ids.length,new Set(ids).size);
   for(const [,id] of ui.matchAll(/(?:\$|put)\("([\w-]+)"/g))assert.ok(ids.includes(id),id);

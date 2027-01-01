@@ -332,4 +332,34 @@
   applyDisplay();
   restart();
   if(location.hash==="#compare")compare();
+
+  if(typeof window!=="undefined")window.occIdeaSample=()=>{
+    if(race&&$("race").open){
+      const tick=Number($("raceTime").value);
+      const frames=race.runs.map(run=>run[Math.min(tick,run.length-1)]);
+      return {
+        title:["只看当前这一拍，哪种算法进展更好？","Which search is ahead at this tick?"],
+        labels:[["目标进度","Progress"],["已占岛数","Islands"],["已用拍数","Ticks"]],
+        names:frames.map(f=>[f.algorithms[0].toUpperCase(),f.algorithms[0].toUpperCase()]),
+        rows:frames.map(f=>[G.progress(f).count,G.score(f).islands,f.tick]),
+        weight:[1,0,0],alternative:[5,0,-1]
+      };
+    }
+    const s=state();
+    if(s.teams===2)return {
+      title:["改按占岛数量计分，谁领先？","Who leads if we count islands instead?"],
+      labels:[["原分数","Points"],["占岛数","Islands"],["点亮灯塔","Beacons"]],
+      names:[["青队","Teal"],["赤队","Coral"]],
+      rows:G.score(s).points.map((score,i)=>[score,s.visits[i].length,s.visits[i].filter(c=>s.goals.includes(c.id)).length]),
+      weight:[1,0,0],alternative:[0,1,0]
+    };
+    return {
+      title:["优先去最近的灯塔，还是通路多的灯塔？","Prioritize nearby beacons or those with more approaches?"],
+      labels:[["尚未点亮","Unlit"],["最近格距","Grid distance"],["相邻通路","Approaches"]],
+      names:s.goals.map(id=>[G.name(id),G.name(id)]),
+      rows:s.goals.map(id=>[Number(!s.owners[id]),Math.min(...s.visits[0].map(c=>G.distance(c.id,id))),
+        G.neighbors(id,0).filter(j=>s.owners[j]>=0).length]),
+      weight:[20,-1,0],alternative:[20,-1,2]
+    };
+  };
 })();

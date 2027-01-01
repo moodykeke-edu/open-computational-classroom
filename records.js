@@ -133,7 +133,7 @@ const experimentLog = (() => {
   controls.innerHTML=`<style>
     @media screen {
       header{flex-wrap:wrap;gap:8px}
-      header #occ-stage{display:flex;align-items:center;gap:6px;justify-content:flex-end;margin-left:auto;letter-spacing:normal}
+      header #occ-stage{display:flex;align-items:center;flex-wrap:wrap;max-width:100%;gap:6px;justify-content:flex-end;margin-left:auto;letter-spacing:normal}
       #occ-stage .occ-files{display:contents}
       #occ-stage :is(button,a),#occ-dock :is(button,select),#occ-help button{
         display:inline-flex;align-items:center;justify-content:center;gap:6px;flex:none;width:auto;
@@ -455,6 +455,7 @@ const experimentLog = (() => {
         #occ-dock [data-dock-speed] label{display:none}
       }
       @media(max-width:790px){
+        html:not(.occ-demo) header #occ-stage{order:1;flex-basis:100%;justify-content:flex-start}
         html.occ-demo{--desk-top:50px;--desk-bottom:60px}
         #occ-stage #occ-more{display:inline-flex}
         .occ-demo #occ-stage .occ-files{position:absolute;right:10px;top:calc(100% + 6px);width:206px;padding:6px;

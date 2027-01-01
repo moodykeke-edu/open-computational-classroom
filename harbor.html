@@ -108,6 +108,8 @@ tr.mine{background:#d9f5e8}
 .grade{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
 .grade>div{padding:9px;background:#e0f5eb;border-radius:7px}.grade>div+div{background:#ffefe8}
 .grade b{font-size:22px}
+#harborInquiry .grade{grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
+#harborInquiry .editgrid select{width:100%}
 @media(max-width:660px){
   .matrix{display:inline-block;overflow:hidden;width:16px;vertical-align:middle}
   .matrix .key{margin-right:4px}
@@ -251,5 +253,7 @@ tr.mine{background:#d9f5e8}
 <script src="harbor-evolution.js"></script>
 <script src="harbor-view.js"></script>
 <script src="harbor-studio.js"></script>
+<script src="editor-runner.js"></script>
+<script src="idea-bench.js"></script>
 <script src="harbor-ui.js"></script>
 </body></html>

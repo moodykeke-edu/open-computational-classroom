@@ -6,6 +6,13 @@
  */
 "use strict";
 
+function svgNode(name, attrs, content) {
+  const el = document.createElementNS("http://www.w3.org/2000/svg", name);
+  for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+  if (content !== undefined) el.textContent = content;
+  return el;
+}
+
 function drawMissionBoard(svg, ctx) {
   const { m, plan, graph, activeFrame, step, key, view, svgNode, t, onPoint, onEdge } = ctx;
   const add = (tag, attrs, text) => { const el = svgNode(tag, attrs, text); svg.append(el); return el; };
@@ -182,7 +189,7 @@ function drawGridIso(svg, ctx, add, n) {
  * ========================================================================= */
 function drawGridGraph(svg, ctx, add, n) {
   const { m, plan, activeFrame, step, onPoint } = ctx;
-  const grid = Maze.Engine.missionGrid(plan, n);
+  const grid = Maze.Engine.missionGrid(plan, n, step >= 4 && m.advDiag);
   const pos = id => [(id % n + 0.5) * 450 / n, 450 - (Math.floor(id / n) + 0.5) * 450 / n];
   const closed = activeFrame?.closed || new Set(), open = new Set(activeFrame?.open || []);
   const edgeCol = { 1: "var(--grid-line)", 3: "#d48d1e", 5: "#cf4b34" };
@@ -214,8 +221,8 @@ function drawGridGraph(svg, ctx, add, n) {
   }
   for (const [id, char, col] of [[grid.P, "P", "#153948"], [grid.B, "B", "#ab3b25"]]) {
     const [cx, cy] = pos(id);
-    add("circle", { cx, cy, r: 15, fill: col, stroke: "#fffef6", "stroke-width": 2.8 });
-    add("text", { x: cx, y: cy + 5.5, "text-anchor": "middle", fill: "#fff", "font-size": 15, "font-weight": 800 }, char);
+    add("circle", { cx, cy, r: 15, fill: col, stroke: "#fffef6", "stroke-width": 2.8, "pointer-events": "none" });
+    add("text", { x: cx, y: cy + 5.5, "text-anchor": "middle", fill: "#fff", "font-size": 15, "font-weight": 800, "pointer-events": "none" }, char);
   }
 }
 
@@ -346,7 +353,7 @@ function drawMetroBoard(svg, ctx, add) {
   const proj = nd => isIso ? [225 + (nd.x - 225) * 0.92 + (nd.y - 225) * 0.16, 232 + (nd.y - 225) * 0.68] : [nd.x, nd.y];
 
   if (step === 2) {
-    drawMissionScene(svg, "metro", { svgNode, t }, { ...m.layers, traffic: false });
+    drawMissionScene(svg, "metro", { svgNode, t }, m.layers);
     add("rect", { width: 450, height: 450, fill: "#faf7ef", opacity: 0.36 });
   } else {
     add("rect", { class: isIso ? "m-iso-bg" : "m-c1", width: 450, height: 450 });
@@ -423,117 +430,499 @@ function drawMetroBoard(svg, ctx, add) {
 }
 
 /* =========================================================================
- * 4. 现实检验 · 电子鼠赛道渲染与实时发车动画（默认直接进入「经典赛道」）
+ * 4. 现实检验 · 电子鼠
  * ========================================================================= */
+let mousePauseUI = null;
+const mouseCenter = id => [25 + 50 * (id % 9), 425 - 50 * Math.floor(id / 9)];
+
+// 复用计时器确定的直段、峰速和时长。曲线折点、车身和读数共用模拟时间。
+function mouseMotion(route, accel, turn, center = mouseCenter) {
+  const points = [];
+  let clock = 0, heading;
+  const legs = route.segments.map(seg => {
+    const [x, y] = center(seg.from), [u, v] = center(seg.to);
+    const angle = Math.atan2(v - y, u - x) * 180 / Math.PI;
+    const rotation = heading === undefined ? 0 : (angle - heading + 540) % 360 - 180;
+    const delay = Math.abs(rotation) * turn / 90;
+    const start = clock + delay, end = start + seg.seconds, ramp = seg.peak / accel;
+    points.push([start, 0], [start + ramp, seg.peak], [Math.max(start + ramp, end - ramp), seg.peak], [end, 0]);
+    clock = end;
+    heading = angle;
+    return { seg, x, y, u, v, angle, rotation, delay, start, end, ramp };
+  });
+  const [finishX, finishY] = center(route.path.at(-1));
+  function at(time) {
+    if (time < route.seconds) for (const { seg, x, y, u, v, angle, rotation, delay, start, end, ramp } of legs) {
+      if (time >= end) continue;
+      if (time < start) return { x, y, angle: angle - rotation * (start - time) / delay, speed: 0, phase: "turn" };
+      const elapsed = time - start, left = end - time;
+      const rising = elapsed < ramp, falling = left < ramp;
+      const distance = rising ? accel * elapsed ** 2 / 2
+        : falling ? seg.distance - accel * left ** 2 / 2 : seg.peak * (elapsed - ramp / 2);
+      const part = distance / seg.distance;
+      return { x: x + (u - x) * part, y: y + (v - y) * part, angle, speed: Math.min(seg.peak, accel * elapsed, accel * left),
+        phase: time === 0 ? "ready" : rising ? "launch" : falling ? "brake" : "cruise" };
+    }
+    return { x: finishX, y: finishY, angle: heading ?? 0, speed: 0, phase: "done" };
+  }
+  return { points, at };
+}
+
+function mouseBody(fill) {
+  const g = svgNode("g", { "aria-hidden": true });
+  const add = (tag, attrs) => g.append(svgNode(tag, attrs));
+  add("path", { d: "M-16 -9L-12 -13H9L17 -7V7L9 13H-12L-16 9Z", fill: "#071e2b", stroke: "#fff9e7", "stroke-width": 1.5 });
+  add("path", { d: "M-13 -8L-10 -10H8L15 -5V5L8 10H-10L-13 8Z", fill, stroke: "#142b38" });
+  for (const y of [-1, 1]) {
+    add("rect", { x: -9, y: y * 12 - 3, width: 12, height: 6, rx: 1.7, fill: "#0a1924", stroke: "#c5d4d9", "stroke-width": .6 });
+    add("path", { d: `M-6 ${y * 12 - 2}v4m3 -4v4m3 -4v4`, stroke: "#557487" });
+    add("path", { d: `M-11 ${y * 7}h8l2 ${-y * 2}h9`, fill: "none", stroke: "#ffdb83", "stroke-width": .7 });
+    add("circle", { cx: 12, cy: y * 6, r: 3.4, fill: "#cfdde0", stroke: "#071e2b" });
+    add("circle", { cx: 12.5, cy: y * 6, r: 1.9, fill: "#0a2431" });
+    add("circle", { cx: 13.1, cy: y * 6 - .6, r: .65, fill: "#e5ffff" });
+  }
+  add("rect", { x: -11, y: -5, width: 9, height: 10, rx: 1, fill: "#0e2936", stroke: "#def6f3", "stroke-width": .7 });
+  add("path", { d: "M-9 -3v6m2.5 -6v6M-4 -3v6", stroke: "#6b94a3", "stroke-width": 1.2 });
+  add("path", { d: "M1 -3.5L6 0L1 3.5", stroke: "#fff", "stroke-width": 2, fill: "none", "stroke-linecap": "round" });
+  add("rect", { x: 14, y: -2.6, width: 4, height: 5.2, rx: 1, fill: "#ffe18a", stroke: "#193745", "stroke-width": .8 });
+  return g;
+}
+
+function mouseCircuit(svg, plan, classic) {
+  svg.append(svgNode("rect", { width: 450, height: 450, fill: "#132f40" }));
+  for (let id = 0; id < 81; id++) {
+    const [x, y] = mouseCenter(id), track = plan.terrain[id] !== 0;
+    if (classic && !track && x > 50 && x < 400 && y < 300) continue;
+    svg.append(svgNode("rect", { x: x - 24, y: y - 24, width: 48, height: 48, rx: 4,
+      fill: track ? "#edeedf" : "#1c3e4d", stroke: track ? "#fffff4" : "#2a5261" }));
+    if (!track) svg.append(svgNode("path", { d: `M${x - 4} ${y}h8m-4 -4v8`, stroke: "#3b6170" }));
+  }
+  if (classic) {
+    const bus = "M0 370H59L80 391H134 M0 380H55L76 401H108L124 417H177 M0 390H47L76 419H96L112 435H190";
+    for (const transform of ["", "translate(450 0) scale(-1 1)"]) {
+      const traces = svgNode("g", { transform, stroke: "#507b81", fill: "none", "stroke-width": 1.6 });
+      traces.append(svgNode("path", { d: bus }));
+      for (const [cx, cy] of [[134, 391], [177, 417], [190, 435]]) traces.append(svgNode("circle", { cx, cy, r: 3.2, fill: "#e1b674", stroke: "#122f3e" }));
+      svg.append(traces);
+    }
+  }
+}
+
+function mouseContestBoard(svg, { size, goals, walls }, center) {
+  const side = size * 50;
+  svg.setAttribute("viewBox", `-12 -12 ${side + 24} ${side + 24}`);
+  svg.setAttribute("class", "mouse-contest");
+  svg.append(svgNode("rect", { x: -12, y: -12, width: side + 24, height: side + 24, fill: "#143443" }));
+  for (const id of goals) {
+    const [x, y] = center(id);
+    svg.append(svgNode("rect", { x: x - 25, y: y - 25, width: 50, height: 50, fill: "#e5b24e" }),
+      svgNode("path", { d: `M${x - 20} ${y - 20}h40v40h-40Z`, fill: "none", stroke: "#805821", "stroke-width": 2, "stroke-dasharray": "5 5" }));
+  }
+  // 各内墙只描一次。赛图行号自上而下，方向与课堂草图的纵轴相反。
+  const edges = [], posts = [];
+  for (let id = 0; id < walls.length; id++) {
+    const x = id % size * 50, y = Math.floor(id / size) * 50, w = walls[id];
+    if (w & 1) edges.push(`M${x} ${y}h50`);
+    if (w & 8) edges.push(`M${x} ${y}v50`);
+    if (x + 50 === side && w & 2) edges.push(`M${side} ${y}v50`);
+    if (y + 50 === side && w & 4) edges.push(`M${x} ${side}h50`);
+    posts.push(`M${x - 2} ${y}h4`);
+  }
+  svg.append(svgNode("path", { d: posts.join(""), stroke: "#688490", "stroke-width": 4 }),
+    svgNode("path", { d: edges.join(""), fill: "none", stroke: "#edf0de", "stroke-width": size === 32 ? 6 : 5, "stroke-linecap": "square" }));
+}
+
+// 经典赛道中央没有通路，可嵌入仪表。学生画的地图保留全部 81 格。
+function mouseDashboard(host, classic, names, colors, routes, motions, total) {
+  const dash = svgNode("svg", { viewBox: "0 0 340 238", role: "img", "aria-label": t("两车的速度与时间", "Both speeds over time") });
+  if (classic) {
+    for (const [k, value] of Object.entries({ x: 55, y: 56, width: 340, height: 238 })) dash.setAttribute(k, value);
+  } else dash.setAttribute("class", "mouse-scope");
+  host.replaceChildren(dash);
+  const add = (parent, tag, attrs, text) => { const el = svgNode(tag, attrs, text); parent.append(el); return el; };
+  add(dash, "rect", { width: 340, height: 238, fill: "#102d3c", stroke: "#3e6570", rx: 10 });
+  const grid = add(dash, "g", { fill: "#edf5ef", "text-anchor": "middle" });
+  const live = add(dash, "g", { fill: "#edf5ef", "font-weight": 600 });
+  add(grid, "path", { d: "M170 22V216", stroke: "#63808a", "stroke-dasharray": "4 6" });
+  const peak = Math.max(...routes.flatMap(r => r.segments.map(s => s.peak)));
+  const axis = Math.ceil(total * 2) / 2;
+  const x = sec => 43 + sec * 281 / axis;
+  const phases = { ready: t("待发", "Ready"), launch: t("加速", "Speeding up"), brake: t("刹车", "Braking"),
+    turn: t("转向", "Turning"), cruise: t("匀速", "Cruising"), done: t("到达", "Arrived") };
+  // 初次发车只追踪已跑过的区间。揭晓后保留整条曲线供复盘。
+  const clip = add(live, "clipPath", { id: "mouseElapsed" });
+  const mask = add(clip, "rect", { x: 0, y: 0, width: 0, height: 238 });
+  const plots = routes.map((route, i) => {
+    const cx = 86 + i * 168, tint = i ? "#72e0cd" : "#ffac87";
+    const body = mouseBody(colors[i]);
+    body.setAttribute("transform", `translate(${cx} 112) rotate(-90) scale(3.2)`);
+    grid.append(body);
+    add(grid, "text", { x: cx, y: 36, fill: tint, "font-size": 23, "font-weight": 700 }, names[i]);
+    add(grid, "path", { d: `M${cx - 42} 181h84`, stroke: tint, "stroke-width": 4, "stroke-dasharray": i ? "8 5" : "none" });
+    add(grid, "text", { x: cx, y: 214, "font-size": 18, "font-weight": 600 },
+      route.steps + t(" 格 · ", " steps · ") + route.turns + t(" 弯", " turns"));
+    const base = 96 + i * 110, y = v => base - 49 * v / peak;
+    const icon = mouseBody(colors[i]);
+    icon.setAttribute("transform", `translate(28 ${base - 72})`);
+    live.append(icon);
+    add(live, "text", { x: 52, y: base - 66, fill: tint, "font-size": classic ? 17 : 15 }, names[i]);
+    const value = add(live, "text", { x: 213, y: base - 66, "font-size": 18, "text-anchor": "end" });
+    const phase = add(live, "text", { x: 325, y: base - 66, "font-size": 16, "text-anchor": "end", fill: tint });
+    for (const v of [0, peak]) {
+      add(live, "path", { d: `M43 ${y(v)}H324`, stroke: "#597781", "stroke-width": 1 });
+      add(live, "text", { x: 35, y: y(v) + 5, "text-anchor": "end", "font-size": 13, fill: "#d5e2e7" }, +v.toFixed(2));
+    }
+    const pen = Math.max(1, Math.min(3.5, (x(route.seconds) - x(0)) / (3 * route.segments.length)));
+    add(live, "polyline", { "clip-path": "url(#mouseElapsed)", points: motions[i].points.map(([time, v]) => [x(time), y(v)]).join(" "),
+      fill: "none", stroke: tint, "stroke-width": pen, "stroke-linejoin": "round", "stroke-linecap": "round" });
+    const dot = add(live, "circle", { r: 5, fill: tint, stroke: "#082632", "stroke-width": 1.5 });
+    return { y, dot, value, phase };
+  });
+  for (let j = 0; j <= 4; j++) {
+    const sec = j * axis / 4;
+    const px = x(sec);
+    add(live, "path", { d: `M${px} 47v49 M${px} 157v49`, stroke: "#b4d1d7", opacity: .35, "stroke-dasharray": "2 4" });
+    if (j % 2 === 0) add(live, "text", { x: px, y: 229, "font-size": 15, fill: "#d5e2e7",
+      "text-anchor": j === 0 ? "start" : j === 4 ? "end" : "middle" }, sec + " s");
+  }
+  const cursor = add(live, "path", { stroke: "#fff1c2", "stroke-width": 1.7 });
+  return (time, states, revealed) => {
+    const started = revealed || time > 0;
+    grid.setAttribute("display", started ? "none" : "inline");
+    live.setAttribute("display", started ? "inline" : "none");
+    if (!started) return "";
+    const px = x(time);
+    mask.setAttribute("width", revealed ? 340 : px);
+    cursor.setAttribute("d", `M${px} 43v57 M${px} 153v57`);
+    return plots.map(({ y, dot, value, phase }, i) => {
+      const { speed, phase: key } = states[i];
+      dot.setAttribute("cx", px);
+      dot.setAttribute("cy", y(speed));
+      value.textContent = speed.toFixed(2) + " m/s";
+      phase.textContent = phases[key];
+      return names[i] + " " + value.textContent + " " + phase.textContent;
+    }).join(" · ");
+  };
+}
+
 function renderReality({ group, button, table, prompt }) {
   const m = mission, isGrid = !["hex", "metro"].includes(m.key);
-  const classic = m.track === "classic" || !isGrid, config = { ...mouseSettings, turn: m.turn };
-  const plan = classic ? Engine.mousePlan() : effectivePlan(m);
-  const race = Engine.mouseRace(plan, config);
-  const original = isGrid ? getCompare(m, 9).rows.find(r => r.algo === m.algo) : null;
-  const red = classic ? race.shortest : race.fastest && original?.found && Engine.mouseTiming(original.path, config);
-  const teal = classic ? race.outer : race.fastest;
-  const a = classic ? t("近路", "Shortcut") : missionAlgos[m.algo], b = classic ? t("外圈", "Outer") : t("按用时重算", "Fastest");
-
-  $("missionTabs").hidden = true;
-  $("missionSteps").hidden = true;
-  if ($("missionViewBar")) $("missionViewBar").hidden = true;
-  const row = group();
-  button(row, t("经典赛道（默认）", "Test track (default)"), () => { m.track = "classic"; m.timed = false; renderMission(); }, classic);
-  if (isGrid) button(row, t("拓展 · 原图复赛", "Ext · My route"), () => { m.track = "own"; m.timed = false; renderMission(); }, !classic);
+  const contest = MouseContests.ids.includes(m.track);
+  const classic = !contest && (m.track === "classic" || !isGrid);
+  const plan = contest ? MouseContests.get(m.track) : classic ? Engine.mousePlan() : effectivePlan(m);
+  const center = contest ? id => [25 + 50 * (id % plan.size), 25 + 50 * Math.floor(id / plan.size)] : mouseCenter;
+  const pitch = contest ? plan.pitch : .18;
+  const original = classic || contest ? null : Engine.search(Engine.missionGrid(plan, 9), { algo: m.algo, h: m.advH, w: m.advW });
+  const names = contest ? [t("最少格", "BFS path"), t("最短用时", "Fastest")]
+    : classic ? [t("近路", "Shortcut"), t("外圈", "Outer")] : [missionAlgos[m.algo], t("按用时重算", "Fastest")];
+  const colors = ["#be4228", "#006961"];
+  const config = { ...(m.mouseConfig ?? { ...mouseSettings, turn: m.turn }) };
+  const tools = $("missionTools"), result = $("missionResult"), legend = $("missionLegend");
+  const make = (parent, tag, label) => {
+    const el = document.createElement(tag);
+    if (label !== undefined) el.textContent = label;
+    parent.append(el);
+    return el;
+  };
+  $("missionTabs").hidden = $("missionSteps").hidden = $("missionViewBar").hidden = true;
+  $("missionPhoto").hidden = $("missionCells").hidden = true;
   $("missionTitle").textContent = t("现实检验 · 电子鼠", "Reality check · Robot mouse");
   document.title = $("missionTitle").textContent + " · OCC";
   $("missionBack").textContent = t("返回规模对比", "Back to scale");
   prompt(
-    classic ? t("10 格转 4 次，20 格转 2 次，谁先到？", "10 steps and 4 turns, or 20 and 2?")
-      : t("拓展：去掉路况只看转弯，刚才选的路线还最快吗？", "Extension: ignoring traffic, is your route still fastest?"),
-    classic ? t("两条固定路线。小车要加速，拐弯前要刹停。只改每弯耗时，再比一次。", "Two fixed routes. The robot accelerates and brakes to turn. Change only turn time.")
-      : t("保留障碍、铺成同种地板。红线沿用 " + a + "，青线按加减速与转向耗时重算。", "Keep walls on uniform floor. Red follows " + a + "; teal optimizes drive + turn time.")
+    contest ? t("真实赛图上，走最少的格子就能最快到达吗？", "Does the shortest path win on a competition maze?")
+      : classic ? t("10 格转 4 次，20 格转 2 次，谁先到？", "10 steps and 4 turns, or 20 and 2?")
+      : t("把刚才的地图铺成赛道，原路线还最快吗？", "Will the same route win on a uniform floor?"),
+    contest ? t("全图已知，四向行驶，每弯刹停，在任一金色格中心停稳。红车取 BFS 找到的一条最短路，同长路线可能有不同弯数。模型计时不含探路。",
+      "Known maze, four directions. Stop at each turn and at the center of any gold cell. Red follows one BFS shortest path. Tied paths can differ in turns. Model times exclude exploration.")
+      : classic ? t("两车从静止起步，每到转角先刹停。先猜谁赢，再只改每弯耗时复赛。", "Both start from rest and stop to turn. Predict a winner, then change only the turn time.")
+      : t("9×9 四方向。红车按原路况用 " + names[0] + " 选路，青车按用时选路。两车都在同种地板上跑。", "9×9, four directions. Red uses " + names[0] + " on the original terrain. Teal minimizes time. Both race on the same floor.")
   );
-  $("missionLegend").textContent = t("红 · ", "Red · ") + a + t("　青 · ", "　Teal · ") + b +
-    t("　每格 18 厘米，转角刹停，每弯 " + m.turn.toFixed(2) + " 秒", "　18 cm cells, stop at corners, " + m.turn.toFixed(2) + " s/turn");
-  $("missionPhoto").hidden = $("missionCells").hidden = true;
-
+  const row = group(tools, "row no-print");
+  function track(key) { m.track = key; m.timed = false; renderMission(); }
+  button(row, t("真实赛图", "Competition mazes"), () => track(contest ? m.track : MouseContests.ids[0]), contest);
+  button(row, t("经典赛道（默认）", "Test track (default)"), () => track("classic"), classic);
+  const scout = make(row, "a", t("未知迷宫 ↗", "Blind maze ↗"));
+  scout.href = "scout.html?track=" + (contest ? m.track : MouseContests.ids[0]) + t("", "&lang=en");
+  scout.target = "_blank";
+  scout.rel = "noopener";
+  if (isGrid) button(row, t("拓展 · 原图复赛", "Ext · My route"), () => track("own"), !classic && !contest);
   const svg = svgNode("svg", { viewBox: "0 0 450 450", role: "img", "aria-label": t("电子鼠赛道", "Robot track") });
-  const center = id => [25 + 50 * (id % 9), 425 - 50 * Math.floor(id / 9)];
-  svg.append(svgNode("rect", { width: 450, height: 450, fill: "#132c37" }));
-  for (let id = 0; id < 81; id++) {
-    const [cx, cy] = center(id);
-    svg.append(svgNode("rect", { x: cx - 23.5, y: cy - 23.5, width: 47, height: 47, rx: 5, fill: plan.terrain[id] ? "#f5f1e4" : "#224656", stroke: plan.terrain[id] ? "#dfd8c5" : "#2d5a6d", "stroke-width": 1 }));
-  }
+  let layer = -1, paths;
+  if (contest) {
+    const choice = make(tools, "select");
+    choice.id = "mouseContest";
+    choice.className = "no-print";
+    choice.setAttribute("aria-label", t("选择比赛", "Choose competition maze"));
+    for (const key of MouseContests.ids) {
+      const event = MouseContests.get(key);
+      make(choice, "option", `${event.size}×${event.size} · ${t(...event.title)}`).value = key;
+    }
+    choice.value = m.track;
+    choice.onchange = () => { track(choice.value); $("mouseContest")?.focus?.(); };
+    svg.setAttribute("aria-label", t(...plan.title) + " · " + plan.size + "×" + plan.size);
+    mouseContestBoard(svg, plan, center);
+    const views = group(tools, "row mouse-views no-print");
+    const modes = [t("双线对照", "Both routes"), t("只看最少格", "Fewest steps only"), t("只看最短用时", "Fastest only"), t("只看迷宫", "Maze only")];
+    const switches = modes.map((label, i) => button(views, label, () => {
+      layer = i - 1;
+      switches.forEach((el, j) => el.setAttribute("aria-pressed", String(i === j)));
+      paths.forEach((path, j) => path.setAttribute("display", layer < 0 || j === layer ? "inline" : "none"));
+      seek(elapsed);
+    }, i === 0));
+    const zoom = button(views, t("放大赛图", "Enlarge"), () => {
+      const enlarged = svg.dataset.zoom !== "true";
+      svg.dataset.zoom = String(enlarged);
+      zoom.setAttribute("aria-pressed", String(enlarged));
+      zoom.textContent = enlarged ? t("适应窗口", "Fit maze") : t("放大赛图", "Enlarge");
+      if (enlarged) {
+        const box = $("missionDrawing");
+        const point = motions[layer === 1 ? 1 : 0].at(elapsed);
+        const side = 50 * plan.size + 24;
+        box.scrollTo?.((point.x + 12) * box.scrollWidth / side - box.clientWidth / 2,
+          (point.y + 12) * box.scrollHeight / side - box.clientHeight / 2);
+      }
+    }, false);
+  } else mouseCircuit(svg, plan, classic);
   $("missionDrawing").replaceChildren(svg);
-  const result = $("missionResult");
-  if (!teal || !red) {
+  if (original && !original.found) {
+    legend.textContent = t("9×9 · 四方向", "9×9 · Four directions");
     result.textContent = t("当前图没有通路。请切回经典赛道，或回草图打开缺口。", "No path. Use the test track or open a gap.");
     $("paperState").textContent = result.textContent;
     return;
   }
-  const colors = ["#c24828", "#036b65"], routes = [red, teal];
-  routes.forEach((r, i) => svg.append(svgNode("polyline", { points: r.path.map(center).join(" "), fill: "none", stroke: colors[i], "stroke-width": i ? 6 : 11, "stroke-dasharray": i ? "9 7" : "none", "stroke-linecap": "round", "stroke-linejoin": "round" })));
-  for (const [id, label] of [[red.path[0], "P"], [red.path.at(-1), "B"]]) {
-    const [cx, cy] = center(id);
-    svg.append(svgNode("circle", { cx, cy, r: 16, fill: "#132f39", stroke: "white", "stroke-width": 2.4 }),
-      svgNode("text", { x: cx, y: cy + 6, fill: "white", "font-weight": 800, "text-anchor": "middle" }, label));
-  }
-  const controls = group();
-  for (const turn of [0.30, 0.10]) button(controls, turn.toFixed(2) + t(" 秒 / 弯", " s / turn"), () => { m.turn = turn; m.timed = false; renderMission(); }, m.turn === turn);
-  const run = button(controls, m.timed ? t("再跑一次", "Replay") : t("同时发车", "Race both"), () => runRace());
+  make(tools, "style", `
+    #missionTools #mouseContest{width:100%;min-width:0;max-width:100%;font:inherit;font-size:14px;font-weight:650;color:var(--ink);background:var(--surface);border-radius:7px;padding:7px;border:1px solid var(--edge)}
+    #missionTools #mouseContest:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+    #missionTools:has(#mouseContest){grid-template-columns:minmax(0,1fr)}
+    #missionTools .mouse-views{gap:5px}
+    #missionTools .mouse-views button{padding:4px 7px}
+    @media screen{
+      #missionLab .mission-layout figure:has(.mouse-contest){max-width:min(100%,74vh)}
+      #missionDrawing:has(.mouse-contest[data-zoom=true]){overflow:auto;overscroll-behavior:contain}
+      #missionDrawing .mouse-contest[data-zoom=true]{width:200%;display:block}
+    }
+    @media screen and (max-height:920px){
+      #missionTools:has(#mouseContest) .mouse-scope{width:min(100%,315px)}
+    }
+    #missionTools .mouse-scope{display:block;width:min(100%,365px);margin:auto;border-radius:9px}
+    #missionTools .mouse-play{display:flex;align-items:center;gap:7px;font-variant-numeric:tabular-nums}
+    #missionTools .mouse-play span{min-width:6ch;text-align:right;white-space:nowrap}
+    #missionTools .mouse-play input{flex:1;width:0}
+    #missionTools .mouse-tune label{display:grid;grid-template-columns:minmax(6em,auto) minmax(48px,1fr) 6em;gap:8px;align-items:center;padding:2px 0}
+    #missionTools .mouse-tune output{text-align:right;font-variant-numeric:tabular-nums}
+    #missionTools :is(.mouse-play,.mouse-tune) input{accent-color:var(--teal);height:28px;width:100%;margin:0;min-width:0}
+    #missionTools :is(.mouse-play,.mouse-tune) input:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+    #missionTools .mouse-tune p{color:var(--soft)}
+    @media(max-width:480px), print{
+      #missionTools:has(.mouse-play) .map-table :is(td,th){padding:4px;font-size:12px;overflow-wrap:anywhere}
+    }`);
+  const lanes = svgNode("g", {}), cars = svgNode("g", {});
+  const panel = classic ? svgNode("g", {}) : group(tools, "mouse-plot");
+  if (classic) svg.append(panel);
+  svg.append(lanes, cars);
+  const controls = group(tools, "row no-print");
+  const presets = [0.30, 0.10].map(turn => button(controls, turn.toFixed(2) + t(" 秒 / 弯", " s / turn"), () => {
+    m.turn = config.turn = turn;
+    refresh(false);
+  }));
+  const run = button(controls, "", () => play());
   run.className = "primary";
-  const reveal = button(controls, t("看用时", "Show times"), () => { m.timed = true; renderMission(); });
-  reveal.hidden = Boolean(m.timed);
-
+  const reveal = button(controls, t("看用时", "Show times"), () => { stopMouseRace(); seek(total); run.focus?.(); });
+  const playback = group(tools, "mouse-play no-print");
+  const rates = contest ? [.25, 8] : [.25];
+  const rateButtons = rates.map(value => button(playback, value === .25 ? t("慢放 ¼×", "Slow ¼×") : t("快放 8×", "Fast 8×"), () => {
+    rate = rate === value ? 1 : value;
+    rateButtons.forEach((el, i) => el.setAttribute("aria-pressed", String(rate === rates[i])));
+  }, false));
+  const scrub = make(playback, "input");
+  scrub.type = "range"; scrub.min = 0; scrub.step = 1;
+  scrub.setAttribute("aria-label", t("拖动复盘，方向键微调时间", "Scrub race time with the arrow keys"));
+  scrub.oninput = () => { stopMouseRace(); seek(total * Number(scrub.value) / Number(scrub.max)); };
+  const stamp = make(playback, "span");
+  const rows = [[], []];
   const add = table([t("路线", "Route"), t("格数", "Steps"), t("弯数", "Turns"), t("直行 / 秒", "Drive (s)"), t("总计 / 秒", "Total (s)")]);
-  routes.forEach((r, i) => add([i ? b : a, r.steps, r.turns, m.timed ? r.straight.toFixed(3) : "—", m.timed ? r.seconds.toFixed(3) : "—"]));
-  const delta = red.seconds - teal.seconds;
-  const fact = Math.abs(delta) < 0.0005 ? t("两条路线同时到达。", "A tie.")
-    : (delta > 0 ? b : a) + t("快了 ", " wins by ") + Math.abs(delta).toFixed(3) + t(" 秒。", " seconds.");
-  const end = t("收束追问：若近路泥泞难行、远路平坦宽阔，还需知道什么才能比出快慢？",
-    "Closing question: if the shortcut is muddy and the longer road is paved, what else must you know?");
-  result.textContent = m.timed ? fact + "\n" + end : t("先预测谁先到，再同时发车。哪条路要反复刹车？", "Predict the winner, then race both. Which route brakes more?");
-  $("paperState").textContent = [$("missionTitle").textContent, $("missionLegend").textContent, result.textContent, m.note].join("\n");
-
-  const cars = colors.map(fill => {
-    const g = svgNode("g", { visibility: "hidden" });
-    g.append(svgNode("rect", { x: -13, y: -10, width: 26, height: 20, rx: 5, fill, stroke: "white", "stroke-width": 2 }),
-      svgNode("path", { d: "M-2 -6L8 0L-2 6Z", fill: "white" }));
-    svg.append(g); return g;
-  });
-  function place(car, route, time) {
-    let angle;
-    for (const seg of route.segments) {
-      const [x1, y1] = center(seg.from), [u, v] = center(seg.to), dir = Math.atan2(v - y1, u - x1) * 180 / Math.PI;
-      if (angle !== undefined && m.turn) {
-        const rotation = (dir - angle + 540) % 360 - 180;
-        if (time < m.turn) { car.setAttribute("transform", `translate(${x1} ${y1}) rotate(${angle + rotation * time / m.turn})`); return; }
-        time -= m.turn;
-      }
-      angle = dir;
-      if (time <= seg.seconds) {
-        const coast = seg.peak / race.accel, left = seg.seconds - time;
-        const d = time < coast ? race.accel * time * time / 2 : left < coast ? seg.distance - race.accel * left * left / 2 : seg.peak * (time - coast / 2);
-        const part = d / seg.distance;
-        car.setAttribute("transform", `translate(${x1 + (u - x1) * part} ${y1 + (v - y1) * part}) rotate(${dir})`);
-        return;
-      }
-      time -= seg.seconds;
-    }
-    car.setAttribute("visibility", "hidden");
-  }
-  function runRace() {
-    if (mouseFrame !== null) {
-      stopMouseRace();
-      cars.forEach(car => car.setAttribute("visibility", "hidden"));
-      run.textContent = t("同时发车", "Race both"); return;
-    }
-    const start = performance.now();
-    run.textContent = t("停止", "Stop");
-    cars.forEach(car => car.setAttribute("visibility", "visible"));
-    const tick = now => {
-      const time = Math.max(0, (now - start) / 1000);
-      cars.forEach((car, i) => place(car, routes[i], time));
-      if (time < Math.max(red.seconds, teal.seconds)) mouseFrame = requestAnimationFrame(tick);
-      else { mouseFrame = null; m.timed = true; renderMission(); }
+  rows.forEach((cells, i) => add([names[i], ...Array.from({ length: 4 }, () => cell => cells.push(cell))]));
+  const tune = make(tools, "details");
+  tune.className = "adv-box mouse-tune";
+  tune.open = Boolean(m.mouseConfig);
+  make(tune, "summary", t("调试两车 · 动力、抓地与转向", "Tune both robots · Drive, grip and turns"));
+  const settings = [
+    ["mass", t("质量", "Mass"), 40, 200, 1, "g", 0],
+    ["force", t("驱动力", "Drive force"), 0.1, 1, 0.01, "N", 2],
+    ["grip", t("抓地上限", "Grip limit"), 1, 16, 0.1, "m/s²", 1],
+    ["speed", t("限速", "Speed cap"), 0.4, 4, 0.1, "m/s", 1],
+    ["turn", t("每弯耗时", "90° turn"), 0, 0.6, 0.01, "s", 2]
+  ];
+  const sliders = settings.map(([key, label, min, max, step, unit, decimals]) => {
+    const line = make(tune, "label");
+    make(line, "span", label);
+    const input = make(line, "input"), output = make(line, "output");
+    Object.assign(input, { type: "range", min, max, step });
+    input.dataset.mouse = key;
+    input.setAttribute("aria-label", label + " (" + unit + ")");
+    input.oninput = () => {
+      config[key] = Number(input.value);
+      if (key === "turn" && [0.1, 0.3].includes(config.turn)) m.turn = config.turn;
+      refresh(m.timed);
     };
-    mouseFrame = requestAnimationFrame(tick);
+    return () => {
+      input.value = config[key];
+      output.textContent = config[key].toFixed(decimals) + " " + unit;
+      input.setAttribute("aria-valuetext", output.textContent);
+      return label + " " + output.textContent;
+    };
+  });
+  const model = make(tune, "p");
+  button(group(tune), t("恢复默认参数", "Reset tuning"), () => {
+    m.turn = .30;
+    Object.assign(config, mouseSettings, { turn: m.turn });
+    refresh(false);
+  });
+
+  let rate = 1, elapsed = 0, total, routes, motions, robots, dashboard, printConfig;
+  function refresh(showTimes) {
+    stopMouseRace();
+    m.timed = showTimes;
+    if (settings.every(([key]) => config[key] === (key === "turn" ? m.turn : mouseSettings[key]))) delete m.mouseConfig;
+    else m.mouseConfig = { ...config };
+    presets.forEach((el, i) => el.setAttribute("aria-pressed", String(config.turn === [0.30, 0.10][i])));
+    const { accel, shortest, outer, fastest } = Engine.mouseRace(plan, config);
+    routes = classic ? [shortest, outer] : [contest ? shortest : Engine.mouseTiming(original.path, config), fastest];
+    total = Math.max(...routes.map(r => r.seconds));
+    scrub.max = Math.ceil(total * 100);
+    const turnText = config.turn.toFixed(2);
+    const cm = Math.round(pitch * 100);
+    legend.textContent = (contest ? t(...plan.title) + " · " + t(...plan.source) + "　" : "") +
+      t("红实线 · ", "Solid red · ") + names[0] + t("　青虚线 · ", "　Dashed teal · ") + names[1] +
+      t(`　每格 ${cm} 厘米，每弯 ${turnText} 秒`, `　${cm} cm cells, ${turnText} s/turn`);
+    const drive = config.force * 1000 / config.mass;
+    const limit = drive > config.grip ? t("受抓地限制", "grip limited") : drive < config.grip ? t("受动力限制", "force limited") : t("两者相等", "limits equal");
+    const distance = config.speed ** 2 / accel;
+    const cells = Math.ceil(distance / pitch - 1e-10);
+    model.textContent = t("加速和刹车取相同的加速度大小。", "Acceleration and braking have the same magnitude. ") +
+      "a = min(F/m, " + t("抓地上限", "grip limit") + ") = " + accel.toFixed(2) + " m/s² · " + limit +
+      t("。从静止起步，达到限速再刹停，直道至少要 " + cells + " 格。", ". From rest, reaching the cap and stopping takes at least " + cells + (cells === 1 ? " cell." : " cells."));
+    printConfig = (contest ? $("missionBrief").textContent + "\n" : "") + sliders.map(update => update()).join(" · ") + "\n" + model.textContent;
+    lanes.replaceChildren();
+    cars.replaceChildren();
+    paths = routes.map((r, i) => {
+      const line = svgNode("g", { display: layer < 0 || layer === i ? "inline" : "none" });
+      lanes.append(line);
+      const color = contest ? (i ? "#52efce" : "#ff8165") : colors[i];
+      line.append(svgNode("polyline", { points: r.path.map(center).join(" "), fill: "none", stroke: color,
+        "stroke-width": contest ? (i ? 8 : 13) : (i ? 5.5 : 9), "stroke-dasharray": i ? (contest ? "13 14" : "9 7") : "none", "stroke-linecap": "round", "stroke-linejoin": "round" }));
+      for (const seg of r.segments.slice(1)) {
+        const [cx, cy] = center(seg.from);
+        line.append(svgNode("circle", { cx, cy, r: i ? 5 : 8, fill: contest ? "#143443" : "#fff5d6", stroke: color, "stroke-width": 3 }));
+      }
+      if (contest) {
+        const [cx, cy] = center(r.path.at(-1));
+        line.append(svgNode("circle", { cx, cy, r: i ? 7 : 12, fill: color, stroke: "#143443", "stroke-width": 3 }));
+      }
+      return line;
+    });
+    const pins = contest ? [[plan.start, "P"]] : [[routes[0].path[0], "P"], [routes[0].path.at(-1), "B"]];
+    for (const [id, label] of pins) {
+      const [cx, cy] = center(id);
+      lanes.append(svgNode("circle", { cx, cy, r: 15, fill: "#132f39", stroke: "white", "stroke-width": 2.4 }),
+        svgNode("text", { x: cx, y: cy + 6, fill: "white", "font-weight": 800, "text-anchor": "middle" }, label));
+    }
+    robots = colors.map(fill => {
+      const car = mouseBody(fill);
+      cars.append(car);
+      return car;
+    });
+    motions = routes.map(route => mouseMotion(route, accel, config.turn, center));
+    dashboard = mouseDashboard(panel, classic, names, colors, routes, motions, total);
+    describe();
+    seek(showTimes ? total : 0);
   }
+
+  function describe() {
+    const [red, teal] = routes, delta = red.seconds - teal.seconds;
+    reveal.hidden = Boolean(m.timed);
+    routes.forEach((r, i) => {
+      const values = [r.steps, r.turns, m.timed ? r.straight.toFixed(3) : "—", m.timed ? r.seconds.toFixed(3) : "—"];
+      rows[i].forEach((cell, j) => { cell.textContent = String(values[j]); });
+    });
+    let text = t("先预测谁先到，再同时发车。拖动时间条，找出停车转向时的速度。", "Predict a winner and race both. Scrub to a turn. What happens to speed?");
+    if (m.timed) {
+      text = Math.abs(delta) < .0005 ? t("按毫秒计时，两车几乎同时到达。", "A tie to within half a millisecond.")
+        : names[delta > 0 ? 1 : 0] + t("快了 ", " wins by ") + Math.abs(delta).toFixed(3) + t(" 秒。", " seconds.");
+      if (classic) {
+        const extra = teal.straight - red.straight, fewer = red.turns - teal.turns;
+        const threshold = extra / fewer, saved = (fewer * config.turn).toFixed(3);
+        const gap = Math.abs(extra).toFixed(3);
+        text += extra >= 0 ? t(`外圈直行多用 ${gap} 秒，少转 ${fewer} 弯省下 ${saved} 秒。`,
+          ` The outer route spends ${gap} s more driving but saves ${saved} s with ${fewer} fewer turns.`)
+          : t(`外圈直行已快 ${gap} 秒，还少转 ${fewer} 弯。`, ` The outer route already saves ${gap} s driving and has ${fewer} fewer turns.`);
+        if (threshold >= 0 && threshold <= .6) {
+          const cut = threshold.toFixed(4);
+          text += "\n" + t(`每弯临界值 ≈ ${gap} ÷ ${fewer} ≈ ${cut} 秒。超过它，路更长的外圈先到。`,
+            `Break-even ≈ ${gap} ÷ ${fewer} ≈ ${cut} s per turn. Above it, the longer route wins.`);
+        } else text += "\n" + (threshold > .6
+          ? t(`临界值约为每弯 ${threshold.toFixed(4)} 秒，超过可调上限 0.60 秒。试着提高限速。`,
+            `Break-even is about ${threshold.toFixed(4)} s per turn, above the 0.60 s limit. Try raising the speed cap.`)
+          : t("转弯不耗时，车也得刹停再起步。", "Even with instant turns, both robots must stop and restart."));
+      } else if (contest) {
+        const diff = teal.steps - red.steps, saved = red.turns - teal.turns;
+        if (red.path.join() === teal.path.join()) {
+          text += t("两车走了同一条路。换一张赛图或调整每弯耗时，再试一次。", " Both chose the same route. Try another maze or change turn time.");
+        } else {
+          text += t(`青车${diff ? "多走 " + diff + " 格" : "格数相同"}，${saved > 0 ? "少转 " + saved + " 弯" : saved < 0 ? "多转 " + -saved + " 弯" : "弯数相同"}。对照曲线，哪条路能连续加速更久？`,
+            ` Teal takes ${diff} extra steps and ${Math.abs(saved)} ${saved >= 0 ? "fewer" : "more"} turns. Which route allows longer acceleration?`);
+        }
+      } else if (red.path.join() === teal.path.join()) {
+        text += t("两车走了同一条路。试着在草图里加一处慢区，看看哪辆车会换路。", " Both chose the same path. Add slow terrain to the sketch. Which robot reroutes?");
+      } else {
+        text += t("比较直行用时与弯数。若在慢区也要限速，结论还会一样吗？", " Compare drive times and turns. Would speed limits on slow terrain change the outcome?");
+      }
+    }
+    result.textContent = text;
+    const evidence = m.timed ? routes.map((r, i) => names[i] + " · " + r.straight.toFixed(3) + " + " + r.turning.toFixed(3) + " ≈ " + r.seconds.toFixed(3) + " s") : [];
+    $("paperState").textContent = [$("missionTitle").textContent, legend.textContent, printConfig, ...evidence, text, m.note].join("\n");
+  }
+
+  function playLabel() {
+    const label = mouseFrame !== null ? t("暂停", "Pause") : elapsed > 0 && elapsed < total
+      ? t("继续", "Resume") : m.timed ? t("再跑一次", "Replay") : t("同时发车", "Race both");
+    if (run.textContent !== label) run.textContent = label;
+  }
+  function seek(time) {
+    elapsed = Math.max(0, Math.min(time, total));
+    if (elapsed >= total && !m.timed) { m.timed = true; describe(); }
+    const states = motions.map(motion => motion.at(elapsed));
+    const [r, b] = states;
+    // 车位接近时将车壳并排缩小，计时、朝向和曲线仍取各自的中心轨迹。
+    const separation = Math.hypot(r.x - b.x, r.y - b.y);
+    const overlap = layer < 0 ? Math.max(0, 1 - separation / 38) : 0;
+    states.forEach(({ x, y, angle }, i) => {
+      const shift = (i ? 11 : -11) * overlap;
+      const dx = Math.abs(r.x - b.x) < Math.abs(r.y - b.y) ? shift : 0;
+      robots[i].setAttribute("display", (layer < 0 || layer === i) && elapsed > 0 && elapsed < total ? "inline" : "none");
+      robots[i].setAttribute("transform", `translate(${x + dx} ${y + (dx ? 0 : shift)}) rotate(${angle}) scale(${1 - overlap * .4})`);
+    });
+    const readout = dashboard(elapsed, states, m.timed);
+    stamp.textContent = elapsed.toFixed(2) + " s";
+    scrub.value = Math.round(elapsed / total * Number(scrub.max));
+    scrub.setAttribute("aria-valuetext", stamp.textContent + " " + readout);
+    playLabel();
+  }
+  function play() {
+    if (mouseFrame !== null) { stopMouseRace(); return; }
+    if (elapsed >= total) seek(0);
+    let previous = performance.now();
+    const tick = now => {
+      const next = elapsed + Math.max(0, now - previous) * rate / 1000;
+      previous = now;
+      if (next >= total) stopMouseRace();
+      else mouseFrame = requestAnimationFrame(tick);
+      seek(next);
+    };
+    mousePauseUI = () => { mousePauseUI = null; playLabel(); };
+    mouseFrame = requestAnimationFrame(tick);
+    playLabel();
+  }
+  refresh(m.timed);
 }

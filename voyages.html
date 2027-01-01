@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>东西方极限运输 · 地图实践</title>
+<style>
+*{box-sizing:border-box}
+body{--paper:#fffcef;--page:#efeddf;--ink:#1d373b;--dim:#526762;--edge:#c7c1ab;--accent:#963e21;--green:#215459;--pale:#e3ece2;
+  --book:"STKaiti","KaiTi","Songti SC",SimSun,serif;margin:0;background:var(--page);color:var(--ink);font:16px/1.55 system-ui,"Microsoft YaHei",sans-serif}
+body.dark{--paper:#1a3137;--page:#102226;--ink:#fcf6df;--dim:#c4d7ca;--edge:#496365;--accent:#ffb18d;--green:#316a65;--pale:#29494a}
+:lang(en) body{--book:Georgia,serif}
+main{max-width:1536px;margin:auto;padding:0 clamp(12px,2.5vw,40px) 18px}
+h1,h2,h3,p,figure{margin:0}
+h1,h2,h3{font-family:var(--book);line-height:1.3}
+h1{display:flex;align-items:center;gap:11px;font-size:clamp(24px,2.45vw,36px);letter-spacing:.04em}
+h1 svg{width:40px;color:var(--accent)}
+h2{font-size:clamp(24px,2.15vw,32px);text-wrap:pretty}
+header,footer,.row,.spread{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+header,footer,.spread{justify-content:space-between}
+header{padding:11px 0}
+a,button,input,textarea{color:inherit;font:inherit}
+button,a{cursor:pointer;touch-action:manipulation;font-size:14px;text-decoration:none;font-weight:630}
+button{border-radius:6px;border:1px solid var(--edge);padding:6px 11px;min-height:36px;background:var(--paper);line-height:1.35}
+button:hover:enabled{box-shadow:inset 0 0 0 1px currentColor}
+button[aria-pressed=true],button.main{background:var(--green);border-color:var(--green);color:#fffcef}
+button:disabled{opacity:.56;cursor:default}
+a:hover{text-decoration:underline}
+:focus-visible{outline:3px solid #c97413;outline-offset:3px}
+nav{border-block:1px solid var(--edge);display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+nav a,nav button,nav button[aria-pressed=true]{background:transparent;color:var(--ink);border:0;border-radius:0;display:flex;align-items:center;justify-content:center;gap:11px;min-height:54px;padding:7px;font-size:17px}
+nav small{font-weight:450;color:var(--dim);font-size:14px}
+nav button[aria-pressed=true]{box-shadow:inset 0 -3px var(--accent);color:var(--accent);background:var(--paper)}
+.scene{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(385px,1fr);gap:clamp(14px,1.8vw,30px);align-items:start;margin-top:16px}
+figure{max-width:min(100%,110dvh);width:100%;justify-self:center}
+figure>.spread{margin:0 0 9px}
+#route{font:700 clamp(17px,1.7vw,23px)/1.3 var(--book)}
+#map,#large svg{display:block;width:100%;aspect-ratio:920/650;border:1px solid #ac905a;box-shadow:0 4px 12px #633e101c;background:#f9eed4;font-family:var(--book)}
+#map text{user-select:none}
+#map [data-edge]{cursor:pointer}
+#map [data-edge]:hover rect,#map [data-edge]:focus-visible rect{stroke-width:4;stroke:#b74b24}
+#inspection{margin-top:8px;font-size:15px;font-weight:640;color:var(--accent);position:sticky;left:0}
+figcaption{padding:9px 0;font-size:15px}
+aside{padding:clamp(14px,1.6vw,23px);background:var(--paper);border-block:3px double var(--edge)}
+aside>*+*{margin-top:12px}
+#task{color:var(--accent);font-size:14px;letter-spacing:.04em;font-weight:700}
+#choices{display:grid;gap:7px}
+#choices button{text-align:left;background:none;color:var(--ink);padding:9px 12px;display:grid;gap:3px}
+#choices button[aria-pressed=true]{background:var(--pale);box-shadow:inset 4px 0 var(--green)}
+#choices strong{font-size:17px}
+aside.compared #brief{display:none}
+aside.compared #choices button{display:flex;flex-wrap:wrap;gap:3px 10px;align-items:center;padding:6px 9px}
+aside.compared #choices button strong{font-size:15px}
+#choices small,footer,.hint{font-weight:440;font-size:14px;color:var(--dim);line-height:1.45}
+.control{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;font-size:15px}
+.control input{width:100%;min-width:48px;accent-color:var(--green);height:30px;margin:0}
+.dark input{accent-color:#94c7bb}
+.control output{font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums;min-width:4.6em;text-align:right}
+#run{flex:1;font-size:16px;min-height:42px}
+#message{padding:10px 12px;background:var(--pale);border-left:3px solid var(--green);font-size:15px}
+table{width:100%;font-variant-numeric:tabular-nums;border-collapse:collapse;font-size:15px}
+th,td{text-align:right;padding:5px 3px;border-bottom:1px solid var(--edge)}
+th:first-child,td:first-child{text-align:left}
+th{font-size:14px;color:var(--dim)}
+.best{color:var(--accent);font-weight:700}
+#ranges{display:flex;flex-wrap:wrap;gap:5px}
+#ranges button{font-size:13px;padding:4px 6px}
+#choices .dispatch{display:grid;grid-template-columns:minmax(124px,auto) 1fr 25px;gap:10px;align-items:center;font-size:15px}
+.dispatch input{min-height:30px;width:100%;min-width:0;accent-color:var(--green);margin:0}
+.dark .dispatch input{accent-color:#94c7bb}
+.dispatch output{font-weight:700;text-align:center;color:var(--accent);font-variant-numeric:tabular-nums}
+#choices .whole{display:flex;align-items:center;justify-content:space-between;gap:6px}
+#choices .whole strong{font-size:16px}
+#swap{color:var(--accent)}
+#memoBox,footer{border-top:1px solid var(--edge);margin-top:10px;padding:10px 0}
+textarea{background:var(--paper);border:1px solid var(--edge);border-radius:5px;display:block;width:100%;height:76px;resize:vertical;margin:6px 0;padding:8px}
+summary{cursor:pointer;font-weight:660}
+dialog{background:var(--paper);border:1px solid var(--edge);width:min(700px,95vw);max-height:95dvh;padding:20px;color:var(--ink);border-radius:8px}
+dialog::backdrop{background:#091e23bf}body:has(dialog[open]){overflow:hidden}
+dialog h3{margin:13px 0 6px;font-size:21px}
+#zoomBox{width:min(97vw,121dvh);max-width:98vw;padding:9px}
+#zoomBox .spread{position:sticky;left:0;margin-bottom:8px}
+#large svg{min-width:760px}
+#evidence,[hidden]{display:none!important}
+@media(max-height:820px) and (min-width:961px){
+  header{padding:6px 0}nav a,nav button,nav button[aria-pressed=true]{min-height:43px}
+  .scene{margin-top:10px}figure{max-width:min(100%,95dvh)}
+  aside{padding:12px 16px;font-size:15px}aside>*+*{margin-top:8px}
+  #choices button{padding:6px 10px}
+}
+@media(max-width:1410px){
+  nav a,nav button,nav button[aria-pressed=true]{flex-direction:column;gap:1px;font-size:15px}
+}
+@media(max-width:770px){
+  nav{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:960px){
+  .scene{grid-template-columns:1fr;gap:6px;margin-top:10px}figure,aside{width:100%;max-width:760px;justify-self:center}
+}
+@media(max-width:610px){
+  main{padding-inline:10px}header{padding:8px 0}header .row{gap:6px}h1 svg{width:30px}
+  nav a,nav button,nav button[aria-pressed=true]{text-align:center;padding:5px 2px;font-size:13px;line-height:1.3}
+  nav small{font-size:12px}button,header a{font-size:13px}button{padding:5px 7px;min-height:34px}
+  #route{width:100%}figure>.spread{gap:6px}figcaption{font-size:14px}
+  #large svg{min-width:770px}
+}
+@media print{
+  body,body.dark{--ink:#183535;--dim:#394747;--accent:#80321e;--edge:#909487;background:white;color:var(--ink);print-color-adjust:exact}
+  header .row,nav,aside,figure .row,figcaption,footer,dialog,#memoBox,#inspection{display:none!important}
+  .scene{display:block;margin:0}header{padding:0 0 7px}main{padding:0}h1{font-size:21px}
+  figure{max-width:156mm;margin:auto}#map{box-shadow:none}
+  #ncFields path[fill^="url"],#qcPlot path[fill^="url"]{display:none}
+  #evidence .ruled{height:31mm;background:repeating-linear-gradient(transparent 0 9.7mm,#c2c8c6 9.7mm 10mm)}
+  #evidence{white-space:pre-wrap;display:block!important;font-size:11pt;overflow-wrap:anywhere}
+  #evidence table{white-space:normal;margin:7px 0}#evidence h3{margin:10px 0 5px}tr{break-inside:avoid}
+}
+</style>
+<main>
+<header>
+  <h1><svg viewBox="-32 -32 64 64" aria-hidden="true">
+    <g fill="none" stroke="currentColor" stroke-width="1.7"><circle r="23"/><circle r="26" stroke-dasharray="1.5 4.5"/>
+    <path d="M-16-16L16 16M16-16L-16 16M0-31L6-6L31 0 6 6 0 31-6 6-31 0-6-6Z"/></g>
+    <path fill="currentColor" d="M0-31V0L6-6ZM31 0H0L6 6ZM0 31V0L-6 6ZM-31 0H0L-6-6Z"/></svg>
+    <span data-en="A Race to Deliver">东西方极限运输</span></h1>
+  <div class="row">
+    <a href="mission.html" id="back" data-en="← Map mission">← 地图实践</a>
+    <a href="atlas.html" id="atlas" data-en="Draw a network">山河绘路</a>
+    <button id="sources" data-en="Sources" aria-haspopup="dialog">史料与图据</button>
+    <button id="dark" data-en="Night" aria-pressed="false">暗色</button>
+    <button id="lang">English</button>
+  </div>
+</header>
+<nav aria-label="Cases">
+  <a href="lychee.html" id="tang"><span data-en="Chang’an lychees">长安的荔枝</span><small data-en="Shortest time">最短用时 ↗</small></a>
+  <button data-id="fish"><span data-en="Fish to Paris">法国追潮车</span><small data-en="Relays">换马接力</small></button>
+  <button data-id="ice"><span data-en="Boston ice">跨洋运冰</span><small data-en="Ice delivered">到货余量</small></button>
+  <button data-id="tea"><span data-en="Fuzhou tea">福州大茶赛</span><small data-en="Tide windows">潮汐窗口</small></button>
+  <button data-id="canal"><span data-en="Canal grain">通州漕粮</span><small data-en="Split loads">分路运粮</small></button>
+  <button data-id="stone"><span data-en="Thunder Stone">俄国雷石</span><small data-en="One piece">整石通行</small></button>
+</nav>
+<div class="scene">
+  <figure>
+    <div class="spread"><div id="route"></div>
+      <div class="row"><button id="atlas" data-en="Map">情景地图</button><button id="plot" disabled>推演图</button><button id="zoom" data-en="Enlarge" aria-haspopup="dialog">放大</button><button id="swap" hidden></button></div>
+    </div>
+    <svg id="map" viewBox="0 0 920 650" role="img" aria-describedby="caption"></svg>
+    <div id="inspection" role="status" hidden></div>
+    <figcaption id="caption"></figcaption>
+  </figure>
+  <aside>
+    <p id="task"></p><h2 id="question"></h2><p id="brief"></p>
+    <div id="choices"></div>
+    <div class="control"><label id="parameter" for="value"></label><input id="value" type="range" min="0" step="1"><output id="amount" for="value"></output></div>
+    <div id="comparison" hidden></div>
+    <div id="message" role="status"></div>
+    <div class="row"><button id="reset" data-en="Reset">重置本案</button><button id="run" class="main"></button></div>
+    <div id="ranges" hidden></div>
+  </aside>
+</div>
+<div id="evidence"></div>
+<details id="memoBox">
+  <summary data-en="My decision and evidence">我的选择与证据</summary>
+  <label id="prompt" for="memo"></label>
+  <textarea id="memo" maxlength="600"></textarea>
+</details>
+<footer>
+  <span data-en="Schematic maps · Timing, capacity and loss values are simulated">历史通道概绘　·　时刻、运力与损耗均为课堂设定</span>
+  <button id="print" data-en="Print record">打印记录</button>
+</footer>
+</main>
+<dialog id="archive" aria-labelledby="sourceTitle">
+  <div class="spread"><h2 id="sourceTitle" data-en="History and model">史料与课堂模型</h2><button data-close data-en="Close">合上</button></div>
+  <div id="references"></div>
+</dialog>
+<dialog id="zoomBox" aria-labelledby="zoomTitle">
+  <div class="spread"><h2 id="zoomTitle"></h2><button data-close data-en="Back">返回</button></div>
+  <div id="large"></div>
+</dialog>
+<script src="voyages.js"></script>
+<script src="voyages-capacity.js"></script>
+<script src="voyages-pen.js"></script>
+<script src="voyages-coast.js"></script>
+<script src="voyages-sea.js"></script>
+<script src="voyages-canal.js"></script>
+<script src="voyages-stone.js"></script>
+<script src="editor-runner.js"></script>
+<script src="idea-bench.js"></script>
+<script src="voyages-ui.js"></script>
+</html>

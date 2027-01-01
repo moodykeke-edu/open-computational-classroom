@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>山河绘路 · OCC</title>
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{--ink:#193839;--soft:#526964;--accent:#0d6760;--red:#a74028;--paper:#f4f0e6;--pane:#fffcf4;--rule:#d6d5c5;--tint:#e4ede4;--serif:Georgia,"STKaiti","KaiTi","SimSun",serif}
+:root.dark{color-scheme:dark;--ink:#f3efd9;--soft:#b7cac0;--accent:#90d8c0;--red:#ffb395;--paper:#112726;--pane:#1c3431;--rule:#48605b;--tint:#284841}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 "Microsoft YaHei",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+h1,h2,p,figure{margin:0}
+header{background:#113a39;color:#fff7df}
+.wrap{max-width:1480px;margin:auto;padding:0 clamp(12px,2.4vw,40px)}
+.row,.spread,nav{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.spread{justify-content:space-between}
+header .wrap{min-height:62px;padding-block:8px;gap:10px}
+header nav{gap:clamp(10px,1.6vw,25px)}
+header a{color:#ebe8d2;font-weight:500}
+.brand{gap:11px}
+.brand svg{color:#e7c187;width:40px;height:40px}
+.brand strong{font:700 27px/1 var(--serif);letter-spacing:.07em}
+.brand small{display:block;font:11px/1.5 Georgia,serif;letter-spacing:.18em;color:#dec59d}
+a{text-decoration:none;color:var(--accent);font-weight:650}
+a:hover{text-decoration:underline;text-underline-offset:4px}
+button,select,input,textarea{font:inherit;color:inherit;border:1px solid var(--rule);background:var(--pane);border-radius:6px;min-height:36px;padding:5px 10px}
+button,select{cursor:pointer;font-weight:600;font-size:14px}
+button:disabled{opacity:.42;cursor:default}
+button:hover:enabled{border-color:var(--accent);color:var(--accent);background:var(--tint)}
+button[aria-pressed=true],button.primary{background:var(--accent);color:var(--pane);border-color:var(--accent)}
+:focus-visible{outline:3px solid #d88426;outline-offset:2px}
+header button,header button:hover:enabled{color:#fff7df;background:#214a48;border-color:#506d65}
+header button:hover:enabled{border-color:#f4d99f}
+#cases{display:grid;grid-template-columns:repeat(6,1fr);margin-bottom:14px;border-bottom:1px solid var(--rule);gap:0}
+#cases button,#steps button{border-radius:0;border:0;border-bottom:3px solid transparent;background:transparent;color:var(--soft);padding:12px 4px;font-size:15px}
+#cases b{font:italic 17px Georgia;margin-right:10px;color:var(--red)}
+#cases button[aria-pressed=true],#steps button[aria-pressed=true]{color:var(--red);border-color:currentColor}
+#cases button:hover,#steps button:hover{background:var(--pane)}
+#work{display:grid;grid-template-columns:minmax(0,1fr) clamp(352px,31vw,464px);align-items:start;gap:clamp(14px,1.8vw,32px)}
+figure{min-width:0}
+#plate{background:#f5efd9;border:1px solid #9b9275;box-shadow:0 3px 12px #45341814;overflow:hidden}
+#plate>svg{display:block;width:100%;max-height:calc(100dvh - 210px);min-height:390px;user-select:none;-webkit-user-select:none;touch-action:none}
+#plate>svg.readonly{touch-action:auto}
+#plate>svg.sketch{cursor:crosshair}
+#plate>svg.build{cursor:copy}
+.dark #plate{filter:brightness(.81)}
+#base,#ink,#guide{pointer-events:none}
+@media(prefers-reduced-motion:no-preference){#base,#ink{transition:opacity .35s}}
+#net [data-stop],#net [data-road]{cursor:pointer}
+#net [data-stop]:hover circle,#net [data-road]:hover rect{stroke:#e97723;stroke-width:4}
+#net text,#guide text{font:700 18px "Microsoft YaHei",system-ui,sans-serif}
+#net text.label{paint-order:stroke;stroke:#fff8e7;stroke-width:4.8px;stroke-linejoin:round;fill:#193535}
+figcaption{padding-block:10px;font-size:14px}
+#layers{gap:3px}
+#status{color:var(--soft);font-size:14px;min-height:1.55em}
+#panel{min-width:0;background:var(--pane);border-top:4px solid var(--ink);padding:0 clamp(14px,1.45vw,24px) 16px;box-shadow:0 3px 12px #42321d0a}
+#steps{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border-bottom:1px solid var(--rule)}
+#steps button{padding:10px 0}
+#steps b{font-family:Georgia,serif;margin-right:6px}
+#kicker{font-size:13px;color:var(--red);font-weight:700;letter-spacing:.04em}
+h1{font:700 clamp(24px,2.05vw,32px)/1.27 var(--serif);margin-bottom:5px}
+#question{padding:14px 0 12px}
+#brief{color:var(--soft)}
+#tools{display:grid;gap:11px}
+#tools>*,#tools label,.row>*{min-width:0}
+.callout{background:var(--tint);border-left:3px solid var(--accent);padding:10px 12px;font-size:15px}
+.callout strong{display:block;margin-bottom:4px}
+#sketchInfo{font-size:14px;color:var(--soft)}
+#panel label{font-weight:600;font-size:14px}
+textarea{width:100%;resize:vertical;display:block;margin-top:5px;font-size:15px;font-weight:400}
+#actions{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-top:14px}
+#actions button:last-child{flex:1}
+.small,details,.small button,details button{font-size:13px}
+.small{color:var(--soft)}
+summary{cursor:pointer;color:var(--accent);font-weight:650;padding:4px 0}
+#locations,#inventory{max-height:168px;overflow:auto;padding:3px}
+#locations button{padding:4px 7px;min-height:32px}
+#roads{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:6px;align-items:center}
+#weight{width:70px}
+#sums{display:grid;grid-template-columns:1.5fr repeat(3,1fr);text-align:center;gap:4px;font-size:13px;align-items:center}
+#sums button{display:grid;grid-column:1/-1;grid-template-columns:subgrid;align-items:center;padding:6px 0;font-size:16px}
+#sums button strong{font-size:14px}
+#sums button b,#sums button span{font-family:Georgia,serif;font-size:19px}
+#distance{color:var(--red);font-weight:700}
+#timeline{flex:1;width:80px;accent-color:var(--accent);padding:0}
+#detail{font-size:14px;overflow-wrap:anywhere}
+#foot{margin:15px 0 30px;padding-top:11px;border-top:1px solid var(--rule);font-size:14px}
+#sheet{display:none}
+@media(max-width:1040px){
+  #work{grid-template-columns:minmax(0,1fr) 336px}
+  #cases b{display:none}
+  #plate>svg{min-height:0}
+  .brand small{display:none}
+  #cases button,#steps button,header nav{font-size:14px}
+  .brand strong{font-size:22px}
+}
+@media(max-width:845px){
+  .wrap{max-width:700px}
+  #work{display:flex;flex-direction:column;align-items:stretch;gap:8px}
+  #cases{grid-template-columns:repeat(3,1fr);margin-bottom:8px}
+  #cases button{padding:5px 0;font-size:13px}
+  #plate>svg{max-height:none}
+  header nav{order:3;justify-content:space-between;width:100%}
+  .brand svg{width:27px;height:27px}
+  .brand{gap:6px}
+  .brand strong{font-size:19px}
+  header .wrap{gap:5px}
+  header button,figcaption button{font-size:13px;padding:4px 6px;min-height:32px}
+  .row{gap:5px}
+  figcaption{padding:6px 0}
+  #panel{padding:0 12px 12px}
+  #status{font-size:13px}
+}
+@page{size:A4 portrait;margin:12mm}
+@media print{
+  :root,:root.dark{color-scheme:light;--paper:white;--ink:#162f30;--accent:#0c5653;--soft:#3c5451}
+  body{font-size:11pt;print-color-adjust:exact}
+  header,#cases,#panel,figcaption,#foot,#status{display:none!important}
+  #base,#ink{transition:none}
+  .wrap{padding:0;width:100%;max-width:none}
+  #work{display:block}
+  #plate{width:153mm;margin:0 auto;box-shadow:none;filter:none!important}
+  #plate>svg{min-height:0;max-height:none}
+  #ncFields path[fill^="url"],#qcPlot path[fill^="url"]{display:none}
+  #sheet{display:block;margin-top:4mm;line-height:1.4;overflow-wrap:anywhere}
+  #sheet h2{font:700 17pt var(--serif)}
+  #sheet p{border-bottom:1px solid #bcbcb5;padding:2.1mm 0;white-space:pre-wrap}
+  #sheet p:last-child{min-height:16mm}
+}
+</style>
+<body>
+<header>
+  <div class="wrap spread">
+    <div class="row brand">
+      <svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor">
+        <circle cx="24" cy="24" r="18"/><circle cx="24" cy="24" r="15" stroke-dasharray="1 3"/>
+        <path d="M24 0L29 19 48 24 29 29 24 48 19 29 0 24 19 19Z" fill="#173a39"/>
+        <path d="M24 1V24L29 19ZM47 24H24L29 29ZM24 47V24L19 29ZM1 24H24L19 19Z" fill="currentColor"/>
+      </svg>
+      <div><strong data-en="Route Studio">山河绘路</strong><small>OCC · ROUTE STUDIO</small></div>
+    </div>
+    <nav>
+      <a id="home" href="mission.html" data-en="Map mission">地图实践</a>
+      <a id="scale" href="mission.html?region=2&amp;bench=1" target="_blank" rel="noopener" data-en="City scales ↗">城市规模实验 ↗</a>
+      <a id="mouse" href="mission.html?mission=mouse&amp;track=jp22c" target="_blank" rel="noopener" data-en="Contest maze ↗">电子鼠真赛图 ↗</a>
+    </nav>
+    <div class="row">
+      <button id="save" data-en="Save">存档</button><button id="open" data-en="Open">读取</button>
+      <input id="file" type="file" accept=".json" hidden>
+      <button id="print" data-en="Print">打印</button>
+      <button id="theme"></button><button id="lang"></button>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <nav id="cases"></nav>
+  <div id="work">
+    <figure>
+      <div id="plate">
+        <svg id="canvas" viewBox="0 0 920 650" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <pattern id="gridPaper" patternUnits="userSpaceOnUse" width="32" height="32"><path d="M0 32V0H32" fill="none" stroke="#87774f" opacity=".22"/></pattern>
+          </defs>
+          <rect width="920" height="650" fill="url(#gridPaper)"/>
+          <g id="base"></g><g id="guide"></g><g id="ink"></g><g id="net"></g>
+        </svg>
+      </div>
+      <figcaption class="spread">
+        <div class="row" id="layers">
+          <button id="fade"></button>
+          <button id="hint" data-en="Landmarks">地标</button>
+          <button id="ref" data-en="Compare">参照</button>
+        </div>
+        <div class="row">
+          <button id="undo" data-en="↶ Undo">↶ 撤销</button>
+          <button id="redo" data-en="↷ Redo">↷ 重做</button>
+          <button id="clear" data-en="Clear">清空</button>
+        </div>
+      </figcaption>
+      <p id="status" role="status"></p>
+    </figure>
+    <section id="panel">
+      <nav id="steps"></nav>
+      <div id="question">
+        <div class="spread"><span id="kicker"></span><a id="story" target="_blank" rel="noopener" href="lychee.html" data-en="Full story ↗">进入原情境 ↗</a></div>
+        <h1 id="title"></h1><p id="brief"></p>
+      </div>
+      <div id="tools"></div>
+      <div id="actions"></div>
+    </section>
+  </div>
+  <div class="spread" id="foot">
+    <span data-en="Schematic maps and simulated times. Save each case before leaving.">图为教学示意，时间为模拟值。各案独立，离开前请分别存档。</span>
+    <span data-en="PgUp / PgDn · Steps">上一步 / 下一步　PgUp / PgDn</span>
+  </div>
+  <section id="sheet"></section>
+</main>
+<script src="maze-engine.js"></script>
+<script src="voyages-pen.js"></script>
+<script src="lychee.js"></script>
+<script src="lychee-map.js"></script>
+<script src="voyages.js"></script>
+<script src="voyages-capacity.js"></script>
+<script src="voyages-coast.js"></script>
+<script src="voyages-canal.js"></script>
+<script src="voyages-stone.js"></script>
+<script src="voyages-sea.js"></script>
+<script src="atlas-scenes.js"></script>
+<script src="atlas-model.js"></script>
+<script src="editor-runner.js"></script>
+<script src="idea-bench.js"></script>
+<script src="atlas-ui.js"></script>
+</body>
+</html>

@@ -324,4 +324,24 @@
   $("print").onclick=()=>{stop();render();window.print();};
   const raw=params.get("seed"),mode=params.get("mode"),level=Number(params.get("level"));
   begin({seed:/^[0-9]{1,4}$/.test(raw)?Number(raw):13,mode:G.modes.includes(mode)?mode:"solo",level:[1,2,3].includes(level)?level:1});
+
+  if(typeof window!=="undefined")window.occIdeaSample=()=>{
+    const frame=study?study.item.frames[study.k]:current().state;
+    const source=frame.remaining?frame:G.start(game.row);
+    const names=[],rows=[];
+    source.row.forEach((_,i)=>{
+      if(!G.gap(source.row,i))return;
+      for(const boost of i===source.crane?[false]:[false,true]){
+        const cost=G.quote(source,i,boost);
+        names.push([gapText(i)+(boost?" 快吊":" 普通吊"),gapText(i)+(boost?" Boost":" Lift")]);
+        rows.push([cost.energy,cost.ticks,cost.distance]);
+      }
+    });
+    return {
+      title:frame.remaining?["省电和赶时间会选同一吊吗？","Do energy and speed favour the same lift?"]:
+        ["重看原货单，你会先吊哪一对？","Which pair would you lift first on the original load?"],
+      labels:[["耗能","Energy"],["用时（拍）","Ticks"],["横移格数","Travel"]],
+      rows,names,weight:[-1,0,0],alternative:[-1,-2,0]
+    };
+  };
 })();

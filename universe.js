@@ -90,6 +90,16 @@
     text("status",msg);$("status").toggleAttribute("data-error",err);
     statusTimer=setTimeout(()=>text("status",""),err?6500:3200);
   }
+  globalThis.occIdeaSample=()=>{
+    return {
+      title:["平均值一样，极值也相近吗？","Do similar means hide extremes?"],
+      labels:[["通道均值","Mean"],["最低","Min"],["最高","Max"]],
+      names:[["A","A"],["B","B"]],
+      rows:[stateA,stateB].map(s=>{const a=A.stats(s,view.channel);return [a.mean,a.min,a.max];}),
+      weight:[1,0,0],alternative:[0,-1,1]
+    };
+  };
+
   function snapshot(){
     return {model,recipeA:{...recipeA,params:{...recipeA.params},rules:{...recipeA.rules}},recipeB:{...recipeB,params:{...recipeB.params},rules:{...recipeB.rules}},
       stateA:A.clone(stateA),stateB:A.clone(stateB),view:{...view},
@@ -102,6 +112,7 @@
   }
   function undoState(){
     $("undo").disabled=!past.length;$("redo").disabled=!future.length;
+    $("inquiry-undo").disabled=!past.length;
   }
   function restoreSnapshot(item){
     ({model,recipeA,recipeB,stateA,stateB,view,log}=item);
@@ -302,6 +313,8 @@
     }
     text("cap-b",(view.diff?"|B − A| · ":"B · ")+t(...spec.label)+"  μ "+displayed.toFixed(4)+extraB);
     text("clock","t "+stateB.tick);
+    if(inquiryReport&&inquiryReport.log!==log)resetInquiry();
+    else if(inquiryReport)showInquiryFrame();
     updateTimelineUI();
     updateProbe();
   }
@@ -531,6 +544,7 @@
   }
   function applyLabels(){
     document.documentElement.lang=t("zh-CN","en");
+    inquiryLabels();
     document.title="OCC · "+t("多维场与着色器演化","Multi-field & Shader Lab");
     const langSuffix=en?"?lang=en":"";
     $("home").href="index.html"+langSuffix+"#demo";
@@ -759,6 +773,92 @@
   };
   $("undo").onclick=()=>travel(past,future);
   $("redo").onclick=()=>travel(future,past);
+  const inquiryChoices={off:0,half:.2,double:.8,same:.4};
+  const guesses={more:["更多","More"],equal:["一样多","Same"],less:["更少","Fewer"]};
+  let inquiryGuess="",inquiryReport=null,inquiryError="",draftFormula=null;
+  function inquiryFormula(){
+    const choice=$("inquiry-rule").value;
+    return choice==="custom"?$("inquiry-formula").value.trim():
+      "v + rate*(1-s)*"+inquiryChoices[choice]+"*lapV + rate*u*v*v - rate*(feed+kill)*v";
+  }
+  function inquiryLabels(){
+    text("inquiry-title",t("珊瑚里的 V 不扩散，高浓度区会缩小吗？","Would stopping diffusion shrink the coral’s dense patches?"));
+    text("inquiry-setup",t("同一片珊瑚，32×32 格，种子 42。A 的 V 扩散系数是 0.4。B 只改每格下一步的 V 浓度公式。","Start both corals on the same 32×32 grid, seed 42. A uses a diffusion coefficient of 0.4. Change only the rule for each cell’s next V concentration in B."));
+    text("inquiry-label",t("① 改 B 的规则","① Change B’s rule"));
+    const rules={off:t("停止扩散 · 0","No diffusion · 0"),half:t("扩散减半 · 0.2","Half diffusion · 0.2"),same:t("保持原样 · 0.4","Unchanged · 0.4"),double:t("扩散加倍 · 0.8","Double diffusion · 0.8"),custom:t("自己写 V 的公式","Write a V formula")};
+    text("inquiry-measure-label",t("只改统计门槛，再数一次　V ≥","Recount the same state at V ≥"));
+    opts("inquiry-rule",Object.keys(rules),key=>rules[key]);
+    text("inquiry-help",t("下一步的 V。v 是本格浓度，lapV 是四邻平均浓度减去 v。试把 lapV 前的系数改成 0.2。","Next V. v is this cell’s concentration. lapV is the four neighbours’ mean minus v. Try 0.2 before lapV."));
+    text("inquiry-question",t("② 先猜第 24 步，B 中 V ≥ 0.2 的格子比 A……","② Predict how many cells will have V ≥ 0.2 in B at step 24, compared with A."));
+    for(const [key,label] of Object.entries(guesses))text("inquiry-"+key,t(...label));
+    text("inquiry-run",t("③ 对照跑 24 步","③ Compare 24 steps"));
+    text("inquiry-undo",t("撤销改动","Undo"));
+    showInquiry();
+  }
+  function inquiryCount(state,cutoff=.2){
+    return state.channels[1].reduce((total,v)=>total+(v>=cutoff?1:0),0);
+  }
+  function showInquiryFrame(){
+    const frame=$("inquiry-frame"),cutoff=Number($("inquiry-cutoff").value)||.2;
+    $("inquiry-measure").hidden=!inquiryReport;
+    frame.hidden=!inquiryReport||(stateB.tick===24&&cutoff===.2);
+    if(!frame.hidden)frame.textContent=t(`当前第 ${stateB.tick} 步`,`Viewing step ${stateB.tick}`)+" · A "+inquiryCount(stateA,cutoff)+" · B "+inquiryCount(stateB,cutoff)+t(" 格"," cells");
+  }
+  $("inquiry-cutoff").onchange=showInquiryFrame;
+  function showInquiry(){
+    showInquiryFrame();
+    for(const key of Object.keys(guesses))press("inquiry-"+key,key===inquiryGuess);
+    $("inquiry-run").disabled=!inquiryGuess;
+    $("inquiry-editor").hidden=$("inquiry-rule").value!=="custom";
+    $("inquiry-result").toggleAttribute("data-error",Boolean(inquiryError));
+    if(inquiryReport){
+      const {a,b,first,guess}=inquiryReport,delta=b-a;
+      const result=t(...guesses[delta>0?"more":delta<0?"less":"equal"]);
+      const counts="A "+a+" · B "+b+" · Δ "+(delta>0?"+":"")+delta;
+      const prediction=t(...guesses[guess]);
+      text("inquiry-result",t(`第 24 步 · CPU · V ≥ 0.2\n${counts} 格\n预测「${prediction}」，实测「${result}」。`,`Step 24 · CPU · V ≥ 0.2\n${counts} cells\nPrediction “${prediction}” · observed “${result}”. `)+
+        (first?t(`第 ${first} 步格数首次不同。拖动时间轴回看。`,`Counts first differ at step ${first}. Rewind the timeline to inspect.`):t("24 步内格数始终相同。","Counts match through step 24.")));
+    }else text("inquiry-result",inquiryError?t("B 公式未应用，请检查。","Check B’s formula. No changes applied. ")+inquiryError:"");
+  }
+  function resetInquiry(guess=""){
+    inquiryGuess=guess;inquiryReport=null;inquiryError="";showInquiry();
+  }
+  $("inquiry-rule").onchange=()=>{
+    if($("inquiry-rule").value==="custom")$("inquiry-formula").value=draftFormula??$("inquiry-formula").value;
+    else $("inquiry-formula").value=inquiryFormula();
+    resetInquiry();
+  };
+  $("inquiry-formula").oninput=()=>{draftFormula=$("inquiry-formula").value;resetInquiry();};
+  for(const key of Object.keys(guesses))$("inquiry-"+key).onclick=()=>resetInquiry(key);
+  $("inquiry-undo").onclick=$("undo").onclick;
+  $("inquiry-run").onclick=()=>{
+    if(!inquiryGuess)return;
+    try{
+      // Finish the trial off-screen before pausing or replacing the current experiment.
+      const a=A.defaultRecipe("coral",32,42),b=A.validateRecipe({...a,rules:{v:inquiryFormula()}});
+      if(backend==="gpu")S.buildSimShader(b);
+      const context={recipeA:a,recipeB:b,log:Session.origin(a,b)};
+      let left=A.start(a),right=A.start(b);
+      const frames=A.createTimeline(left,right,64,context);
+      const report={log:context.log,guess:inquiryGuess,first:null};
+      for(let tick=1;tick<=24;tick++){
+        ({stateA:left,stateB:right}=Session.advance(left,right,a,b,1));
+        frames.record(left,right,context);
+        report.a=inquiryCount(left);report.b=inquiryCount(right);
+        if(!report.first&&report.a!==report.b)report.first=tick;
+      }
+      let probe=right.channels[1].findIndex((v,i)=>(v>=.2)!==(left.channels[1][i]>=.2));
+      if(probe<0)probe=left.channels[1].findIndex(v=>v>=.2);
+      if(!stop())return;
+      atlasUI.stopSweep();
+      replaceSession({...context,model:a.model,stateA:left,stateB:right,timeline:frames,
+        view:{...view,channel:1,side:"both",diff:false,tool:"probe",probe:Math.max(0,probe),slice:0}});
+      atlasUI.reset();atlasUI.syncAxes(true);atlasUI.renderMatrix();
+      $("inquiry-cutoff").value="0.2";
+      inquiryReport=report;inquiryGuess="";inquiryError="";
+    }catch(e){inquiryError=e.message;}
+    showInquiry();
+  };
   $("backend").onchange=()=>{
     if(!stop()){$("backend").value=backend;return;}
     backend=$("backend").value;uploadBoth();updateVisibility();render();
@@ -1227,7 +1327,7 @@
       if(k==="z"||k==="y"){e.preventDefault();$(k==="y"||e.shiftKey?"redo":"undo").click();}
       return;
     }
-    if(e.target.closest("input,textarea,select,a,[contenteditable=true],[role=slider],.cm-editor")||e.key===" "&&e.target.closest("button"))return;
+    if(e.target.closest("input,textarea,select,summary,a,[contenteditable=true],[role=slider],.cm-editor")||e.key===" "&&e.target.closest("button"))return;
     if(e.key==="PageDown"||e.key==="PageUp"){
       e.preventDefault();
       if(e.repeat)return;
@@ -1242,6 +1342,11 @@
   });
   new ResizeObserver(()=>render()).observe($("stage"));
   applyLabels();uploadBoth();render();
+  $("inquiry-formula").value=inquiryFormula();
+  if(query.get("inquiry")==="1"&&location.hash!=="#bridge"){
+    $("inquiry-panel").open=true;
+    if(!query.get("panel")||query.get("panel")==="lab")$("inquiry-panel").scrollIntoView?.({block:"nearest"});
+  }
   if(location.hash==="#bridge"){
     const stashed=Br.takeStashed("universe");
     if(stashed){

@@ -17,9 +17,9 @@ const seed = [[-2,1],[2,7],[3,4],[3,14],[4,4],[4,7],[4,11],[5,5],[5,8]];
 const landmarks = new Set([0, 1, 4, 5, 3280, 3281, 3282, 4550, 4654, 4758, 10091, 13595, 17611, 60000]);
 
 test('local scripts parse together with navigation, the notebook and bilingual controls', () => {
-  assert.equal(scripts.length, 5);
+  assert.equal(scripts.length, 7);
   assert.deepEqual(scripts.filter(m => /\bsrc=/.test(m[1])).map(m => m[1].trim()),
-    ['src="coordinates.js"','src="field.js"','src="records.js" data-lab="ant"']);
+    ['src="coordinates.js"','src="field.js"','src="editor-runner.js"','src="idea-bench.js"','src="records.js" data-lab="ant"']);
   new Script(lab+'\n'+records);
   assert.ok(html.includes('<div id="record"></div>'));
   assert.doesNotMatch(html, /<link[^>]*stylesheet|@import|\bfetch\(/i);

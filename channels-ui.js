@@ -428,4 +428,29 @@
   $("track").oninput=()=>{stop();study.auto=false;study.k=Number($("track").value);render();};
   const raw=query.get("seed");
   begin(T.modes.includes(query.get("mode"))?query.get("mode"):"solo",/^[0-9]{1,4}$/.test(raw)?Number(raw):13);
+
+  if(typeof window!=="undefined")window.occIdeaSample=()=>{
+    if(handoff||study?.kind==="mystery"||study?.kind==="sail"||!playing()){
+      const {map}=s();
+      const owners=study?.kind==="sail"?study.frames[study.k].owners:s().owners;
+      return {
+        title:["哪种水域还值得争取？","Which waters are worth claiming?"],
+        labels:[["未占格数","Unclaimed"],["已占格数","Claimed"],["每格耗能","Cost per cell"]],
+        names:[["水道","Open"],["浅滩","Shoal"],["逆流","Current"]],
+        rows:[1,3,5].map(cost=>{
+          const cells=map.costs.flatMap((v,i)=>v===cost?[owners[i]]:[]);
+          const claimed=cells.filter(Boolean).length;
+          return [cells.length-claimed,claimed,cost];
+        }),
+        weight:[1,0,0],alternative:[1,0,-2]
+      };
+    }
+    return {
+      title:["这一段要少走几步，还是少耗能？","Fewer steps or less energy on this leg?"],
+      labels:[["步数","Steps"],["耗能","Energy"],["展开格数","Expanded cells"]],
+      names:keys.map(k=>[alg(k),alg(k)]),
+      rows:keys.map(k=>[result[k].path.length-1,result[k].cost,result[k].events.length]),
+      weight:[-1,0,0],alternative:[0,-1,-0.1]
+    };
+  };
 })();

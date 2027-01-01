@@ -253,7 +253,7 @@ function openHome(english, student = false) {
 for (const english of [false, true]) {
   test('file entry and all rendered routes in ' + (english ? 'English' : 'Chinese'), () => {
     assert.deepEqual(sources, ['catalog.js','transfer.js','concept-examples.js','zome.js','zome-extensions.js','zome-guides.js',
-      'zome-figures-a.js','zome-figures-b.js','zome-reader.js',...refFiles,'reference.js','growth.js','evidence.js','world-grid.js','convention.js','convention-lab.js','editor-material.js','print-work.js','teacher.js','transfer-view.js','classroom.js']);
+      'zome-figures-a.js','zome-figures-b.js','zome-reader.js',...refFiles,'reference.js','growth.js','evidence.js','world-grid.js','convention.js','convention-lab.js','editor-material.js','print-work.js','teacher.js','transfer-view.js','editor-runner.js','idea-bench.js','classroom.js']);
     for (const id of ['brand', 'lang', 'content', 'status']) assert.ok(index.includes('id="' + id + '"'));
     localLinks(index, 'index.html');
     const open = openHome(english);
@@ -261,6 +261,7 @@ for (const english of [false, true]) {
     const home = open();
     const city = new URL('mission.html?mission=city'+(english?'&lang=en':''),root);
     for(const show of [open, student]){
+      assert.ok(show('#labs').links.some(link=>link.href===city.href+'&trials=1'));
       for(const hash of ['#labs','#path/search','#investigation/maze']){
         assert.ok(show(hash).links.some(link=>link.href===city.href),hash+' city mission');
       }
@@ -528,8 +529,14 @@ test('challenge pages load offline scripts in dependency order',()=>{
     ['shipyard.html',['territory','world-grid','world-route','channel-map','channels','tidal-league','shipyard','shipyard-ui']],
     ['oracle.html',['world-grid','coordinates','oracle','oracle-ui']],
     ['cargo.html',['world-grid','cargo','cargo-ui']],
+    ['scout.html',['maze-engine','mission-scenes','mission-art','scout','scout-book','scout-map','scout-ui']],
+    ['scout-inquiry.html',['maze-engine','mission-scenes','mission-art','scout','scout-book','scout-map','scout-rules','scout-inquiry']],
+    ['lychee.html',['maze-engine','lychee','voyages-pen','lychee-map','lychee-ui']],
+    ['atlas.html',['maze-engine','voyages-pen','lychee','lychee-map','voyages','voyages-capacity','voyages-coast','voyages-canal','voyages-stone','voyages-sea','atlas-scenes','atlas-model','atlas-ui']],
+    ['voyages.html',['voyages','voyages-capacity','voyages-pen','voyages-coast','voyages-sea','voyages-canal','voyages-stone','voyages-ui']],
     ['tidal-duel.html',['world-grid','tidal-engine','tidal-horizon','tidal-sea','tidal-workshop','tidal-league','tidal-strategy','tidal-app']]
   ]){
+    names.splice(-1,0,'editor-runner','idea-bench');
     const html=read(path);
     const scripts=scriptTags(html);
     assert.deepEqual(scripts.map(([,attrs])=>attrs.trim()),names.map(name=>'src="'+name+'.js"'),path);
@@ -539,25 +546,28 @@ test('challenge pages load offline scripts in dependency order',()=>{
 });
 
 test('labs have classic scripts, one shared toolbar and valid links', () => {
-  for (const path of experiments) {
+  for (const path of [...experiments,'mission.html']) {
     const html = read(path);
     const scripts = scriptTags(html);
     assert.ok(scripts.length, path);
-    const id = path.replace('-lab.html','');
+    const id = path.replace(/(?:-lab)?\.html$/,'');
     const records = scripts.filter(([,attrs])=>/\bsrc\b/i.test(attrs));
     const sources=['src="records.js" data-lab="'+id+'"'];
     if(id==='maze')sources.unshift('src="maze-engine.js"','src="maze-view.js"','src="maze-ui.js"');
+    if(id==='mission')sources.unshift('src="maze-engine.js"','src="mission-scenes.js"','src="mission-art.js"','src="mission-ui.js"','src="mission-scale.js"');
     if(id==='world'){
       sources.unshift(...worldScripts.map(file=>'src="'+file+'"'));
       assert.match(html,/\bid="guide"/);
     }
     if(id==='life')sources.unshift('src="editor-runner.js"','src="life-rules.js"');
     if(['life','ant'].includes(id))sources.unshift('src="coordinates.js"',...id==='life'?['src="rule-graph.js"']:[],'src="field.js"');
+    if(!['life','world'].includes(id))sources.splice(-1,0,'src="editor-runner.js"');
+    sources.splice(-1,0,'src="idea-bench.js"');
     assert.deepEqual(records.map(m=>m[1].trim()),sources,path);
     assert.match(html,/data-explain/,path);
     const combined = scripts.map(([, attrs, code]) => attrs.includes('src=')?read(attrs.match(/src="([^"]+)"/)[1]):code).join('\n');
     for(const api of ['readSetup','restoreSetup'])assert.ok(combined.includes('function '+api+'('),path);
-    assert.equal(combined.includes('window.occNotebook='),!['maze','proof','world'].includes(id),path);
+    assert.equal(combined.includes('window.occNotebook='),!['maze','mission','proof','world'].includes(id),path);
     for (const [, attrs] of scripts) assert.doesNotMatch(attrs,/\bmodule\b/i,path);
     new Script(combined, { filename: path });
     assert.match(html, /<button\b[^>]*\bid="lang"/, path);

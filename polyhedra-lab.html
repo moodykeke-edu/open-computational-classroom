@@ -424,6 +424,17 @@ const label=(shape,translate=t)=>translate(...names[shape]);
 let state=validateExperiment(Polyhedra.initial);
 let drag=null;
 
+globalThis.occIdeaSample=()=>{
+  const m=Polyhedra.measure(state.shape,state.scale);
+  return {
+    title:["只看棱数就能认出立体吗？","Can edges alone identify a solid?"],
+    labels:[["顶点 V","Vertices"],["棱 E","Edges"],["面 F","Faces"]],
+    names:[["原立体","Solid"],["对偶体","Dual"]],
+    rows:[[m.V,m.E,m.F],[m.dualV,m.dualE,m.dualF]],
+    weight:[1,-1,1],alternative:[1,0,0]
+  };
+};
+
 function readExperiment(){return {...state}}
 function setupOnly(input){
   return {...validateExperiment(input),guess:null,checked:false};
@@ -700,6 +711,8 @@ window.occStream={
 };
 window.occNotebook={readExperiment,restoreExperiment,experimentEvidence,validateExperiment};
 </script>
+<script src="editor-runner.js"></script>
+<script src="idea-bench.js"></script>
 <script src="records.js" data-lab="polyhedra"></script>
 </body>
 </html>

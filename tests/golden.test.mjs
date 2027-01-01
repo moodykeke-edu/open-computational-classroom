@@ -14,10 +14,10 @@ const measured = {...initial,mode:'measured'};
 const notebook = read('records.js');
 const log = runInNewContext(notebook.slice(0,notebook.indexOf('\n(() => {'))+'\nexperimentLog');
 
-test('offline bilingual lab loads only the shared notebook and links the geometry lessons',()=>{
-  assert.equal(scripts.length,3);
+test('offline bilingual lab loads the notebook and rule lab and links the geometry lessons',()=>{
+  assert.equal(scripts.length, 5);
   assert.equal(scripts[0][1].trim(),'id="golden-model"');
-  assert.equal(scripts[2][1].trim(),'src="records.js" data-lab="golden"');
+  assert.equal(scripts[4][1].trim(),'src="records.js" data-lab="golden"');
   new Script(scripts[0][2]+'\n'+scripts[1][2]+'\n'+notebook);
   assert.doesNotMatch(page,/<link\b|@import|\bfetch\s*\(/i);
   assert.match(page,/<div id="record"><\/div>/);

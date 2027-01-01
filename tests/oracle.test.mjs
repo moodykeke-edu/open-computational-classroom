@@ -159,7 +159,7 @@ test("bilingual offline controls and the printable worksheet use local scripts o
   const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);
   assert.equal(ids.length,new Set(ids).size);
   for(const [,id] of ui.matchAll(/(?:\$|put|move)\("([\w-]+)"/g))assert.ok(ids.includes(id),id);
-  assert.deepEqual([...html.matchAll(/<script src="([^"]+)"/g)].map(m=>m[1]),scripts.concat("oracle-ui").map(n=>n+".js"));
+  assert.deepEqual([...html.matchAll(/<script src="([^"]+)"/g)].map(m=>m[1]),scripts.concat("editor-runner","idea-bench","oracle-ui").map(n=>n+".js"));
   assert.doesNotMatch(html+ui+read("oracle.js"),/https?:\/\/|\b(fetch|XMLHttpRequest|WebSocket|eval)\s*\(/i);
   assert.match(html,/@media print/);
   assert.match(ui,/beforeprint/);

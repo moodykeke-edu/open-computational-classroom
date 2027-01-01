@@ -120,9 +120,9 @@ test("the offline proof source and shared toolbar are available in presentation 
   assert.match(html, /href="Ant\.lean"/);
   assert.match(html, /<a id="compare" href="Ant\.lean" data-demo-only hidden>/);
   assert.doesNotMatch(html, /<details(?! data-explain)/);
-  assert.equal(scripts.length,3);
+  assert.equal(scripts.length, 5);
   assert.deepEqual(scripts.filter(([,attrs])=>/\bsrc=/i.test(attrs)).map(m=>m[1].trim()),
-    ['src="records.js" data-lab="proof"']);
+    ['src="editor-runner.js"','src="idea-bench.js"','src="records.js" data-lab="proof"']);
   assert.equal(scripts[2][2],"");
   new Script(lab+"\n"+read("records.js"));
 });

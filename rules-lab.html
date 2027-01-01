@@ -801,6 +801,16 @@ const arrows=Array.from($("arrows").children);
 const moves={ArrowLeft:[0,-1],ArrowUp:[-1,0],ArrowDown:[1,0],ArrowRight:[0,1]};
 const switches=[];
 const validateExperiment=Rules.validate;
+globalThis.occIdeaSample=()=>{
+  const r=readSetup();
+  return {
+    title:["只改一条邻域规则，哪些输入先受影响？","Which inputs change when a single rule changes?"],
+    labels:[["邻域编码","Pattern"],["规则甲输出","Output A"],["规则乙输出","Output B"]],
+    rows:Array.from({length:8},(_,i)=>[i,Rules.output(r.ruleA??90,i),Rules.output(r.ruleB??r.rule,i)]),
+    weight:[0,1,0],alternative:[0,0,1]
+  };
+};
+
 function readExperiment(){return {...state}}
 function restoreExperiment(data){
   state=validateExperiment(data);
@@ -1515,5 +1525,7 @@ render();
 showLive(location.hash==="#live");
 window.occNotebook={readExperiment,restoreExperiment,experimentEvidence,validateExperiment};
 </script>
+<script src="editor-runner.js"></script>
+<script src="idea-bench.js"></script>
 <script src="records.js" data-lab="rules"></script>
 </html>

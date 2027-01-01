@@ -53,6 +53,50 @@ function lab(){
   return {ctx,$,save,load,importMap,roundTrip,downloads,display,select,presets:ctx.occPresets};
 }
 
+test('rule comparison is a preview until applied and can undo back into a water scene',async()=>{
+  const ids=Array.from(html.matchAll(/\bid="([\w-]+)"/g),m=>m[1]);
+  assert.equal(new Set(ids).size,ids.length);
+  const {$,save,presets,roundTrip,ctx}=lab();
+  ctx.requestAnimationFrame=cb=>cb();
+  const dialog=$('rules-panel');
+  dialog.showModal=()=>{dialog.open=true;};
+  dialog.close=()=>{dialog.open=false;dialog.onclose();};
+  $('adj-seed').reportValidity=()=>true;
+  for(const name of ['primer','seedling','knots']){
+    presets[name]();
+    const original=save();
+    $('adj-open').onclick();
+    assert.equal($('adj-results').hidden,true);
+    $('adj-run').onclick();
+    if(name==='primer'){
+      assert.equal($('adj-step').value,15);
+      $('adj-end').onclick();
+      assert.match($('adj-a').textContent,/6 座/);
+      assert.match($('adj-b').textContent,/3 座/);
+      await $('adj-scan').onclick();
+      assert.match($('adj-total').textContent,/增 9　平 1　减 2/);
+      const pending=$('adj-scan').onclick();
+      $('adj-target').value='2';
+      $('adj-target').onchange();
+      await pending;
+      assert.equal($('adj-total').textContent,'');
+      assert.doesNotMatch($('adj-question').textContent,/二层楼/);
+    }
+    $('adj-next').onclick();
+    assert.equal($('adj-results').hidden,true);
+    assert.deepEqual(save(),original);
+    $('matrix-apply').onclick();
+    const changed=roundTrip(name+' paired rules');
+    assert.equal(changed.setup.seed,original.state.setup.seed+1);
+    assert.equal(changed.setup.allowed[2],original.state.setup.allowed[2]^32);
+    presets[name]();
+    const current=save();
+    $('adj-open').onclick();$('matrix-apply').onclick();
+    $('undo').onclick();
+    assert.deepEqual(save(),current);
+  }
+});
+
 test('every world preset round-trips before and after a Biosphere bridge replaces its map',()=>{
   const {presets,roundTrip,importMap}=lab();
   assert.ok(Object.keys(presets).length>=41);

@@ -13,10 +13,10 @@ const rule90Rows = runInNewContext(triangle+'\nrule90Rows');
 const triples = ['000','001','010','011','100','101','110','111'];
 const width = 65, radius = 32;
 
-test('classic scripts compile with the shared notebook as the only dependency', () => {
-  assert.equal(scripts.length,3);
+test('classic scripts compile with the shared notebook and rule lab', () => {
+  assert.equal(scripts.length, 5);
   assert.deepEqual(scripts.filter(m=>/\bsrc=/.test(m[1])).map(m=>m[1].trim()),
-    ['src="records.js" data-lab="rules"']);
+    ['src="editor-runner.js"','src="idea-bench.js"','src="records.js" data-lab="rules"']);
   new Script(scripts[0][2]+'\n'+scripts[1][2]+'\n'+read('records.js'));
   assert.match(page,/<div id="record"><\/div>/);
   assert.doesNotMatch(page,/<link[^>]*\bhref=|@import|\bfetch\(/i);

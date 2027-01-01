@@ -425,4 +425,12 @@
   }
   update();
   if(book.length)action("compare");
+
+  if(typeof window!=="undefined")window.occIdeaSample=()=>({
+    title:["同一张海图上，计入耗能和搜索量后谁领先？","Who leads on this map when fuel and search count too?"],
+    labels:[["全局得分","Score"],["总耗能","Energy"],["搜索路径数","Paths searched"]],
+    names:pair.map(k=>[String.fromCharCode(65+k)+" 队","Team "+String.fromCharCode(65+k)]),
+    rows:game.score.map((score,i)=>[score,game.energy[i],game.searched[i]]),
+    weight:[1,0,0],alternative:[1,-0.5,-0.01]
+  });
 })();

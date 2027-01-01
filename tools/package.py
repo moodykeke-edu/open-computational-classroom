@@ -36,6 +36,24 @@ CHALLENGE_SCRIPTS = {
         "tidal-league.js", "shipyard.js", "shipyard-ui.js",
     ),
     "cargo.html": ("world-grid.js", "cargo.js", "cargo-ui.js"),
+    "scout.html": (
+        "maze-engine.js", "mission-scenes.js", "mission-art.js", "scout.js",
+        "scout-book.js", "scout-map.js", "scout-ui.js",
+    ),
+    "scout-inquiry.html": (
+        "maze-engine.js", "mission-scenes.js", "mission-art.js", "scout.js",
+        "scout-book.js", "scout-map.js", "scout-rules.js", "scout-inquiry.js",
+    ),
+    "lychee.html": ("maze-engine.js", "lychee.js", "voyages-pen.js", "lychee-map.js", "lychee-ui.js"),
+    "atlas.html": (
+        "maze-engine.js", "voyages-pen.js", "lychee.js", "lychee-map.js",
+        "voyages.js", "voyages-capacity.js", "voyages-coast.js", "voyages-canal.js",
+        "voyages-stone.js", "voyages-sea.js", "atlas-scenes.js", "atlas-model.js", "atlas-ui.js",
+    ),
+    "voyages.html": (
+        "voyages.js", "voyages-capacity.js", "voyages-pen.js", "voyages-coast.js",
+        "voyages-sea.js", "voyages-canal.js", "voyages-stone.js", "voyages-ui.js",
+    ),
     "oracle.html": ("world-grid.js", "coordinates.js", "oracle.js", "oracle-ui.js"),
     "tidal-duel.html": (
         "world-grid.js", "tidal-engine.js", "tidal-horizon.js", "tidal-sea.js",
@@ -44,7 +62,7 @@ CHALLENGE_SCRIPTS = {
 }
 STUDENT_FILES = (
     "LICENSE", "CONTENT-LICENSE.txt",
-    *EDITOR,
+    *EDITOR, "idea-bench.js",
     "art/moon-rule.json", "art/moon-style.json",
     "index.html", "catalog.js", "zome.js", "zome-extensions.js", "classroom.js", "print-work.js",
     "concept-examples.js", "methods-core.js", "methods-lab.js", "methods-teaching.js", "methods.js",
@@ -351,7 +369,8 @@ def build(with_pdf: bool, *, student: bool = False) -> bytes:
                     scripts = [("records.js", f' data-lab="{lab}"', audience)]
                     if name == "mission.html":
                         scripts = [("maze-engine.js", "", ""), ("mission-scenes.js", "", ""),
-                                   ("mission-art.js", "", ""), ("mission-ui.js", "", ""), ("records.js", ' data-lab="mission"', audience)]
+                                   ("mission-art.js", "", ""), ("mission-ui.js", "", ""),
+                                   ("mission-scale.js", "", ""), ("records.js", ' data-lab="mission"', audience)]
                     if name in CHALLENGE_SCRIPTS:
                         scripts = [(file, "", "") for file in CHALLENGE_SCRIPTS[name]]
                     if name == "biosphere.html":
@@ -385,6 +404,9 @@ def build(with_pdf: bool, *, student: bool = False) -> bytes:
                                         ("world-presets.js", "", ""), ("world-ui-core.js", "", ""),
                                         ("world-ui-town.js", "", ""), ("world-ui-network.js", "", ""),
                                         ("universe-bridge.js", "", ""), ("tour.js", "", ""), ("world-ui.js", "", "")]
+                    if lab not in ("world", "life"):
+                        scripts.insert(-1, ("editor-runner.js", "", ""))
+                    scripts.insert(-1, ("idea-bench.js", "", ""))
                     if PageResources(text).scripts != [source for source, _, _ in scripts]:
                         raise ValueError(f"Check offline script order in {name}")
                     for source, attrs, extra in scripts:

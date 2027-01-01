@@ -257,4 +257,20 @@
   window.addEventListener("beforeprint",paper);
   start(Object.hasOwn(O.labs,lab)?lab:"signal",O.modes.includes(mode)?mode:"solo",
     /^[0-9]{1,4}$/.test(seed)?Number(seed):13);
+
+  if(typeof window!=="undefined")window.occIdeaSample=()=>{
+    const shown=s.phase==="judge"?s.log.slice(0,-1):s.log;
+    const rows=shown.map(({mask},i)=>{
+      const remaining=O.ids(mask).length;
+      return [O.ids(shown[i-1]?.mask??O.all).length-remaining,remaining,i+1];
+    });
+    if(!rows.length)rows.push([4,4,1],[3,1,2]);
+    return {
+      title:["哪次实验最有帮助？","Which test helped most?"],
+      labels:[["本次排除","Ruled out"],["剩余规则","Rules left"],["已用次数","Tests used"]],
+      example:!shown.length,
+      names:rows.map((_,i)=>["第 "+(i+1)+" 次","Test "+(i+1)]),
+      rows,weight:[1,0,0],alternative:[0,-1,-2]
+    };
+  };
 })();

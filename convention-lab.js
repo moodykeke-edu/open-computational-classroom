@@ -10,6 +10,17 @@ const conventionLab=(()=>{
   const inputs=o=>Object.fromEntries(fields.map(k=>[k,String(o[k])]));
   const fresh=()=>({values:inputs(model.initial()),prediction:"",revision:"",study:null,generation:0,mode:"pair"});
   let draft=fresh(),serial=0,dirty=false;
+  globalThis.occIdeaSample=()=>{
+    const sample=draft.study??model.compare(model.initial());
+    return {
+      title:["沟通效果好，是谁的功劳？","When does communication work well?"],
+      labels:[["代次","Generation"],["代表命中率","Top pair"],["全群均值","Mean"]],
+      example:!draft.study,
+      rows:sample.history.slice(-64).map(row=>[row.generation,row.pair,row.mean]),
+      weight:[0,1,0],alternative:[0,0,1]
+    };
+  };
+
   function sample(options){
     // Pairs overlap. Keep the seed range fixed when changing a single condition.
     return Array.from({length:16},(_,seed)=>{

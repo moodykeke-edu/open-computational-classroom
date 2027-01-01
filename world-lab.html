@@ -563,6 +563,48 @@ header button{padding:6px 12px;background:transparent;border:1px solid #859997;b
  html.occ-simple #eco-observe{display:none!important}
  html.occ-simple #sections #examples{max-width:100%;width:100%;font-size:14.5px}
 }
+#work #rules-panel{width:min(1160px,96vw);max-width:96vw;padding:16px 20px;font-size:15px}
+#rules-panel .rule-columns{display:grid;grid-template-columns:minmax(320px,35%) minmax(0,1fr);gap:22px;margin:16px 0 4px}
+#rules-panel #matrix{margin-bottom:9px}
+#rules-panel p{margin:6px 0 10px}
+#work #matrix button{padding:0;min-height:31px}
+#work #matrix button[data-changed]{box-shadow:inset 0 0 0 2px #df913e}
+#work #adj-seed{width:94px}
+#work #adj-open{margin-top:8px;white-space:normal}
+html[data-theme="light"] #work #adj-run:hover{background:#065552;color:white}
+#work #adj-question{font-size:clamp(17px,2vw,23px);line-height:1.4;margin:0 0 8px}
+#work #adj-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0}
+#work #adj-results[hidden],#work #adj-tools[hidden]{display:none}
+#adj-results canvas{display:block;width:100%;height:clamp(190px,31vh,345px);border:1px solid #657d81;border-radius:8px;margin:5px 0}
+#adj-results output{display:block;font-size:14px;overflow-wrap:anywhere}
+#adj-results strong{display:block;border-left:4px solid #58bda0;padding-left:8px}
+#adj-results section+section strong{border-color:#df913e}
+#work #adj-status{display:block;line-height:1.6;font-weight:600;margin:10px 0}
+#adj-edits{max-height:75px;overflow:auto;font-weight:600}
+#adj-cases{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+#work #adj-cases button{font-size:13px;padding:4px;line-height:1.35;white-space:pre-line}
+#work #adj-cases button[aria-current=true]{outline:2px solid #cb7832}
+#adj-total{display:block;font-weight:600;margin:8px 0}
+#work #adj-group{border-top:1px solid #708785;padding-top:10px;margin-bottom:12px}
+#work #adj-tools{display:grid;grid-template-columns:auto 1fr auto auto;align-items:center;gap:8px}
+#work #adj-tools input{min-width:0}
+#rules-panel .rule-foot{border-top:1px solid #768887;padding-top:10px}
+@media(min-width:891px) and (max-height:820px){
+ #work #rules-panel{padding:10px 16px;max-height:96dvh}
+ #rules-panel .rule-columns{margin-top:8px}
+ #work #matrix button{min-height:28px}
+ #work #adj-group{margin-bottom:3px;padding-top:6px}
+ #adj-total{margin:5px 0}
+ #work #adj-cases button{padding:3px 1px}
+}
+@media(max-width:430px){#adj-cases{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:890px){
+ #work #rules-panel{padding:12px}
+ #rules-panel .rule-columns{grid-template-columns:minmax(0,1fr);gap:14px}
+ #work #adj-tools{grid-template-columns:auto 1fr}
+ #work #matrix button{min-height:29px}
+ #adj-results canvas{height:clamp(145px,37vw,245px)}
+}
 </style>
 </head>
 <body>
@@ -689,6 +731,7 @@ header button{padding:6px 12px;background:transparent;border:1px solid #859997;b
   </div>
   <section id="classroom-brief">
     <p id="brief-q">5 号格选定树林后，12 号格最多还能建几层？</p>
+    <button id="adj-open" data-en="Try another adjacency rule">改一条邻接规则，比较两座村庄</button>
   </section>
     <div class="tray" id="sequence">
       <button id="tour" data-en="Play stages" class="fill">分阶段播放</button>
@@ -1179,10 +1222,33 @@ header button{padding:6px 12px;background:transparent;border:1px solid #859997;b
   <button id="comparison-csv" data-en="CSV ↓">CSV ↓</button></div>
 </dialog>
 <dialog id="rules-panel" aria-labelledby="matrix-title">
-  <h2 id="matrix-title" data-en="Allowed neighbors">允许相邻的地块</h2>
-  <p class="dim" data-en="✓ allows two types to share an edge. Pairs work both ways. Applying rules retains pins and releases the local boundary.">✓ 表示允许两类地块共边。调整一侧会同步另一侧。应用后保留固定条件，在全图重新求解。</p>
-  <div id="matrix"></div>
-  <div class="tray between"><button id="matrix-reset" data-en="Defaults">默认规则</button><button id="matrix-close" data-en="Cancel">取消</button><button id="matrix-apply" class="go" data-en="Apply">应用规则</button></div>
+  <div class="tray between"><h2 id="matrix-title" data-en="One landscape · Two sets of rules">同一片土地，两套邻接规则</h2><button id="matrix-close" data-en="Back">返回原图</button></div>
+  <div class="rule-columns">
+    <div>
+      <b data-en="B · Which tiles may share an edge?">乙组　哪些地块可以共边？</b>
+      <p data-en="✓ means yes. A click changes both directions. Amber outlines mark your edits.">✓ 表示允许。点击一格，双向同步。橙框标出改动。</p>
+      <div id="matrix"></div>
+      <div class="tray"><button id="adj-original" data-en="Copy A">复制甲组</button><button id="matrix-reset" data-en="Defaults">默认规则</button><button id="adj-grove" data-en="Toggle grove / 2 floors">切换树林与二层</button></div>
+      <p id="adj-edits"></p>
+      <div id="adj-group">
+        <div class="tray"><label><span data-en="Count">统计</span> <select id="adj-target"></select></label><button id="adj-scan" data-en="Try 12 seeds">连试 12 个种子</button></div>
+        <output id="adj-total" role="status"></output>
+        <div id="adj-cases"></div>
+      </div>
+    </div>
+    <div>
+      <h3 id="adj-question"></h3>
+      <p data-en="Predict which plot changes first. Both runs keep the same terrain, pins and strategy and solve globally.">猜猜哪一格最先受到影响。两组固定相同的地形、指定地块和求解策略，均从全图重新推演。</p>
+      <div class="tray"><label><span data-en="Seed">种子</span> <input type="number" min="0" max="999999" step="1" required id="adj-seed"></label><button id="adj-run" class="go" data-en="Run together">同场推演</button><button id="adj-next" data-en="Next seed">换下一个种子</button></div>
+      <output id="adj-status" role="status"></output>
+      <div id="adj-results" hidden>
+        <section><strong data-en="A · Original">甲　原规则</strong><canvas id="adj-map-a" aria-describedby="adj-a"></canvas><output id="adj-a"></output></section>
+        <section><strong data-en="B · Your rule">乙　我的规则</strong><canvas id="adj-map-b" aria-describedby="adj-b"></canvas><output id="adj-b"></output></section>
+      </div>
+      <div id="adj-tools" hidden><output id="adj-count"></output><input id="adj-step" aria-label="Step" type="range" min="0" step="1"><button id="adj-first" data-en="First difference">首处分歧</button><button id="adj-end" data-en="Final maps">看终图</button></div>
+    </div>
+  </div>
+  <div class="tray between rule-foot"><span data-en="Apply B to restart the full world. Undo restores the previous scene.">应用乙组会重启整张地图，可撤销回原场景。</span><button id="matrix-apply" data-en="Apply B">应用乙组</button></div>
 </dialog>
 </div>
 <article id="guide" data-explain>
@@ -1493,12 +1559,8 @@ const World=(()=>{
     }
     return rows.join("\r\n")+"\r\n";
   }
-  /** @param {Run} run @param {ReturnType<typeof WorldWFC.strategy>} strategy */
-  function compare(run,strategy){
-    strategy=WorldWFC.strategy(strategy);
-    const {neighbors,domains,allowed,weights,setup,solution:base}=run;
-    const reference=setup.strategy.order===strategy.order&&setup.strategy.draw===strategy.draw;
-    const result=reference?base:WorldWFC.solve({neighbors,domains,allowed,weights,seed:setup.seed,limit,strategy});
+  /** @param {Run["solution"]} base @param {Run["solution"]} result */
+  function differences(base,result){
     let first=0;
     for(let i=0;i<Math.max(base.events.length,result.events.length);i++){
       const a=base.events[i],b=result.events[i];
@@ -1508,11 +1570,28 @@ const World=(()=>{
     }
     const solved=result.status==="solved";
     const different=solved&&base.status==="solved"?result.domains.filter((m,i)=>m!==base.domains[i]).length:null;
-    const buildings=solved&&!setup.study?result.domains.filter(mask=>tile(mask)>=4).length:null;
+    return {different,first};
+  }
+  /** @param {Run} run @param {number[]} allowed @param {number} seed */
+  function compareRules(run,allowed,seed){
+    if(run.setup.study)throw new Error("Color studies use fixed rules");
+    const setup={...run.setup,seed,boundary:null};
+    const a=seed===run.setup.seed&&!run.setup.boundary?run:generate(setup);
+    const b=generate({...setup,allowed});
+    return {a,b,...differences(a.solution,b.solution)};
+  }
+  /** @param {Run} run @param {ReturnType<typeof WorldWFC.strategy>} strategy */
+  function compare(run,strategy){
+    strategy=WorldWFC.strategy(strategy);
+    const {neighbors,domains,allowed,weights,setup,solution:base}=run;
+    const reference=setup.strategy.order===strategy.order&&setup.strategy.draw===strategy.draw;
+    const result=reference?base:WorldWFC.solve({neighbors,domains,allowed,weights,seed:setup.seed,limit,strategy});
+    const {different,first}=differences(base,result);
+    const buildings=result.status==="solved"&&!setup.study?result.domains.filter(mask=>tile(mask)>=4).length:null;
     const conflicts=result.events.filter(event=>event.kind==="conflict").length;
     return {strategy,reference,status:result.status,events:result.events.length,conflicts,buildings,different,first};
   }
-  return {preset,generate,validate,ring,replay,edit,types,links,tile,probe,matches,explain,kinds,stepKey,csv,compare};
+  return {preset,generate,validate,ring,replay,edit,types,links,tile,probe,matches,explain,kinds,stepKey,csv,compare,compareRules};
 })();
 </script>
 <script id="river-model">
@@ -2096,6 +2175,7 @@ const Studio=(()=>{
 <script src="universe-bridge.js"></script>
 <script src="tour.js"></script>
 <script src="world-ui.js"></script>
+<script src="idea-bench.js"></script>
 <script src="records.js" data-lab="world"></script>
 </body>
 </html>

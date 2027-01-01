@@ -13,6 +13,7 @@ header,figcaption,.spread,footer,.bar-wrap{justify-content:space-between}
 header{border-bottom:1px solid var(--edge);padding-bottom:10px;font-size:14px;gap:10px}
 header a{font-weight:700;color:var(--teal);text-decoration:none}
 header a:hover{text-decoration:underline}
+#missionTools a{color:var(--teal);font-weight:650;font-size:14px;text-underline-offset:3px}
 header .row span{color:var(--soft);font-size:13.5px}
 header button{min-height:36px;padding:5px 11px;border-radius:6px;background:var(--surface)}
 @media(max-width:980px){header .row span{display:none}}
@@ -58,6 +59,8 @@ button:focus-visible,textarea:focus-visible,summary:focus-visible,a:focus-visibl
 #missionCells button{background:transparent!important;border:0;border-radius:0;min-height:0;min-width:0;padding:0}
 #missionCells button:is(:hover,:focus-visible){box-shadow:inset 0 0 0 3px #056869,inset 0 0 0 5px #fff}
 figcaption{font-size:12.5px;line-height:1.45;padding:8px 12px;border-top:1px solid var(--edge);background:var(--surface-alt);color:var(--soft)}
+#missionLegend{flex:1 1 150px}
+#readMap{font-size:13px;padding:4px 8px;min-height:30px}
 
 .mission-sheet{display:grid;gap:8px;align-content:start;min-width:0}
 .mission-sheet h2{font-size:clamp(19px,1.7vw,24px);line-height:1.32;word-break:keep-all;text-wrap:pretty}
@@ -96,6 +99,106 @@ figcaption{font-size:12.5px;line-height:1.45;padding:8px 12px;border-top:1px sol
 footer{margin-top:8px;border-top:1px solid var(--edge);padding-top:8px}
 [hidden],.paper{display:none!important}
 #paperState{white-space:pre-line;overflow-wrap:anywhere}
+.route-levels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.route-levels button{font-size:14px;min-height:46px;color:var(--teal);padding:6px}
+dialog.map-reader{color:var(--ink);background:var(--paper);border:1px solid var(--edge);border-radius:16px;max-width:96vw;max-height:96dvh;width:1140px;padding:clamp(10px,1.6vw,22px)}
+dialog.map-reader::backdrop{background:#0b2534b8}
+body:has(.map-reader[open]){overflow:hidden}
+.map-reader>.spread{margin-bottom:12px;flex-wrap:nowrap}
+.map-reader>.spread button{flex:none}
+.map-reader h2{font:700 clamp(18px,2vw,26px)/1.3 Georgia,"Songti SC",SimSun,serif}
+#sceneZoom{width:min(94vw,86dvh)}
+#scenePlate svg,#regionMap{display:block;width:100%;aspect-ratio:1;border-radius:8px}
+.region-body{display:grid;grid-template-columns:minmax(0,1.06fr) minmax(0,1fr);gap:clamp(12px,2vw,26px);align-items:start}
+.region-body figure{width:min(100%,72dvh);justify-self:center}
+#regionMap{border:1px solid var(--edge)}
+#regionLegend{border:0;background:none;padding:6px 0;line-height:1.45}
+.region-panel{display:grid;gap:10px;min-width:0}
+.region-panel .row{gap:5px}
+.region-panel .row button{flex:1;padding:6px 3px}
+.region-panel .row button[aria-pressed=true],.route-levels button[aria-pressed=true]{background:var(--teal);color:var(--surface)}
+#regionFacts{display:grid;grid-template-columns:repeat(3,1fr);padding:10px 0;border-block:1px solid var(--edge);font-size:13px;color:var(--soft)}
+#regionFacts b{display:block;color:var(--ink);font-size:clamp(16px,1.5vw,21px);font-variant-numeric:tabular-nums}
+#regionQuestion{font-size:17px;line-height:1.4}
+#regionPrompt{font-size:14px;color:var(--soft)}
+#regionGuide{border-left:4px solid var(--teal);padding:8px 12px;background:var(--surface-alt);font-size:14px}
+#regionCompare [aria-current=true]{font-weight:750;color:var(--teal)}
+#regionCompare i{display:block;height:4px;background:var(--teal);opacity:.75;border-radius:2px;margin-left:auto}
+#regionCompare td:last-child{width:29%}
+#regionProgress{font-weight:650;font-variant-numeric:tabular-nums}
+#regionBench{display:grid;gap:7px;min-width:0;font-size:13px}
+#regionBench .spread{gap:5px}
+#regionBench select{flex:1;min-width:8em;background:var(--surface);color:var(--ink);border:1px solid var(--edge);border-radius:7px;font:inherit;font-weight:650;padding:5px;min-height:34px}
+#regionBench select:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+#regionBenchRows{display:grid;gap:2px}
+#regionBenchRows button{display:grid;grid-template-columns:3.6em 4.5em 1fr 6em;align-items:center;gap:5px;text-align:left;font-variant-numeric:tabular-nums;padding:3px 6px;min-height:32px;font-size:13px}
+#regionBenchRows button:nth-child(3n+4){margin-top:4px}
+#regionBenchRows button[aria-pressed=true]{color:var(--surface);background:var(--teal)}
+#regionBenchRows b{text-align:right}
+#regionBenchRows i{height:7px;background:var(--teal);border-radius:2px}
+#regionBenchRows button[aria-pressed=true] i{background:var(--surface)}
+#regionBenchStatus{font-variant-numeric:tabular-nums;line-height:1.5}
+#regionBench summary{cursor:pointer;font-weight:650;color:var(--teal)}
+#regionBench details p{color:var(--soft);margin-top:4px}
+@media(max-width:390px){#regionBenchRows button{font-size:12px;padding:4px;gap:3px}}
+#regionControls button{min-height:36px}
+#trialLab{font-variant-numeric:tabular-nums}
+#trialLab :is(input,select){background:var(--surface);color:var(--ink);border:1px solid var(--edge);border-radius:6px;min-height:35px;padding:4px 6px;font:600 14px system-ui,"Microsoft YaHei",sans-serif}
+#trialLab :is(input,select):focus-visible{outline:3px solid var(--teal);outline-offset:1px}
+#trialLab #trialClaim{color:var(--teal);font-size:.85em;vertical-align:middle}
+.trial-body{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(365px,1fr);gap:clamp(12px,2vw,24px);align-items:start}
+.trial-body section,.trial-body aside{display:grid;gap:10px;min-width:0}
+.trial-body aside{grid-column:2;border-left:1px solid var(--edge);padding-left:clamp(12px,2vw,24px)}
+.trial-body section[aria-hidden=true]{visibility:hidden}
+.trial-maps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.trial-maps figure{min-width:0}
+@supports(grid-template-rows:subgrid){.trial-maps figure{display:grid;grid-row:span 4;grid-template-rows:subgrid;row-gap:0}}
+.trial-maps svg{display:block;width:100%;aspect-ratio:1;border:1px solid var(--edge);border-radius:6px}
+html[data-theme="dark"] .trial-maps svg{filter:brightness(.84)}
+.trial-maps figcaption{display:block;padding:5px 0;border:0;background:none;font-size:14px}
+.trial-maps b{font-size:17px;margin-right:6px}
+.trial-maps p{font-weight:650;margin:4px 0;overflow-wrap:anywhere;line-height:1.35}
+.trial-maps strong{color:var(--teal);font-size:clamp(17px,1.65vw,22px)}
+.trial-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px 9px}
+.trial-fields label{display:grid;gap:3px;color:var(--soft);font-size:13px}
+.trial-fields :is(input,select){width:100%;min-width:0}
+.trial-fields label:nth-last-child(2){grid-column:span 2}
+#trialRun{align-self:end;width:100%;font-size:16px;min-height:36px;color:var(--surface);background:var(--teal)}
+#trialRun:hover:not(:disabled){background:#094e4c;color:#fff}
+#trialLab summary{color:var(--teal);cursor:pointer;font-size:14px;font-weight:650}
+#trialLab details p{font-size:14px;line-height:1.6;margin-top:5px}
+#trialNotice{color:var(--red)}
+#trialNotice:empty,#trialStatus:empty{display:none}
+#trialStatus{font-size:14px;font-weight:650}
+#trialRows{display:grid;gap:3px;max-height:clamp(130px,25dvh,290px);overflow:auto;scrollbar-gutter:stable}
+#trialRows button,#trialHead{display:grid;grid-template-columns:1fr 1.2fr 1.2fr 1fr;gap:5px;text-align:right;padding:5px 7px;align-items:center;font-size:13px}
+#trialHead{color:var(--soft);padding-right:20px}
+#trialRows button>*:first-child,#trialHead span:first-child{text-align:left}
+#trialRows button[data-counter=true]:not([aria-pressed=true]) b{color:var(--red)}
+#trialLab button[aria-pressed=true]{color:var(--surface);background:var(--teal)}
+#trialReport .row{gap:5px;margin-top:8px}
+#trialReport .row button{flex:1;padding:5px}
+@media(max-width:860px){
+  .trial-body{grid-template-columns:1fr}
+  .trial-body aside{grid-column:1;border:0;padding:0}
+  .trial-maps{width:min(100%,72dvh);justify-self:center}
+  #trialLab>.spread{align-items:start}
+  .trial-maps p{font-size:13px}
+}
+@media(max-width:510px){
+  .trial-maps figcaption b{display:block}
+  #trialRows button,#trialHead{grid-template-columns:1fr 1.2fr 1.2fr .9fr;gap:3px;font-size:12px;padding-inline:4px;overflow-wrap:anywhere}
+  #trialHead{padding-right:19px}
+  #trialLab .trial-fields :is(input,select){padding-inline:3px;font-size:13px}
+}
+@media(max-width:780px){
+  .region-body{grid-template-columns:1fr;gap:6px}
+  .region-body figure{width:min(100%,48dvh)}
+  .region-panel{gap:7px}
+  .map-reader>.spread{margin-bottom:6px}
+  .route-levels button{font-size:13px;padding:4px}
+  #regionCompare :is(td,th){padding:4px}
+}
 
 @media(max-width:860px){
   .mission-layout{grid-template-columns:minmax(0,1fr);gap:10px}
@@ -112,14 +215,25 @@ footer{margin-top:8px;border-top:1px solid var(--edge);padding-top:8px}
   html:not(.occ-demo)[data-theme="dark"] button{background:#1a2838;color:#eaf1f8;border-color:#354a60}
   html:not(.occ-demo)[data-theme="dark"] nav :is(a,button),html:not(.occ-demo)[data-theme="dark"] .tier-bar button,html:not(.occ-demo)[data-theme="dark"] .stage-bar button{background:transparent;color:#b4c6d6;border:0}
   html:not(.occ-demo)[data-theme="dark"] button[aria-pressed=true],html:not(.occ-demo)[data-theme="dark"] button.primary{background:#57d6b8;border-color:#57d6b8;color:#082226}
-  html:not(.occ-demo)[data-theme="dark"] .sc-card.active{background:#11312e;border-color:#57d6b8}
+  html:not(.occ-demo)[data-theme="dark"] .sc-card.active,html.occ-demo:not([data-theme="light"]) .sc-card.active{background:#11312e;border-color:#57d6b8}
   html:not(.occ-demo)[data-theme="dark"] #missionBoard,html.occ-demo:not([data-theme="light"]) #missionBoard{background:#121c28}
   html.occ-projector :is(button,p,table,figcaption,#missionResult,.live-strip,.sc-card){font-size:clamp(15px,1.25vw,21px)}
+}
+@media screen and (min-width:861px) and (max-height:920px){
+  html.occ-projector .mission-sheet,html.occ-projector #missionTools{gap:5px}
+  html.occ-projector #missionTools button{min-height:36px}
+  html.occ-projector #missionTools .map-table :is(td,th){font-size:16px;padding:2px 7px}
+  html.occ-projector #missionTools .map-table button{min-height:32px}
+  html.occ-projector .sc-card{padding:4px 7px;line-height:1.25}
+  html.occ-projector #missionNote{line-height:1.25;padding:4px 7px}
+  html.occ-demo.occ-projector .mission-layout figure{max-width:clamp(320px,51vh,480px)}
+  html.occ-projector #missionReflection{gap:1px}
+  html.occ-projector .region-panel{gap:6px}
 }
 @media print{
   @page{margin:12mm}
   body{background:white;font-size:11pt;print-color-adjust:exact}
-  nav,.tier-bar,.stage-bar,.no-print,footer,#missionCells,#missionReflection,#missionPhoto,.adv-box,.playbar{display:none!important}
+  header,nav,.tier-bar,.stage-bar,.no-print,footer,#missionCells,#missionReflection,#missionPhoto,.adv-box,.playbar{display:none!important}
   .paper{display:block!important}
   .mission-layout{grid-template-columns:46% 51%;gap:3%;break-inside:avoid}
 }
@@ -133,6 +247,10 @@ footer{margin-top:8px;border-top:1px solid var(--edge);padding-top:8px}
     <a id="l1Link" href="maze-lab.html" data-en="01　Which station?">01　哪一站更近</a>
     <a id="l2Link" href="maze-lab.html?lesson=2" data-en="02　Which path?">02　走通就是最短吗</a>
     <button id="missionTab" aria-pressed="true" data-en="Practice　Map mission">实践　地图任务</button>
+    <a id="lycheeLink" href="lychee.html" data-en="Chang’an courier">长安的荔枝</a>
+    <a id="voyagesLink" href="voyages.html" data-en="East &amp; West">中西运筹</a>
+    <a id="atlasLink" href="atlas.html" data-en="Route studio">山河绘路</a>
+    <a id="scoutLink" href="scout.html" data-en="Blind maze">未知迷宫</a>
   </nav>
   <div class="tier-bar" id="missionTabs"></div>
 </div>
@@ -150,7 +268,7 @@ footer{margin-top:8px;border-top:1px solid var(--edge);padding-top:8px}
         <div id="missionDrawing"></div>
         <div id="missionCells" hidden></div>
       </div>
-      <figcaption id="missionLegend"></figcaption>
+      <figcaption><span id="missionLegend"></span><button id="readMap" class="no-print" aria-haspopup="dialog" hidden></button></figcaption>
     </figure>
     <div class="mission-sheet">
       <h2 id="missionQuestion"></h2>
@@ -169,6 +287,33 @@ footer{margin-top:8px;border-top:1px solid var(--edge);padding-top:8px}
   <input id="missionImage" type="file" hidden accept="image/png,image/jpeg,image/webp">
 </section>
 
+<dialog class="map-reader no-print" id="sceneZoom" aria-labelledby="sceneName">
+  <div class="spread"><h2 id="sceneName"></h2><button id="sceneClose" data-en="Back to class">返回课堂</button></div>
+  <div id="scenePlate"></div>
+</dialog>
+<dialog class="map-reader no-print" id="regionLab" aria-labelledby="regionTitle">
+  <div class="spread"><h2 id="regionTitle"></h2><div class="row"><button id="regionTrials" data-en="Design trials">自己设计实验</button><button id="regionClose" data-en="Back to class">返回课堂</button></div></div>
+  <div class="region-body">
+    <figure>
+      <svg id="regionMap" viewBox="0 0 450 450" role="img" aria-describedby="regionLegend"></svg>
+      <figcaption id="regionLegend"></figcaption>
+    </figure>
+    <div class="region-panel">
+      <div class="row" id="regionAxis"></div>
+      <div class="route-levels" id="regionLevels"></div>
+      <div id="regionFacts"></div>
+      <div><h3 id="regionQuestion"></h3><p id="regionPrompt"></p></div>
+      <button id="regionAlley" hidden></button>
+      <div class="row" id="regionControls"></div>
+      <div class="row" id="regionAlgorithms"></div>
+      <div id="regionProgress" role="status"></div>
+      <table id="regionCompare" class="map-table"></table>
+      <p id="regionGuide"></p>
+      <section id="regionBench" hidden></section>
+    </div>
+  </div>
+</dialog>
+
 <section class="paper">
   <h3 data-en="My evidence">我的证据</h3>
   <p id="paperState"></p>
@@ -178,8 +323,90 @@ footer{margin-top:8px;border-top:1px solid var(--edge);padding-top:8px}
   <span id="notice" role="status" data-en="Works offline. Records stay on this device.">离线可用。记录只保存在本机。</span>
 </footer>
 </main>
+<dialog class="map-reader no-print" id="trialLab" aria-labelledby="trialTitle">
+  <div class="spread">
+    <h2 id="trialTitle"><span data-en="On larger maps, does A* always save a ">地图越大，A* 的节省比例一定</span>
+      <select id="trialClaim">
+        <option value="up" data-en="larger share">更高</option>
+        <option value="same" data-en="constant share">相同</option>
+        <option value="down" data-en="smaller share">更低</option>
+      </select><span data-en="?">吗？</span></h2>
+    <button id="trialClose" data-en="Back">返回</button>
+  </div>
+  <div class="trial-body">
+    <section id="trialPreview">
+      <div class="spread">
+        <b id="trialSelection"></b>
+        <div id="trialLayers" class="row" hidden><button id="trialD">Dijkstra</button><button id="trialA">A*</button></div>
+      </div>
+      <div class="trial-maps">
+        <figure>
+          <figcaption id="trialCaptionSmall"></figcaption>
+          <svg id="trialMapSmall" viewBox="-15 -15 480 480" role="img" aria-labelledby="trialCaptionSmall trialDataSmall"></svg>
+          <p id="trialDataSmall"></p>
+          <strong id="trialSavingSmall"></strong>
+        </figure>
+        <figure>
+          <figcaption id="trialCaptionLarge"></figcaption>
+          <svg id="trialMapLarge" viewBox="-15 -15 480 480" role="img" aria-labelledby="trialCaptionLarge trialDataLarge"></svg>
+          <p id="trialDataLarge"></p>
+          <strong id="trialSavingLarge"></strong>
+        </figure>
+      </div>
+      <p id="trialLegend" class="hint"></p>
+      <details data-explain>
+        <summary data-en="What stays fixed? How is saving measured?">什么没变？怎么算节省比例？</summary>
+        <p data-en="Same seed, same walls at shared coordinates except endpoints. The goal moves to the far corner. The wall chance applies per cell. Four directions, unit cost, A* weight 1.">同一种子，重叠区域除端点外墙位相同。终点移到新对角。每格按设定概率成墙。四向走，每步代价 1，A* 权重 1。</p>
+        <p data-en="L1 adds horizontal and vertical distances. L2 uses a straight line. L∞ takes the larger distance. With 0 there is no estimate.">L1 曼哈顿距离把横、纵距离相加，L2 取直线距离，L∞ 取横、纵距离中较大的值。选 0 就不估计。</p>
+        <p data-en="Saving = (Dijkstra − A*) / Dijkstra. A negative value means more work. Compare exact ratios only when both trips are possible.">节省比例 =（Dijkstra − A*）÷ Dijkstra。负数表示 A* 用得更多。只比较两图都有路的组，按原始数值判断。</p>
+        <p data-en="Expansions count visited cells. Candidate checks count every scan of a waiting cell. Peak frontier is the largest waiting set.">展开数看处理过多少格，候选检查数计入反复扫描，前沿峰值看最多有多少格同时等待。</p>
+      </details>
+    </section>
+    <aside>
+      <div class="trial-fields">
+        <label><span data-en="Small side">小图边长</span><select id="trialSmall"></select></label>
+        <label><span data-en="Large side">大图边长</span><select id="trialLarge"></select></label>
+        <label><span data-en="Walls %">障碍概率 %</span><input id="trialDensity" type="number" min="0" max="60" required></label>
+        <label><span data-en="First seed">首个种子</span><input id="trialSeed" type="number" min="1" max="999999" required></label>
+        <label><span data-en="Pairs">组数</span><input id="trialCount" type="number" min="1" max="100" required></label>
+        <label><span data-en="Heuristic">启发式</span><select id="trialH">
+          <option value="L1" data-en="L1 Sum">L1 曼哈顿</option>
+          <option value="L2" data-en="L2 Line">L2 直线</option>
+          <option value="Linf" data-en="L∞ Max">L∞ 最大差</option>
+          <option value="0" data-en="0 · None">0 无估计</option>
+        </select></label>
+        <label><span data-en="Compare with Dijkstra">与 Dijkstra 比</span><select id="trialMetric">
+          <option value="expanded" data-en="Expanded cells">展开格数</option>
+          <option value="candidateChecks" data-en="Candidate checks">候选检查次数</option>
+          <option value="peakFrontier" data-en="Peak frontier">前沿峰值</option>
+        </select></label>
+        <button id="trialRun" class="primary"></button>
+      </div>
+      <p id="trialNotice" role="alert"></p>
+      <div id="trialStatus" role="status"></div>
+      <div id="trialReport" hidden>
+        <div id="trialPrevious" class="hint"></div>
+        <div id="trialHead"><span data-en="Seed">种子</span><span id="trialSmallLabel"></span><span id="trialLargeLabel"></span><span data-en="Trend">变化</span></div>
+        <div id="trialRows"></div>
+        <div class="row">
+          <button id="trialFilter" data-en="Exceptions">只看反例</button>
+          <button id="trialNext" data-en="Next batch">换下一批</button>
+          <button id="trialCSV" data-en="Export CSV">导出 CSV</button>
+        </div>
+      </div>
+      <div class="row">
+        <button id="trialSend" data-en="Save design">导出方案</button>
+        <button id="trialLoad" data-en="Load design">打开方案</button>
+        <input id="trialFile" type="file" hidden accept=".json,application/json">
+      </div>
+    </aside>
+  </div>
+</dialog>
 <script src="maze-engine.js"></script>
 <script src="mission-scenes.js"></script>
 <script src="mission-art.js"></script>
 <script src="mission-ui.js"></script>
+<script src="mission-scale.js"></script>
+<script src="editor-runner.js"></script>
+<script src="idea-bench.js"></script>
 <script src="records.js" data-lab="mission"></script>

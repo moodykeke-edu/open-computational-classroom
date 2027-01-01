@@ -13,13 +13,6 @@ const t = (zh, en) => english ? en : zh;
 const { Engine } = Maze;
 const staticLabels = [...document.querySelectorAll("[data-en]")].map(el => [el, el.textContent]);
 
-function svgNode(name, attrs, content) {
-  const el = document.createElementNS("http://www.w3.org/2000/svg", name);
-  for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
-  if (content !== undefined) el.textContent = content;
-  return el;
-}
-
 /* =========================================================================
  * 1. 六大艺术流派 + 异构图型定义（方格 / 六边形蜂巢 / 不规则轨道图）
  * ========================================================================= */
@@ -30,15 +23,15 @@ const missions = {
     question: ["午高峰，从 P 到 B 能赶上 12 分钟的时限吗？", "Can you deliver from P to B in 12 minutes at rush hour?"],
     brief: ["直穿商业街少过几个路口，但车流极慢。绕到北环会更早到吗？", "The direct street has fewer intersections but heavy traffic. Could the northern loop arrive earlier?"],
     legend: ["畅通 1 分 · 缓行 3 分 · 拥堵 5 分", "Clear 1 min · Slow 3 min · Jam 5 min"], unit: ["分钟", "min"], limit: 12,
-    blockLbl: ["封正中 (4,4)", "block (4,4)"], blockUndo: ["撤销封 (4,4)", "Unblock (4,4)"], clearVal: 6
+    blockLbl: ["封正中 (4,4)", "block (4,4)"], blockUndo: ["撤销封 (4,4)", "Unblock (4,4)"]
   },
   tower: {
     kind: "grid", topo: ["正方形方格", "Square grid"],
     name: ["塔防补给", "Supply run"], title: ["补给车该过哪座桥？", "Which bridge should the convoy take?"],
     question: ["补给车只剩 16 点护甲，能从营地 P 抵达城堡 B 吗？", "Can the convoy reach castle B from camp P with 16 armor?"],
-    brief: ["河面禁行，南桥离炮台近，北桥更安全却要绕路。每格都会消耗护甲。", "Water blocks passage. The south bridge is under fire; the north bridge is safer but longer."],
+    brief: ["河上只有两座桥。沿着道路找一找，补给车在哪里最容易受到攻击？", "Only two bridges cross the river. Where is the convoy most exposed to fire?"],
     legend: ["普通地 1 · 警戒区 3 · 炮火区 5 · 河面禁行", "Clear 1 · Exposed 3 · Fire 5 · River blocked"], unit: ["点护甲", "armor"], limit: 16,
-    blockLbl: ["封正中 (4,4)", "block (4,4)"], blockUndo: ["撤销封 (4,4)", "Unblock (4,4)"], clearVal: 8
+    blockLbl: ["封正中 (4,4)", "block (4,4)"], blockUndo: ["撤销封 (4,4)", "Unblock (4,4)"]
   },
   palace: {
     kind: "grid", topo: ["正方形方格", "Square grid"],
@@ -46,7 +39,7 @@ const missions = {
     question: ["不进宫，从西侧 P 到东侧 B，走南边还是北边？", "Stay outside the palace. North or south from P to B?"],
     brief: ["故宫南北 961 米、东西 753 米。假设南侧三段拥挤，绕北侧值得吗？", "Forbidden City is 961 m by 753 m. If three southern segments are crowded, is going north worth it?"],
     legend: ["普通 1 · 南侧拥挤 5 · 宫城与水域禁行", "Open 1 · Crowded south 5 · Palace & moat blocked"], unit: ["点", "units"],
-    blockLbl: ["封正中 (4,4)", "block (4,4)"], blockUndo: ["撤销封 (4,4)", "Unblock (4,4)"], clearVal: 8
+    blockLbl: ["封正中 (4,4)", "block (4,4)"], blockUndo: ["撤销封 (4,4)", "Unblock (4,4)"]
   },
   house: {
     kind: "grid", topo: ["正方形方格", "Square grid"],
@@ -54,23 +47,23 @@ const missions = {
     question: ["从客厅 P 到卧室 B，剩下 15 格电够用吗？", "Is 15 units of battery enough from lounge P to bedroom B?"],
     brief: ["地毯更费电。直接穿过地毯还是绕到另一扇门更省电？", "Rugs drain battery faster. Cross the rug or use the other doorway?"],
     legend: ["地板 1 · 薄毯 3 · 厚毯 5 · 墙柜禁行", "Floor 1 · Thin rug 3 · Thick rug 5 · Walls blocked"], unit: ["格电", "units"], limit: 15,
-    blockLbl: ["封正中 (4,4)", "block (4,4)"], blockUndo: ["撤销封 (4,4)", "Unblock (4,4)"], clearVal: 6
+    blockLbl: ["封正中 (4,4)", "block (4,4)"], blockUndo: ["撤销封 (4,4)", "Unblock (4,4)"]
   },
   hex: {
     kind: "hex", topo: ["六边形蜂巢 · 6 邻接", "Hex honeycomb · 6-dir"],
-    name: ["群岛海图", "Archipelago"], title: ["六边形海图：穿风暴还是绕北道？", "Hex sea chart: cross the storm or detour?"],
+    name: ["群岛海图", "Archipelago"], title: ["穿过风暴，还是绕行北航道？", "Cross the storm or sail north?"],
     question: ["商船从西港 P 航向灯塔 B，10 小时内能躲过暗礁风暴吗？", "Can the ship sail from West Port P to Lighthouse B within 10 hours?"],
-    brief: ["大海没有十字路口——用六边形蜂巢建模，6 个方向距离完全相等。直穿风暴 4 格，绕北航道会更省时吗？", "Oceans have no square corners—hexagons give 6 equal-distance headings. Is skirting the storm faster?"],
+    brief: ["先找灯塔和岛屿。帆船可以从哪些地方穿过？哪里可能要减速？", "Find the lighthouse and islands. Where can the ship pass, and where would it slow down?"],
     legend: ["顺风海 1 时 · 浅滩 3 时 · 风暴 5 时 · 岛屿 ▲ 禁行", "Calm sea 1h · Shoal 3h · Storm 5h · Island ▲ blocked"], unit: ["小时", "hr"], limit: 10,
-    blockLbl: ["封海峡 (3,3)", "block (3,3)"], blockUndo: ["撤销封 (3,3)", "Unblock (3,3)"], clearVal: 4
+    blockLbl: ["封海峡 (3,3)", "block (3,3)"], blockUndo: ["撤销封 (3,3)", "Unblock (3,3)"]
   },
   metro: {
     kind: "metro", topo: ["不规则加权图 G=(V,E,w)", "Weighted graph G=(V,E,w)"],
-    name: ["轨道网络", "Metro graph"], title: ["没有方格：少停几站就更快吗？", "No grid at all: fewer stops = faster?"],
-    question: ["从西站 P 到东站 B，13 分钟内赶得上吗？直达旧城线只要 3 站！", "West P to East B in 13 minutes? Old-Town Direct is only 3 stops!"],
-    brief: ["真实地铁不需要画格子——车站是点 V，区间是带权边 E。旧城线 3 站却严重限速，北环快线 5 站反而更快吗？", "Real transit needs no grid—stations are vertices V and tracks are weighted edges E. Can a 5-stop express beat a 3-stop slow line?"],
+    name: ["轨道网络", "Metro"], title: ["少停几站就能更快到达吗？", "Do fewer stops mean a faster ride?"],
+    question: ["从西站 P 到东站 B，13 分钟赶得上吗？", "Can you get from West P to East B in 13 minutes?"],
+    brief: ["旧城线正在限速。沿着轨道找两条走法，看哪些车站可以换乘。", "Trains run slowly through the old town. Trace two trips and find where you can change lines."],
     legend: ["边上数字 = 区间耗时（分）· 点边可直接改权", "Edge number = segment time (min)"], unit: ["分钟", "min"], limit: 13,
-    blockLbl: ["封中枢 钟楼", "close Bell Tower"], blockUndo: ["撤销封钟楼", "Reopen hub"], clearVal: 3
+    blockLbl: ["封中枢 钟楼", "close Bell Tower"], blockUndo: ["撤销封钟楼", "Reopen hub"]
   },
   local: {
     kind: "grid", topo: ["正方形方格", "Square grid"],
@@ -78,7 +71,7 @@ const missions = {
     question: ["选两个熟悉的地点，哪一条路最省力？", "Which path between two familiar places takes least effort?"],
     brief: ["选一张本机地图或平面图，在下一步自己决定保留哪些障碍与慢区。", "Pick a local map or floor plan, then decide what to keep in the sketch."],
     legend: ["普通 1 · 较慢 3 · 很慢 5 · 禁行 0", "Normal 1 · Slow 3 · Very slow 5 · Blocked 0"], unit: ["点", "units"],
-    blockLbl: ["封正中 (4,4)", "block (4,4)"], blockUndo: ["撤销封 (4,4)", "Unblock (4,4)"], clearVal: 6
+    blockLbl: ["封正中 (4,4)", "block (4,4)"], blockUndo: ["撤销封 (4,4)", "Unblock (4,4)"]
   }
 };
 
@@ -97,11 +90,11 @@ let searchTimer = null, mouseFrame = null;
 const kindOf = key => missions[key].kind;
 const scalesFor = key => kindOf(key) === "grid" ? [9, 27, 45] : kindOf(key) === "hex" ? [1, 2, 3] : [1, 3, 5];
 const scaleFactor = (key, sz) => kindOf(key) === "grid" ? sz / 9 : sz;
-function scaleLabel(key, sz) {
+function scaleLabel(key, sz, count) {
   const k = kindOf(key);
   if (k === "grid") return `${sz}×${sz} (${{ 9: "1×", 27: "9×", 45: "25×" }[sz]})`;
   if (k === "hex") return `${7 * sz}×${7 * sz} (${sz * sz}×)`;
-  return `${Engine.METRO_NODES.length + Engine.METRO_EDGES.length * (sz - 1)}${t("站", " st")} (${sz}×)`;
+  return `${count}${t("站", " st")} (${sz}×)`;
 }
 function clonePlan(p) {
   if (p.kind === "metro") return { kind: "metro", start: p.start, end: p.end, blocked: p.blocked.slice(), weights: p.weights.slice() };
@@ -126,8 +119,7 @@ function newMission(key) {
 
 function effectivePlan(m) {
   const k = kindOf(m.key);
-  const base = (m.step === 2 && !m.showRefPreview)
-    ? m.plan
+  const base = m.step === 2 ? (m.showRefPreview ? defaultPlan(m.key) : m.plan)
     : (m.userEdited || m.key === "local" ? m.plan : defaultPlan(m.key));
   const out = clonePlan(base);
   if (m.step === 5 && m.clearControl) {
@@ -154,7 +146,7 @@ function buildGraph(m, sz) {
 }
 function getCompare(m, sz) {
   const k = kindOf(m.key), p = effectivePlan(m);
-  const sig = [sz, planSig(p), m.advH, m.advW, m.advDiag].join("#");
+  const sig = [planSig(p), m.advH, m.advW, m.advDiag].join("#");
   if (!m.resultsCache || m.resultsCache.sig !== sig) {
     const opts = { h: k === "grid" ? m.advH : (m.advH === "0" ? "0" : m.advH === "L1" ? "L1" : "admissible"), w: m.advW, diag: m.advDiag };
     const map = Object.fromEntries(scalesFor(m.key).map(s => [s, k === "grid" ? Engine.compareMission(p, s, opts) : Engine.compareGraph(buildGraph(m, s), opts)]));
@@ -175,57 +167,172 @@ function getTrace(m, sz, algo) {
 }
 
 function stopSearchAnim() { if (searchTimer !== null) { clearInterval(searchTimer); searchTimer = null; } }
-function stopMouseRace() { if (mouseFrame !== null) { cancelAnimationFrame(mouseFrame); mouseFrame = null; } }
+function stopMouseRace() {
+  if (mouseFrame !== null) { cancelAnimationFrame(mouseFrame); mouseFrame = null; }
+  mousePauseUI?.();
+}
 
 /* =========================================================================
  * 2. 存档与验证契约（完全兼容 occ-maze-2，并支持 hex / metro）
  * ========================================================================= */
 function requireMission(ok) { if (!ok) throw Error("Invalid mission record"); }
 function mazeRecord(full) {
-  const m = mission, base = m.userEdited || m.key === "local" ? m.plan : defaultPlan(m.key);
+  const m = mission;
   return {
-    version: "occ-maze-2", mission: m.key, plan: clonePlan(base),
+    version: "occ-maze-2", mission: m.key, plan: clonePlan(m.plan),
     userEdited: Boolean(m.userEdited), centerBlock: Boolean(m.centerBlock), clearControl: Boolean(m.clearControl),
+    advH: m.advH, advW: m.advW, advDiag: m.advDiag,
+    layers: { ...m.layers }, showRefPreview: m.showRefPreview,
     view: m.view, track: m.track, turn: m.turn, reality: full && m.reality, timed: full && m.reality && Boolean(m.timed),
+    ...(m.mouseConfig && { mouseConfig: { ...m.mouseConfig } }),
     step: full ? m.step : 2, route: full ? m.route.slice() : [], guess: full ? m.guess : null,
     algo: m.algo, size: m.size, goal: m.goal, pick: full ? m.pick : null, note: full ? m.note : ""
   };
+}
+function validateMissionPlan(k, plan) {
+  if (k === "grid") {
+    requireMission(plan?.kind === undefined);
+    Engine.missionGrid(plan, 9);
+  } else if (k === "hex") {
+    const point = p => Array.isArray(p) && p.length === 2 && p.every(v => Number.isInteger(v) && v >= 0 && v < 7);
+    requireMission(plan?.kind === "hex" && plan.size === 7 && point(plan.start) && point(plan.end)
+      && Array.isArray(plan.terrain) && plan.terrain.length === 49 && plan.terrain.every(c => [0, 1, 3, 5].includes(c)));
+    const a = missionPoint(plan.start, 7), b = missionPoint(plan.end, 7);
+    requireMission(a !== b && plan.terrain[a] === 1 && plan.terrain[b] === 1);
+  } else {
+    const station = id => Number.isInteger(id) && id >= 0 && id < Engine.METRO_NODES.length;
+    requireMission(plan?.kind === "metro" && station(plan.start) && station(plan.end) && plan.start !== plan.end
+      && Array.isArray(plan.blocked) && plan.blocked.length <= Engine.METRO_NODES.length - 2
+      && plan.blocked.every(id => station(id) && id !== plan.start && id !== plan.end)
+      && new Set(plan.blocked).size === plan.blocked.length
+      && Array.isArray(plan.weights) && plan.weights.length === Engine.METRO_EDGES.length
+      && plan.weights.every((w, i) => [0, 1, 3, 6, Engine.METRO_EDGES[i][2]].includes(w)));
+  }
 }
 function loadMazeRecord(data, full) {
   requireMission(data?.version === "occ-maze-2" && typeof data.mission === "string" && Object.hasOwn(missions, data.mission));
   const { mission: key, step, plan, route, guess, algo, size, goal, pick, note, turn, track, reality } = data;
   const k = kindOf(key);
-  requireMission([0.30, 0.10].includes(turn) && ["own", "classic"].includes(track) && typeof reality === "boolean" && (!reality || step === 5) && typeof data.timed === "boolean" && (!data.timed || reality));
+  requireMission([0.30, 0.10].includes(turn) && ["own", "classic", ...MouseContests.ids].includes(track)
+    && typeof reality === "boolean" && (!reality || step === 5) && typeof data.timed === "boolean" && (!data.timed || reality));
   requireMission([1, 2, 3, 4, 5].includes(step) && scalesFor(key).includes(size) && ["cost", "steps"].includes(goal)
     && [null, "short", "detour", "none"].includes(guess) && typeof algo === "string" && Object.hasOwn(missionAlgos, algo)
     && (pick === null || pick === algo) && typeof note === "string" && note.length <= 480 && Array.isArray(route) && route.length <= 4096);
-  if (k === "grid") {
-    const grid = Engine.missionGrid(plan, 9);
-    let at = grid.P;
-    for (const id of route) { requireMission(at !== grid.B && Engine.nbrs(grid, at).includes(id)); at = id; }
-  } else if (k === "hex") {
-    requireMission(plan?.kind === "hex" && Array.isArray(plan.terrain) && plan.terrain.length === 49);
-    const g = Engine.hexGraph(plan, 1);
-    let at = g.P;
-    for (const id of route) { requireMission(at !== g.B && g.neighbors(at).some(([v]) => v === id)); at = id; }
-  } else {
-    requireMission(plan?.kind === "metro" && Array.isArray(plan.weights) && plan.weights.length === Engine.METRO_EDGES.length);
-    const g = Engine.metroGraph(plan, 1);
-    let at = g.P;
-    for (const id of route) { requireMission(at !== g.B && g.neighbors(at).some(([v]) => v === id)); at = id; }
-  }
+  validateMissionPlan(k, plan);
   const next = newMission(key);
-  next.plan = clonePlan(plan);
-  next.userEdited = data.userEdited ?? true;
-  next.centerBlock = Boolean(data.centerBlock);
-  next.clearControl = Boolean(data.clearControl);
-  if (["map", "iso", "graph"].includes(data.view)) next.view = data.view;
-  Object.assign(next, { algo, size, goal, step: 2, turn, track, reality: full && reality });
+  if (Object.hasOwn(data, "mouseConfig")) {
+    Engine.mouseKinematics(data.mouseConfig);
+    const { mass, force, grip, speed, turn } = data.mouseConfig;
+    requireMission(Number.isInteger(mass) && [force*100, grip*10, speed*10, turn*100]
+      .every(v => Math.abs(v-Math.round(v)) < 1e-8));
+    next.mouseConfig = { mass, force, grip, speed, turn };
+  }
+  const { userEdited = true, centerBlock = false, clearControl = false, showRefPreview = false, layers = next.layers,
+    advH = next.advH, advW = 1, advDiag = false, view = "map" } = data;
+  requireMission([userEdited, centerBlock, clearControl, showRefPreview, advDiag].every(v => typeof v === "boolean")
+    && missionViews.some(([id]) => id === view) && [1, 1.5, 2.5].includes(advW)
+    && (k === "grid" ? ["L1", "L2", "Linf", "0"].includes(advH) : !advDiag && ["admissible", "L1", "0"].includes(advH)));
+  for (const name of Object.keys(next.layers)) {
+    requireMission(typeof layers?.[name] === "boolean");
+    next.layers[name] = layers[name];
+  }
+  if (userEdited || key === "local") next.plan = clonePlan(plan);
+  Object.assign(next, { userEdited, centerBlock, clearControl, showRefPreview, advH, advW, advDiag, view,
+    algo, size, goal, step: 2, turn, track, reality: full && reality });
+  // 手走记录来自第③步，必须按当时的封路条件检查，不能用第⑤步的清空对照图。
+  const walk = effectivePlan({ ...next, step: 3 });
+  const graph = k === "grid" ? Engine.missionGrid(walk, 9) : k === "hex" ? Engine.hexGraph(walk, 1) : Engine.metroGraph(walk, 1);
+  let at = graph.P;
+  for (const id of route) {
+    requireMission(at !== graph.B && (k === "grid" ? Engine.nbrs(graph, at).includes(id) : graph.neighbors(at).some(([v]) => v === id)));
+    at = id;
+  }
   if (full) Object.assign(next, { step, route: route.slice(), guess, pick, note, timed: data.timed });
-  if (key === "local") clearPhoto();
+  const previousKey = missionKey, previous = missionCases.get(key);
   missionCases.set(key, next);
-  selectMission(key);
+  try {
+    selectMission(key);
+  } catch (error) {
+    if (previous) missionCases.set(key, previous);
+    else missionCases.delete(key);
+    selectMission(previousKey);
+    throw error;
+  }
+  if (key === "local") { clearPhoto(); $("missionPhoto").hidden = true; }
 }
+globalThis.occIdeaSample=()=>{
+  const m=mission;
+  if(m.step===1)return {
+    title:["先投一票，再填同伴的赞成和质疑票。哪条猜想最值得检验？","Vote, add peer votes for and against, then pick a claim to test."],
+    labels:[["我的选择","My vote"],["同伴赞成","Peers for"],["同伴质疑","Peers against"]],
+    names:[["走近路","Short route"],["绕远路","Detour"],["可能到不了","May be impossible"]],
+    rows:["short","detour","none"].map(k=>[Number(m.guess===k),0,0]),
+    weight:[1,0,0],alternative:[1,1,-1]
+  };
+  if(m.reality){
+    const contest=MouseContests.ids.includes(m.track),own=m.track==="own"&&kindOf(m.key)==="grid";
+    const plan=contest?MouseContests.get(m.track):own?effectivePlan(m):Engine.mousePlan();
+    const config=m.mouseConfig??{...mouseSettings,turn:m.turn};
+    const {shortest,outer,fastest}=Engine.mouseRace(plan,config);
+    if(shortest){
+      const red=own?Engine.mouseTiming(Engine.search(Engine.missionGrid(plan,9),{algo:m.algo,h:m.advH,w:m.advW}).path,config):shortest;
+      return {
+        title:m.timed?["电子鼠实测用时和步数给出同样排名吗？","Do race times and step counts agree?"]:
+          ["电子鼠还没计时。你更看重少走几格还是少转几次？","Before timing, do you favour fewer steps or fewer turns?"],
+        labels:[["格数","Steps"],["弯数","Turns"],m.timed?["总用时（秒）","Time (s)"]:["每弯秒数","Seconds per turn"]],
+        names:[["红线","Red"],["青线","Teal"]],
+        rows:[red,contest||own?fastest:outer].map(r=>[r.steps,r.turns,m.timed?r.seconds:config.turn]),
+        weight:[-1,0,0],alternative:m.timed?[0,0,-1]:[0,-1,0]
+      };
+    }
+  }
+  if(m.step<4||m.reality){
+    const p=effectivePlan(m),metro=p.kind==="metro";
+    if(m.step===3&&m.route.length){
+      const graph=metro?Engine.metroGraph(p,1):null,rows=[];
+      let total=0;
+      m.route.forEach((id,i)=>{
+        const cost=metro?graph.neighbors(m.route[i-1]??graph.P).find(([v])=>v===id)[1]:p.terrain[id];
+        total+=cost;
+        if(i>=m.route.length-64)rows.push([i+1,cost,total]);
+      });
+      return {
+        title:["回看自己刚走的路，哪一步花费最多？（最近 64 步）","Which move cost most on your own route? (Last 64 moves)"],
+        labels:[["第几步","Step"],["本步代价","Step cost"],["累计代价","Total so far"]],
+        names:rows.map(([i])=>["第 "+i+" 步","Step "+i]),rows,
+        weight:[0,1,0],alternative:[0,0,1]
+      };
+    }
+    if(metro)return {
+      title:["看当前路网，哪些区间要优先改善？","Which links on the current map need attention first?"],
+      labels:[["区间耗时","Link time"],["停运","Closed"],["两端封站数","Closed ends"]],
+      names:Engine.METRO_EDGES.map(([a,b])=>["zh","en"].map(lang=>Engine.METRO_NODES[a][lang]+"–"+Engine.METRO_NODES[b][lang])),
+      rows:Engine.METRO_EDGES.map(([a,b],i)=>[p.weights[i],Number(!p.weights[i]),[a,b].filter(x=>p.blocked.includes(x)).length]),
+      weight:[1,0,0],alternative:[0,1,1]
+    };
+    const n=p.size??9;
+    return {
+      title:["按当前地图逐行数，慢区和禁行区集中在哪里？","In which rows do slow and blocked cells cluster?"],
+      labels:[["普通格","Clear"],["慢格","Slow"],["禁行格","Blocked"]],
+      rows:Array.from({length:n},(_,i)=>{
+        const line=p.terrain.slice(i*n,(i+1)*n);
+        return [line.filter(c=>c===1).length,line.filter(c=>c>1).length,line.filter(c=>!c).length];
+      }),
+      weight:[0,1,0],alternative:[0,0,1]
+    };
+  }
+  const size=m.step===5?m.size:scalesFor(m.key)[0],factor=scaleFactor(m.key,size);
+  const {rows}=getCompare({...m},size);
+  return {
+    title:rows.some(r=>r.found)?["同图比较，降低路线代价一定要多展开节点吗？","On this map, does a cheaper route require more expansions?"]:
+      ["各算法都没找到路，代价用 0 占位。谁检查的节点更少？","No route found. Cost is marked 0. Which search expanded fewer nodes?"],
+    labels:[["找到路线","Found"],m.step===5?["折算代价","Scaled cost"]:["通行代价","Cost"],["展开数","Expansions"]],
+    names:rows.map(r=>[r.algo,r.algo]),
+    rows:rows.map(r=>[Number(r.found),r.found?r.cost/factor:0,r.expanded]),
+    weight:[100000,-1,0],alternative:[100000,-1,-1]
+  };
+};
+
 function readSetup() { return mazeRecord(false); }
 function restoreSetup(value) { loadMazeRecord(value, false); }
 
@@ -347,6 +454,10 @@ function renderMission() {
 
   document.title = title + " · OCC";
   $("missionTitle").textContent = title;
+  const regionCompare = key === "city" && step === 5 && !m.reality;
+  $("readMap").hidden = !regionCompare && (step !== 1 || key === "local");
+  $("readMap").textContent = regionCompare ? t("地域扩大与细化 · 城市原图", "Area & detail · original city") : t("放大读图", "Enlarge map");
+  $("readMap").onclick = () => regionCompare ? openCityScale(1) : enlargeScene();
   const tabs = $("missionTabs"), steps = $("missionSteps");
   tabs.hidden = steps.hidden = false;
   tabs.replaceChildren(); steps.replaceChildren();
@@ -359,8 +470,10 @@ function renderMission() {
   $("missionNote").value = m.note;
   $("missionNote").placeholder = t("我选……；在相同地图上数据表明……；如果……条件变了，我会改选……", "I chose ... Evidence shows ... I would switch if ...");
   $("missionLegend").textContent = step === 1
-    ? t("P 出发　→　B 目的地", "P Start　→　B Destination") + " · " + t(...topic.topo)
-    : t(...topic.legend) + (step >= 4 ? t("　青=已展开 · 橙=待检查 · 青线=路线", "　Teal=Closed · Amber=Open · Line=Path") : "");
+    ? t("P 出发　→　B 目的地", "P Start　→　B Destination")
+    : t(...topic.legend) + (step < 4 ? "" : algo === "dfs"
+      ? t("　青=已展开 · 橙=当前栈 · 青线=路线", "　Teal=Closed · Amber=Stack · Line=Path")
+      : t("　青=已展开 · 橙=待检查 · 青线=路线", "　Teal=Closed · Amber=Open · Line=Path"));
   tools.replaceChildren(); result.textContent = "";
   const prompt = (q, brief) => { $("missionQuestion").textContent = q; $("missionBrief").textContent = brief; };
 
@@ -371,6 +484,12 @@ function renderMission() {
     if (key === "local") button(group(), photoURL ? t("更换底图", "Change image") : t("选取本机图片", "Choose local image"), () => $("missionImage").click());
     const row = group();
     for (const [id, zh, en] of prediction) button(row, t(zh, en), () => { m.guess = id; renderMission(); }, id === m.guess);
+    if (key === "city") {
+      const levels = group(tools, "route-levels");
+      button(levels, t("初级路线 · 街区", "Local streets"), () => openCityScale(0));
+      button(levels, t("中级路线 · 跨河", "Across the river"), () => openCityScale(1));
+      button(levels, t("复杂路线 · 跨城", "Across the city"), () => openCityScale(2));
+    }
     result.textContent = predicted
       ? t("已记下猜想。哪几处信息最可能改变你的判断？下一步先自己做减法。", "Prediction kept. Which map details actually matter? Strip noise in Step 2.")
       : t("先用手指指出准备走的路，和同桌各说一条理由。", "Trace a route with your finger and compare reasons with a partner.");
@@ -430,12 +549,13 @@ function renderMission() {
     const tr = getTrace(m, sz, algo), lastTick = Math.max(0, tr.frames.length - 1);
     if (m.tick < 0 || m.tick > lastTick) m.tick = lastTick;
     const fr = tr.frames[m.tick] || tr.frames[0];
-    prompt(t("看清搜索过程：走的路 vs 算法查的节点", "See the search: route taken vs nodes inspected"),
-      t("切换算法对比青底「Closed」与橙框「Open」，并切左上「绘景 / 3D 沙盘 / 拓扑图」验证算法与画风无关。", "Compare Closed (teal) & Open (amber) across algorithms, and toggle Map / 3D / Graph views to see invariance."));
+    prompt(t("走过的路和算法查过的点有什么区别？", "How does the route differ from the nodes inspected?"),
+      algo === "dfs" ? t("橙色标出当前栈。遇到死路时，观察橙色路线怎样退回岔口，哪些青色节点还留着。", "Amber marks the current stack. Watch it retreat at a dead end. Which teal nodes remain?")
+        : t("青色表示已经展开的点，橙色表示等待检查的点。切换算法，看哪些点最后没有出现在路线上。", "Teal nodes have been expanded. Amber nodes await inspection. Which nodes are left off the final route?"));
 
     const stats = document.createElement("div"); stats.className = "live-strip";
     stats.innerHTML = `<span>${t("已展开 Closed", "Closed")} <b>${fr.closed.size}</b></span>`
-      + `<span>${t("待检查 Open", "Open")} <b>${fr.open.length}</b></span>`
+      + `<span>${algo === "dfs" ? t("当前栈 Stack", "Stack") : t("待检查 Open", "Open")} <b>${fr.open.length}</b></span>`
       + `<span>${t("当前拍", "Step")} <b>${m.tick}/${lastTick}</b></span>`
       + `<span>${t("路线代价", "Cost")} <b>${fmt(selected.cost)} ${unit}</b></span>`;
     tools.append(stats);
@@ -446,27 +566,25 @@ function renderMission() {
     button(playRow, "▶", () => { stopSearchAnim(); m.tick = Math.min(lastTick, m.tick + 1); renderMission(); }).disabled = m.tick >= lastTick;
     button(playRow, t("看终点", "End"), () => { stopSearchAnim(); m.tick = lastTick; renderMission(); }).disabled = m.tick >= lastTick;
     button(playRow, m.centerBlock ? t(...topic.blockUndo) : t("反例：" + topic.blockLbl[0], "Counterexample: " + topic.blockLbl[1]), () => {
-      m.centerBlock = !m.centerBlock; invalidateCompute(m); renderMission();
-    }, m.centerBlock);
+      m.centerBlock = !m.centerBlock; resetTrial();
+    }, m.centerBlock).disabled = !canToggleBlock();
 
     const addRow = table([t("算法", "Algorithm"), k === "metro" ? t("站数", "Stops") : t("步数", "Steps"), t("代价", "Cost"), t("已展开", "Expanded")]);
     for (const r of rows) {
-      addRow([cell => button(cell, missionAlgos[r.algo], () => { stopSearchAnim(); m.algo = r.algo; m.traceCache = null; m.tick = -1; renderMission(); }, algo === r.algo), fmt(r.steps), fmt(r.cost), r.expanded]);
+      addRow([cell => button(cell, missionAlgos[r.algo], () => { stopSearchAnim(); m.algo = r.algo; m.pick = null; m.traceCache = null; m.tick = -1; renderMission(); }, algo === r.algo), fmt(r.steps), fmt(r.cost), r.expanded]);
     }
     const dij = rows.find(r => r.algo === "dijkstra"), ast = rows.find(r => r.algo === "astar");
     const bfs = rows.find(r => r.algo === "bfs"), dfs = rows.find(r => r.algo === "dfs");
     const explain = {
       bfs: ["BFS 按跳数逐层扩，保证最少步/站数，但忽略每步权重代价。", "BFS expands by hop count—fewest steps, ignoring edge weights."],
-      dfs: [m.centerBlock ? `封锁中枢后 BFS 为 ${fmt(bfs.steps)} 步，DFS 立刻偏航至 ${fmt(dfs.steps)} 步（代价 ${fmt(dfs.cost)}）！一次巧合不等于保证。`
-        : "DFS 碰巧首方向走对才与 BFS 持平——点「反例」看封锁中枢后它会怎样失控！",
-        m.centerBlock ? `After blocking center: BFS takes ${fmt(bfs.steps)} while DFS detours to ${fmt(dfs.steps)}! Luck ≠ guarantee.`
-          : "DFS tied by luck—click Counterexample to see it break!"],
+      dfs: [`BFS 走 ${fmt(bfs.steps)}${stepUnit}，DFS 走 ${fmt(dfs.steps)}${stepUnit}。${dfs.steps === bfs.steps ? "本次持平。" : "DFS 先找到了一条更长的路。"}DFS 不保证步数最少。`,
+        `BFS took ${fmt(bfs.steps)}${stepUnit}, DFS ${fmt(dfs.steps)}${stepUnit}. ${dfs.steps === bfs.steps ? "They tied here." : "DFS took a longer route."} DFS does not guarantee the fewest hops.`],
       dijkstra: [`Dijkstra 按累计代价最小出队，找到最优 ${fmt(dij.cost)} ${unit}，展开了 ${dij.expanded} 个节点。`,
         `Dijkstra finds optimal ${fmt(dij.cost)} ${unit}, expanding ${dij.expanded} nodes.`],
-      astar: [`A* 同样找到 ${fmt(ast.cost)} ${unit}，借助朝终点的距离下界只展开 ${ast.expanded} 个节点（比 Dijkstra 少查 ${dij.expanded - ast.expanded} 个）。`,
-        `A* finds the same ${fmt(ast.cost)} ${unit} while expanding only ${ast.expanded} nodes (${dij.expanded - ast.expanded} fewer).`]
+      astar: [`A* 与 Dijkstra 的代价分别为 ${fmt(ast.cost)} 和 ${fmt(dij.cost)} ${unit}，各展开 ${ast.expanded} 和 ${dij.expanded} 个节点。${aStarSafe() ? "当前估计保证最优。" : "当前估计可能偏高，不保证最优。"}`,
+        `A* and Dijkstra cost ${fmt(ast.cost)} and ${fmt(dij.cost)} ${unit}, expanding ${ast.expanded} and ${dij.expanded} nodes respectively. ${aStarSafe() ? "The estimate preserves optimality." : "The estimate may overshoot. Optimality is not guaranteed."}`]
     };
-    const budget = topic.limit ? t(`预算 ${topic.limit} ${unit}，${missionAlgos[algo]}${selected.cost <= topic.limit ? " 可以准时到达。" : " 超出预算。"}`,
+    const budget = topic.limit ? t(`预算 ${topic.limit} ${unit}，${missionAlgos[algo]}${selected.cost <= topic.limit ? " 在预算内。" : " 超出预算。"}`,
       `Budget ${topic.limit} ${unit}: ${missionAlgos[algo]}${selected.cost <= topic.limit ? " fits." : " exceeds budget."}`) : "";
     result.textContent = !selected.found ? t("终点不可达，请回草图打开缺口或撤销封锁。", "No route. Open a gap.")
       : [budget, t(...explain[algo])].filter(Boolean).join("\n");
@@ -475,38 +593,47 @@ function renderMission() {
     const sum = document.createElement("summary"); sum.textContent = t("进阶检验 · 改变 A* 指南针 h 与激进倍率 w", "Advanced · Tune A* heuristic h & weight w");
     adv.append(sum);
     const rH = group(adv), rW = group(adv);
-    for (const [hk, lbl] of k === "grid" ? [["L1", "h=L₁"], ["L2", "h=L₂"], ["Linf", "h=L∞"], ["0", "h=0"]] : [["admissible", t("可采纳下界", "Admissible")], ["L1", t("高估 1.35×", "Overest")], ["0", "h=0"]]) {
-      button(rH, lbl, () => { m.advH = hk; m.algo = "astar"; invalidateCompute(m); renderMission(); }, m.advH === hk);
+    const overestimate = k === "hex" ? t("距离 × 1.35", "Distance × 1.35") : t("街区距离估计", "Manhattan estimate");
+    for (const [hk, lbl] of k === "grid" ? [["L1", "h=L₁"], ["L2", "h=L₂"], ["Linf", "h=L∞"], ["0", "h=0"]] : [["admissible", t("可采纳下界", "Admissible")], ["L1", overestimate], ["0", "h=0"]]) {
+      button(rH, lbl, () => { m.advH = hk; m.algo = "astar"; m.pick = null; invalidateCompute(m); renderMission(); }, m.advH === hk);
     }
     for (const [wv, lbl] of [[1, "w=1.0"], [1.5, "w=1.5"], [2.5, "w=2.5"]]) {
-      button(rW, lbl, () => { m.advW = wv; m.algo = "astar"; invalidateCompute(m); renderMission(); }, m.advW === wv);
+      button(rW, lbl, () => { m.advW = wv; m.algo = "astar"; m.pick = null; invalidateCompute(m); renderMission(); }, m.advW === wv);
     }
-    if (k === "grid") button(rW, m.advDiag ? t("8 方向（斜穿）", "8-dir") : t("4 方向", "4-dir"), () => { m.advDiag = !m.advDiag; m.algo = "astar"; invalidateCompute(m); renderMission(); }, m.advDiag);
+    if (k === "grid") button(rW, m.advDiag ? t("8 方向（斜穿）", "8-dir") : t("4 方向", "4-dir"), () => { m.advDiag = !m.advDiag; m.algo = "astar"; resetTrial(); }, m.advDiag);
     const advNote = document.createElement("p"); advNote.className = "hint";
-    advNote.textContent = ast.found && dij.found && ast.cost > dij.cost
-      ? t(`高估警报：A* 只查 ${ast.expanded} 个却花 ${fmt(ast.cost)}（最优 ${fmt(dij.cost)}），破坏了可采纳性！`, `Overestimate alert: A* expanded ${ast.expanded} but cost ${fmt(ast.cost)} vs optimal ${fmt(dij.cost)}.`)
-      : t(`当前 A* (${m.advH}, w=${m.advW})：代价 ${fmt(ast.cost)} · 展开 ${ast.expanded}。试调大 w=2.5 检验何时失准。`, `A* (${m.advH}, w=${m.advW}): cost ${fmt(ast.cost)}, expanded ${ast.expanded}. Try w=2.5.`);
+    advNote.textContent = ast.found && ast.cost > dij.cost
+      ? t(`A* 比最低代价多花 ${fmt(ast.cost - dij.cost)} ${unit}。试把估计设为 0。`, `A* costs ${fmt(ast.cost - dij.cost)} ${unit} extra. Try setting h to zero.`)
+      : aStarSafe() ? t("当前估计满足一致性。改变倍率，看看代价和展开数怎样变化。", "The estimate is consistent. Vary the multiplier and compare cost and expansions.")
+        : t("当前估计可能偏高。一次结果相同，能说明次次都相同吗？", "The estimate may overshoot. Would one tie guarantee another?");
     adv.append(advNote);
     tools.append(adv);
   } else {
-    const scales = scalesFor(key), rows = getCompare(m, sz).rows, selected = rows.find(r => r.algo === algo);
-    const bfsRow = rows.find(r => r.algo === "bfs"), dfsRow = rows.find(r => r.algo === "dfs"), fac = scaleFactor(key, sz);
+    const scales = scalesFor(key).map(size => {
+      const { rows, graph } = getCompare(m, size);
+      const factor = scaleFactor(key, size);
+      return { size, rows, factor, label: scaleLabel(key, size, graph?.count),
+        best: fmt(rows.find(r => r.algo === "dijkstra").cost / factor), current: rows.find(r => r.algo === algo) };
+    });
+    const { rows, factor: fac, current: selected } = scales.find(s => s.size === sz);
     prompt(t("图规模逐级放大，收益与计算量怎样变化？", "As the graph scales up, how do accuracy and work change?"),
-      t(`地图实时呈现该尺度下的展开区域。点「清空全部路况对照」，三尺度最低折算代价均锁死在 ${topic.clearVal}。`, `Inspect expanded regions at each scale. Clear all traffic to see all 3 scales lock at ${topic.clearVal}.`));
+      k === "metro" ? t("每段线路细分为多段，代价按细分倍数折算。沿途增加的点会改变总耗时吗？", "Divide each link into segments and rescale the costs. Do extra points change travel time?")
+        : t("细分后，路线可以更贴近边界。比较折算代价和展开数，再清空路况做对照。", "Finer cells can follow boundaries more closely. Compare scaled costs and expansions, then clear the terrain."));
 
     const ctrl = group();
-    for (const s of scales) button(ctrl, scaleLabel(key, s), () => { stopSearchAnim(); m.size = s; m.pick = null; m.traceCache = null; m.tick = -1; renderMission(); }, s === sz);
+    for (const { size, label } of scales) button(ctrl, label, () => { stopSearchAnim(); m.size = size; m.pick = null; m.traceCache = null; m.tick = -1; renderMission(); }, size === sz);
     for (const [id, zh, en] of [["cost", "代价最低", "Lowest cost"], ["steps", "步数最少", "Fewest steps"]]) {
       button(ctrl, t(zh, en), () => { m.goal = id; m.pick = null; renderMission(); }, id === goal);
     }
     const expRow = group();
+    if (key === "city") button(expRow,t("自己设计实验","Design trials"),openMapTrials);
     button(expRow, m.clearControl ? t("恢复路况地图", "Restore traffic") : t("对照：清空全部路况", "Control: clear all traffic"), () => {
-      m.clearControl = !m.clearControl; m.pick = null; invalidateCompute(m); renderMission();
+      m.clearControl = !m.clearControl; resetTrial();
     }, m.clearControl);
     if (!m.clearControl) {
       button(expRow, m.centerBlock ? t(...topic.blockUndo) : t("反例：" + topic.blockLbl[0], "Counterexample: " + topic.blockLbl[1]), () => {
-        m.centerBlock = !m.centerBlock; m.pick = null; invalidateCompute(m); renderMission();
-      }, m.centerBlock);
+        m.centerBlock = !m.centerBlock; resetTrial();
+      }, m.centerBlock).disabled = !canToggleBlock();
     }
 
     const addRow = table([t("选算法", "Pick"), k === "metro" ? t("站数", "Stops") : t("步数", "Steps"), t("折算代价", "Scaled"), t("已展开", "Expanded")]);
@@ -516,40 +643,67 @@ function renderMission() {
     }
 
     const strip = document.createElement("div"); strip.className = "scale-strip";
-    strip.innerHTML = scales.map(s => {
-      const ds = getCompare(m, s).rows, cur = ds.find(r => r.algo === algo), minCost = fmt(ds.find(r => r.algo === "dijkstra").cost / scaleFactor(key, s));
-      return `<div class="sc-card${s === sz ? " active" : ""}"><b>${scaleLabel(key, s)}</b><span>${t("最低折算 ", "Min ")}${minCost}</span><span>${missionAlgos[algo]} ${t("展开 ", "Exp ")}${cur.expanded}</span></div>`;
+    strip.innerHTML = scales.map(({ size, label, best, current }) => {
+      return `<div class="sc-card${size === sz ? " active" : ""}"><b>${label}</b><span>${t("最低折算 ", "Min ")}${best}</span><span>${missionAlgos[algo]} ${t("展开 ", "Exp ")}${current.expanded}</span></div>`;
     }).join("");
     tools.append(strip);
 
     if (!selected.found) {
       result.textContent = t("终点不可达，请回草图打开缺口。", "No route.");
     } else if (m.pick) {
-      const guaranteed = goal === "cost" ? ["dijkstra", "astar"] : ["bfs"];
+      const uniform = new Set((plan.weights || plan.terrain).filter(Boolean)).size === 1;
+      const guaranteed = uniform || goal === "steps" ? ["bfs"] : [];
+      if (uniform || goal === "cost") {
+        guaranteed.push("dijkstra");
+        if (aStarSafe()) guaranteed.push("astar");
+      }
       const minVal = Math.min(...rows.filter(r => r.found).map(r => r[goal]));
       const bestG = rows.filter(r => r.found && guaranteed.includes(r.algo) && r[goal] === minVal);
       const minExp = bestG.length ? Math.min(...bestG.map(r => r.expanded)) : Infinity;
       const winners = bestG.filter(r => r.expanded === minExp);
-      if (goal === "steps" && selected.algo === "dfs" && selected.steps === bfsRow.steps) {
-        const ex = k === "hex" ? "BFS 仅 5 步而 DFS 会暴涨到 29 步" : k === "metro" ? "BFS 仅 5 站 10 分而 DFS 会偏航绕路" : "BFS 仅 8 步而 DFS 会暴涨到 48 步";
-        result.textContent = t(`注意：本图 DFS 碰巧走了 ${fmt(dfsRow.steps)} 步、展开更少，但这只是一次巧合，不是算法保证！点「反例：${topic.blockLbl[0]}」，${ex}；保证最少步数应选 BFS。`,
-          `Careful: DFS tied at ${fmt(dfsRow.steps)} by luck, not guarantee! Toggle Counterexample to see it break; choose BFS for guaranteed fewest steps.`);
+      const names = winners.map(r => missionAlgos[r.algo]).join(" / ");
+      if (goal === "steps" && algo === "dfs" && selected.steps === minVal) {
+        result.textContent = t(`DFS 本次走了 ${selected.steps}${stepUnit}，与 BFS 持平。这是本图结果，不是算法保证。`,
+          `DFS tied BFS at ${selected.steps}${stepUnit} here. DFS cannot guarantee the fewest hops.`);
+        if (!m.clearControl && !m.centerBlock && canToggleBlock()) {
+          const trial = getCompare({ ...m, centerBlock: true, resultsCache: null }, sz).rows;
+          const bfs = trial.find(r => r.algo === "bfs"), dfs = trial.find(r => r.algo === "dfs");
+          result.textContent += bfs.found
+            ? t(`试试${topic.blockLbl[0]}，BFS 走 ${bfs.steps}${stepUnit}，DFS 走 ${dfs.steps}${stepUnit}。`,
+              ` If you ${topic.blockLbl[1]}, BFS takes ${bfs.steps}${stepUnit} and DFS ${dfs.steps}${stepUnit}.`)
+            : t("封锁后终点不可达。", " Closing the hub leaves no route.");
+        }
       } else if (winners.includes(selected)) {
-        result.textContent = t(`选择成立：按「${goal === "cost" ? "代价最低" : "步数最少"}」且有一般性保证，${winners.map(r => missionAlgos[r.algo]).join(" / ")} 最优（展开 ${minExp}）。`,
-          `Sound choice: ${winners.map(r => missionAlgos[r.algo]).join(" / ")} guarantees the goal with ${minExp} expanded.`);
+        result.textContent = t(`选择成立。${uniform ? "当前各段等权，" : ""}${names} 可保证${goal === "cost" ? "代价最低" : "步数最少"}，本图展开 ${minExp} 个节点。`,
+          `Sound choice. ${uniform ? "With equal costs, " : ""}${names} guarantees ${goal === "cost" ? "minimum cost" : "the fewest hops"} and expands ${minExp} nodes here.`);
       } else if (selected[goal] !== minVal) {
-        result.textContent = t(`请先看目标列：${missionAlgos[algo]} 还不是最小（最优需保证且展开 ${minExp}）。`,
-          `Check the goal column first: ${missionAlgos[algo]} is not optimal.`);
+        const value = n => goal === "cost" ? fmt(n / fac) + " " + unit : fmt(n) + stepUnit;
+        result.textContent = t(`${missionAlgos[algo]} 为 ${value(selected[goal])}，${names} 达到最低值 ${value(minVal)}。`,
+          `${missionAlgos[algo]} gives ${value(selected[goal])}. ${names} reaches the minimum, ${value(minVal)}.`);
+      } else if (!guaranteed.includes(algo)) {
+        result.textContent = t(`${missionAlgos[algo]} 本次达到最优，当前规则下没有一般性保证。可选 ${names}。`,
+          `${missionAlgos[algo]} is optimal on this run, with no general guarantee. Try ${names}.`);
       } else {
-        result.textContent = t(`路线目标相同，但 ${winners.map(r => missionAlgos[r.algo]).join(" / ")} 可少查 ${selected.expanded - minExp} 个节点！`,
-          `Same route quality, but ${winners.map(r => missionAlgos[r.algo]).join(" / ")} expands ${selected.expanded - minExp} fewer!`);
+        result.textContent = t(`两者都能保证最优。本图中 ${names} 少查 ${selected.expanded - minExp} 个节点。`,
+          `Both guarantee optimality. ${names} expands ${selected.expanded - minExp} fewer nodes here.`);
       }
-      if (m.clearControl) result.textContent += "\n" + t(`清空路况对照：三尺度折算代价恒为 ${topic.clearVal}，证明精细网格的变化来自障碍与慢区边界。`, `Clear-terrain control: all 3 scales yield ${topic.clearVal}.`);
-    } else {
-      result.textContent = m.clearControl
-        ? t(`清空全部路况后，三尺度最低折算代价均为 ${topic.clearVal}；切回原路况对比精度收益与展开节点数。`, `With traffic cleared, all 3 scales yield ${topic.clearVal}.`)
-        : t("点表中算法检验判断：先满足目标且有保证，再选展开最少的算法。可点「对照：清空全部路况」验证折算代价。", "Pick an algorithm in the table to test your decision, or toggle Clear terrain control.");
+    } else if (!m.clearControl) {
+      result.textContent = t("先选能保证目标的算法，再比较它们在本图展开的节点数。", "Pick algorithms that guarantee your goal, then compare their expansion counts here.");
     }
+    if (m.clearControl) {
+      const values = scales.map(s => s.best).join(" / ");
+      result.textContent += (result.textContent ? "\n" : "") + t(`清空后各尺度最低折算代价为 ${values}。对比展开数，细分值得吗？`,
+        `Minimum scaled costs with traffic cleared: ${values}. Compare expansions. Was refinement worth it?`);
+    }
+  }
+  function resetTrial() {
+    m.route = []; m.feedback = ""; m.pick = null; invalidateCompute(m); renderMission();
+  }
+  function canToggleBlock() {
+    return m.centerBlock || planSig(plan) !== planSig(effectivePlan({ ...m, centerBlock: true }));
+  }
+  function aStarSafe() {
+    return m.advH === "0" || (m.advW === 1 && (k === "grid" ? !m.advDiag || m.advH === "Linf" : m.advH === "admissible"));
   }
   m.evidence = [title, predicted ? t("原猜想　", "Prediction · ") + t(predicted[1], predicted[2]) : "", m.route.length ? walk : "", step >= 4 ? result.textContent : ""].filter(Boolean).join("\n");
   $("paperState").textContent = m.evidence + "\n" + m.note;
@@ -576,6 +730,7 @@ function selectMission(key) {
 }
 function missionStep(step) {
   stopSearchAnim();
+  if (step < 5 && mission.clearControl) { mission.clearControl = false; mission.pick = null; invalidateCompute(mission); }
   mission.reality = step === 6; mission.timed = false;
   mission.step = Math.max(1, Math.min(5, step));
   mission.feedback = ""; mission.tick = -1;
@@ -712,6 +867,10 @@ function language() {
   $("home").href = "index.html" + langSuffix;
   $("l1Link").href = "maze-lab.html" + langSuffix;
   $("l2Link").href = "maze-lab.html?lesson=2" + (english ? "&lang=en" : "");
+  $("lycheeLink").href = "lychee.html" + langSuffix;
+  $("voyagesLink").href = "voyages.html" + langSuffix;
+  $("atlasLink").href = "atlas.html" + langSuffix;
+  $("scoutLink").href = "scout.html" + langSuffix;
   renderMission();
 }
 $("lang").onclick = () => { english = !english; language(); };
@@ -720,6 +879,9 @@ const initParam = query.get("mission");
 const startMouse = initParam === "mouse";
 missionKey = Object.hasOwn(missions, initParam) ? initParam : "city";
 mission = newMission(missionKey);
-if (startMouse) Object.assign(mission, { step: 5, track: "classic", reality: true });
+if (startMouse) {
+  const track = query.get("track");
+  Object.assign(mission, { step: 5, track: MouseContests.ids.includes(track) ? track : "classic", reality: true });
+}
 missionCases.set(missionKey, mission);
 language();

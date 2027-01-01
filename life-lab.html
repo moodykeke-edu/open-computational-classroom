@@ -1190,6 +1190,26 @@ function cycleTitle({period,offset:[dx,dy]}){
   if(dx||dy)return t("平移周期 "+period+" · 位移 ","Translation period "+period+" · Δ ")+"("+dx+", "+dy+")";
   return period===1?t("静止 · 周期 1","Still life · Period 1"):t("振荡 · 周期 ","Oscillator · Period ")+period;
 }
+globalThis.occIdeaSample=()=>{
+  const [x,y]=point||[Math.round(cx),Math.round(cy)],current=track.current.state.seed;
+  const previous=track.snapshots()[track.checkpoint().cursor-1]?.seed;
+  const cells=Array.from({length:9},(_,j)=>[x+j%3-1,y+Math.floor(j/3)-1]);
+  return {
+    title:previous?["回看刚才一步，邻居多的格子都活下来了吗？","Looking back one step, did cells with many neighbours survive?"]:
+      ["只数上下左右和再加四角，哪些格子的邻居数会变？","Which counts change when you include diagonal neighbours?"],
+    labels:previous?[["上代活格","Was live"],["上代活邻居","Prior neighbours"],["本代活格","Live now"]]:
+      [["本代活格","Live now"],["正邻活格","Side neighbours"],["斜邻活格","Diagonal neighbours"]],
+    names:cells.map(([a,b])=>["("+a+","+b+")","("+a+","+b+")"]),
+    rows:cells.map(([a,b])=>{
+      const {live,count}=Life.inspect(previous??current,a,b);
+      if(previous)return [Number(live),count,Number(Life.inspect(current,a,b).live)];
+      const side=current.filter(([u,v])=>Math.abs(u-a)+Math.abs(v-b)===1).length;
+      return [Number(live),side,count-side];
+    }),
+    weight:[0,1,0],alternative:previous?[0,0,1]:[0,1,1]
+  };
+};
+
 function readExperiment(){return Life.validate(track.current.state);}
 function readSetup(){return readExperiment();}
 function restoreSetup(input){restoreExperiment(input);}
@@ -1768,5 +1788,6 @@ window.occChallenge={id:"glider",start(step){for(let n=0;n<4;n++)step();}};
 </script>
 <script src="editor-runner.js"></script>
 <script src="life-rules.js"></script>
+<script src="idea-bench.js"></script>
 <script src="records.js" data-lab="life"></script>
 </html>

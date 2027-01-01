@@ -242,4 +242,23 @@ const Logbook=(()=>{
   });
   window.addEventListener("hashchange",()=>{id=getId();begin();});
   begin();
+
+  if(typeof window!=="undefined")window.occIdeaSample=()=>{
+    const groups=Object.keys(Expedition.tracks);
+    return {
+      title:["在当前玩法下，下一组该练什么？","What should we practise next in this mode?"],
+      labels:[["未尝试","Untried"],["待重试","Retry"],["已通过","Cleared"]],
+      names:groups.map(key=>Expedition.tracks[key].slice()),
+      rows:groups.map(key=>{
+        const counts=[0,0,0];
+        for(const topic of ids){
+          if(conceptDrills[topic].lab!==key)continue;
+          const record=book.get(topic+"/"+mode);
+          counts[!record?0:cleared(Logbook.score(record))?2:1]++;
+        }
+        return counts;
+      }),
+      weight:[1,0,0],alternative:[1,3,0]
+    };
+  };
 })();

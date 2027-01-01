@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>电子鼠 · 未知迷宫 | OCC</title>
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{--paper:#f5f3ea;--pane:#fffef9;--ink:#142f39;--soft:#46616a;--line:#cdd5ce;--sea:#096861;--tint:#e1eee6;--amber:#9a431c;--gold:#fae8cd;--code:"Cascadia Mono",Consolas,monospace}
+:root.dark{color-scheme:dark;--paper:#10252f;--pane:#193641;--ink:#edf6ec;--soft:#c2d2d6;--line:#3b5a61;--sea:#84e2cb;--tint:#204b4c;--amber:#ffbe81;--gold:#493727}
+body{margin:0;color:var(--ink);background:var(--paper);font:15px/1.52 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+h1,h2,h3,figure,p{margin:0}
+h1{font-size:22px;font-weight:680;letter-spacing:.03em}
+h2{font-size:20px;line-height:1.35;text-wrap:balance}
+h3{font-size:16px}
+button,select,textarea{font:inherit;color:inherit}
+button,select{background:var(--pane);border:1px solid var(--line);border-radius:6px;min-height:36px;padding:5px 11px;font-size:14px;font-weight:630;cursor:pointer}
+button:disabled{opacity:.42;cursor:default}
+button:hover:enabled,select:hover{border-color:var(--sea);background:var(--tint);color:var(--sea)}
+button.primary,button[aria-pressed=true]{background:var(--sea);color:var(--pane);border-color:var(--sea)}
+:focus-visible{outline:3px solid #dc8b32;outline-offset:2px}
+a{color:var(--sea);text-underline-offset:4px;text-decoration:none;font-weight:620}
+a:hover{text-decoration:underline}
+input{accent-color:var(--sea)}
+.wrap{width:min(100%,1320px);padding-inline:clamp(12px,2.4vw,36px);margin:auto}
+.row,.split{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.split{justify-content:space-between}
+header{color:#fff8e7;background:#132f3e;border-bottom:2px solid #427d7a}
+header .wrap{min-height:61px;padding-block:8px;gap:14px}
+header .brand{display:flex;align-items:center;gap:10px}
+.brand svg{width:39px;height:39px}
+.brand small{color:#9fd3c4;letter-spacing:.16em;font:600 11px var(--code)}
+header nav{margin-right:auto;padding-left:15px}
+header a{color:#daeceb;font-size:14px}
+header button{color:#fffaf0;background:#20414f;border-color:#426270}
+header button:hover:enabled{color:#fff4cb;background:#315a6b;border-color:#d5dbc8}
+#arena{padding:13px 0}
+#tracks,#speeds{gap:3px}
+#tracks button{padding-inline:14px}
+#event{font-size:14px;color:var(--soft)}
+#event strong{color:var(--ink);font:600 15px var(--code)}
+#playground{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(445px,1fr);gap:clamp(18px,2.25vw,34px);align-items:start}
+figure{min-width:0}
+#mapPad{padding:3px;background:#143343;color:#ecf7ed;border-radius:10px;box-shadow:0 3px 10px #07384218}
+#board{display:block;width:100%;height:auto;aspect-ratio:1;max-height:max(390px,calc(100dvh - 242px));margin:auto;border-radius:8px}
+#legend{font-size:13px;gap:13px;justify-content:center;padding:7px 4px 8px;color:#e3efec}
+#legend i{display:inline-block;margin-right:5px;vertical-align:middle}
+.wall{width:16px;border-top:3px solid #fffdf0}
+.flag{height:11px;width:11px;border-radius:2px;background:#f5cf7d}
+.trail{width:18px;border-top:3px solid #56e6d4}
+.plan{width:19px;border-top:3px dashed #ffa56c}
+#mapBar{margin-top:9px;gap:6px}
+#pos{font:600 14px var(--code)}
+#station{display:grid;gap:12px;min-width:0}
+#scores{border-block:1px solid var(--line);display:grid;grid-template-columns:repeat(3,1fr);padding:11px 0}
+#scores>div{padding:0 14px;border-left:1px solid var(--line)}
+#scores>div:first-child{border:0;padding-left:0}
+#scores>div:last-child{padding-right:0}
+#scores strong{display:block;font:700 clamp(22px,2.1vw,30px)/1.17 var(--code);letter-spacing:-.035em}
+#scores span,.caption,.tiny{font-size:13px;color:var(--soft)}
+#slots{display:flex;gap:5px;margin-top:8px}
+#slots i{width:18px;height:5px;border:1px solid var(--sea);border-radius:2px}
+#slots i.used{background:var(--sea)}
+#best{color:var(--sea)}
+#budget.warn{color:var(--amber)}
+#drive{display:grid;grid-template-columns:1fr auto;align-items:center;gap:12px;background:var(--pane);border-radius:9px;border:1px solid var(--line);padding:13px 15px}
+#drive h2{margin:5px 0}
+#decision{font-size:14px;color:var(--soft);text-wrap:pretty}
+#mode{color:var(--sea);font-weight:720;letter-spacing:.045em;font-size:13px}
+#pad{display:grid;grid-template-columns:repeat(3,38px);grid-template-rows:repeat(3,36px);gap:3px;align-items:stretch}
+#pad button{font-size:19px;line-height:1;padding:0;min-height:0;background:var(--tint);color:var(--sea);border-color:var(--tint)}
+#pad button.recommend{background:var(--gold);border-color:var(--amber);color:var(--amber)}
+#pad button:hover:enabled{box-shadow:inset 0 0 0 2px var(--sea)}
+#pad button:disabled{background:var(--paper);color:var(--soft);opacity:.46}
+#pad b{grid-area:2/2;align-self:center;text-align:center;color:var(--soft);font:600 13px var(--code)}
+#north{grid-area:1/2}#east{grid-area:2/3}#south{grid-area:3/2}#west{grid-area:2/1}
+#control{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+#control button{min-height:42px;font-size:15px}
+#options{gap:5px;font-size:14px}
+#options label{display:flex;align-items:center;cursor:pointer;font-size:13px}
+#options input{width:16px;height:16px}
+#speeds button{padding:4px 9px;min-height:32px;font-size:13px}
+#turnBack{color:var(--amber);min-height:32px;background:transparent}
+#intel{display:grid;gap:8px;padding:11px 0;border-block:1px solid var(--line)}
+#progress{background:var(--line);height:6px;border-radius:3px;overflow:hidden}
+#progress i{display:block;height:100%;background:var(--sea)}
+#estimates{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#estimates>div{display:flex;justify-content:space-between;align-items:baseline;gap:2px;flex-wrap:wrap;padding:8px 10px;background:var(--tint);border-radius:6px}
+#estimates>div:last-child{background:var(--gold)}
+#estimates b{font:700 18px var(--code)}
+#estimates span{font-size:13px}
+#explain{font-size:14px}
+#sprint{min-height:44px;font-size:16px}
+#sprint:disabled{opacity:.66}
+#feedback{font-size:14px;color:var(--amber);min-height:1.5em}
+#evidence{display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(18px,2.25vw,34px);border-top:2px solid var(--ink);margin-top:18px;padding:15px 0}
+#evidence>section{display:grid;gap:10px;align-content:start;min-width:0}
+#history{width:100%;text-align:right;border-collapse:collapse;font-size:14px}
+th,td{padding:6px 4px;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+td button{font-size:13px;min-height:28px;padding:2px 9px}
+#history tr.lead{background:var(--tint)}
+#history .empty{text-align:center;color:var(--soft);padding:14px}
+#replay{padding:10px;background:var(--pane);border:1px solid var(--line);border-radius:7px}
+#replay input{min-width:50px;width:120px;flex:1}
+#replay button{min-height:32px;padding:3px 8px}
+#replay output{font:14px var(--code)}
+#note{background:var(--pane);border:1px solid var(--line);border-radius:6px;padding:9px;width:100%;resize:vertical;display:block;min-height:98px}
+details{font-size:14px;line-height:1.7;padding:10px 0 14px;border-block:1px solid var(--line)}
+details p{margin-top:6px}
+summary{cursor:pointer;font-weight:650;color:var(--sea)}
+footer{margin:12px 0 28px}
+dialog{color:var(--ink);background:var(--pane);border:1px solid var(--line);border-radius:12px;width:min(420px,90%);padding:22px}
+dialog::backdrop{background:#081e2fa8}
+dialog p{margin:12px 0 22px}
+#printNote{display:none;white-space:pre-wrap;overflow-wrap:anywhere}
+#sheetTitle{display:none}
+body.review #drive{border-color:var(--amber);background:var(--gold)}
+body.review #mode{color:var(--amber)}
+@media(min-width:901px) and (max-height:810px){
+  header .wrap{min-height:54px;padding-block:6px}
+  #arena{padding:9px 0}
+  #playground,#evidence{grid-template-columns:minmax(0,1fr) minmax(455px,1fr)}
+  #board{max-height:max(382px,calc(100dvh - 216px))}
+  #station{gap:8px}
+  #drive{padding:9px 12px}
+  #intel{padding:8px 0;gap:6px}
+  #scores{padding:7px 0}
+  #control button,#sprint{min-height:38px}
+}
+@media(max-width:1060px){
+  header nav.row{display:none}
+  #playground{grid-template-columns:minmax(0,1fr) minmax(419px,1fr);gap:15px}
+  #tracks button{font-size:13px;padding-inline:8px}
+  #drive{padding:10px}
+  #mapBar{font-size:13px}
+}
+@media(max-width:900px){
+  .wrap{max-width:690px}
+  #playground,#evidence{display:flex;flex-direction:column;align-items:stretch}
+  #playground{gap:10px}
+  #station{gap:8px}
+  #arena{padding:9px 0;gap:6px}
+  #event{font-size:13px}
+  #board{max-height:max(280px,46dvh)}
+  #mapBar{margin-top:6px}
+  #mapBar button,#control button,#options button{min-height:34px;padding:5px 8px;font-size:13px}
+  #scores{padding-block:7px}
+  #scores>div{padding-inline:9px}
+  #scores strong{font-size:21px}
+  #scores span{font-size:12px}
+  #drive{gap:6px}
+  #drive h2{font-size:17px}
+  #pad{grid-template-columns:repeat(3,34px);grid-template-rows:repeat(3,34px)}
+  #decision{font-size:13px}
+  #legend{gap:9px;font-size:12px}
+  header .wrap{gap:6px}
+  header button{min-height:32px;padding:4px 6px;font-size:13px}
+  header .row{gap:4px}
+  h1{font-size:18px}
+  .brand small{display:none}
+  .brand svg{width:29px;height:29px}
+}
+@media(max-width:540px){
+  #board{max-height:max(255px,36dvh)}
+  #history :is(th,td){padding-inline:2px}
+  #history td button{font-size:12px;padding:2px 4px}
+  #tracks{display:grid;grid-template-columns:repeat(3,1fr);width:100%}
+  #tracks button{font-size:13px;padding:4px;line-height:1.32}
+  #pos{font-size:12px}
+  #event{font-size:12px}
+  #mode{font-size:12px}
+  #estimates>div{align-content:space-between}
+  #history{font-size:12px}
+  #legend i{width:10px}
+  .brand svg{display:none}
+  header .wrap{padding-block:7px}
+  #legend{gap:7px}
+}
+@page{size:A4 portrait;margin:12mm}
+@media print{
+  :root,:root.dark{color-scheme:light;--ink:#102c33;--soft:#34505c;--paper:white;--pane:white;--sea:#006459;--gold:#ffebd9;--line:#b4c5c6;--tint:#e1eee6}
+  body{print-color-adjust:exact;font-size:10pt}
+  header,button,#tracks,#pad,#options,#control,#replay,details,#reveal,#note,#feedback,.noprint{display:none!important}
+  #sheetTitle{display:block;font-weight:700;font-size:13pt;margin-bottom:3mm}
+  footer{font-size:9pt;border-top:1px solid var(--line);padding-top:2mm}
+  .wrap{padding:0;max-width:none}
+  #playground{display:grid;grid-template-columns:53% 45%;gap:2%}
+  #board{max-height:none}
+  #mapBar{display:block}
+  #legend{font-size:8pt;gap:5px}
+  #scores strong{font-size:12pt}
+  #scores>div{padding:0 4px}
+  #scores span,#estimates span,.tiny,#decision,#explain,#mode{font-size:9pt}
+  #station,#intel,#estimates{gap:5px}
+  #estimates>div{padding:5px}
+  #station{align-content:start}
+  #drive{display:block;padding:5px}
+  #evidence{display:block;margin-top:4mm;padding-top:3mm}
+  #evidence>section{gap:5px;margin-bottom:4mm}
+  #history{font-size:9pt}
+  #history tr{break-inside:avoid}
+  #history :is(td,th):last-child{display:none}
+  #printNote{display:block;padding-bottom:5mm;border-bottom:1px solid var(--line)}
+  h2{font-size:13pt}
+}
+</style>
+<body>
+<header>
+  <div class="wrap row">
+    <div class="brand">
+      <svg viewBox="0 0 46 46" fill="none" stroke="#81d9c6" stroke-width="2" aria-hidden="true">
+        <path d="M4 40V5H22M30 5H42V40H26M12 40H18M12 6V15H22V24H32V14H42M4 30H13M24 40V33H34"/>
+        <path d="M9 36V21H16M26 17V10" stroke="#ffc37c" stroke-linecap="round" stroke-dasharray="2 4"/>
+        <path d="M17 24L11 15L7 25L12 23Z" fill="#ffc37c" stroke="#ffc37c"/>
+      </svg>
+      <div><h1 data-en="Blind maze">电子鼠 · 未知迷宫</h1><small>OCC　/　MICROMOUSE</small></div>
+    </div>
+    <nav class="row"><a href="mission.html" id="home" data-en="Map mission">地图实践</a>
+      <a href="atlas.html" id="atlas" data-en="Route studio">山河绘路</a></nav>
+    <div class="row">
+      <button id="save" data-en="Save">存档</button><button id="open" data-en="Open">读取</button>
+      <input type="file" accept=".json" hidden id="file">
+      <button id="print" data-en="Print">打印</button><button id="theme"></button><button id="lang"></button>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <p id="sheetTitle" data-en="Blind maze　·　Name __________　Group ______">电子鼠 · 未知迷宫　　姓名 __________　组别 ______</p>
+  <div id="arena" class="split">
+    <nav id="tracks" class="row"></nav>
+    <div class="row"><div id="event"></div><a class="noprint" id="inquiry" target="_blank" rel="noopener" href="scout-inquiry.html" data-en="Test two rules ↗">双组试规则 ↗</a><a class="noprint" id="challengeLink" target="_blank" rel="noopener" href="scout.html?decision=1" data-en="Decision point ↗">关键局面 ↗</a></div>
+  </div>
+  <section id="playground">
+    <figure>
+      <div id="mapPad">
+        <svg xmlns="http://www.w3.org/2000/svg" id="board" role="img"></svg>
+        <div id="legend" class="row">
+          <span><i class="trail"></i><span id="trailLabel"></span></span>
+          <span><i class="plan"></i><span data-en="Proposed">推测</span></span>
+          <span><i class="wall"></i><span data-en="Wall">探明的墙</span></span>
+          <span><i class="flag"></i><span data-en="Goal">终点区</span></span>
+        </div>
+      </div>
+      <figcaption class="split" id="mapBar">
+        <div class="row"><button id="focus" data-en="Follow">跟随放大</button><button id="hint" data-en="Guide">建议路线</button><button id="known" data-en="Verified">已知快路</button></div>
+        <span id="pos"></span>
+      </figcaption>
+    </figure>
+    <section id="station">
+      <div id="scores">
+        <div><span data-en="Time left · s">剩余时间 · 秒</span><strong id="budget"></strong></div>
+        <div><span data-en="Starts used">已用发车</span><strong id="count"></strong><div id="slots" aria-hidden="true"></div></div>
+        <div><span data-en="Best sprint · s">最佳冲刺 · 秒</span><strong id="best"></strong></div>
+      </div>
+      <div id="drive">
+        <div><div id="mode"></div><h2 id="challenge"></h2><p id="decision"></p></div>
+        <div id="pad">
+          <button id="north" data-dir="N" aria-keyshortcuts="ArrowUp">↑</button>
+          <button id="east" data-dir="E" aria-keyshortcuts="ArrowRight">→</button>
+          <button id="south" data-dir="S" aria-keyshortcuts="ArrowDown">↓</button>
+          <button id="west" data-dir="W" aria-keyshortcuts="ArrowLeft">←</button>
+          <b id="bearing" aria-hidden="true">S</b>
+        </div>
+      </div>
+      <div id="control">
+        <button id="step" data-en="One step" aria-keyshortcuts="PageDown">走一步</button>
+        <button id="fork" data-en="Next fork">到下一岔口</button>
+        <button id="auto" class="primary"></button>
+      </div>
+      <div id="options" class="split">
+        <div class="row" id="speeds">
+          <span class="caption" data-en="Playback">播放速度</span>
+          <button data-rate="1">1×</button><button data-rate="4">4×</button><button data-rate="16">16×</button>
+        </div>
+        <label><input type="checkbox" id="breakWall"><span data-en="Pause on reroute">遇墙改路时停</span></label>
+        <button id="turnBack" data-en="End run">结束本次探路</button>
+      </div>
+      <section id="intel">
+        <div class="split"><h3 id="coverage"></h3><span class="caption" id="elapsed"></span></div>
+        <div id="progress"><i></i></div>
+        <div id="estimates">
+          <div><span data-en="Verified route">已验证用时</span><b id="safe"></b></div>
+          <div><span data-en="Optimistic bound">乐观下界</span><b id="hope"></b></div>
+        </div>
+        <p id="explain"></p>
+      </section>
+      <button class="primary" id="sprint"></button>
+      <div id="feedback" role="status"></div>
+    </section>
+  </section>
+  <div id="evidence">
+    <section>
+      <div class="split"><h2 data-en="Launch log">发车记录</h2><button id="reset" data-en="New session">重开本图</button></div>
+      <table id="history">
+        <thead><tr><th data-en="Run">趟次</th><th data-en="Steps">步数</th><th data-en="Turns">转弯</th><th data-en="Time">用时</th><th data-en="Verified">可冲用时</th><th data-en="Result">结果</th><th data-en="Review">复盘</th></tr></thead>
+        <tbody id="runs"></tbody>
+      </table>
+      <p class="tiny" id="compare"></p>
+      <div id="replay" class="row">
+        <button id="prev" data-en="Back" aria-keyshortcuts="PageUp">上一步</button>
+        <input type="range" min="0" step="1" value="0" id="seek">
+        <output for="seek" id="index"></output><button id="live" data-en="Live">回到现场</button>
+      </div>
+    </section>
+    <section>
+      <div class="split">
+        <h2><label for="note" data-en="My decision">我的决策依据</label></h2>
+        <a href="mission.html?mission=mouse" target="_blank" rel="noopener" id="reveal" data-en="See full maze ↗">全图对照 ↗</a>
+      </div>
+      <textarea id="note" rows="3" maxlength="480"></textarea>
+      <p id="printNote"></p>
+      <p class="tiny" id="reason"></p>
+    </section>
+  </div>
+  <details id="rules">
+    <summary data-en="Sensing, scoring and keys">传感器、计分规则与键盘操作</summary>
+    <p data-en="Only the boundary, start and goals are given. The robot checks four sides on arrival. A shared edge is recorded on both cells. The dashed line assumes all unseen edges are open. It changes as walls are found.">开始时只给外边界、起点和目标区。到达一格才探测四边，相邻两格共享结果。虚线先假设未知处都能通过，发现墙后会重新规划。</p>
+    <p data-en="Each launch costs one of five starts. Scouting stops at every cell and adds 0.05 s for sensing. One right angle costs 0.30 s. Reaching a goal or ending a run returns the robot to the start at no extra cost. The map stays. Only sprints score. Time passes only with simulated motion and sensing.">最多发车五次。探路逐格刹停，每走一格另加 0.05 秒探测，转直角用 0.30 秒。到达目标或主动结束后免费复位，保留地图。只记冲刺成绩。思考、暂停与复盘不消耗模拟时间。</p>
+    <p data-en="Before a route is known, the guide uses breadth-first search. Later it tests a possibly faster path. Sprinting uses only confirmed edges. The robot stops before each turn and at the goal. Settings are fixed at 100 g, 0.40 N, grip limit 6 m/s² and top speed 2 m/s.">初探用广度优先搜索找少走几格的路。已有通路后，再探会验证可能更快的方案。冲刺只走确认过的通道，在转角和终点刹停。统一参数为 100 克、0.40 牛、抓地加速度上限 6 米/秒²、限速 2 米/秒。</p>
+    <p data-en="Arrow keys drive manually. Page Down steps forward, Page Up reviews a step. Space runs or pauses. Use the launch log to review. Save each maze separately before leaving.">方向键手动驾驶。翻页笔下翻单步前进，上翻回看。空格开始或暂停。发车记录可逐趟复盘。各赛图独立保存，离开前请分别存档。</p>
+  </details>
+  <footer class="split tiny">
+    <span id="source"></span>
+    <span data-en="Classroom simulation · Offline">课堂仿真　·　离线运行</span>
+  </footer>
+</main>
+<dialog id="preparing">
+  <h2 id="waiting"></h2><p id="built"></p>
+  <button id="skipIntro" data-en="Start fresh">从起点开始</button>
+</dialog>
+<dialog id="confirm">
+  <h2 id="confirmTitle"></h2><p id="confirmBody"></p>
+  <div class="split"><button id="cancel" data-en="Cancel">取消</button><button id="accept" class="primary"></button></div>
+</dialog>
+<script src="maze-engine.js"></script>
+<script src="mission-scenes.js"></script>
+<script src="mission-art.js"></script>
+<script src="scout.js"></script>
+<script src="scout-book.js"></script>
+<script src="scout-map.js"></script>
+<script src="editor-runner.js"></script>
+<script src="idea-bench.js"></script>
+<script src="scout-ui.js"></script>
+</body></html>

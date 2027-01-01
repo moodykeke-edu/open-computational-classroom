@@ -419,6 +419,17 @@ const channelInfo={
 let state={...Texture.initial};
 let base,detail,baked,mae;
 
+globalThis.occIdeaSample=()=>{
+  const {seed,zoom,u,v}=readExperiment(),data=Texture.sample(seed,zoom,u,v);
+  const mid=Math.floor(data.tone.length/2)+Math.floor((Texture.W+2)/2);
+  return {
+    title:["木纹越亮就越光滑吗？","Is a brighter patch smoother?"],
+    labels:[["亮度","Tone"],["高度","Height"],["粗糙度","Roughness"]],
+    rows:Array.from({length:9},(_,j)=>[data.tone[mid+j-4],data.height[mid+j-4],data.rough[mid+j-4]]),
+    weight:[1,0,0],alternative:[0,0,-1]
+  };
+};
+
 function readExperiment(){
   return {...state};
 }
@@ -653,5 +664,7 @@ draw();
 language();
 window.occNotebook={readExperiment,restoreExperiment,experimentEvidence,validateExperiment};
 </script>
+<script src="editor-runner.js"></script>
+<script src="idea-bench.js"></script>
 <script src="records.js" data-lab="texture"></script>
 </html>

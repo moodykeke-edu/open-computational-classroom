@@ -78,6 +78,92 @@ function gpuLab(){
   return {...page,device};
 }
 
+test("coral inquiry starts only after a prediction, replays its pair and can undo back to the original experiment",async()=>{
+  const {$,click,save,load,capt}=lab(performance,null,{location:{search:"?inquiry=1&model=planet&topology=icosphere&lens=ink&lang=en",hash:""}});
+  assert.equal($("inquiry-panel").open,true);
+  assert.match($("inquiry-title").textContent,/diffusion/);
+  click("step1");
+  const before=await save();
+  assert.equal(before.recipeA.topology,"icosphere");
+  assert.equal($("inquiry-run").disabled,true);
+  click("inquiry-run");
+  assert.deepEqual(await save(),before);
+  click("inquiry-more");click("inquiry-run");
+  const trial=await save();
+  assert.equal(trial.steps,24);assert.equal(trial.view.lens,"ink");
+  assert.deepEqual(trial.recipeA,{...trial.recipeB,rules:{}});
+  assert.equal(trial.recipeB.rules.v,$("rule-v").value);
+  const probe=trial.view.probe;
+  assert.notEqual(capt["gl-a"].channels[1][probe]>=.2,capt["gl-b"].channels[1][probe]>=.2);
+  assert.match($("inquiry-result").textContent,/A 34 · B 62 · Δ \+28/);
+  assert.match($("inquiry-result").textContent,/Counts first differ at step 1\./);
+  $("inquiry-cutoff").value="0.1";$("inquiry-cutoff").onchange();
+  const counts=["gl-a","gl-b"].map(id=>capt[id].channels[1].filter(v=>v>=.1).length);
+  assert.deepEqual(counts,[75,62]);
+  assert.ok($("inquiry-frame").textContent.includes("A "+counts[0]+" · B "+counts[1]));
+  assert.deepEqual(await save(),trial);
+  $("inquiry-cutoff").value="0.2";$("inquiry-cutoff").onchange();
+  assert.equal($("inquiry-frame").hidden,true);
+  click("lang");
+  assert.match($("inquiry-result").textContent,/预测「更多」，实测「更多」/);
+  assert.equal($("timeline").max,"24");
+  $("timeline").value="0";$("timeline").oninput();
+  assert.equal($("inquiry-frame").hidden,false);
+  assert.match($("inquiry-frame").textContent,/当前第 0 步 · A 62 · B 62 格/);
+  assert.deepEqual(capt["gl-a"].channels,capt["gl-b"].channels);
+  assert.notEqual(capt["gl-a"].channels[1],capt["gl-b"].channels[1]);
+  click("inquiry-undo");
+  assert.deepEqual(await save(),before);
+  assert.equal($("inquiry-result").textContent,"");
+  await load(trial);
+  assert.deepEqual((await save()).expected,trial.expected);
+});
+
+test("coral inquiry changes only B's native V rule and always restarts from the same seed",async()=>{
+  const {$,click,capt,save}=lab();
+  assert.ok(!$("inquiry-panel").open);
+  let baseline;
+  for(const [rule,n] of [["same",34],["half",95],["double",0],["off",62],["custom",1024]]){
+    click("inquiry-less");
+    $("inquiry-rule").value=rule;$("inquiry-rule").onchange();
+    assert.equal($("inquiry-run").disabled,true);
+    if(rule==="custom"){
+      assert.match($("inquiry-formula").value,/lapV/);
+      click("inquiry-equal");
+      $("inquiry-formula").value="v*0+0.25";$("inquiry-formula").oninput();
+      assert.equal($("inquiry-run").disabled,true);
+    }
+    click("inquiry-equal");click("inquiry-run");
+    const saved=await save();
+    baseline??=saved.expected[0];
+    assert.deepEqual(saved.expected[0],baseline);
+    assert.equal(capt["gl-b"].channels[1].filter(x=>x>=.2).length,n);
+    assert.ok($("inquiry-result").textContent.includes("A 34 · B "+n+" ·"));
+    if(rule==="same")assert.deepEqual(capt["gl-a"].channels,capt["gl-b"].channels);
+    else assert.notDeepEqual(capt["gl-a"].channels,capt["gl-b"].channels);
+  }
+});
+
+test("invalid inquiry formulas leave the running experiment, timeline and undo history intact",async()=>{
+  const {$,click,save,frame}=lab({now:()=>0});
+  const original=await save();
+  click("step1");const before=await save();
+  $("inquiry-rule").value="custom";$("inquiry-rule").onchange();
+  click("run");
+  for(const source of ["","v + typo","1/(12-t)"]){
+    $("inquiry-formula").value=source;$("inquiry-formula").oninput();
+    click("inquiry-less");click("inquiry-run");
+    assert.match($("inquiry-result").textContent,/未应用/);
+    assert.equal($("timeline").max,"1");
+    assert.match($("run").textContent,/暂停/);
+  }
+  frame();click("run");
+  assert.equal($("clock").textContent,"t 2");
+  $("timeline").value="1";$("timeline").oninput();
+  assert.deepEqual(await save(),before);
+  click("undo");assert.deepEqual(await save(),original);
+});
+
 test("slow frames keep a single pause action across language changes, waits and restarts",()=>{
   let now=0;
   const frames=[],waits=[],cancelled=[];

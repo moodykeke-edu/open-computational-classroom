@@ -37,11 +37,11 @@ test('orthographic areas match cube shadows, face-center duals and squared lengt
   }
 });
 
-test('classic scripts compile with only the local notebook and link to the whole lesson',()=>{
+test('classic scripts compile with the local notebook and rule lab and link to the whole lesson',()=>{
   assert.match(scripts[0][1],/id="polyhedra-model"/);
-  assert.equal(scripts.length,3);
+  assert.equal(scripts.length, 5);
   assert.deepEqual(scripts.filter(m=>/\bsrc=/.test(m[1])).map(m=>m[1].trim()),
-    ['src="records.js" data-lab="polyhedra"']);
+    ['src="editor-runner.js"','src="idea-bench.js"','src="records.js" data-lab="polyhedra"']);
   new Script(code+'\n'+read('records.js'));
   assert.doesNotMatch(html,/https?:\/\/|@import|\bfetch\(/i);
   for(const route of ['teach/polyhedra','note/polyhedra','concepts/euler','path/zome','zome/06'])
